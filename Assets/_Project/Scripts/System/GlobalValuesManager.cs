@@ -11,6 +11,7 @@ public class GlobalValuesManager : MonoBehaviour
     private float maxBattery = 10f;
 
     public float Knowledge => knowledge;
+    public static float TotalKnowledge => knowledge;
     public float Battery => battery;
     public float MaxBattery => maxBattery;
 

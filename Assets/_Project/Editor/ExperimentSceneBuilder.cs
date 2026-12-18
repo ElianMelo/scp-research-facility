@@ -53,8 +53,8 @@ public static class ExperimentSceneBuilder
     {
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
-        EditorSceneManager.OpenScene(ScenePath(ExperimentSceneSwitcher.Scenes[0]));
-        return report;
+        // The menu shows a still from each room's camera, so it is rebuilt after them.
+        return report + "\n" + MainMenuBuilder.Build();
     }
 
     static string ScenePath(string name) => $"{Dir}/{name}.unity";
@@ -396,7 +396,7 @@ public static class ExperimentSceneBuilder
         help.rectTransform.sizeDelta = new Vector2(1200, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[LMB] OPERATE    [RMB] BACK    [WHEEL] ADJUST    [SPACE] MONITOR    [1-4] SWITCH ROOM";
+        help.text = "[LMB] OPERATE    [RMB] BACK    [WHEEL] ADJUST    [SPACE] MONITOR    [1-4] SWITCH ROOM    [ESC] MENU";
         help.raycastTarget = false;
         return label;
     }
