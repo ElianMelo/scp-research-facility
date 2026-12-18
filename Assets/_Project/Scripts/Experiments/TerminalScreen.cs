@@ -1,0 +1,147 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+
+/// <summary>
+/// The control terminal shown on the operator's CRT: the security camera feed with its overlay
+/// (camera name, session details, clock, REC), the experiment log, the subject's file and the
+/// experiment readout. A canvas drawn into a render texture, which the CRT shader displays.
+/// </summary>
+public class TerminalScreen : MonoBehaviour
+{
+    public const string Green = "#7CFF8A";
+    public const string Dim = "#3E6B47";
+    public const string Amber = "#FFB347";
+    public const string Red = "#FF4A3D";
+    public const string White = "#E8F5E9";
+
+    static readonly int GlitchId = Shader.PropertyToID("_Glitch");
+
+    [SerializeField] TMP_Text header;
+    [SerializeField] TMP_Text clock;
+    [SerializeField] TMP_Text footer;
+    [SerializeField] TMP_Text rec;
+    [SerializeField] TMP_Text log;
+    [SerializeField] TMP_Text subject;
+    [SerializeField] TMP_Text readoutTitle;
+    [SerializeField] TMP_Text readout;
+    [SerializeField] TMP_Text alert;
+    [Tooltip("The CRT screen showing this terminal; its material takes the glitch amount.")]
+    [SerializeField] Renderer crtScreen;
+    [SerializeField] int logLines = 13;
+
+    readonly List<string> lines = new List<string>();
+    MaterialPropertyBlock block;
+    float glitch;
+
+    public bool Recording { get; set; } = true;
+    public float FeedFps { get; set; } = 12f;
+
+    void Awake()
+    {
+        if (alert != null) alert.text = "";
+        if (log != null) log.text = "";
+    }
+
+    void Update()
+    {
+        if (clock != null) clock.text = DateTime.Now.ToString("dd/MM/yyyy  HH:mm:ss");
+        if (rec != null)
+        {
+            bool on = Recording && Time.unscaledTime % 1f < 0.6f;
+            rec.text = $"<color={(on ? Red : Dim)}>\u2022 REC</color>   <color={Dim}>FPS: {FeedFps:0}</color>";
+        }
+        if (alert != null && !string.IsNullOrEmpty(alert.text))
+            alert.alpha = Time.unscaledTime % 0.8f < 0.5f ? 1f : 0.25f;
+    }
+
+    public void Configure(TMP_Text headerText, TMP_Text clockText, TMP_Text footerText, TMP_Text recText, TMP_Text logText,
+        TMP_Text subjectText, TMP_Text readoutTitleText, TMP_Text readoutText, TMP_Text alertText, Renderer screen)
+    {
+        header = headerText; clock = clockText; footer = footerText; rec = recText; log = logText;
+        subject = subjectText; readoutTitle = readoutTitleText; readout = readoutText; alert = alertText; crtScreen = screen;
+    }
+
+    public void Log(string message, string color = null)
+    {
+        var stamp = DateTime.Now.ToString("HH:mm:ss");
+        lines.Add(color == null
+            ? $"<color={Dim}>[{stamp}]</color> {message}"
+            : $"<color={Dim}>[{stamp}]</color> <color={color}>{message}</color>");
+        while (lines.Count > logLines) lines.RemoveAt(0);
+        if (log != null) log.text = string.Join("\n", lines);
+    }
+
+    public void SetHeader(string text) { if (header != null) header.text = text; }
+    public void SetFooter(string text) { if (footer != null) footer.text = text; }
+    public void SetSubject(string text) { if (subject != null) subject.text = text; }
+
+    public void SetReadout(string title, string text)
+    {
+        if (readoutTitle != null) readoutTitle.text = title;
+        // Readouts are tables of figures and gauges: set them monospaced so the columns line up.
+        if (readout != null) readout.text = $"<mspace=0.44em>{text}</mspace>";
+    }
+
+    /// <summary>A flashing banner across the feed; null or empty hides it.</summary>
+    public void Alert(string text)
+    {
+        if (alert != null) alert.text = text ?? "";
+    }
+
+    /// <summary>0 is a steady picture, 1 a badly breaking one.</summary>
+    public void SetGlitch(float amount)
+    {
+        if (crtScreen == null || Mathf.Abs(amount - glitch) < 0.01f) return;
+        glitch = amount;
+        block ??= new MaterialPropertyBlock();
+        crtScreen.GetPropertyBlock(block);
+        block.SetFloat(GlitchId, glitch);
+        crtScreen.SetPropertyBlock(block);
+    }
+
+    // ---------------------------------------------------------------- formatting helpers
+
+    /// <summary>
+    /// A text gauge: '-' cells, '=' cells inside the target band, '|' where the value is.
+    /// </summary>
+    public static string Bar(float value, float min, float max, float bandLow, float bandHigh, int width = 34)
+    {
+        var sb = new StringBuilder("[");
+        int at = Mathf.Clamp(Mathf.RoundToInt(Mathf.InverseLerp(min, max, value) * (width - 1)), 0, width - 1);
+        bool inBand = value >= bandLow && value <= bandHigh;
+        for (int i = 0; i < width; i++)
+        {
+            float cell = Mathf.Lerp(min, max, i / (float)(width - 1));
+            float half = (max - min) / (width - 1) / 2f;
+            bool band = cell + half >= bandLow && cell - half <= bandHigh;
+            if (i == at) sb.Append($"<color={(inBand ? White : Amber)}>|</color>");
+            else sb.Append(band ? $"<color={Green}>=</color>" : $"<color={Dim}>-</color>");
+        }
+        return sb.Append("]").ToString();
+    }
+
+    /// <summary>A filled progress meter, e.g. [#######.......].</summary>
+    public static string Meter(float t, int width = 14, string color = Green)
+    {
+        int filled = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(t) * width), 0, width);
+        return $"[<color={color}>{new string('#', filled)}</color><color={Dim}>{new string('.', width - filled)}</color>]";
+    }
+
+    /// <summary>A text oscilloscope trace of the given amplitude and frequency.</summary>
+    public static string Wave(float amplitude, float frequency, float time, int width = 40)
+    {
+        const string levels = "_.-~^";
+        var sb = new StringBuilder($"<color={Green}>");
+        for (int i = 0; i < width; i++)
+        {
+            float s = Mathf.Sin(i * frequency * 0.35f + time * 9f) * amplitude
+                      + (Mathf.PerlinNoise(i * 0.7f, time * 4f) - 0.5f) * 0.25f;
+            int k = Mathf.Clamp(Mathf.RoundToInt((s * 0.5f + 0.5f) * (levels.Length - 1)), 0, levels.Length - 1);
+            sb.Append(levels[k]);
+        }
+        return sb.Append("</color>").ToString();
+    }
+}

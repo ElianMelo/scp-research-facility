@@ -17,6 +17,12 @@ public class GameManager : MonoBehaviour
     public static Action<GameState> OnGameStateChanged;
     public GameState CurrentState => currentState;
 
+    /// <summary>
+    /// While true the research phase holds its battery: an experiment room sets it between
+    /// sessions, so only time spent running an experiment uses power.
+    /// </summary>
+    public bool DrainPaused { get; set; }
+
     private void Awake()
     {
         Instance = this;
@@ -36,7 +42,7 @@ public class GameManager : MonoBehaviour
             while(GlobalValuesManager.Instance.Battery > 0)
             {
                 yield return new WaitForSeconds(1f);
-                GlobalValuesManager.Instance.RemoveBattery(1);
+                if (!DrainPaused) GlobalValuesManager.Instance.RemoveBattery(1);
             }
             GlobalValuesManager.Instance.ResetBattery();
             ChangeGameState(GameState.Upgrade);

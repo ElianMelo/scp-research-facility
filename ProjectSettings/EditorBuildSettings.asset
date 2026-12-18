@@ -8,6 +8,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Project/Scenes/Experiments/Experiment_939_Thermal.unity
+    guid: 326b9379272f2ad4da70091fce2f8bc7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Experiments/Experiment_049_Phonetic.unity
+    guid: 0efcddc4068bfab4a989b33acc063875
+  - enabled: 1
+    path: Assets/_Project/Scenes/Experiments/Experiment_650_Radiological.unity
+    guid: 24d153c9d0548f04f8d96d1d69599b79
+  - enabled: 1
+    path: Assets/_Project/Scenes/Experiments/Experiment_106_Chemical.unity
+    guid: 79ec8949cddf3d04da1c12947746daf3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

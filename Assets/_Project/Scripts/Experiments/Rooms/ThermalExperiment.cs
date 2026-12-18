@@ -1,0 +1,242 @@
+using UnityEngine;
+
+/// <summary>
+/// SCP-939 thermal experiment. The operator picks a thermal profile on the preset strip, then
+/// holds the chamber temperature inside the profile's band with the cold and hot buttons while
+/// it drifts and the chamber pulls back towards room temperature. Humidity and pressure sliders
+/// match the profile for full data. The lever runs the session; toggles: recording, chamber
+/// lights, emergency vent. 939 hates heat: hot profiles agitate it.
+/// </summary>
+public class ThermalExperiment : ExperimentController
+{
+    struct Profile
+    {
+        public string Name;
+        public float Temperature, Band, Humidity, Pressure, Value, Aggression;
+        public Profile(string name, float t, float band, float humidity, float pressure, float value, float aggression)
+        {
+            Name = name; Temperature = t; Band = band; Humidity = humidity; Pressure = pressure; Value = value; Aggression = aggression;
+        }
+    }
+
+    public static readonly string[] ProfileNames = { "CRYOGENICS", "COLD", "NEUTRAL", "HOT", "INCINERATION", "VACUUM" };
+    public static readonly string[] HumiditySteps = { "0 %", "25 %", "50 %", "75 %", "100 %" };
+    public static readonly string[] PressureSteps = { "5 kPa", "25 kPa", "50 kPa", "75 kPa", "101 kPa" };
+    public static readonly string[] PowerSteps = { "1", "2", "3", "4", "5" };
+    static readonly float[] HumidityValues = { 0, 25, 50, 75, 100 };
+    static readonly float[] PressureValues = { 5, 25, 50, 75, 101.3f };
+
+    static readonly Profile[] Profiles =
+    {
+        new Profile("CRYOGENICS", -150f, 15f, 0f, 101.3f, 3.0f, 0.5f),
+        new Profile("COLD", -20f, 8f, 25f, 101.3f, 1.5f, 0.15f),
+        new Profile("NEUTRAL", 22f, 5f, 50f, 101.3f, 0.6f, 0f),
+        new Profile("HOT", 70f, 8f, 75f, 101.3f, 1.6f, 0.6f),
+        new Profile("INCINERATION", 300f, 30f, 0f, 101.3f, 4.0f, 1.0f),
+        new Profile("VACUUM", 22f, 10f, 0f, 5f, 3.0f, 0.4f),
+    };
+
+    const float Ambient = 22f;
+
+    [Header("Controls")]
+    [SerializeField] ZoneSelector profileStrip;
+    [SerializeField] PushButton coldButton;
+    [SerializeField] PushButton hotButton;
+    [SerializeField] StepControl powerKnob;
+    [SerializeField] StepControl humiditySlider;
+    [SerializeField] StepControl pressureSlider;
+    [SerializeField] StepControl sessionLever;
+    [SerializeField] StepControl recordToggle;
+    [SerializeField] StepControl lightsToggle;
+    [SerializeField] StepControl ventToggle;
+
+    [Header("Chamber")]
+    [SerializeField] Light tubeLight;
+    [SerializeField] Light heatLamp;
+    [SerializeField] Light fillLight;
+    [SerializeField] ParticleSystem mist;
+
+    float temperature = Ambient;
+    float velocity;
+    float humidity = 50f;
+    float pressure = 101.3f;
+    float inBandTime;
+    bool wasInBand;
+    float rate;
+    float grace;
+
+    // Seconds after a start or a profile change before being out of range starts to stress 939.
+    const float GraceSeconds = 10f;
+
+    Profile Current => Profiles[profileStrip != null ? profileStrip.Selected : 2];
+    bool Venting => ventToggle != null && ventToggle.Index == 1;
+
+    public void ConfigureControls(ZoneSelector strip, PushButton cold, PushButton hot, StepControl power, StepControl hum,
+        StepControl press, StepControl lever, StepControl rec, StepControl lights, StepControl vent)
+    {
+        profileStrip = strip; coldButton = cold; hotButton = hot; powerKnob = power; humiditySlider = hum;
+        pressureSlider = press; sessionLever = lever; recordToggle = rec; lightsToggle = lights; ventToggle = vent;
+    }
+
+    public void ConfigureChamber(Light tube, Light heat, Light fill, ParticleSystem mistSystem)
+    {
+        tubeLight = tube; heatLamp = heat; fillLight = fill; mist = mistSystem;
+    }
+
+    protected override string StandbyHint => "Select a profile, then push the lever forward to start.";
+    protected override string ReadoutTitle => "THERMAL CONTROL SYSTEM";
+
+    protected override void Start()
+    {
+        profileStrip.Select(2, false);
+        profileStrip.Changed += i =>
+        {
+            var p = Profiles[i];
+            screen.Log($"Thermal profile: {p.Name}. Target {p.Temperature:0} °C ±{p.Band:0}.");
+            inBandTime = 0f;
+            grace = GraceSeconds;
+        };
+        coldButton.Pressed += () => Nudge(-1);
+        hotButton.Pressed += () => Nudge(1);
+        humiditySlider.Changed += i => screen.Log($"Humidity set to {HumiditySteps[i]}.");
+        pressureSlider.Changed += i => screen.Log($"Pressure set to {PressureSteps[i]}.");
+        sessionLever.Changed += i => { if (i == 1) StartSession(); else StopSession(); };
+        recordToggle.Changed += i => SetRecording(i == 1);
+        lightsToggle.Changed += i => screen.Log(i == 1 ? "Chamber lights ON." : "Chamber lights OFF.");
+        ventToggle.Changed += i =>
+        {
+            if (i == 1) Emergency();
+            else screen.Log("Emergency vent closed.");
+        };
+        recording = recordToggle.Index == 1;
+        base.Start();
+    }
+
+
+    void Nudge(int direction)
+    {
+        if (!Running)
+        {
+            screen.Log("Thermal systems on standby. Start the experiment first.", TerminalScreen.Amber);
+            return;
+        }
+        // Each press is sized to the profile's distance from room temperature, so extreme
+        // profiles take a few presses to reach and holding them is a steady job.
+        float span = Mathf.Max(20f, Mathf.Abs(Current.Temperature - Ambient)) / 40f;
+        velocity += direction * (powerKnob.Index + 1) * 3f * span;
+    }
+
+    protected override void Simulate(float dt)
+    {
+        var p = Current;
+        if (Venting)
+        {
+            Settle(dt, 3f);
+            rate = 0f;
+            agitation -= dt * 0.08f;
+            UpdateChamber();
+            return;
+        }
+
+        float distance = Mathf.Abs(p.Temperature - Ambient);
+        velocity += (Mathf.PerlinNoise(Time.time * 0.35f, 4.2f) - 0.5f) * (2f + distance * 0.04f) * dt * 2.5f;
+        velocity += (Ambient - temperature) * 0.02f * dt;
+        velocity *= Mathf.Exp(-0.8f * dt);
+        temperature = Mathf.Clamp(temperature + velocity * dt, -200f, 400f);
+        humidity = Mathf.MoveTowards(humidity, HumidityValues[humiditySlider.Index], 8f * dt);
+        pressure = Mathf.MoveTowards(pressure, PressureValues[pressureSlider.Index], 15f * dt);
+
+        float tempError = Mathf.Abs(temperature - p.Temperature) / p.Band;
+        bool inBand = tempError <= 1f;
+        float humError = Mathf.Clamp01(Mathf.Abs(humidity - p.Humidity) / 25f);
+        float presError = Mathf.Clamp01(Mathf.Abs(pressure - p.Pressure) / 30f);
+        rate = inBand ? p.Value * (1f - 0.35f * humError - 0.35f * presError) : 0f;
+        Collect(rate * dt);
+        inBandTime = inBand ? inBandTime + dt : 0f;
+
+        // Logged with a little hysteresis, so a reading wobbling on the edge doesn't flood the log.
+        if (inBand && !wasInBand || !inBand && wasInBand && tempError > 1.15f)
+        {
+            if (inBand) screen.Log($"Temperature stabilized at {temperature:0} °C.", TerminalScreen.Green);
+            else screen.Log($"Temperature out of range ({temperature:0} °C).", TerminalScreen.Amber);
+            wasInBand = inBand;
+        }
+
+        grace = Mathf.Max(0f, grace - dt);
+        float outOfRange = grace > 0f ? 0f : 0.012f * Mathf.Min(tempError - 1f, 3f);
+        float stress = p.Aggression * 0.035f + (inBand ? -0.03f : outOfRange);
+        if (temperature > 80f) stress += 0.03f;
+        float before = agitation;
+        agitation += stress * dt;
+        if (before < 0.5f && agitation >= 0.5f) screen.Log($"{subjectId} vocalizing. Signs of agitation.", TerminalScreen.Amber);
+        if (before < 0.8f && agitation >= 0.8f) screen.Log($"{subjectId} attacking the chamber walls.", TerminalScreen.Red);
+        UpdateChamber();
+    }
+
+    protected override void Idle(float dt)
+    {
+        Settle(dt, 0.3f);
+        rate = 0f;
+        UpdateChamber();
+    }
+
+    void Settle(float dt, float speed)
+    {
+        velocity = Mathf.Lerp(velocity, 0f, dt * 2f);
+        temperature = Mathf.Lerp(temperature, Ambient, dt * speed);
+        humidity = Mathf.MoveTowards(humidity, 50f, 10f * dt * speed);
+        pressure = Mathf.MoveTowards(pressure, 101.3f, 20f * dt * speed);
+    }
+
+    protected override void ResetEnvironment()
+    {
+        velocity = 0f;
+        if (sessionLever != null) sessionLever.SetIndex(0, false);
+    }
+
+    protected override void OnSessionStarted() => grace = GraceSeconds;
+
+    protected override void OnSessionStopped()
+    {
+        if (sessionLever != null) sessionLever.SetIndex(0, false);
+    }
+
+    void UpdateChamber()
+    {
+        float cold = Mathf.Clamp01((Ambient - temperature) / 170f);
+        float hot = Mathf.Clamp01((temperature - Ambient) / 280f);
+        if (tubeLight != null)
+        {
+            var neutral = new Color(0.85f, 0.9f, 1f);
+            tubeLight.color = cold > 0 ? Color.Lerp(neutral, new Color(0.35f, 0.65f, 1f), cold) : Color.Lerp(neutral, new Color(1f, 0.4f, 0.12f), hot);
+            tubeLight.intensity = 5f + hot * 6f + cold * 2f;
+        }
+        if (heatLamp != null) heatLamp.intensity = Mathf.Clamp01((temperature - 30f) / 150f) * 5f;
+        if (fillLight != null) fillLight.enabled = lightsToggle == null || lightsToggle.Index == 1;
+        if (mist != null)
+        {
+            float frost = Mathf.Clamp01((0f - temperature) / 100f);
+            float steam = Mathf.Clamp01((temperature - 40f) / 80f) * Mathf.Clamp01(humidity / 60f) + Mathf.Clamp01((humidity - 60f) / 40f) * 0.4f;
+            float air = Mathf.Clamp01(pressure / 101.3f);
+            var emission = mist.emission;
+            emission.rateOverTime = (frost + steam) * 45f * air;
+            var main = mist.main;
+            main.startColor = frost >= steam ? new Color(0.8f, 0.9f, 1f, 0.28f) : new Color(1f, 0.95f, 0.9f, 0.22f);
+        }
+    }
+
+    protected override string Readout()
+    {
+        var p = Current;
+        string state = Running
+            ? (inBandTime > 0 ? $"<color={TerminalScreen.Green}>IN RANGE {FormatTime(inBandTime)}</color>" : $"<color={TerminalScreen.Amber}>OUT OF RANGE</color>")
+            : $"<color={TerminalScreen.Dim}>STANDBY</color>";
+        if (Venting) state = $"<color={TerminalScreen.Red}>VENTING</color>";
+        return
+            $"PROFILE: <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET: {p.Temperature,5:0} °C ±{p.Band:0}   POWER: {powerKnob.Index + 1}/5   {state}\n" +
+            $"TEMP  {temperature,7:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - p.Band, p.Temperature + p.Band, 48)}\n" +
+            $"HUMID {humidity,7:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 48)}\n" +
+            $"PRESS {pressure,7:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 48)}\n" +
+            $"{AgitationLine()}   DATA RATE {rate:0.0}/s";
+    }
+}

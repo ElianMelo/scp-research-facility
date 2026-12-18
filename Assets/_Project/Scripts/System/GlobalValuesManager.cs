@@ -4,12 +4,18 @@ public class GlobalValuesManager : MonoBehaviour
 {
     public static GlobalValuesManager Instance;
 
-    private float knowledge = 0f;
+    // Knowledge is the facility's research total: it outlives any one scene, so moving between
+    // experiment rooms (each with its own System) keeps it.
+    private static float knowledge = 0f;
     private float battery = 0f;
     private float maxBattery = 10f;
 
     public float Knowledge => knowledge;
     public float Battery => battery;
+    public float MaxBattery => maxBattery;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession() => knowledge = 0f;
 
     private void Awake()
     {
@@ -19,6 +25,7 @@ public class GlobalValuesManager : MonoBehaviour
     private void Start()
     {
         ResetBattery();
+        InterfaceManager.Instance.UpdateKnowledge(knowledge);
     }
 
     public void AddKnowledge(float amount)

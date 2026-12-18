@@ -1,0 +1,54 @@
+using System;
+using DG.Tweening;
+using UnityEngine;
+
+/// <summary>
+/// A momentary button. Pressing it moves its cap (if any) in and out and raises Pressed.
+/// A button with no cap is a zone of a larger part (a strip of buttons, a cartridge).
+/// </summary>
+public class PushButton : PanelControl
+{
+    [Tooltip("The part that moves when pressed, or none.")]
+    [SerializeField] Transform cap;
+    [Tooltip("How far the cap moves when pressed, in its parent's space.")]
+    [SerializeField] Vector3 pressOffset;
+    [Tooltip("Seconds before it can be pressed again.")]
+    [SerializeField] float cooldown = 0.15f;
+
+    public event Action Pressed;
+
+    Vector3 capRest;
+    float readyAt;
+
+    public override bool AcceptsScroll => false;
+
+    void Awake()
+    {
+        if (cap != null) capRest = cap.localPosition;
+    }
+
+    void OnDestroy()
+    {
+        if (cap != null) cap.DOKill();
+    }
+
+    public void Configure(string text, Transform movingCap, Vector3 offset)
+    {
+        label = text;
+        cap = movingCap;
+        pressOffset = offset;
+    }
+
+    public override void Interact(int direction)
+    {
+        if (direction < 0 || Time.time < readyAt) return;
+        readyAt = Time.time + cooldown;
+        if (cap != null)
+        {
+            cap.DOKill();
+            cap.localPosition = capRest;
+            cap.DOLocalMove(capRest + pressOffset, 0.06f).SetLoops(2, LoopType.Yoyo);
+        }
+        Pressed?.Invoke();
+    }
+}
