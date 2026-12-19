@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 /// The seated operator: looks around a little with the mouse, highlights the desk control under
 /// the cursor and names it, and works it by hand: hold the left button to grab it (buttons go down while held) and move the
 /// mouse to drag it (sliders slide, levers throw, knobs turn); the scroll wheel steps it.
+/// Away from a control the scroll wheel zooms the view in and out, keeping what is under the cursor there.
 /// Space or the middle button leans in to the monitor so the terminal can be read, and back.
 /// </summary>
 [RequireComponent(typeof(Camera))]
@@ -24,8 +25,17 @@ public class OperatorInteraction : MonoBehaviour
     [SerializeField] Transform monitorScreen;
     [Tooltip("How much of the view's height the screen fills when leaning in.")]
     [SerializeField] float monitorFill = 0.94f;
+    [Tooltip("Scrolling the wheel away from a control zooms the view in and out.")]
+    [SerializeField] bool scrollZoom = true;
+    [Tooltip("The closest zoom, as a magnification of the unzoomed view. The view never zooms out past it, " +
+             "so the body and the edges of the room stay out of sight.")]
+    [SerializeField] float maxZoom = 3f;
+    [Tooltip("How much one notch of the wheel magnifies the view.")]
+    [SerializeField] float zoomStep = 1.2f;
 
     Camera cam;
+    float baseFov;
+    float zoom = 1f;
     Quaternion restRotation;
     Vector3 restPosition;
     bool leaning;
@@ -49,6 +59,7 @@ public class OperatorInteraction : MonoBehaviour
     void Awake()
     {
         cam = GetComponent<Camera>();
+        baseFov = cam.fieldOfView;
         restRotation = transform.localRotation;
         restPosition = transform.localPosition;
         audioSource = gameObject.AddComponent<AudioSource>();
@@ -67,13 +78,20 @@ public class OperatorInteraction : MonoBehaviour
 
         var keyboard = Keyboard.current;
         if (monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
+        {
             leaning = !leaning;
+            zoom = 1f; // the desk and the monitor each start unzoomed
+        }
 
         // Head turns towards the cursor near the screen edges, much less when leaning in.
         var n = new Vector2(pointer.x / Mathf.Max(1, Screen.width), pointer.y / Mathf.Max(1, Screen.height)) * 2f - Vector2.one;
-        n = Vector2.ClampMagnitude(n, 1.4f) * (leaning ? 0.2f : 1f);
+        n = Vector2.ClampMagnitude(n, 1.4f);
+        float reach = leaning ? 0.2f : 1f;
+        float pitch = n.y * (n.y < 0f ? lookDown : lookRange.y) * reach;
+        float yaw = n.x * lookRange.x * reach;
+        float fov = ZoomedFov(zoom);
         // While a control is held the head stays put, so the control stays under the hand.
-        var turn = grabbed != null ? heldTurn : Quaternion.Euler(-n.y * (n.y < 0f ? lookDown : lookRange.y), n.x * lookRange.x, 0f);
+        var turn = grabbed != null ? heldTurn : LookTurn(n, pitch, yaw, fov);
         heldTurn = turn;
         var position = restPosition;
         var rotation = restRotation;
@@ -81,6 +99,7 @@ public class OperatorInteraction : MonoBehaviour
         float k = 1f - Mathf.Exp(-lookSpeed * 1.6f * Time.deltaTime);
         transform.localPosition = Vector3.Lerp(transform.localPosition, position, k);
         transform.localRotation = Quaternion.Slerp(transform.localRotation, rotation * turn, k);
+        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, k);
 
         // A held control keeps the hand until the button comes up, wherever the pointer goes.
         if (grabbed != null)
@@ -97,21 +116,27 @@ public class OperatorInteraction : MonoBehaviour
             if (hovered != null) hovered.SetHover(true);
         }
 
-        if (hovered != null && grabbed == null)
+        if (grabbed == null)
         {
-            if (mouse.leftButton.wasPressedThisFrame)
+            if (hovered != null && mouse.leftButton.wasPressedThisFrame)
             {
                 grabbed = hovered;
                 grabbed.Grab(cam, pointer);
             }
-            else if (hovered.AcceptsScroll)
+            else
             {
+                // The wheel steps the control under the cursor; anywhere else it zooms.
                 float scroll = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scroll) > 0.01f)
                 {
                     int direction = scroll > 0 ? 1 : -1;
-                    hovered.Interact(direction);
-                    PlayClick(direction > 0 ? 1f : 0.85f);
+                    if (hovered != null && hovered.AcceptsScroll)
+                    {
+                        hovered.Interact(direction);
+                        PlayClick(direction > 0 ? 1f : 0.85f);
+                    }
+                    else if (scrollZoom)
+                        zoom = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, direction), 1f, Mathf.Max(1f, maxZoom));
                 }
             }
         }
@@ -141,12 +166,44 @@ public class OperatorInteraction : MonoBehaviour
     {
         // A Unity quad shows its face to -Z: the viewer stands on that side looking along +Z.
         float height = monitorScreen.lossyScale.y;
-        float distance = height / 2f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / monitorFill;
+        // From the unzoomed view, so zooming magnifies the monitor rather than backing away from it.
+        float distance = height / 2f / Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) / monitorFill;
         var world = monitorScreen.position - monitorScreen.forward * distance;
         var parent = transform.parent;
         position = parent != null ? parent.InverseTransformPoint(world) : world;
         var look = Quaternion.LookRotation(monitorScreen.forward, monitorScreen.up);
         rotation = parent != null ? Quaternion.Inverse(parent.rotation) * look : look;
+    }
+
+    /// <summary>The vertical field of view that magnifies the unzoomed view this many times.</summary>
+    float ZoomedFov(float magnification) =>
+        2f * Mathf.Atan(Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) / magnification) * Mathf.Rad2Deg;
+
+    /// <summary>
+    /// The head's turn for the cursor at n (-1 to 1 across the screen), given how far it turns up and
+    /// round unzoomed. Zoomed in, it turns further, keeping under the cursor what is under it unzoomed:
+    /// the screen's edges still reach the edges of the unzoomed view, and the cursor stays on the same
+    /// thing while the view zooms.
+    /// </summary>
+    Quaternion LookTurn(Vector2 n, float pitch, float yaw, float fov)
+    {
+        var unzoomed = Quaternion.Euler(-pitch, yaw, 0f);
+        if (fov >= baseFov - 0.01f) return unzoomed;
+        var target = unzoomed * CursorRay(n, baseFov);
+        var d = CursorRay(n, fov);
+        // Tip the cursor's ray (about x) to the target's height: d.y cos a - d.z sin a = target.y.
+        float a = Mathf.Acos(Mathf.Clamp(target.y / Mathf.Sqrt(d.y * d.y + d.z * d.z), -1f, 1f)) - Mathf.Atan2(d.z, d.y);
+        float z = d.y * Mathf.Sin(a) + d.z * Mathf.Cos(a);
+        // Then swing it round (about y) onto the target.
+        float b = Mathf.Atan2(target.x, target.z) - Mathf.Atan2(d.x, z);
+        return Quaternion.Euler(a * Mathf.Rad2Deg, b * Mathf.Rad2Deg, 0f);
+    }
+
+    /// <summary>The camera-space direction through the cursor at n, for a vertical field of view.</summary>
+    Vector3 CursorRay(Vector2 n, float fov)
+    {
+        float t = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+        return new Vector3(n.x * t * cam.aspect, n.y * t, 1f).normalized;
     }
 
     PanelControl ControlUnder(Vector2 pointer)
