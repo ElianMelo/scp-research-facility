@@ -383,26 +383,40 @@ public static class TripoMockupKit
     // ---------------------------------------------------------------- monitor and operator view
 
     /// <summary>
-    /// Width of the CRT that shows the experiment. Large, so the chamber reads at a glance from the
-    /// operator's seat; its screen is 62% of it (0.62 m).
+    /// The CRT that shows the experiment is as wide as the desk, so the chamber and the terminal
+    /// read at a glance from the operator's seat. Its depth is held to MonitorDepth so it stays
+    /// clear of the wall behind the desk (the seat never sees its sides or top).
     /// </summary>
-    internal const float MonitorWidth = 1.0f;
+    internal const float MonitorDepth = 0.8f;
 
     /// <summary>
-    /// Puts the experiment monitor in the middle of the desk's hutch, its front flush with the
-    /// hutch's front edge, and shows the feed on it. Stand hutch items beside it with BesideMonitor.
+    /// How far the bottom of the glass sits below the hutch top (negative: above it, clear of the
+    /// hutch's front rail). The monitor's lower casing is sunk behind the hutch, so the glass
+    /// starts just above the controls instead of a whole monitor stand above them.
+    /// </summary>
+    internal const float GlassBelowHutch = -0.03f;
+
+    /// <summary>
+    /// Puts the experiment monitor in the middle of the desk, its front just proud of the hutch's
+    /// front edge and its glass low over the controls, and shows the feed on it. Stand hutch
+    /// items beside it with BesideMonitor.
     /// </summary>
     internal static GameObject PlaceMonitor(Transform root, MeshCollider deskSurface, RenderTexture feed)
     {
         var crt = Spawn("Crt", root, Vector3.zero);
         if (crt == null) return null;
-        crt.transform.localScale *= MonitorWidth / Width(crt);
+        // The desk has just been moved into place: its collider must follow before it is measured.
+        Physics.SyncTransforms();
+        var db = deskSurface.bounds;
+        crt.transform.localScale *= db.size.x / Width(crt);
+        var scale = crt.transform.localScale;
+        if (Depth(crt) > MonitorDepth) crt.transform.localScale = new Vector3(scale.x, scale.y, scale.z * MonitorDepth / Depth(crt));
         // The regenerated casing is a bright lime; darken it to the desk's worn olive.
         Tint(crt, "Mock_CrtCasing", new Color(0.58f, 0.6f, 0.5f));
         if (!DropOnto(crt, deskSurface, 0.5f, 0.70f, false)) return null;
         Physics.SyncTransforms();
         var b = BoundsOf(crt);
-        var db = deskSurface.bounds;
+        float hutchTop = b.min.y;
         // The hutch's front edge: going back from the desk front, the first point as high as the hutch.
         for (float z = db.min.z; z < db.max.z; z += 0.005f)
             if (deskSurface.Raycast(new Ray(new Vector3(b.center.x, db.max.y + 1f, z), Vector3.down), out var hit, 3f) && hit.point.y > b.min.y - 0.02f)
@@ -410,15 +424,27 @@ public static class TripoMockupKit
                 crt.transform.position += new Vector3(0, 0, z - 0.02f - b.min.z);
                 break;
             }
+        // Lower it until the glass (see AddScreen) starts just under the hutch top.
+        GlassRect(b, out float glassCentre, out _, out float glassHeight);
+        crt.transform.position += Vector3.down * (glassCentre - b.min.y - glassHeight / 2f + GlassBelowHutch);
+        Physics.SyncTransforms();
         AddScreen(crt, feed);
         return crt;
     }
 
+    /// <summary>Where the CRT model's glass is: its centre height, width and height, from the casing's bounds.</summary>
+    internal static void GlassRect(Bounds casing, out float centreY, out float width, out float height)
+    {
+        centreY = casing.min.y + casing.size.y * 0.55f;
+        width = casing.size.x * 0.62f;
+        height = Mathf.Min(width * 0.75f, casing.size.y * 0.55f);
+    }
+
     /// <summary>
     /// Puts an instrument beside the monitor (side -1 left, +1 right): on the hutch, turned a little
-    /// towards the operator, where the hutch reaches; otherwise on the wall behind the desk (wallZ),
-    /// level with the screen and far enough out to be seen past the monitor. Shrunk if it would
-    /// hang off the end of the desk.
+    /// towards the operator, where the hutch reaches past the monitor; otherwise on the wall behind
+    /// the desk (wallZ), level with the screen and far enough out to be seen past the monitor.
+    /// Shrunk if it would hang off the end of the desk.
     /// </summary>
     internal static bool BesideMonitor(GameObject item, MeshCollider deskSurface, GameObject crt, int side, float wallZ)
     {
@@ -427,12 +453,16 @@ public static class TripoMockupKit
         var cb = BoundsOf(crt);
         float room = side < 0 ? cb.min.x - db.min.x : db.max.x - cb.max.x;
         float w = Width(item);
-        if (w > room - 0.06f) { item.transform.localScale *= (room - 0.06f) / w; w = room - 0.06f; }
-        float x = side < 0 ? cb.min.x - 0.03f - w / 2 : cb.max.x + 0.03f + w / 2;
-        float u = Mathf.InverseLerp(db.min.x, db.max.x, x);
-        var origin = new Vector3(x, db.max.y + 1f, Mathf.Lerp(db.min.z, db.max.z, 0.70f));
-        if (deskSurface.Raycast(new Ray(origin, Vector3.down), out var hit, 10f) && hit.point.y > cb.min.y - 0.05f)
-            return DropOnto(item, deskSurface, u, 0.70f, false, -side * 12f);
+        // Too little hutch left beside the monitor (a desk-wide one leaves none): the wall it is.
+        if (room - 0.06f >= Mathf.Min(w, 0.12f))
+        {
+            if (w > room - 0.06f) { item.transform.localScale *= (room - 0.06f) / w; w = room - 0.06f; }
+            float x = side < 0 ? cb.min.x - 0.03f - w / 2 : cb.max.x + 0.03f + w / 2;
+            float u = Mathf.InverseLerp(db.min.x, db.max.x, x);
+            var origin = new Vector3(x, db.max.y + 1f, Mathf.Lerp(db.min.z, db.max.z, 0.70f));
+            if (deskSurface.Raycast(new Ray(origin, Vector3.down), out var hit, 10f) && hit.point.y > db.max.y - 0.1f)
+                return DropOnto(item, deskSurface, u, 0.70f, false, -side * 12f);
+        }
         // On the wall it has to clear the monitor's silhouette as seen from the operator's seat
         // (OperatorCamera's eye), and sits level with the screen.
         float eyeZ = db.min.z - 0.42f;
@@ -443,8 +473,14 @@ public static class TripoMockupKit
     }
 
     /// <summary>
-    /// The operator's seated camera in front of the desk, framing everything from the front row
-    /// of controls up to the top of the monitor's screen.
+    /// Degrees of the desk's front edge left below the seat view's frame, so the monitor fills
+    /// more of it; the operator's head tilts down to them (OperatorInteraction.lookDown).
+    /// </summary>
+    internal const float ControlsBelowFrame = 5f;
+
+    /// <summary>
+    /// The operator's seated camera in front of the desk, framing the controls (all but the
+    /// front edge, ControlsBelowFrame) up to the top of the monitor's screen.
     /// </summary>
     internal static Camera OperatorCamera(Transform root, Bounds desk)
     {
@@ -457,7 +493,7 @@ public static class TripoMockupKit
         var high = screen != null
             ? screen.GetComponent<Renderer>().bounds.max + new Vector3(0, 0.05f, 0)
             : new Vector3(desk.center.x, 1.75f, desk.max.z);
-        float aLow = Mathf.Atan2(low.y - eye.y, low.z - eye.z) * Mathf.Rad2Deg;
+        float aLow = Mathf.Atan2(low.y - eye.y, low.z - eye.z) * Mathf.Rad2Deg + ControlsBelowFrame;
         float aHigh = Mathf.Atan2(high.y - eye.y, high.z - eye.z) * Mathf.Rad2Deg;
         cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(-(aLow + aHigh) / 2f, 0, 0));
         cam.fieldOfView = (aHigh - aLow) * 1.04f;
@@ -471,7 +507,7 @@ public static class TripoMockupKit
     {
         var mc = Surface(crt);
         var b = BoundsOf(crt);
-        float y = b.min.y + b.size.y * 0.55f;
+        GlassRect(b, out float y, out float w, out float h);
         float z = b.min.z;
         if (mc.Raycast(new Ray(new Vector3(b.center.x, y, b.min.z - 0.5f), Vector3.forward), out var hit, 2f)) z = hit.point.z;
 
@@ -486,7 +522,6 @@ public static class TripoMockupKit
         Object.DestroyImmediate(quad.GetComponent<Collider>());
         quad.name = "Screen_Feed";
         quad.transform.SetParent(crt.transform.parent, true);
-        float w = b.size.x * 0.62f, h = Mathf.Min(w * 0.75f, b.size.y * 0.55f);
         quad.transform.position = new Vector3(b.center.x, y, z - 0.004f);
         quad.transform.localScale = new Vector3(h / 0.75f, h, 1f);
         quad.GetComponent<Renderer>().sharedMaterial = mat;

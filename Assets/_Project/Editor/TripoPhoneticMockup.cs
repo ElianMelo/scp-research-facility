@@ -106,7 +106,7 @@ public static class TripoPhoneticMockup
         // calendar by the clock, card reader by the door side, cable tray along the right wall.
         WallMount(Spawn("BulletinBoard", root, Vector3.zero), new Vector3(leftX, 1.35f, -0.75f), -90f);
         WallMount(Spawn("CoffeeMachine", root, Vector3.zero), new Vector3(leftX, 0, -1.4f), -90f);
-        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.55f, 1.45f, backZ), 0f);
+        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.66f, 1.7f, backZ), 0f);
         WallMount(Spawn("CardReader", root, Vector3.zero), new Vector3(rightX, 1.2f, -1.4f), 90f);
         WallMount(Spawn("CableTray", root, Vector3.zero), new Vector3(rightX, 2.15f, 0.2f), 90f);
         Spawn("TrashBin", root, new Vector3(rightX - 0.35f, 0, -1.05f), -15f);

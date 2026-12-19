@@ -96,8 +96,8 @@ public static class TripoThermalMockup
                 OnFace(Spawn("ToggleStick", root, Vector3.zero), plate, 0.5f, 0.45f, 0.004f);
         }
 
-        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.80f, 0.57f, false, 40f);
-        DropOnto(Spawn("Ashtray", root, Vector3.zero), deskSurface, 0.25f, 0.57f, false);
+        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.88f, 0.47f, false, 40f);
+        DropOnto(Spawn("Ashtray", root, Vector3.zero), deskSurface, 0.17f, 0.36f, false);
         if (cabinet != null)
         {
             var top = Surface(cabinet);
@@ -106,8 +106,8 @@ public static class TripoThermalMockup
         }
 
         // Walls: instruments and clock at the back, valve and knife switch on the right.
-        WallMount(Spawn("Thermometer", root, Vector3.zero), new Vector3(-1.45f, 1.15f, backZ), 0f);
-        WallMount(Spawn("Gauge", root, Vector3.zero), new Vector3(-1.75f, 1.45f, backZ), 0f);
+        WallMount(Spawn("Thermometer", root, Vector3.zero), new Vector3(-1.88f, 1.15f, backZ), 0f);
+        WallMount(Spawn("Gauge", root, Vector3.zero), new Vector3(-1.6f, 1.62f, backZ), 0f);
         WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
 
         var valveZ = db.min.z + 0.2f;
@@ -129,7 +129,7 @@ public static class TripoThermalMockup
         WallMount(Spawn("FloorPlan", root, Vector3.zero), new Vector3(leftX, 1.25f, -0.2f), -90f);
         WallMount(Spawn("Extinguisher", root, Vector3.zero), new Vector3(leftX, 0.3f, -1.0f), -90f);
         Spawn("TrashBin", root, new Vector3(leftX + 0.3f, 0, 0.3f), 20f);
-        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.55f, 1.45f, backZ), 0f);
+        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.66f, 1.7f, backZ), 0f);
         WallMount(Spawn("WallPhone", root, Vector3.zero), new Vector3(rightX, 1.2f, -0.95f), 90f);
         WallMount(Spawn("WaterCooler", root, Vector3.zero), new Vector3(rightX, 0, -1.45f), 90f);
         WallMount(Spawn("Conduit", root, Vector3.zero), new Vector3(rightX, 2.1f, 0f), 90f);

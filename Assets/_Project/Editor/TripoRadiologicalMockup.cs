@@ -84,7 +84,7 @@ public static class TripoRadiologicalMockup
         }
 
         // Back wall: film badge board, clock. Left wall: lead-lined cabinet and filing cabinet.
-        WallMount(Spawn("BadgeBoard", root, Vector3.zero), new Vector3(-1.25f, 1.15f, backZ), 0f);
+        WallMount(Spawn("BadgeBoard", root, Vector3.zero), new Vector3(-1.65f, 0.62f, backZ), 0f);
         WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
         WallMount(Spawn("LeadCabinet", root, Vector3.zero), new Vector3(leftX, 0, backZ - 0.45f), -90f);
         WallMount(Spawn("FilingCabinet", root, Vector3.zero), new Vector3(leftX, 0, 0.35f), -90f);
@@ -94,7 +94,7 @@ public static class TripoRadiologicalMockup
 
         // Radiation sign and fuse box on the back wall, chalkboard of dose formulas on the left
         // wall's front half, extinguisher and dead plant in the front corners.
-        WallMount(Spawn("SignRadiation", root, Vector3.zero), new Vector3(1.55f, 1.55f, backZ), 0f);
+        WallMount(Spawn("SignRadiation", root, Vector3.zero), new Vector3(1.6f, 1.72f, backZ), 0f);
         WallMount(Spawn("FuseBox", root, Vector3.zero), new Vector3(-1.75f, 1.75f, backZ), 0f);
         WallMount(Spawn("Chalkboard", root, Vector3.zero), new Vector3(leftX, 1.1f, -0.85f), -90f);
         WallMount(Spawn("Extinguisher", root, Vector3.zero), new Vector3(rightX, 0.3f, -1.35f), 90f);

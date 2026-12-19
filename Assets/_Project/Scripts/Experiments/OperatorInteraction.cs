@@ -13,8 +13,11 @@ public class OperatorInteraction : MonoBehaviour
     [SerializeField] float maxDistance = 3f;
     [Tooltip("Shows the name and value of the control under the cursor.")]
     [SerializeField] TMP_Text hoverLabel;
-    [Tooltip("How far the head turns (degrees) when the cursor reaches the screen edge.")]
-    [SerializeField] Vector2 lookRange = new Vector2(7f, 4f);
+    [Tooltip("How far the head turns (degrees) when the cursor reaches the left or right edge, and the top edge.")]
+    [SerializeField] Vector2 lookRange = new Vector2(7f, 3f);
+    [Tooltip("How far the head tilts down (degrees) when the cursor reaches the bottom edge: the seat view frames " +
+             "the monitor, and the front row of controls comes into view as the cursor goes down to the desk.")]
+    [SerializeField] float lookDown = 7f;
     [SerializeField] float lookSpeed = 3f;
     [Tooltip("The terminal screen to lean in to.")]
     [SerializeField] Transform monitorScreen;
@@ -55,7 +58,7 @@ public class OperatorInteraction : MonoBehaviour
         // Head turns towards the cursor near the screen edges, much less when leaning in.
         var n = new Vector2(pointer.x / Mathf.Max(1, Screen.width), pointer.y / Mathf.Max(1, Screen.height)) * 2f - Vector2.one;
         n = Vector2.ClampMagnitude(n, 1.4f) * (leaning ? 0.2f : 1f);
-        var turn = Quaternion.Euler(-n.y * lookRange.y, n.x * lookRange.x, 0f);
+        var turn = Quaternion.Euler(-n.y * (n.y < 0f ? lookDown : lookRange.y), n.x * lookRange.x, 0f);
         var position = restPosition;
         var rotation = restRotation;
         if (leaning) MonitorPose(out position, out rotation);

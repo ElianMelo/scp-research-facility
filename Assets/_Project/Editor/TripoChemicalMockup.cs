@@ -89,7 +89,7 @@ public static class TripoChemicalMockup
         WallMount(Spawn("GasRegulator", root, Vector3.zero), new Vector3(-1.3f, 1.15f, backZ), 0f);
         WallMount(Spawn("GasDetector", root, Vector3.zero), new Vector3(-1.3f, 1.65f, backZ), 0f);
         WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
-        WallMount(Spawn("SignBiohazard", root, Vector3.zero), new Vector3(1.6f, 1.5f, backZ), 0f);
+        WallMount(Spawn("SignBiohazard", root, Vector3.zero), new Vector3(1.65f, 1.78f, backZ), 0f);
 
         // Left wall: flammables cabinet, mask rack, the hazmat suit on its hook, sprayer by it.
         WallMount(Spawn("FlammableCabinet", root, Vector3.zero), new Vector3(leftX, 0, backZ - 0.45f), -90f);
