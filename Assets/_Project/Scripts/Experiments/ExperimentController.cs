@@ -45,8 +45,11 @@ public abstract class ExperimentController : MonoBehaviour
     float refreshAt;
     Vector3 subjectRestPosition;
     Quaternion subjectRestRotation;
+    bool subjectMotion;
 
     protected bool Running => phase == Phase.Running;
+    /// <summary>How stirred up the subject is, 0 to 1: its agitation, or 1 in a breach. SubjectMotion moves it by this.</summary>
+    public float Mood => phase == Phase.Breach ? 1f : agitation;
 
     public void ConfigureIdentity(string cam, string chamber, string subject, string nick, string objClass, string experiment, string prefix, string file)
     {
@@ -68,6 +71,7 @@ public abstract class ExperimentController : MonoBehaviour
         {
             subjectRestPosition = subjectModel.localPosition;
             subjectRestRotation = subjectModel.localRotation;
+            subjectMotion = subjectModel.GetComponent<SubjectMotion>() != null;
         }
         if (feedCamera != null) screen.FeedFps = feedCamera.FramesPerSecond;
         screen.Log($"Session {session} initialized.");
@@ -319,9 +323,10 @@ public abstract class ExperimentController : MonoBehaviour
         return $"{s / 3600:00}:{s / 60 % 60:00}:{s % 60:00}";
     }
 
+    /// <summary>A subject without its own SubjectMotion twitches in place as it gets agitated.</summary>
     void AnimateSubject()
     {
-        if (subjectModel == null) return;
+        if (subjectModel == null || subjectMotion) return;
         float a = phase == Phase.Breach ? 1f : agitation;
         float t = Time.time;
         float yaw = (Mathf.PerlinNoise(t * (0.4f + a * 2f), 1.3f) - 0.5f) * 50f * a;

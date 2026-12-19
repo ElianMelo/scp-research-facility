@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -75,6 +76,7 @@ public static class ExperimentSceneBuilder
 
     public static string BuildThermal()
     {
+        Scp939Controller();
         var path = Prepare(ExperimentSceneSwitcher.Scenes[0]);
         var report = TripoThermalMockup.Build(path);
         var room = new Room("939", "ControlRoom", "TestChamber_939", "ChamberCam");
@@ -238,6 +240,7 @@ public static class ExperimentSceneBuilder
 
         room.Terminal = BuildTerminal(room);
         room.Controller.ConfigureScene(room.Terminal, room.Subject, room.FeedClock);
+        AddSubjectMotion(room);
 
         var op = room.Operator;
         op.cullingMask &= ~(1 << UiLayer);
@@ -502,6 +505,120 @@ public static class ExperimentSceneBuilder
         var press = offset ?? (sinks ? -part.up * 0.008f : Vector3.zero);
         button.Configure(label, sinks || offset.HasValue ? part : null, press);
         return button;
+    }
+
+    const string Scp939Fbx = "Assets/_Project/Models/SCP 939/SCP_939.fbx";
+    static readonly string[] Scp939States = { "Idle", "Walking", "Running", "Sleeping", "Attack1", "Attack2" };
+
+    /// <summary>
+    /// SCP-939's animations: the FBX holds the rig's takes, but its import made no usable clips.
+    /// Imports the ones SubjectMotion plays (generic rig, attacks play once, the rest loop) and
+    /// builds a controller with a state for each, named as SubjectMotion plays them.
+    /// </summary>
+    static AnimatorController Scp939Controller()
+    {
+        var importer = (ModelImporter)AssetImporter.GetAtPath(Scp939Fbx);
+        var clips = new List<ModelImporterClipAnimation>();
+        foreach (var state in Scp939States)
+        {
+            var take = importer.importedTakeInfos.FirstOrDefault(t => t.name == "939_Rig|939_" + state);
+            if (string.IsNullOrEmpty(take.name)) continue;
+            clips.Add(new ModelImporterClipAnimation
+            {
+                name = "939_" + state,
+                takeName = take.name,
+                firstFrame = 0,
+                lastFrame = Mathf.Round((take.stopTime - take.startTime) * take.sampleRate),
+                loopTime = !state.StartsWith("Attack"),
+                keepOriginalPositionXZ = true,
+                keepOriginalPositionY = true,
+                keepOriginalOrientation = true,
+            });
+        }
+        bool same = importer.animationType == ModelImporterAnimationType.Generic &&
+            importer.clipAnimations.Select(c => c.name).SequenceEqual(clips.Select(c => c.name));
+        if (!same)
+        {
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.clipAnimations = clips.ToArray();
+            importer.SaveAndReimport();
+        }
+
+        var byName = AssetDatabase.LoadAllAssetsAtPath(Scp939Fbx).OfType<AnimationClip>()
+            .Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
+        var path = $"{GeneratedDir}/Scp939.controller";
+        AssetDatabase.DeleteAsset(path);
+        var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+        var machine = controller.layers[0].stateMachine;
+        foreach (var state in Scp939States)
+        {
+            if (!byName.TryGetValue("939_" + state, out var clip)) continue;
+            var s = machine.AddState(state);
+            s.motion = clip;
+            if (state == "Idle") machine.defaultState = s;
+        }
+        return controller;
+    }
+
+    /// <summary>
+    /// Has the subject move about its chamber by its mood (see SubjectMotion): how it moves, the
+    /// floor it may roam (inside the walls), its size, which way the model faces.
+    /// </summary>
+    static void AddSubjectMotion(Room room)
+    {
+        var subject = room.Subject;
+        if (subject == null) return;
+        var style = room.Id switch
+        {
+            "939" => SubjectMotion.Style.Prowler,
+            "049" => SubjectMotion.Style.Walker,
+            "650" => SubjectMotion.Style.Statue,
+            _ => SubjectMotion.Style.Phaser,
+        };
+        var floor = room.Chamber.Find("ConcreteFloor") ?? room.Chamber.Find("Floor");
+        var area = floor != null ? RendererBounds(floor.gameObject) : new Bounds(subject.position, new Vector3(5f, 0f, 5f));
+        area.Expand(new Vector3(-1.3f, 0f, -1.3f));
+
+        var b = RendererBounds(subject.gameObject);
+        float radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * 0.9f, 0.3f, 0.55f);
+
+        // Which way the model faces: from its head for a rigged body, else the mockup turned it to the camera.
+        float yaw = subject.eulerAngles.y;
+        float faceOffset;
+        var head = FindDeep(subject, "Head");
+        var hips = FindDeep(subject, "Hips");
+        if (head != null && hips != null)
+        {
+            var front = head.position - hips.position;
+            faceOffset = Mathf.DeltaAngle(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, yaw);
+        }
+        else
+        {
+            var toCamera = room.Feed.transform.position - subject.position;
+            faceOffset = Mathf.DeltaAngle(Mathf.Atan2(toCamera.x, toCamera.z) * Mathf.Rad2Deg, yaw);
+        }
+
+        Animator animator = null;
+        if (style == SubjectMotion.Style.Prowler)
+        {
+            animator = subject.GetComponent<Animator>();
+            if (animator == null) animator = subject.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{GeneratedDir}/Scp939.controller");
+            animator.avatar = AssetDatabase.LoadAllAssetsAtPath(Scp939Fbx).OfType<Avatar>().FirstOrDefault();
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.applyRootMotion = false;
+        }
+
+        var motion = subject.gameObject.AddComponent<SubjectMotion>();
+        motion.Configure(style, room.Controller, room.Feed.transform, area, radius, faceOffset, b.size.y, animator);
+    }
+
+    static Transform FindDeep(Transform root, string name)
+    {
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            if (t.name == name) return t;
+        return null;
     }
 
     /// <summary>A knob turning about its own axis through its detents.</summary>
