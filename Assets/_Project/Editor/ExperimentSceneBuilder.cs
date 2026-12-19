@@ -28,7 +28,6 @@ public static class ExperimentSceneBuilder
     // LiberationSans at the same size, so layout sizes below are scaled up by FontScale.
     const string UiFontPath = "Assets/_Project/Fonts/VT323/VT323 SDF.asset";
     const float FontScale = 1.25f;
-    const float ScreenGrow = 1.03f;
 
     static readonly Color TextGreen = new Color(0.72f, 0.97f, 0.76f);
     static readonly Color PanelColor = new Color(0.035f, 0.05f, 0.04f);
@@ -364,9 +363,8 @@ public static class ExperimentSceneBuilder
         readout.lineSpacing = -2f;
 
         var terminal = canvasGo.AddComponent<TerminalScreen>();
-        // The mockup's screen covers 62% of the CRT; the terminal gets the whole glass.
+        // The mockup's screen already fills the CRT's glass, following its curve.
         var screenQuad = room.Control.Find("Screen_Feed").GetComponent<Renderer>();
-        screenQuad.transform.localScale *= ScreenGrow;
         terminal.Configure(header, clock, footer, rec, log, status, readoutTitle, readout, objective, alert, screenQuad);
 
         // The CRT shows the terminal through the CRT shader.

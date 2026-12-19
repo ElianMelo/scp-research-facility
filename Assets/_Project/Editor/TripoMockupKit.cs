@@ -432,12 +432,16 @@ public static class TripoMockupKit
         return crt;
     }
 
-    /// <summary>Where the CRT model's glass is: its centre height, width and height, from the casing's bounds.</summary>
+    /// <summary>
+    /// Where the CRT model's glass is: its centre height, width and height, from the casing's bounds.
+    /// Measured on the model by ray casts (the glass runs to the bevel inside the bezel): 79.5% of
+    /// the casing's width, 62.6% of its height, centred 59.4% of the way up; close to 4:3.
+    /// </summary>
     internal static void GlassRect(Bounds casing, out float centreY, out float width, out float height)
     {
-        centreY = casing.min.y + casing.size.y * 0.55f;
-        width = casing.size.x * 0.62f;
-        height = Mathf.Min(width * 0.75f, casing.size.y * 0.55f);
+        centreY = casing.min.y + casing.size.y * 0.594f;
+        width = casing.size.x * 0.795f;
+        height = casing.size.y * 0.626f;
     }
 
     /// <summary>
@@ -518,14 +522,51 @@ public static class TripoMockupKit
         mat.SetColor("_BaseColor", new Color(0.8f, 1f, 0.85f));
         EditorUtility.SetDirty(mat);
 
-        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Object.DestroyImmediate(quad.GetComponent<Collider>());
-        quad.name = "Screen_Feed";
+        // The screen fills the glass and follows its curve, just in front of it, so the picture
+        // meets the bezel all round. Scaled to the glass like a quad (unit mesh, facing -Z), which
+        // is what the lean-in view and the terminal expect.
+        var quad = new GameObject("Screen_Feed", typeof(MeshFilter), typeof(MeshRenderer));
         quad.transform.SetParent(crt.transform.parent, true);
         quad.transform.position = new Vector3(b.center.x, y, z - 0.004f);
-        quad.transform.localScale = new Vector3(h / 0.75f, h, 1f);
+        quad.transform.localScale = new Vector3(w, h, 1f);
+        quad.GetComponent<MeshFilter>().sharedMesh = GlassMesh(mc, quad.transform, b, z - 0.004f);
         quad.GetComponent<Renderer>().sharedMaterial = mat;
         return quad;
+    }
+
+    /// <summary>A grid over the unit square, each point pushed back onto the glass (2 mm in front of it).</summary>
+    static Mesh GlassMesh(MeshCollider glass, Transform screen, Bounds casing, float flatZ)
+    {
+        const int nx = 32, ny = 24;
+        var vertices = new Vector3[(nx + 1) * (ny + 1)];
+        var uv = new Vector2[vertices.Length];
+        for (int j = 0; j <= ny; j++)
+            for (int i = 0; i <= nx; i++)
+            {
+                var u = new Vector2(i / (float)nx, j / (float)ny);
+                var world = screen.TransformPoint(new Vector3(u.x - 0.5f, u.y - 0.5f, 0f));
+                float z = flatZ;
+                if (glass.Raycast(new Ray(new Vector3(world.x, world.y, casing.min.z - 0.5f), Vector3.forward), out var hit, 2f))
+                    z = Mathf.Max(flatZ, hit.point.z - 0.002f);
+                world.z = z;
+                int k = j * (nx + 1) + i;
+                vertices[k] = screen.InverseTransformPoint(world);
+                uv[k] = u;
+            }
+        var triangles = new int[nx * ny * 6];
+        int t = 0;
+        for (int j = 0; j < ny; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                int k = j * (nx + 1) + i, up = k + nx + 1;
+                // Clockwise seen from -Z, the side the operator looks from.
+                triangles[t++] = k; triangles[t++] = up; triangles[t++] = up + 1;
+                triangles[t++] = k; triangles[t++] = up + 1; triangles[t++] = k + 1;
+            }
+        var mesh = new Mesh { name = "CrtGlass", vertices = vertices, uv = uv, triangles = triangles };
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     internal static void Tint(GameObject go, string materialName, Color color)
