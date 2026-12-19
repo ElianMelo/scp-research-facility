@@ -65,13 +65,17 @@ public static class TripoRadiologicalMockup
 
         // Desktop: wavelength selector (IR to UV), key switch arming the sources, joystick for the
         // manipulator arm, guarded switch for the gamma source, the emitter selector buttons.
-        DropOnto(Spawn("WavelengthPanel", root, Vector3.zero), deskSurface, 0.30f, 0.46f, true, 8f);
-        LayInto(Spawn("KeySwitch", root, Vector3.zero), deskSurface, 0.44f, 0.44f);
-        DropOnto(Spawn("Joystick", root, Vector3.zero), deskSurface, 0.56f, 0.42f, true);
-        DropOnto(Spawn("GuardedSwitch", root, Vector3.zero), deskSurface, 0.70f, 0.46f, true, -8f);
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.50f, 0.31f);
-        DropOnto(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.80f, 0.34f, true, -20f);
-        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.20f, 0.33f, false);
+        // On two rows curving round the seat, each part turned to face it:
+        //   back row:  wavelength panel | key switch | joystick (centre) | guarded switch | charger
+        //   front row: mug | emission strip (centre)
+        var area = deskSurface.GetComponent<Renderer>().bounds;
+        DeskAt(Spawn("WavelengthPanel", root, Vector3.zero), deskSurface, -0.37f, BackRow(area, -0.37f), true);
+        DeskInto(Spawn("KeySwitch", root, Vector3.zero), deskSurface, -0.145f, BackRow(area, -0.145f) - 0.06f);
+        DeskAt(Spawn("Joystick", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f) - 0.07f, true);
+        DeskAt(Spawn("GuardedSwitch", root, Vector3.zero), deskSurface, 0.19f, BackRow(area, 0.19f) - 0.03f, true);
+        DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
+        DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.42f, BackRow(area, 0.42f) - 0.05f, true);
+        DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.42f, FrontRow(area, -0.42f) + 0.04f, false);
 
         // Side cabinet: chart recorder logging the dose, the rotating warning beacon.
         var cabinet = Spawn("Cabinet", root, Vector3.zero);

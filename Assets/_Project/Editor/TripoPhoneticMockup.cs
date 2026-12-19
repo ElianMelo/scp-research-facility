@@ -67,15 +67,22 @@ public static class TripoPhoneticMockup
         BesideMonitor(Spawn("VuMeters", root, Vector3.zero), deskSurface, crt, -1, backZ);
         BesideMonitor(Spawn("Oscilloscope", root, Vector3.zero), deskSurface, crt, 1, backZ);
 
-        // Desktop: frequency dial (pitch), equalizer (tone), push-to-talk, talkback mic, and the
-        // phrase cartridges along the front edge.
-        PlaceDial("FreqDial", root, deskSurface, 0.30f, 0.485f, 8f);
-        LayInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0.50f, 0.485f);
-        DropOnto(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.69f, 0.485f, true, -8f);
-        DropOnto(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.80f, 0.42f, false, -25f);
-        DropOnto(Spawn("Headphones", root, Vector3.zero), deskSurface, 0.12f, 0.30f, false, 20f);
+        // Desktop, on two rows curving round the seat, each part turned to face it:
+        //   back row:  frequency dial (pitch) | equalizer (tone, centre) | push-to-talk
+        //   front row: the phrase cartridges (centred) | the talkback mic on the right
+        // The headphones hang off the desk's side on the cabinet.
+        var area = deskSurface.GetComponent<Renderer>().bounds;
+        float a = area.min.x, w = area.size.x;
+        PlaceDial("FreqDial", root, deskSurface, Mathf.InverseLerp(a, a + w, area.center.x - 0.39f), V(area, BackRow(area, -0.39f)), FacingYaw(area, area.center.x - 0.39f, BackRow(area, -0.39f)));
+        DeskInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f));
+        DeskAt(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.25f, BackRow(area, 0.25f), true);
+        DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.45f, FrontRow(area, 0.45f) + 0.08f, false, -20f);
         for (int i = 0; i < Phrases.Length; i++)
-            PlaceCartridge(root, deskSurface, 0.385f + i * 0.075f, 0.27f, Phrases[i]);
+        {
+            // A cartridge lies from (u, v) back up the desk, so v is its near end.
+            float x = (i - (Phrases.Length - 1) / 2f) * 0.113f - 0.02f;
+            PlaceCartridge(root, deskSurface, U(area, area.center.x + x), V(area, FrontRow(area, x) - 0.058f), Phrases[i]);
+        }
 
         // Side cabinet: the cartridge deck that plays the phrases, and a monitor speaker.
         var cabinet = Spawn("Cabinet", root, Vector3.zero);
@@ -85,6 +92,7 @@ public static class TripoPhoneticMockup
             var top = Surface(cabinet);
             DropOnto(Spawn("CartDeck", root, Vector3.zero), top, 0.35f, 0.5f, false, -10f);
             DropOnto(Spawn("MonitorSpeaker", root, Vector3.zero), top, 0.82f, 0.5f, false, -20f);
+            DropOnto(Spawn("Headphones", root, Vector3.zero), top, 0.55f, 0.15f, false, 10f);
         }
 
         // Back wall: patch bay and a monitor speaker either side of the desk, the clock.

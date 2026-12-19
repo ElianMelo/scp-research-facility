@@ -67,12 +67,18 @@ public static class TripoChemicalMockup
 
         // Desktop: six-way chemical selector, dosing dial, two flow sliders, the emergency purge,
         // the release button strip along the front.
-        DropOnto(Spawn("MixSelector", root, Vector3.zero), deskSurface, 0.32f, 0.46f, true, 8f);
-        PlaceDial("RotaryDial", root, deskSurface, 0.505f, 0.45f);
-        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.60f, 0.38f);
-        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.66f, 0.38f);
-        DropOnto(Spawn("PurgeBox", root, Vector3.zero), deskSurface, 0.76f, 0.45f, true, -8f);
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.44f, 0.31f);
+        // On two rows curving round the seat, each part turned to face it:
+        //   back row:  mix selector | dosing dial (centre) | the sliders, running up the desk | purge
+        //   front row: release strip (centre)
+        var area = deskSurface.GetComponent<Renderer>().bounds;
+        float cx = area.center.x;
+        DeskAt(Spawn("MixSelector", root, Vector3.zero), deskSurface, -0.34f, BackRow(area, -0.34f) - 0.02f, true);
+        PlaceDial("RotaryDial", root, deskSurface, U(area, cx), V(area, BackRow(area, 0f) - 0.07f));
+        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.225f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.225f, area.min.z + 0.61f));
+        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.34f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.34f, area.min.z + 0.61f));
+        DeskAt(Spawn("PurgeBox", root, Vector3.zero), deskSurface, 0.48f, area.min.z + 0.59f, true);
+        // Dead centre: just off it, the strip straddles a raised patch of the desk and tips over.
+        DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
 
         // Side cabinet: the gas chromatograph reading the chamber air, a bottle of acid, a gas mask
         // within reach (the desk has no room left for it).

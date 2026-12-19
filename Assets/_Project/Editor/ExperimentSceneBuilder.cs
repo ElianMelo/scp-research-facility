@@ -515,14 +515,17 @@ public static class ExperimentSceneBuilder
     }
 
     /// <summary>
-    /// A lever or toggle stick throwing fore and aft about the desk's left-right axis: towards the
-    /// operator in its first position, away in its last. A lamp beside it lights when it is on.
+    /// A lever or toggle stick throwing fore and aft, square to the line from the operator's seat
+    /// (parts on a curved desk are turned to face it): towards the operator in its first position,
+    /// away in its last. A lamp beside it lights when it is on.
     /// </summary>
     static StepControl Flip(Transform stick, string label, string[] steps, int start, float angle, Color? lampColor)
     {
         var control = stick.gameObject.AddComponent<StepControl>();
         control.Configure(label, steps, start, true);
-        var axis = Quaternion.Inverse(stick.rotation) * Vector3.right;
+        var seat = GameObject.Find("OperatorCam");
+        var away = seat != null ? Vector3.ProjectOnPlane(stick.position - seat.transform.position, Vector3.up).normalized : Vector3.forward;
+        var axis = Quaternion.Inverse(stick.rotation) * Vector3.Cross(Vector3.up, away);
         control.ConfigureMotion(stick, axis, -angle, angle, Vector3.zero, Vector3.zero);
         if (lampColor.HasValue)
             control.ConfigureLamp(Lamp(stick.parent, stick.name + "_Lamp", stick.position + Vector3.up * 0.05f + Vector3.back * 0.03f, lampColor.Value), 0.12f);

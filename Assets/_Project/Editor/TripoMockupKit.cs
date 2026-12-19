@@ -278,6 +278,42 @@ public static class TripoMockupKit
         return mc;
     }
 
+    /// <summary>The operator's eye over the floor: centred on the desk, 0.42 m in front of it (see OperatorCamera).</summary>
+    internal static Vector3 SeatEye(Bounds desk) => new Vector3(desk.center.x, 0f, desk.min.z - 0.42f);
+
+    /// <summary>The yaw that turns a part standing at world (x, z) square on to the operator's seat.</summary>
+    internal static float FacingYaw(Bounds desk, float x, float z)
+    {
+        var eye = SeatEye(desk);
+        return Mathf.Atan2(x - eye.x, z - eye.z) * Mathf.Rad2Deg;
+    }
+
+    // The desk's two rows of controls, curving round the seat: x is metres from the desk's centre,
+    // the result is the world z of the row there. The desktop runs from 0.39 m behind the desk's
+    // front edge to the hutch at 0.89 m, and from -0.56 to 0.56 m across between the uprights.
+    internal static float FrontRow(Bounds desk, float x) => desk.min.z + 0.46f - 0.15f * x * x;
+    internal static float BackRow(Bounds desk, float x) => desk.min.z + 0.76f - 0.25f * x * x;
+
+    /// <summary>Drops item on the desk x metres from its centre at world z, turned to face the seat.</summary>
+    internal static GameObject DeskAt(GameObject item, MeshCollider desk, float x, float z, bool align, float extraYaw = 0f)
+    {
+        var area = desk.GetComponent<Renderer>().bounds;
+        x += area.center.x;
+        return DropOnto(item, desk, U(area, x), V(area, z), align, FacingYaw(area, x, z) + extraYaw) ? item : null;
+    }
+
+    /// <summary>Sets a panel into the desk x metres from its centre at world z, turned to face the seat.</summary>
+    internal static GameObject DeskInto(GameObject item, MeshCollider desk, float x, float z, float extraYaw = 0f)
+    {
+        var area = desk.GetComponent<Renderer>().bounds;
+        x += area.center.x;
+        return LayInto(item, desk, U(area, x), V(area, z), 0f, FacingYaw(area, x, z) + extraYaw) ? item : null;
+    }
+
+    /// <summary>A world x or z as the u or v of a surface's bounds, for DropOnto and its kin.</summary>
+    internal static float U(Bounds surface, float x) => Mathf.InverseLerp(surface.min.x, surface.max.x, x);
+    internal static float V(Bounds surface, float z) => Mathf.InverseLerp(surface.min.z, surface.max.z, z);
+
     /// <summary>
     /// Drops item straight down onto surface at (u, v) of the surface's bounds: u runs left to
     /// right, v from the front (-Z, operator side) to the back. Optionally tilts it to the slope.

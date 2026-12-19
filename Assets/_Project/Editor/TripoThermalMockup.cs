@@ -74,36 +74,49 @@ public static class TripoThermalMockup
         BesideMonitor(Spawn("NixieDisplay", root, Vector3.zero), deskSurface, crt, 1, backZ);
         BesideMonitor(Spawn("Readout", root, Vector3.zero), deskSurface, crt, -1, backZ);
 
-        // Thermal controls on the desktop: button strip, cold and hot buttons, dial, sliders,
-        // lever, toggles.
-        // The profile strip sits front left, clear of the sliders' tracks running up the slope.
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.324f, 0.33f);
-        var cold = PlaceButton(root, deskSurface, 0.27f, 0.45f);
-        PlaceButton(root, deskSurface, 0.35f, 0.45f);
+        // Thermal controls on the desktop (x within ±0.55 m of the centre, z from the front edge
+        // at 0.40 m to the hutch at 0.90 m), on two rows curving round the seat, each part turned
+        // to face it like a console. Three zones with room between them:
+        //   left:   cold and hot injection (back), the three toggles (front)
+        //   centre: power dial and experiment lever (back), profile strip (front)
+        //   right:  the two sliders, running up the desk
+        // The mug and ashtray stand on the cabinet beside the desk.
+        // Placement order matters: ExperimentSceneBuilder wires them by it.
+        var area = deskSurface.GetComponent<Renderer>().bounds;
+        float Back(float x) => BackRow(area, x);
+        float Front(float x) => FrontRow(area, x);
+        GameObject OnDesk(GameObject item, float x, float z, bool align, float extraYaw = 0f) =>
+            DropOnto(item, deskSurface, U(area, x), V(area, z), align, FacingYaw(area, x, z) + extraYaw) ? item : null;
+
+        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, U(area, 0f), V(area, Front(0f)));
+        var cold = PlaceButton(root, deskSurface, U(area, -0.45f), V(area, Back(-0.45f)), FacingYaw(area, -0.45f, Back(-0.45f)));
+        PlaceButton(root, deskSurface, U(area, -0.30f), V(area, Back(-0.30f)), FacingYaw(area, -0.30f, Back(-0.30f)));
         Tint(cold, "Mock_ButtonCold", new Color(0.3f, 0.55f, 1f));
-        DropOnto(Spawn("Knob", root, Vector3.zero), deskSurface, 0.43f, 0.45f, true);
-        PlaceSlider(root, deskSurface, 0.52f, 0.38f);
-        PlaceSlider(root, deskSurface, 0.58f, 0.38f);
+        OnDesk(Spawn("Knob", root, Vector3.zero), -0.14f, Back(-0.14f), true);
+        // Turned only part way to the seat: they are long, and fully turned they'd fan into the strip.
+        PlaceSlider(root, deskSurface, U(area, 0.27f), V(area, 0.63f), 0.5f * FacingYaw(area, 0.27f, 0.63f));
+        PlaceSlider(root, deskSurface, U(area, 0.42f), V(area, 0.63f), 0.5f * FacingYaw(area, 0.42f, 0.63f));
 
         // Lever: the base's slot runs towards the operator, so the handle throws fore and aft.
-        var leverBase = Spawn("LeverBase", root, Vector3.zero);
-        if (DropOnto(leverBase, deskSurface, 0.67f, 0.45f, true, 90f))
+        var leverBase = OnDesk(Spawn("LeverBase", root, Vector3.zero), 0.02f, Back(0f) - 0.02f, true, 90f);
+        if (leverBase != null)
             StackOn(Spawn("LeverHandle", root, Vector3.zero), leverBase, 0.8f);
 
         for (int i = 0; i < 3; i++)
         {
+            float x = -0.50f + i * 0.13f;
             var plate = Spawn("TogglePlate", root, Vector3.zero);
-            if (LayInto(plate, deskSurface, 0.74f + i * 0.055f, 0.42f))
+            if (LayInto(plate, deskSurface, U(area, x), V(area, Front(x) + 0.02f), 0f, FacingYaw(area, x, Front(x))))
                 OnFace(Spawn("ToggleStick", root, Vector3.zero), plate, 0.5f, 0.45f, 0.004f);
         }
 
-        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.17f, 0.49f, false, 40f);
-        DropOnto(Spawn("Ashtray", root, Vector3.zero), deskSurface, 0.17f, 0.36f, false);
         if (cabinet != null)
         {
             var top = Surface(cabinet);
             DropOnto(Spawn("CagedLamp", root, Vector3.zero), top, 0.85f, 0.2f, false);
             DropOnto(Spawn("Clipboard", root, Vector3.zero), top, 0.2f, 0.25f, false, 15f);
+            DropOnto(Spawn("Ashtray", root, Vector3.zero), top, 0.5f, 0.72f, false, 20f);
+            DropOnto(Spawn("Mug", root, Vector3.zero), top, 0.82f, 0.5f, false, 40f);
         }
 
         // Walls: instruments and clock at the back, valve and knife switch on the right.
@@ -161,20 +174,20 @@ public static class TripoThermalMockup
     /// A button housing set into the panel (its deep body sinks into the desk, the bezel stands
     /// proud) with its mushroom cap in the bezel. Returns the cap.
     /// </summary>
-    internal static GameObject PlaceButton(Transform root, MeshCollider surface, float u, float v)
+    internal static GameObject PlaceButton(Transform root, MeshCollider surface, float u, float v, float yaw = 0f)
     {
         var housing = Spawn("ButtonHousing", root, Vector3.zero);
-        if (!LayInto(housing, surface, u, v, 0.03f)) return null;
+        if (!LayInto(housing, surface, u, v, 0.03f, yaw)) return null;
         var cap = Spawn("ButtonCap", root, Vector3.zero);
         OnFace(cap, housing, 0.5f, 0.5f, 0.012f);
         return cap;
     }
 
     /// <summary>A slider track flat on the panel, its slot up the slope, with its knob part way up.</summary>
-    internal static void PlaceSlider(Transform root, MeshCollider surface, float u, float v)
+    internal static void PlaceSlider(Transform root, MeshCollider surface, float u, float v, float yaw = 0f)
     {
         var track = Spawn("SliderTrack", root, Vector3.zero);
-        if (!DropOnto(track, surface, u, v, true)) return;
+        if (!DropOnto(track, surface, u, v, true, yaw)) return;
         var panel = track.transform.rotation;
         float thickness = Height(track), length = Depth(track);
         var knob = Spawn("SliderKnob", root, Vector3.zero);
