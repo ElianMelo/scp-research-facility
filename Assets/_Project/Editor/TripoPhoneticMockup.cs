@@ -69,13 +69,13 @@ public static class TripoPhoneticMockup
 
         // Desktop: frequency dial (pitch), equalizer (tone), push-to-talk, talkback mic, and the
         // phrase cartridges along the front edge.
-        PlaceDial("FreqDial", root, deskSurface, 0.30f, 0.46f, 8f);
-        LayInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0.50f, 0.46f);
-        DropOnto(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.69f, 0.46f, true, -8f);
+        PlaceDial("FreqDial", root, deskSurface, 0.30f, 0.485f, 8f);
+        LayInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0.50f, 0.485f);
+        DropOnto(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.69f, 0.485f, true, -8f);
         DropOnto(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.80f, 0.42f, false, -25f);
-        DropOnto(Spawn("Headphones", root, Vector3.zero), deskSurface, 0.22f, 0.34f, false, 20f);
+        DropOnto(Spawn("Headphones", root, Vector3.zero), deskSurface, 0.12f, 0.30f, false, 20f);
         for (int i = 0; i < Phrases.Length; i++)
-            PlaceCartridge(root, deskSurface, 0.36f + i * 0.075f, 0.32f, Phrases[i]);
+            PlaceCartridge(root, deskSurface, 0.385f + i * 0.075f, 0.27f, Phrases[i]);
 
         // Side cabinet: the cartridge deck that plays the phrases, and a monitor speaker.
         var cabinet = Spawn("Cabinet", root, Vector3.zero);

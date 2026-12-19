@@ -76,7 +76,8 @@ public static class TripoThermalMockup
 
         // Thermal controls on the desktop: button strip, cold and hot buttons, dial, sliders,
         // lever, toggles.
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.5f, 0.33f);
+        // The profile strip sits front left, clear of the sliders' tracks running up the slope.
+        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.324f, 0.33f);
         var cold = PlaceButton(root, deskSurface, 0.27f, 0.45f);
         PlaceButton(root, deskSurface, 0.35f, 0.45f);
         Tint(cold, "Mock_ButtonCold", new Color(0.3f, 0.55f, 1f));
@@ -92,11 +93,11 @@ public static class TripoThermalMockup
         for (int i = 0; i < 3; i++)
         {
             var plate = Spawn("TogglePlate", root, Vector3.zero);
-            if (LayInto(plate, deskSurface, 0.74f + i * 0.035f, 0.42f))
+            if (LayInto(plate, deskSurface, 0.74f + i * 0.055f, 0.42f))
                 OnFace(Spawn("ToggleStick", root, Vector3.zero), plate, 0.5f, 0.45f, 0.004f);
         }
 
-        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.88f, 0.47f, false, 40f);
+        DropOnto(Spawn("Mug", root, Vector3.zero), deskSurface, 0.17f, 0.49f, false, 40f);
         DropOnto(Spawn("Ashtray", root, Vector3.zero), deskSurface, 0.17f, 0.36f, false);
         if (cabinet != null)
         {

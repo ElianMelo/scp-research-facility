@@ -66,16 +66,16 @@ public static class TripoChemicalMockup
         BesideMonitor(Spawn("Rotameter", root, Vector3.zero), deskSurface, crt, 1, backZ);
 
         // Desktop: six-way chemical selector, dosing dial, two flow sliders, the emergency purge,
-        // the release button strip along the front, a gas mask within reach.
-        DropOnto(Spawn("MixSelector", root, Vector3.zero), deskSurface, 0.30f, 0.46f, true, 8f);
-        PlaceDial("RotaryDial", root, deskSurface, 0.45f, 0.45f);
-        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.55f, 0.38f);
-        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.61f, 0.38f);
-        DropOnto(Spawn("PurgeBox", root, Vector3.zero), deskSurface, 0.71f, 0.45f, true, -8f);
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.50f, 0.31f);
-        DropOnto(Spawn("GasMask", root, Vector3.zero), deskSurface, 0.21f, 0.34f, false, 25f);
+        // the release button strip along the front.
+        DropOnto(Spawn("MixSelector", root, Vector3.zero), deskSurface, 0.32f, 0.46f, true, 8f);
+        PlaceDial("RotaryDial", root, deskSurface, 0.505f, 0.45f);
+        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.60f, 0.38f);
+        TripoThermalMockup.PlaceSlider(root, deskSurface, 0.66f, 0.38f);
+        DropOnto(Spawn("PurgeBox", root, Vector3.zero), deskSurface, 0.76f, 0.45f, true, -8f);
+        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0.44f, 0.31f);
 
-        // Side cabinet: the gas chromatograph reading the chamber air, a bottle of acid.
+        // Side cabinet: the gas chromatograph reading the chamber air, a bottle of acid, a gas mask
+        // within reach (the desk has no room left for it).
         var cabinet = Spawn("Cabinet", root, Vector3.zero);
         if (cabinet != null)
         {
@@ -83,6 +83,7 @@ public static class TripoChemicalMockup
             var top = Surface(cabinet);
             DropOnto(Spawn("Chromatograph", root, Vector3.zero), top, 0.45f, 0.5f, false, -10f);
             DropOnto(Spawn("AcidBottle", root, Vector3.zero), top, 0.88f, 0.3f, false, 20f);
+            DropOnto(Spawn("GasMask", root, Vector3.zero), top, 0.2f, 0.25f, false, 25f);
         }
 
         // Back wall: regulator and gas detector beside the desk, clock, biohazard sign.
