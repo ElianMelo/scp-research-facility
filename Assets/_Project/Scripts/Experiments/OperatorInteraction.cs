@@ -36,6 +36,16 @@ public class OperatorInteraction : MonoBehaviour
     AudioClip clickClip;
     readonly RaycastHit[] hits = new RaycastHit[16];
 
+    /// <summary>The control under the cursor, or the one held.</summary>
+    public PanelControl Hovered => hovered;
+    /// <summary>The control held by the left button, if any.</summary>
+    public PanelControl Grabbed => grabbed;
+    public bool Leaning => leaning;
+
+    /// <summary>The seat: where the head rests, in world space, before it turns or leans. The body sits here.</summary>
+    public Vector3 SeatPosition => transform.parent != null ? transform.parent.TransformPoint(restPosition) : restPosition;
+    public Quaternion SeatRotation => transform.parent != null ? transform.parent.rotation * restRotation : restRotation;
+
     void Awake()
     {
         cam = GetComponent<Camera>();

@@ -65,6 +65,11 @@ public class StepControl : PanelControl
 
     public override string Gesture => dragStyle == DragStyle.Turn ? "TURN" : "DRAG";
 
+    public override bool Gripped => true;
+
+    // The moving part itself, so the hand rides along with every drag and settling tween.
+    public override Vector3 HandPoint => TopOf(moving != null ? moving : transform);
+
     void Awake()
     {
         Capture();

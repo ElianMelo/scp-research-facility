@@ -248,6 +248,12 @@ public static class ExperimentSceneBuilder
         SetField(interaction, "monitorScreen", room.Control.Find("Screen_Feed"));
         op.gameObject.AddComponent<ExperimentSceneSwitcher>();
 
+        // The operator's arms, which reach for the controls as they are worked.
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(OperatorArmsBuilder.PrefabPath) == null) OperatorArmsBuilder.Build();
+        var arms = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(OperatorArmsBuilder.PrefabPath));
+        arms.transform.SetParent(op.transform.parent, false);
+        arms.GetComponent<OperatorHands>().Configure(interaction);
+
         // The facility's managers and top HUD (knowledge, battery, security), as in SampleScene:
         // finished sessions are credited to its GlobalValuesManager.
         var system = AssetDatabase.LoadAssetAtPath<GameObject>(SystemPrefab);

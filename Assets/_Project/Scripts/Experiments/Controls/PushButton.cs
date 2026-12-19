@@ -24,6 +24,8 @@ public class PushButton : PanelControl
 
     public override bool AcceptsScroll => false;
 
+    public override Vector3 HandPoint => cap != null ? TopOf(cap) : base.HandPoint;
+
     void Awake()
     {
         if (cap != null) capRest = cap.localPosition;

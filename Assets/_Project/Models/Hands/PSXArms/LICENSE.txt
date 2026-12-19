@@ -1,0 +1,5 @@
+PSX First Person Arms (v1.1.0) by Drillimpact
+https://drillimpact.itch.io/psx-first-person-arms-free
+
+Released under CC0 1.0 Universal (public domain). Free for commercial use; no credit required.
+Imported: arms_rig.fbx, arms_01.png (bare hands), arms_gloves_01.png (black gloves).

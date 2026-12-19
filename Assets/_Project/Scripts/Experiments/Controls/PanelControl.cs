@@ -34,6 +34,30 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>The left button was released.</summary>
     public virtual void Release() { }
 
+    /// <summary>Where the operator's hand takes hold of the control, in world space.</summary>
+    public virtual Vector3 HandPoint => TopOf(transform);
+
+    /// <summary>Whether the hand closes round the control (lever, slider, knob) rather than pressing it with a finger.</summary>
+    public virtual bool Gripped => false;
+
+    /// <summary>The top centre of a part: of its mesh, in the mesh's own up direction, or else of its collider.</summary>
+    protected static Vector3 TopOf(Transform part)
+    {
+        var mf = part.GetComponent<MeshFilter>();
+        if (mf != null && mf.sharedMesh != null)
+        {
+            var b = mf.sharedMesh.bounds;
+            return part.TransformPoint(b.center + Vector3.up * b.extents.y);
+        }
+        var col = part.GetComponent<Collider>();
+        if (col != null)
+        {
+            var b = col.bounds;
+            return new Vector3(b.center.x, b.max.y, b.center.z);
+        }
+        return part.position;
+    }
+
     /// <summary>What the hover label shows, usually the control's name and current value.</summary>
     public virtual string Label => label;
 
