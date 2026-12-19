@@ -50,6 +50,12 @@ public abstract class ExperimentController : MonoBehaviour
     protected bool Running => phase == Phase.Running;
     /// <summary>How stirred up the subject is, 0 to 1: its agitation, or 1 in a breach. SubjectMotion moves it by this.</summary>
     public float Mood => phase == Phase.Breach ? 1f : agitation;
+    public bool IsRunning => phase == Phase.Running;
+    public bool InBreach => phase == Phase.Breach;
+    public Transform Subject => subjectModel;
+
+    /// <summary>Session events, for the chamber effects (ChamberVfx).</summary>
+    public event System.Action SessionStarted, SessionStopped, Breached, LockdownLifted;
 
     public void ConfigureIdentity(string cam, string chamber, string subject, string nick, string objClass, string experiment, string prefix, string file)
     {
@@ -135,6 +141,7 @@ public abstract class ExperimentController : MonoBehaviour
         data = 0f;
         screen.Log($"Experiment started: {experimentName}.", TerminalScreen.Green);
         OnSessionStarted();
+        SessionStarted?.Invoke();
     }
 
     protected void StopSession(string reason = "Experiment stopped.")
@@ -147,6 +154,7 @@ public abstract class ExperimentController : MonoBehaviour
         screen.Log($"Data archived: {earned} units.", TerminalScreen.Green);
         AwardKnowledge(earned);
         OnSessionStopped();
+        SessionStopped?.Invoke();
     }
 
     protected void ToggleSession()
@@ -182,6 +190,7 @@ public abstract class ExperimentController : MonoBehaviour
         screen.Log("Lockdown engaged. Half the session data lost.", TerminalScreen.Red);
         ResetEnvironment();
         OnSessionStopped();
+        Breached?.Invoke();
     }
 
     void EndLockdown()
@@ -192,6 +201,7 @@ public abstract class ExperimentController : MonoBehaviour
         screen.Log($"Lockdown lifted. {subjectId} recontained.", TerminalScreen.Amber);
         AwardKnowledge(Mathf.FloorToInt(data));
         data = 0f;
+        LockdownLifted?.Invoke();
     }
 
     // ---------------------------------------------------------------- power

@@ -38,7 +38,23 @@ public class RadiologicalExperiment : ExperimentController
     [SerializeField] Light infraredLight;
     [SerializeField] Light beacon;
 
+    // Read by the chamber effects (RadiologicalChamberVfx).
+    /// <summary>Seconds from pressing BURST to the discharge: the capacitors' wind-up.</summary>
+    public const float BurstWindup = 0.35f;
+    public const float BurstRecharge = 8f;
+    public int Emission => emissionStrip.Selected;
+    public int TuningStep => tuningDial.Index;
+    public float Intensity => Level;
+    public float Absorbed => absorption;
+    public float Dose => dose;
+    public bool Emitting => Running;
+    public float BurstReadiness => Mathf.Clamp01(1f - (burstReadyAt - Time.time) / BurstRecharge);
+    public Color BeamColor => EmissionColor(emissionStrip.Selected, tuningDial.Index);
+    /// <summary>BURST pressed (the discharge follows BurstWindup later): the fraction the subject absorbs.</summary>
+    public event System.Action<float> BurstFired;
+
     int resonantEmission, resonantTuning;
+    float burstFlashAt = -1f;
     float absorption;
     float dose;
     float burstReadyAt;
@@ -123,9 +139,10 @@ public class RadiologicalExperiment : ExperimentController
     {
         if (!Running) { screen.Log("Emitters not armed.", TerminalScreen.Amber); return; }
         if (Time.time < burstReadyAt) { screen.Log("Burst capacitors charging.", TerminalScreen.Amber); return; }
-        burstReadyAt = Time.time + 8f;
-        burstFlash = 1f;
+        burstReadyAt = Time.time + BurstRecharge;
+        burstFlashAt = Time.time + BurstWindup;
         float a = Absorption();
+        BurstFired?.Invoke(a);
         Collect(18f * a + 2f);
         agitation += 0.25f + (emissionStrip.Selected == 2 ? 0.15f : 0f);
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
@@ -145,6 +162,7 @@ public class RadiologicalExperiment : ExperimentController
 
     void UpdateChamber(float dt, bool emitting)
     {
+        if (burstFlashAt >= 0f && Time.time >= burstFlashAt) { burstFlash = 1f; burstFlashAt = -1f; }
         burstFlash = Mathf.MoveTowards(burstFlash, 0f, dt * 2f);
         int e = emissionStrip.Selected;
         float power = emitting ? 1.5f + Level * 1.5f : 0f;

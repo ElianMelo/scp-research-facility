@@ -49,7 +49,6 @@ public class ChemicalExperiment : ExperimentController
     [SerializeField] PushButton purgeButton;
 
     [Header("Chamber")]
-    [SerializeField] ParticleSystem gas;
     [SerializeField] Light gasLight;
 
     bool injecting, ventilating;
@@ -61,10 +60,25 @@ public class ChemicalExperiment : ExperimentController
         agentSelector = agents; modeDial = mode; dispersionSlider = dispersion; flowSlider = flow; strip = buttons; purgeButton = purge;
     }
 
-    public void ConfigureChamber(ParticleSystem gasSystem, Light light)
+    public void ConfigureChamber(Light light)
     {
-        gas = gasSystem; gasLight = light;
+        gasLight = light;
     }
+
+    // Read by the chamber effects (ChemicalChamberVfx).
+    public float Density => density;
+    public float Toxicity => toxicity;
+    public bool Injecting => injecting;
+    public bool Ventilating => ventilating;
+    public bool Purging => purgeLeft > 0f;
+    public int Mode => modeDial.Index;
+    public float Flow => flowSlider.Normalized;
+    public float Dispersion => dispersionSlider.Normalized;
+    public Color AgentColor => Current.Color;
+    public float AgentToxicity => Current.Toxicity;
+    /// <summary>Injection switched on (true) or off.</summary>
+    public event System.Action<bool> InjectionChanged;
+    public event System.Action PurgeStarted;
 
     protected override string StandbyHint => "Choose an agent and mode, press START, then INJECT.";
     protected override string RunningHint => "INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.";
@@ -102,6 +116,7 @@ public class ChemicalExperiment : ExperimentController
         if (!Running) StartSession();
         if (purgeLeft > 0f) { screen.Log("Purge in progress.", TerminalScreen.Amber); return; }
         injecting = !injecting;
+        InjectionChanged?.Invoke(injecting);
         screen.Log(injecting ? $"Injection: {Current.Name} {Modes[modeDial.Index]}." : "Injection stopped.",
             injecting ? TerminalScreen.Amber : null);
     }
@@ -116,7 +131,9 @@ public class ChemicalExperiment : ExperimentController
     {
         if (purgeLeft > 0f) return;
         purgeLeft = 4f;
+        if (injecting) InjectionChanged?.Invoke(false);
         injecting = false;
+        PurgeStarted?.Invoke();
         screen.Log("PURGE CHAMBER engaged.", TerminalScreen.Red);
     }
 
@@ -180,13 +197,6 @@ public class ChemicalExperiment : ExperimentController
     void UpdateChamber()
     {
         var c = Current.Color;
-        if (gas != null)
-        {
-            var emission = gas.emission;
-            emission.rateOverTime = density * 70f;
-            var main = gas.main;
-            main.startColor = new Color(c.r, c.g, c.b, 0.16f);
-        }
         if (gasLight != null)
         {
             gasLight.color = Color.Lerp(new Color(0.55f, 1f, 0.35f), c, density);

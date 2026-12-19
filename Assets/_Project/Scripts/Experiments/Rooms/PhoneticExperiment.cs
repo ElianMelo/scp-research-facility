@@ -35,6 +35,19 @@ public class PhoneticExperiment : ExperimentController
     [SerializeField] AudioSource speaker;
     [SerializeField] Light examLamp;
 
+    // Read by the chamber effects (PhoneticChamberVfx).
+    public const float TransmitSeconds = 1.6f;
+    public bool Transmitting => transmitLeft > 0f;
+    public float Response => response;
+    public int Emotion => emotionPanel.Selected;
+    public int Frequency => frequencyDial.Index;
+    public static float FrequencyHz(int index) => Hz[index];
+    public static int Syllables(int phrase) => Mathf.Max(2, Phrases[phrase].Split(' ').Length * 2);
+    /// <summary>Playback started: phrase, inflection and carrier frequency indices.</summary>
+    public event System.Action<int, int, int> Transmitted;
+    /// <summary>The subject answered a transmission: how close it came (0 to 1), and whether it was hostile.</summary>
+    public event System.Action<float, bool> Answered;
+
     int targetPhrase, targetEmotion, targetFrequency;
     int trial = 1;
     float transmitLeft;
@@ -82,7 +95,8 @@ public class PhoneticExperiment : ExperimentController
         if (!Running) StartSession();
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
         screen.Log($"Playback: \"{Phrases[phrase]}\" [{Emotions[emotion]}, {Frequencies[freq]}]");
-        transmitLeft = 1.6f;
+        transmitLeft = TransmitSeconds;
+        Transmitted?.Invoke(phrase, emotion, freq);
         if (speaker != null)
         {
             speaker.clip = Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
@@ -149,6 +163,7 @@ public class PhoneticExperiment : ExperimentController
         else screen.Log("No response detected.", TerminalScreen.Dim);
 
         if (hostile) screen.Log($"{subjectId}: {Replies[1]}", TerminalScreen.Amber);
+        Answered?.Invoke(match, hostile);
     }
 
     void UpdateLamp()

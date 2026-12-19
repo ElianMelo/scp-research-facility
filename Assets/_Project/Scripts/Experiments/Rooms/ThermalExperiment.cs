@@ -54,7 +54,6 @@ public class ThermalExperiment : ExperimentController
     [SerializeField] Light tubeLight;
     [SerializeField] Light heatLamp;
     [SerializeField] Light fillLight;
-    [SerializeField] ParticleSystem mist;
 
     float temperature = Ambient;
     float velocity;
@@ -71,6 +70,18 @@ public class ThermalExperiment : ExperimentController
     Profile Current => Profiles[profileStrip != null ? profileStrip.Selected : 2];
     bool Venting => ventToggle != null && ventToggle.Index == 1;
 
+    // Read by the chamber effects (ThermalChamberVfx).
+    public const float AmbientTemperature = Ambient;
+    public float Temperature => temperature;
+    public float Humidity => humidity;
+    public float Pressure => pressure;
+    public bool VentOpen => Venting;
+    public bool InBand => Running && inBandTime > 0f;
+    public float TargetTemperature => Current.Temperature;
+    public bool LightsOn => lightsToggle == null || lightsToggle.Index == 1;
+    /// <summary>A COLD (-1) or HEAT (+1) injection fired, with the power setting 1 to 5.</summary>
+    public event System.Action<int, int> Injected;
+
     public void ConfigureControls(ZoneSelector strip, PushButton cold, PushButton hot, StepControl power, StepControl hum,
         StepControl press, StepControl lever, StepControl rec, StepControl lights, StepControl vent)
     {
@@ -78,9 +89,9 @@ public class ThermalExperiment : ExperimentController
         pressureSlider = press; sessionLever = lever; recordToggle = rec; lightsToggle = lights; ventToggle = vent;
     }
 
-    public void ConfigureChamber(Light tube, Light heat, Light fill, ParticleSystem mistSystem)
+    public void ConfigureChamber(Light tube, Light heat, Light fill)
     {
-        tubeLight = tube; heatLamp = heat; fillLight = fill; mist = mistSystem;
+        tubeLight = tube; heatLamp = heat; fillLight = fill;
     }
 
     protected override string StandbyHint => "Select a profile, then push the lever forward to start.";
@@ -125,6 +136,7 @@ public class ThermalExperiment : ExperimentController
         // profiles take a few presses to reach and holding them is a steady job.
         float span = Mathf.Max(20f, Mathf.Abs(Current.Temperature - Ambient)) / 40f;
         velocity += direction * (powerKnob.Index + 1) * 3f * span;
+        Injected?.Invoke(direction, powerKnob.Index + 1);
     }
 
     protected override void Simulate(float dt)
@@ -213,17 +225,7 @@ public class ThermalExperiment : ExperimentController
             tubeLight.intensity = 5f + hot * 6f + cold * 2f;
         }
         if (heatLamp != null) heatLamp.intensity = Mathf.Clamp01((temperature - 30f) / 150f) * 5f;
-        if (fillLight != null) fillLight.enabled = lightsToggle == null || lightsToggle.Index == 1;
-        if (mist != null)
-        {
-            float frost = Mathf.Clamp01((0f - temperature) / 100f);
-            float steam = Mathf.Clamp01((temperature - 40f) / 80f) * Mathf.Clamp01(humidity / 60f) + Mathf.Clamp01((humidity - 60f) / 40f) * 0.4f;
-            float air = Mathf.Clamp01(pressure / 101.3f);
-            var emission = mist.emission;
-            emission.rateOverTime = (frost + steam) * 45f * air;
-            var main = mist.main;
-            main.startColor = frost >= steam ? new Color(0.8f, 0.9f, 1f, 0.28f) : new Color(1f, 0.95f, 0.9f, 0.22f);
-        }
+        if (fillLight != null) fillLight.enabled = LightsOn;
     }
 
     protected override string Readout()

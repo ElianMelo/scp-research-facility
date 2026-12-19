@@ -101,8 +101,8 @@ public static class ExperimentSceneBuilder
             "THERMAL CONDITIONING", "T",
             "Pack predators with no eyes, hunting by sound and mimicking human voices. Highly sensitive to environmental change: heat makes it aggressive.");
         experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
-        var mist = Fog(room.Chamber, "Mist", room.Chamber.position + new Vector3(0, 0.6f, 0.4f), new Vector3(5.5f, 0.8f, 5.5f));
-        experiment.ConfigureChamber(Light(room.Chamber, "Light_TubeCold"), Light(room.Chamber, "Light_HeatLamp"), Light(room.Chamber, "Light_Fill"), mist);
+        experiment.ConfigureChamber(Light(room.Chamber, "Light_TubeCold"), Light(room.Chamber, "Light_HeatLamp"), Light(room.Chamber, "Light_Fill"));
+        ChamberVfxBuilder.Thermal(room.Chamber, experiment);
         return Finish(room, path, report);
     }
 
@@ -137,6 +137,7 @@ public static class ExperimentSceneBuilder
         speaker.spatialBlend = 0.5f;
         speaker.volume = 0.6f;
         experiment.ConfigureChamber(speaker, Light(room.Chamber, "Light_ExamLamp"));
+        ChamberVfxBuilder.Phonetic(room.Chamber, experiment);
         return Finish(room, path, report);
     }
 
@@ -160,6 +161,7 @@ public static class ExperimentSceneBuilder
             "Black humanoid statue that relocates behind observers when unwatched. Absorbs radiant energy at unknown frequencies. Keep the camera on it.");
         experiment.ConfigureControls(emissions, tuning, intensity, key, burst);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_Uv"), Light(room.Chamber, "Light_Ir"), Light(room.Chamber, "Light_Beacon"));
+        ChamberVfxBuilder.Radiological(room.Chamber, experiment);
         return Finish(room, path, report);
     }
 
@@ -183,8 +185,8 @@ public static class ExperimentSceneBuilder
             "CHEMICAL IMMERSION", "CHM",
             "Elderly humanoid that corrodes all matter it touches and passes through solid walls. Responses to chemical agents vary. Keep toxicity below seal tolerance.");
         experiment.ConfigureControls(agents, mode, dispersion, flow, strip, purge);
-        var gas = Fog(room.Chamber, "Gas", room.Chamber.position + new Vector3(0, 1.2f, 0.5f), new Vector3(4.5f, 2f, 4.5f));
-        experiment.ConfigureChamber(gas, Light(room.Chamber, "Light_Gas"));
+        experiment.ConfigureChamber(Light(room.Chamber, "Light_Gas"));
+        ChamberVfxBuilder.Chemical(room.Chamber, experiment);
         return Finish(room, path, report);
     }
 
@@ -237,6 +239,7 @@ public static class ExperimentSceneBuilder
 
         room.Feed.cullingMask &= ~(1 << UiLayer);
         room.FeedClock = room.Feed.gameObject.AddComponent<CctvFeedCamera>();
+        ChamberVfxBuilder.PrepareFeedCamera(room.Feed);
 
         room.Terminal = BuildTerminal(room);
         room.Controller.ConfigureScene(room.Terminal, room.Subject, room.FeedClock);
@@ -762,54 +765,6 @@ public static class ExperimentSceneBuilder
         }
         mat.SetColor("_BaseColor", color * 1.6f);
         EditorUtility.SetDirty(mat);
-        return mat;
-    }
-
-    /// <summary>A soft mist/gas volume; the experiment sets its rate and colour.</summary>
-    static ParticleSystem Fog(Transform parent, string name, Vector3 position, Vector3 box)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        go.transform.position = position;
-        var ps = go.AddComponent<ParticleSystem>();
-        var main = ps.main;
-        main.loop = true;
-        main.playOnAwake = true;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 8f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.03f, 0.2f);
-        main.startSize = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
-        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-        main.startColor = new Color(1f, 1f, 1f, 0.25f);
-        main.maxParticles = 400;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        var emission = ps.emission;
-        emission.rateOverTime = 0f;
-        var shape = ps.shape;
-        shape.shapeType = ParticleSystemShapeType.Box;
-        shape.scale = box;
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
-        fade.color = gradient;
-        var spin = ps.rotationOverLifetime;
-        spin.enabled = true;
-        spin.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
-        var renderer = go.GetComponent<ParticleSystemRenderer>();
-        renderer.sharedMaterial = FogMaterial();
-        renderer.sortMode = ParticleSystemSortMode.Distance;
-        return ps;
-    }
-
-    static Material FogMaterial()
-    {
-        var path = $"{GeneratedDir}/Experiment_Fog.mat";
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (mat != null) return mat;
-        var source = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/ParticlesUnlit.mat");
-        mat = new Material(source);
-        AssetDatabase.CreateAsset(mat, path);
         return mat;
     }
 
