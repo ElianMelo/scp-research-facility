@@ -32,8 +32,9 @@ Material:
     - _Brightness: 1.35
     - _Curvature: 0.035
     - _Flicker: 0.025
+    - _Gamma: 0.7
     - _Glitch: 0
-    - _Noise: 0.03
+    - _Noise: 0.015
     - _RollSpeed: 0.12
     - _Saturation: 0.55
     - _ScanlineCount: 300

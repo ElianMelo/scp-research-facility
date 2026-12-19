@@ -84,6 +84,7 @@ public class ThermalExperiment : ExperimentController
     }
 
     protected override string StandbyHint => "Select a profile, then push the lever forward to start.";
+    protected override string RunningHint => "Hold TEMP in the band with COLD / HEAT. Match HUMID and PRESS.";
     protected override string ReadoutTitle => "THERMAL CONTROL SYSTEM";
 
     protected override void Start()
@@ -233,10 +234,10 @@ public class ThermalExperiment : ExperimentController
             : $"<color={TerminalScreen.Dim}>STANDBY</color>";
         if (Venting) state = $"<color={TerminalScreen.Red}>VENTING</color>";
         return
-            $"PROFILE: <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET: {p.Temperature,5:0} °C ±{p.Band:0}   POWER: {powerKnob.Index + 1}/5   {state}\n" +
-            $"TEMP  {temperature,7:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - p.Band, p.Temperature + p.Band, 48)}\n" +
-            $"HUMID {humidity,7:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 48)}\n" +
-            $"PRESS {pressure,7:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 48)}\n" +
+            $"PROFILE <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET {p.Temperature,4:0} °C ±{p.Band:0}  POWER {powerKnob.Index + 1}/5  {state}\n" +
+            $"TEMP  {temperature,6:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - p.Band, p.Temperature + p.Band, 44)}\n" +
+            $"HUMID {humidity,6:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 44)}\n" +
+            $"PRESS {pressure,6:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 44)}\n" +
             $"{AgitationLine()}   DATA RATE {rate:0.0}/s";
     }
 }

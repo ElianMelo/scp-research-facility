@@ -67,6 +67,7 @@ public class ChemicalExperiment : ExperimentController
     }
 
     protected override string StandbyHint => "Choose an agent and mode, press START, then INJECT.";
+    protected override string RunningHint => "INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.";
     protected override string ReadoutTitle => "CHEMICAL INJECTION SYSTEM";
 
     Agent Current => Agents[agentSelector.Selected];
@@ -200,7 +201,8 @@ public class ChemicalExperiment : ExperimentController
             : injecting ? $"<color={TerminalScreen.Amber}>INJECTING</color>"
             : Running ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Dim}>STANDBY</color>";
         return
-            $"AGENT: <color={TerminalScreen.White}>{a.Name} ({a.Formula})</color>   MODE: {Modes[modeDial.Index]}   DISPERSION: {DispersionSteps[dispersionSlider.Index]}   FLOW: {FlowSteps[flowSlider.Index]}   {state}\n" +
+            $"AGENT <color={TerminalScreen.White}>{a.Name} ({a.Formula})</color>   {state}\n" +
+            $"MODE {Modes[modeDial.Index]}   DISPERSION {DispersionSteps[dispersionSlider.Index]}   FLOW {FlowSteps[flowSlider.Index]}\n" +
             $"VAPOR DENSITY  {density * 100f,5:0.0} mg/m3 {TerminalScreen.Meter(density, 32, TerminalScreen.Amber)}\n" +
             $"TOXICITY INDEX {toxicity,5:0.0} %     {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 34)}\n" +
             $"VENTILATION: {(ventilating ? $"<color={TerminalScreen.Green}>ACTIVE</color>" : "OFF   ")}   FINDINGS: {findings.Count}/{Agents.Length * Modes.Length}   REC: {(recording ? "ON" : "OFF")}\n" +

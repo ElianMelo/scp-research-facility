@@ -20,7 +20,9 @@ public static class ExperimentSceneBuilder
     const string Dir = "Assets/_Project/Scenes/Experiments";
     const string GeneratedDir = Dir + "/Generated";
     const int UiLayer = 5;
+    // The terminal is laid out in 800x600 units and drawn at a higher resolution for sharp text.
     const int TerminalWidth = 800, TerminalHeight = 600;
+    const int TerminalPixelsWide = 1024, TerminalPixelsHigh = 768;
     const string SystemPrefab = "Assets/_Project/Prefabs/System.prefab";
     // VT323 (Google Fonts, OFL): a CRT terminal face. Its capitals are ~20% shorter than
     // LiberationSans at the same size, so layout sizes below are scaled up by FontScale.
@@ -266,7 +268,8 @@ public static class ExperimentSceneBuilder
     /// <summary>
     /// The control terminal: a canvas drawn by its own camera into a render texture, which the
     /// CRT's screen shows through the CRT shader. Laid out like the concept art: the camera feed
-    /// with its overlay on the left, log and subject file on the right, the readout below.
+    /// with its overlay on the left, the status panel and log on the right, the readout and the
+    /// operator's next step below.
     /// </summary>
     static TerminalScreen BuildTerminal(Room room)
     {
@@ -274,9 +277,19 @@ public static class ExperimentSceneBuilder
         var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
         if (rt == null)
         {
-            rt = new RenderTexture(TerminalWidth, TerminalHeight, 24) { name = "Terminal_" + room.Id, filterMode = FilterMode.Bilinear };
+            rt = new RenderTexture(TerminalPixelsWide, TerminalPixelsHigh, 24) { name = "Terminal_" + room.Id };
             AssetDatabase.CreateAsset(rt, rtPath);
         }
+        if (rt.width != TerminalPixelsWide || rt.height != TerminalPixelsHigh || !rt.useMipMap)
+        {
+            rt.Release();
+            rt.width = TerminalPixelsWide;
+            rt.height = TerminalPixelsHigh;
+            rt.useMipMap = true;
+            rt.autoGenerateMips = true;
+        }
+        rt.filterMode = FilterMode.Trilinear;
+        EditorUtility.SetDirty(rt);
 
         var camGo = new GameObject("TerminalCam");
         camGo.transform.position = new Vector3(0, -300, 0);
@@ -295,59 +308,60 @@ public static class ExperimentSceneBuilder
         canvas.renderMode = RenderMode.ScreenSpaceCamera;
         canvas.worldCamera = cam;
         canvas.planeDistance = 1f;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(TerminalWidth, TerminalHeight);
+        scaler.matchWidthOrHeight = 0f;
         var root = canvasGo.transform;
 
         Panel(root, "Background", 0, 0, TerminalWidth, TerminalHeight, new Color(0.01f, 0.014f, 0.012f), false);
 
-        // Camera feed and its overlay.
-        var frame = Panel(root, "FeedFrame", 8, 8, 552, 444, PanelColor, true);
+        // Camera feed (4:3, uncropped) and its overlay.
+        var frame = Panel(root, "FeedFrame", 8, 8, 536, 402, PanelColor, true);
         var feedImage = new GameObject("Feed", typeof(RectTransform)).AddComponent<RawImage>();
-        Place(feedImage.rectTransform, frame, 2, 2, 548, 440);
+        Place(feedImage.rectTransform, frame, 2, 2, 532, 398);
         feedImage.texture = room.Feed.targetTexture;
         feedImage.color = new Color(0.92f, 0.95f, 0.92f);
-        float aspect = 548f / 440f / (4f / 3f);
-        feedImage.uvRect = new Rect((1f - aspect) / 2f, 0f, aspect, 1f);
         feedImage.raycastTarget = false;
+        // Dark bands behind the overlay text, so it reads over a bright chamber.
+        var band = new Color(0f, 0.02f, 0.01f, 0.62f);
+        Panel(frame, "TopBand", 2, 2, 532, 50, band, false);
+        Panel(frame, "BottomBand", 2, 360, 532, 40, band, false);
 
-        var header = Text(root, "Header", 18, 16, 400, 200, 15f, TextAlignmentOptions.TopLeft);
-        header.lineSpacing = 6f;
-        var clock = Text(root, "Clock", 360, 18, 190, 24, 13f, TextAlignmentOptions.TopRight);
-        var footer = Text(root, "Footer", 18, 380, 320, 66, 14f, TextAlignmentOptions.BottomLeft);
-        var rec = Text(root, "Rec", 330, 424, 222, 22, 14f, TextAlignmentOptions.BottomRight);
-        var alert = Text(root, "Alert", 8, 190, 552, 64, 42f, TextAlignmentOptions.Center);
+        var header = Text(root, "Header", 18, 14, 400, 60, 16f, TextAlignmentOptions.TopLeft);
+        var clock = Text(root, "Clock", 340, 16, 194, 22, 13f, TextAlignmentOptions.TopRight);
+        var footer = Text(root, "Footer", 18, 366, 340, 34, 17f, TextAlignmentOptions.BottomLeft);
+        var rec = Text(root, "Rec", 360, 376, 176, 24, 14f, TextAlignmentOptions.BottomRight);
+        var alert = Text(root, "Alert", 8, 175, 536, 64, 40f, TextAlignmentOptions.Center);
         alert.characterSpacing = 8f;
         alert.color = new Color(1f, 0.3f, 0.25f);
 
-        // Right column: identity, experiment log, subject file.
-        var logo = Panel(root, "Identity", 568, 8, 224, 58, PanelColor, true);
-        var logoText = Text(logo, "Text", 0, 6, 224, 50, 20f, TextAlignmentOptions.Top);
-        logoText.text = "<b>SCP</b> FOUNDATION\n<size=60%><color=#7FB58A>SECURE. CONTAIN. PROTECT.</color></size>";
+        // Right column: status, experiment log.
+        var statusPanel = Panel(root, "StatusPanel", 552, 8, 240, 178, PanelColor, true);
+        var status = Text(statusPanel, "Status", 10, 8, 222, 164, 14f, TextAlignmentOptions.TopLeft);
+        status.lineSpacing = 4f;
 
-        var logPanel = Panel(root, "LogPanel", 568, 72, 224, 236, PanelColor, true);
-        Text(logPanel, "Title", 8, 6, 208, 18, 13f, TextAlignmentOptions.TopLeft).text = "EXPERIMENT LOG";
-        var logClip = Panel(logPanel, "Clip", 8, 26, 208, 204, null, false);
+        var logPanel = Panel(root, "LogPanel", 552, 194, 240, 216, PanelColor, true);
+        Text(logPanel, "Title", 10, 6, 220, 20, 13f, TextAlignmentOptions.TopLeft).text = $"<color={TerminalScreen.Dim}>EXPERIMENT LOG</color>";
+        var logClip = Panel(logPanel, "Clip", 10, 28, 222, 182, null, false);
         logClip.gameObject.AddComponent<RectMask2D>();
-        var log = Text(logClip, "Lines", 0, 0, 208, 204, 10.5f, TextAlignmentOptions.BottomLeft);
+        var log = Text(logClip, "Lines", 0, 0, 222, 182, 13f, TextAlignmentOptions.BottomLeft);
         log.overflowMode = TextOverflowModes.Overflow;
         log.textWrappingMode = TextWrappingModes.Normal;
 
-        var subjectPanel = Panel(root, "SubjectPanel", 568, 314, 224, 138, PanelColor, true);
-        Text(subjectPanel, "Title", 8, 6, 208, 18, 13f, TextAlignmentOptions.TopLeft).text = "SUBJECT DATA";
-        var subject = Text(subjectPanel, "File", 8, 26, 208, 106, 10f, TextAlignmentOptions.TopLeft);
-        subject.textWrappingMode = TextWrappingModes.Normal;
-        subject.overflowMode = TextOverflowModes.Ellipsis;
-
-        // Readout strip along the bottom.
-        var readoutPanel = Panel(root, "ReadoutPanel", 8, 460, 784, 132, PanelColor, true);
-        var readoutTitle = Text(readoutPanel, "Title", 8, 6, 768, 18, 13f, TextAlignmentOptions.TopLeft);
-        var readout = Text(readoutPanel, "Readout", 8, 26, 768, 104, 13f, TextAlignmentOptions.TopLeft);
-        readout.lineSpacing = 4f;
+        // Readout strip along the bottom, the next step beside its title.
+        var readoutPanel = Panel(root, "ReadoutPanel", 8, 418, 784, 174, PanelColor, true);
+        var readoutTitle = Text(readoutPanel, "Title", 10, 6, 250, 22, 14f, TextAlignmentOptions.TopLeft);
+        var objective = Text(readoutPanel, "NextStep", 262, 7, 512, 22, 13f, TextAlignmentOptions.TopRight);
+        objective.overflowMode = TextOverflowModes.Ellipsis;
+        var readout = Text(readoutPanel, "Readout", 10, 32, 764, 140, 16.5f, TextAlignmentOptions.TopLeft);
+        readout.lineSpacing = -2f;
 
         var terminal = canvasGo.AddComponent<TerminalScreen>();
         // The mockup's screen covers 62% of the CRT; the terminal gets the whole glass.
         var screenQuad = room.Control.Find("Screen_Feed").GetComponent<Renderer>();
         screenQuad.transform.localScale *= ScreenGrow;
-        terminal.Configure(header, clock, footer, rec, log, subject, readoutTitle, readout, alert, screenQuad);
+        terminal.Configure(header, clock, footer, rec, log, status, readoutTitle, readout, objective, alert, screenQuad);
 
         // The CRT shows the terminal through the CRT shader.
         var matPath = $"{GeneratedDir}/Crt_{room.Id}.mat";
@@ -359,7 +373,8 @@ public static class ExperimentSceneBuilder
         }
         mat.shader = Shader.Find("SCP/CrtScreen");
         mat.SetTexture("_BaseMap", rt);
-        mat.SetFloat("_Noise", 0.03f);
+        mat.SetFloat("_Noise", 0.015f);
+        mat.SetFloat("_Gamma", 0.7f);
         mat.SetFloat("_Vignette", 0.55f);
         mat.SetFloat("_Curvature", 0.035f);
         EditorUtility.SetDirty(mat);

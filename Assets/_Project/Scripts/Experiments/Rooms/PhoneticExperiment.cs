@@ -53,6 +53,7 @@ public class PhoneticExperiment : ExperimentController
     }
 
     protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
+    protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep 049 calm.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
 
     protected override void Start()
@@ -165,9 +166,10 @@ public class PhoneticExperiment : ExperimentController
             : $"{TerminalScreen.Meter(lastMatch, 20, lastMatch >= 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)} {lastMatch * 100f:0}%";
         int freq = frequencyDial.Index;
         return
-            $"PHRASE: <color={TerminalScreen.White}>\"{Phrases[phraseCartridges.Selected]}\"</color>   INFLECTION: {Emotions[emotionPanel.Selected]}   CARRIER: {Frequencies[freq]}   {status}\n" +
-            $"OUTPUT   {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : 0.08f, 0.6f + freq * 0.35f, Time.time, 64)}\n" +
-            $"RESPONSE {TerminalScreen.Wave(response, 0.4f, Time.time * 0.7f, 64)}\n" +
+            $"PHRASE <color={TerminalScreen.White}>\"{Phrases[phraseCartridges.Selected]}\"</color>   {status}\n" +
+            $"INFLECTION {Emotions[emotionPanel.Selected]}   CARRIER {Frequencies[freq]}\n" +
+            $"OUTPUT   {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : 0.08f, 0.6f + freq * 0.35f, Time.time, 56)}\n" +
+            $"RESPONSE {TerminalScreen.Wave(response, 0.4f, Time.time * 0.7f, 56)}\n" +
             $"MATCH {match}   TRIAL {trial:00}\n" +
             $"{AgitationLine()}";
     }

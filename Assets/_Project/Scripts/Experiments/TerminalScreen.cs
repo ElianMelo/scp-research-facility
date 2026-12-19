@@ -6,13 +6,13 @@ using UnityEngine;
 
 /// <summary>
 /// The control terminal shown on the operator's CRT: the security camera feed with its overlay
-/// (camera name, session details, clock, REC), the experiment log, the subject's file and the
-/// experiment readout. A canvas drawn into a render texture, which the CRT shader displays.
+/// (camera, subject, clock, REC), the status panel, the experiment log, the experiment readout
+/// and the operator's next step. A canvas drawn into a render texture, which the CRT shader displays.
 /// </summary>
 public class TerminalScreen : MonoBehaviour
 {
     public const string Green = "#7CFF8A";
-    public const string Dim = "#3E6B47";
+    public const string Dim = "#5E9468";
     public const string Amber = "#FFB347";
     public const string Red = "#FF4A3D";
     public const string White = "#E8F5E9";
@@ -24,13 +24,14 @@ public class TerminalScreen : MonoBehaviour
     [SerializeField] TMP_Text footer;
     [SerializeField] TMP_Text rec;
     [SerializeField] TMP_Text log;
-    [SerializeField] TMP_Text subject;
+    [SerializeField] TMP_Text status;
     [SerializeField] TMP_Text readoutTitle;
     [SerializeField] TMP_Text readout;
+    [SerializeField] TMP_Text objective;
     [SerializeField] TMP_Text alert;
     [Tooltip("The CRT screen showing this terminal; its material takes the glitch amount.")]
     [SerializeField] Renderer crtScreen;
-    [SerializeField] int logLines = 13;
+    [SerializeField] int logLines = 9;
 
     readonly List<string> lines = new List<string>();
     MaterialPropertyBlock block;
@@ -51,17 +52,17 @@ public class TerminalScreen : MonoBehaviour
         if (rec != null)
         {
             bool on = Recording && Time.unscaledTime % 1f < 0.6f;
-            rec.text = $"<color={(on ? Red : Dim)}>\u2022 REC</color>   <color={Dim}>FPS: {FeedFps:0}</color>";
+            rec.text = $"<color={(on ? Red : Dim)}>\u2022 REC</color>  <color={Dim}>{FeedFps:0} FPS</color>";
         }
         if (alert != null && !string.IsNullOrEmpty(alert.text))
             alert.alpha = Time.unscaledTime % 0.8f < 0.5f ? 1f : 0.25f;
     }
 
     public void Configure(TMP_Text headerText, TMP_Text clockText, TMP_Text footerText, TMP_Text recText, TMP_Text logText,
-        TMP_Text subjectText, TMP_Text readoutTitleText, TMP_Text readoutText, TMP_Text alertText, Renderer screen)
+        TMP_Text statusText, TMP_Text readoutTitleText, TMP_Text readoutText, TMP_Text objectiveText, TMP_Text alertText, Renderer screen)
     {
-        header = headerText; clock = clockText; footer = footerText; rec = recText; log = logText;
-        subject = subjectText; readoutTitle = readoutTitleText; readout = readoutText; alert = alertText; crtScreen = screen;
+        header = headerText; clock = clockText; footer = footerText; rec = recText; log = logText; status = statusText;
+        readoutTitle = readoutTitleText; readout = readoutText; objective = objectiveText; alert = alertText; crtScreen = screen;
     }
 
     public void Log(string message, string color = null)
@@ -76,11 +77,13 @@ public class TerminalScreen : MonoBehaviour
 
     public void SetHeader(string text) { if (header != null) header.text = text; }
     public void SetFooter(string text) { if (footer != null) footer.text = text; }
-    public void SetSubject(string text) { if (subject != null) subject.text = text; }
+    public void SetStatus(string text) { if (status != null) status.text = text; }
 
-    public void SetReadout(string title, string text)
+    /// <summary>The readout panel: its title, its table of figures, and the next step beside the title.</summary>
+    public void SetReadout(string title, string text, string nextStep)
     {
         if (readoutTitle != null) readoutTitle.text = title;
+        if (objective != null) objective.text = nextStep;
         // Readouts are tables of figures and gauges: set them monospaced so the columns line up.
         if (readout != null) readout.text = $"<mspace=0.44em>{text}</mspace>";
     }

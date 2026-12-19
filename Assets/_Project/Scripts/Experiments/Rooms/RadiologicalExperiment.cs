@@ -56,6 +56,7 @@ public class RadiologicalExperiment : ExperimentController
     }
 
     protected override string StandbyHint => "Pick an emission, tune it, then turn the key to ARMED.";
+    protected override string RunningHint => "Tune for highest ABSORPTION. BURST when READY. Watch DOSE.";
     protected override string ReadoutTitle => "RADIATION CONTROL";
 
     protected override void Start()
@@ -189,10 +190,11 @@ public class RadiologicalExperiment : ExperimentController
         string burst = Time.time >= burstReadyAt ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Amber}>CHARGING</color>";
         string key = Running ? $"<color={TerminalScreen.Red}>ARMED</color>" : $"<color={TerminalScreen.Dim}>SAFE</color>";
         return
-            $"EMISSION: <color={TerminalScreen.White}>{Emissions[e],-11}</color> TUNING: {TuningLabel(e, tuningDial.Index),-9} INTENSITY: {Intensities[intensityStick.Index],-6} KEY: {key}   BURST: {burst}\n" +
+            $"EMISSION <color={TerminalScreen.White}>{Emissions[e],-11}</color> TUNING {TuningLabel(e, tuningDial.Index),-9} INTENSITY {Intensities[intensityStick.Index]}\n" +
+            $"KEY {key}   BURST {burst}   DOSE {dose:0.0} mSv\n" +
             $"OUTPUT     {doseRate,6:0.0} mSv/h {TerminalScreen.Meter(doseRate / 270f, 30, doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Amber)}\n" +
             $"ABSORPTION {absorption * 100f,6:0} %     {TerminalScreen.Meter(absorption, 30)}\n" +
-            $"MASS FLUCT {TerminalScreen.Wave(0.1f + agitation * 0.9f, 1.2f + agitation * 3f, Time.time, 50)}  DOSE {dose:0.0} mSv\n" +
+            $"MASS FLUCT {TerminalScreen.Wave(0.1f + agitation * 0.9f, 1.2f + agitation * 3f, Time.time, 44)}\n" +
             $"{AgitationLine()}";
     }
 }

@@ -9,6 +9,7 @@ Shader "SCP/CrtScreen"
         _Tint ("Tint", Color) = (0.86, 1, 0.9, 1)
         _Brightness ("Brightness", Float) = 1.35
         _Saturation ("Saturation", Range(0, 1)) = 0.55
+        _Gamma ("Gamma (below 1 lifts dark tones)", Range(0.3, 1.5)) = 1
         _ScanlineCount ("Scanlines", Float) = 300
         _ScanlineStrength ("Scanline Strength", Range(0, 1)) = 0.3
         _Noise ("Grain", Range(0, 1)) = 0.03
@@ -41,6 +42,7 @@ Shader "SCP/CrtScreen"
                 half4 _Tint;
                 half _Brightness;
                 half _Saturation;
+                half _Gamma;
                 float _ScanlineCount;
                 half _ScanlineStrength;
                 half _Noise;
@@ -100,6 +102,8 @@ Shader "SCP/CrtScreen"
                 // Chromatic split when glitching.
                 col.r = lerp(col.r, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv + float2(0.004 * _Glitch, 0)).r, _Glitch);
 
+                // Lift the camera feed's dark tones so the chamber reads; bright text barely moves.
+                col = pow(max(col, 0.0), _Gamma);
                 half luma = dot(col, half3(0.299, 0.587, 0.114));
                 col = lerp(luma.xxx, col, _Saturation);
 

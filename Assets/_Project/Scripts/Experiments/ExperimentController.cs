@@ -74,7 +74,6 @@ public abstract class ExperimentController : MonoBehaviour
         screen.Log($"{subjectId} containment verified.");
         screen.Log(StandbyHint, TerminalScreen.Amber);
         GameManager.OnGameStateChanged += OnGameStateChanged;
-        screen.SetSubject(SubjectFile());
         Refresh();
     }
 
@@ -218,13 +217,13 @@ public abstract class ExperimentController : MonoBehaviour
         StopSession("Session closed on power loss.");
     }
 
-    string PowerLine()
+    string PowerValue()
     {
         var values = GlobalValuesManager.Instance;
-        if (values == null || values.MaxBattery <= 0) return "";
+        if (values == null || values.MaxBattery <= 0) return $"<color={TerminalScreen.Dim}>--</color>";
         float t = values.Battery / values.MaxBattery;
         string color = t <= 0.25f ? TerminalScreen.Red : t <= 0.5f ? TerminalScreen.Amber : TerminalScreen.Green;
-        return $"\nPOWER: {TerminalScreen.Meter(t, 10, color)} {values.Battery:0}/{values.MaxBattery:0}";
+        return $"{TerminalScreen.Meter(t, 6, color)} {values.Battery:0}/{values.MaxBattery:0}";
     }
 
     /// <summary>Adds research data, if the session is running and recording.</summary>
@@ -258,20 +257,42 @@ public abstract class ExperimentController : MonoBehaviour
 
     // ---------------------------------------------------------------- overlay
 
+    /// <summary>
+    /// Fills the terminal: the feed overlay (camera, subject and what it is doing), the status
+    /// panel (session, data, power, knowledge), the readout and the operator's next step.
+    /// </summary>
     void Refresh()
     {
+        screen.SetHeader($"{camId} - {chamberName}\n<size=80%><color={TerminalScreen.Dim}>EXPERIMENT</color> {experimentName}</size>");
+        screen.SetFooter($"{subjectId}  {BehaviourWord()}");
+
+        const string dim = TerminalScreen.Dim;
+        string lockdown = phase == Phase.Breach ? $"  <color={TerminalScreen.Red}>{Mathf.CeilToInt(lockdownLeft)}s</color>" : "";
         var sb = new StringBuilder();
-        sb.AppendLine($"<size=108%>{camId} - {chamberName}</size>");
-        sb.AppendLine($"SUBJECT: {subjectId}");
-        sb.AppendLine($"STATUS: {StatusWord()}");
-        sb.AppendLine($"EXPERIMENT: {experimentName}");
-        sb.AppendLine($"SESSION: {session}");
-        sb.AppendLine($"TIME ELAPSED: {FormatTime(elapsed)}");
-        sb.Append($"SYSTEM STATUS: {(phase == Phase.Breach ? $"<color={TerminalScreen.Red}>LOCKDOWN</color>" : $"<color={TerminalScreen.Green}>OPERATIONAL</color>")}");
-        screen.SetHeader(sb.ToString());
-        screen.SetFooter($"{subjectId}\nBEHAVIOUR: {BehaviourWord()}\nDATA: <color={TerminalScreen.Green}>{data:0.0}</color>{PowerLine()}");
-        screen.SetReadout(ReadoutTitle, Readout());
+        sb.AppendLine($"<color={ClassColor()}>{subjectId} // {objectClass}</color>");
+        sb.AppendLine($"<color={dim}>STATUS</color><pos=44%>{StatusWord()}{lockdown}");
+        sb.AppendLine($"<color={dim}>SESSION</color><pos=44%>{session}");
+        sb.AppendLine($"<color={dim}>ELAPSED</color><pos=44%>{FormatTime(elapsed)}");
+        sb.AppendLine($"<color={dim}>DATA</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>NOT REC</color>" : "")}");
+        sb.AppendLine($"<color={dim}>POWER</color><pos=44%>{PowerValue()}");
+        sb.Append($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
+        screen.SetStatus(sb.ToString());
+
+        string objective = phase switch
+        {
+            Phase.Breach => $"<color={TerminalScreen.Red}>LOCKDOWN. Controls refused until {subjectId} is recontained.</color>",
+            Phase.Running => $"<color={TerminalScreen.Green}>> {RunningHint}</color>",
+            _ => $"<color={TerminalScreen.Amber}>> {StandbyHint}</color>",
+        };
+        screen.SetReadout(ReadoutTitle, Readout(), objective);
     }
+
+    string ClassColor() => objectClass switch
+    {
+        "KETER" => TerminalScreen.Red,
+        "EUCLID" => TerminalScreen.Amber,
+        _ => TerminalScreen.Green,
+    };
 
     string StatusWord() => phase switch
     {
@@ -292,17 +313,6 @@ public abstract class ExperimentController : MonoBehaviour
     protected string AgitationLine() =>
         $"AGITATION {TerminalScreen.Meter(agitation, 16, agitation > 0.8f ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
 
-    string SubjectFile()
-    {
-        var sb = new StringBuilder();
-        sb.AppendLine($"SUBJECT: {subjectId}");
-        if (!string.IsNullOrEmpty(nickname)) sb.AppendLine($"NICKNAME: {nickname}");
-        sb.AppendLine($"OBJECT CLASS: {objectClass}");
-        sb.AppendLine();
-        sb.Append($"<color={TerminalScreen.Dim}>{description}</color>");
-        return sb.ToString();
-    }
-
     protected static string FormatTime(float seconds)
     {
         int s = Mathf.FloorToInt(seconds);
@@ -322,8 +332,10 @@ public abstract class ExperimentController : MonoBehaviour
 
     // ---------------------------------------------------------------- per experiment
 
-    /// <summary>What to do to start, shown in the log at the start of the session.</summary>
+    /// <summary>What to do to start: shown under the readout while on standby, and in the log at the start.</summary>
     protected abstract string StandbyHint { get; }
+    /// <summary>What to do while the session runs, shown under the readout.</summary>
+    protected abstract string RunningHint { get; }
     protected abstract string ReadoutTitle { get; }
     /// <summary>The experiment's readout panel (rich text, several lines).</summary>
     protected abstract string Readout();
