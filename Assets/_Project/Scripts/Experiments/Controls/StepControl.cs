@@ -5,10 +5,25 @@ using UnityEngine;
 /// <summary>
 /// A control with a fixed set of positions: a knob with detents, a lever, a toggle, a slider.
 /// Each step turns and/or moves its moving part between two poses, measured from the part's
-/// authored pose. An optional lamp lights up when the control is past its first step.
+/// authored pose. It is worked by dragging: the part follows the hand continuously and clicks
+/// through each detent, then settles on the nearest one when released. An optional lamp lights
+/// up when the control is past its first step.
 /// </summary>
 public class StepControl : PanelControl
 {
+    /// <summary>How the hand drags it.</summary>
+    public enum DragStyle
+    {
+        /// <summary>Along the path its handle travels on screen (sliders, levers, toggles).</summary>
+        Along,
+        /// <summary>Round its centre, like turning a knob or a key.</summary>
+        Turn,
+        /// <summary>Left to right (a tuning panel).</summary>
+        Horizontal,
+        /// <summary>Towards and away from the operator, up the screen (a joystick).</summary>
+        Vertical,
+    }
+
     [SerializeField] string[] steps = { "OFF", "ON" };
     [SerializeField] int index;
     [Tooltip("Stepping past the last position goes back to the first (toggles, selectors).")]
@@ -23,6 +38,8 @@ public class StepControl : PanelControl
     [Tooltip("Offsets in the moving part's parent space at the first and last step.")]
     [SerializeField] Vector3 offsetFirst;
     [SerializeField] Vector3 offsetLast;
+
+    [SerializeField] DragStyle dragStyle = DragStyle.Along;
 
     [Header("Lamp")]
     [SerializeField] Light lamp;
@@ -39,6 +56,14 @@ public class StepControl : PanelControl
     Quaternion restRotation;
     Vector3 restPosition;
     bool captured;
+
+    // Drag state.
+    DragStyle activeStyle;
+    float dragT, startT;
+    Vector2 startPointer, lastPointer, screenFirst, screenLast, screenCentre;
+    float lastAngle;
+
+    public override string Gesture => dragStyle == DragStyle.Turn ? "TURN" : "DRAG";
 
     void Awake()
     {
@@ -79,10 +104,93 @@ public class StepControl : PanelControl
         offsetLast = toOffset;
     }
 
+    public void ConfigureDrag(DragStyle style) => dragStyle = style;
+
     public void ConfigureLamp(Light light, float intensity)
     {
         lamp = light;
         lampIntensity = intensity;
+    }
+
+    public override void Grab(Camera cam, Vector2 pointer)
+    {
+        Capture();
+        moving.DOKill();
+        dragT = startT = Normalized;
+        startPointer = lastPointer = pointer;
+        activeStyle = dragStyle;
+        if (activeStyle == DragStyle.Along)
+        {
+            screenFirst = cam.WorldToScreenPoint(HandleAt(0f));
+            screenLast = cam.WorldToScreenPoint(HandleAt(1f));
+            // A part that barely moves on screen is dragged up and down instead.
+            if ((screenLast - screenFirst).magnitude < 24f) activeStyle = DragStyle.Vertical;
+        }
+        screenCentre = cam.WorldToScreenPoint(moving.position);
+        lastAngle = AngleAround(pointer);
+        Click(1.15f);
+    }
+
+    public override void Hold(Camera cam, Vector2 pointer)
+    {
+        switch (activeStyle)
+        {
+            case DragStyle.Along:
+                var path = screenLast - screenFirst;
+                dragT = startT + Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
+                break;
+            case DragStyle.Turn:
+                float angle = AngleAround(pointer);
+                // Clockwise on screen (angle falling) turns it clockwise seen from above (positive).
+                float range = Mathf.Abs(angleLast - angleFirst) > 1f ? angleLast - angleFirst : 180f;
+                dragT -= Mathf.DeltaAngle(lastAngle, angle) / range;
+                lastAngle = angle;
+                break;
+            case DragStyle.Horizontal:
+                dragT += (pointer.x - lastPointer.x) / (Screen.width * 0.12f);
+                break;
+            case DragStyle.Vertical:
+                dragT += (pointer.y - lastPointer.y) / (Screen.height * 0.12f);
+                break;
+        }
+        lastPointer = pointer;
+        dragT = Mathf.Clamp01(dragT);
+        Pose(dragT, out var rot, out var pos);
+        moving.localRotation = rot;
+        moving.localPosition = pos;
+
+        int detent = steps.Length > 1 ? Mathf.RoundToInt(dragT * (steps.Length - 1)) : 0;
+        if (detent != index)
+        {
+            index = detent;
+            if (lamp != null) lamp.intensity = index > 0 ? lampIntensity : 0f;
+            Click(0.9f + 0.25f * Normalized);
+            Changed?.Invoke(index);
+        }
+    }
+
+    public override void Release()
+    {
+        Apply(false);
+        Click(0.75f);
+    }
+
+    float AngleAround(Vector2 pointer) => Mathf.Atan2(pointer.y - screenCentre.y, pointer.x - screenCentre.x) * Mathf.Rad2Deg;
+
+    void Pose(float t, out Quaternion rot, out Vector3 pos)
+    {
+        rot = restRotation * Quaternion.AngleAxis(Mathf.Lerp(angleFirst, angleLast, t), localAxis);
+        pos = restPosition + Vector3.Lerp(offsetFirst, offsetLast, t);
+    }
+
+    /// <summary>Where the top of the moving part (a lever's knob, a slider's cap) is at pose t, in world space.</summary>
+    Vector3 HandleAt(float t)
+    {
+        Pose(t, out var rot, out var pos);
+        var mf = moving.GetComponent<MeshFilter>();
+        var top = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center + Vector3.up * mf.sharedMesh.bounds.extents.y : Vector3.zero;
+        var local = pos + rot * Vector3.Scale(moving.localScale, top);
+        return moving.parent != null ? moving.parent.TransformPoint(local) : local;
     }
 
     public override void Interact(int direction)
@@ -106,9 +214,7 @@ public class StepControl : PanelControl
     {
         Capture();
         if (lamp != null) lamp.intensity = index > 0 ? lampIntensity : 0f;
-        float t = Normalized;
-        var rot = restRotation * Quaternion.AngleAxis(Mathf.Lerp(angleFirst, angleLast, t), localAxis);
-        var pos = restPosition + Vector3.Lerp(offsetFirst, offsetLast, t);
+        Pose(Normalized, out var rot, out var pos);
         if (instant || !Application.isPlaying)
         {
             moving.localRotation = rot;

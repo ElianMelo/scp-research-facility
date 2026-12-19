@@ -3,8 +3,9 @@ using DG.Tweening;
 using UnityEngine;
 
 /// <summary>
-/// A momentary button. Pressing it moves its cap (if any) in and out and raises Pressed.
-/// A button with no cap is a zone of a larger part (a strip of buttons, a cartridge).
+/// A momentary button. Grabbing it pushes its cap (if any) in and raises Pressed; the cap stays
+/// down until released. A button with no cap is a zone of a larger part (a strip of buttons, a
+/// cartridge).
 /// </summary>
 public class PushButton : PanelControl
 {
@@ -19,6 +20,7 @@ public class PushButton : PanelControl
 
     Vector3 capRest;
     float readyAt;
+    bool held;
 
     public override bool AcceptsScroll => false;
 
@@ -37,6 +39,32 @@ public class PushButton : PanelControl
         label = text;
         cap = movingCap;
         pressOffset = offset;
+    }
+
+    public override void Grab(Camera cam, Vector2 pointer)
+    {
+        if (Time.time < readyAt) return;
+        readyAt = Time.time + cooldown;
+        held = true;
+        if (cap != null)
+        {
+            cap.DOKill();
+            cap.DOLocalMove(capRest + pressOffset, 0.05f).SetEase(Ease.OutQuad);
+        }
+        Click(1f);
+        Pressed?.Invoke();
+    }
+
+    public override void Release()
+    {
+        if (!held) return;
+        held = false;
+        if (cap != null)
+        {
+            cap.DOKill();
+            cap.DOLocalMove(capRest, 0.09f).SetEase(Ease.OutBack);
+        }
+        Click(0.8f);
     }
 
     public override void Interact(int direction)

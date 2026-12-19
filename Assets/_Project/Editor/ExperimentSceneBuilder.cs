@@ -148,9 +148,9 @@ public static class ExperimentSceneBuilder
         var strip = Find(room.Control, "ButtonStrip");
         var emissions = Selector(strip, "EMISSION", RadiologicalExperiment.Emissions, Columns(strip, RadiologicalExperiment.Emissions));
         var tuningSteps = Enumerable.Range(0, RadiologicalExperiment.TuningSteps).Select(i => $"{i * 100 / (RadiologicalExperiment.TuningSteps - 1)} %").ToArray();
-        var tuning = Fixed(Find(room.Control, "WavelengthPanel"), "TUNING", tuningSteps, RadiologicalExperiment.TuningSteps / 2, false, null);
-        var intensity = Fixed(Find(room.Control, "Joystick"), "INTENSITY", RadiologicalExperiment.Intensities, 0, false, null);
-        var key = Fixed(Find(room.Control, "KeySwitch"), "EMITTERS", RadiologicalExperiment.KeyPositions, 0, true, new Color(1f, 0.15f, 0.1f));
+        var tuning = Fixed(Find(room.Control, "WavelengthPanel"), "TUNING", tuningSteps, RadiologicalExperiment.TuningSteps / 2, false, null, StepControl.DragStyle.Horizontal);
+        var intensity = Fixed(Find(room.Control, "Joystick"), "INTENSITY", RadiologicalExperiment.Intensities, 0, false, null, StepControl.DragStyle.Vertical);
+        var key = Fixed(Find(room.Control, "KeySwitch"), "EMITTERS", RadiologicalExperiment.KeyPositions, 0, false, new Color(1f, 0.15f, 0.1f), StepControl.DragStyle.Turn);
         var burst = Button(Find(room.Control, "GuardedSwitch").transform, "BURST", false);
 
         var experiment = room.Experiment<RadiologicalExperiment>(Find(room.Chamber, "Statue650"));
@@ -411,7 +411,7 @@ public static class ExperimentSceneBuilder
         help.rectTransform.sizeDelta = new Vector2(1200, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[LMB] OPERATE    [RMB] BACK    [WHEEL] ADJUST    [SPACE] MONITOR    [1-4] SWITCH ROOM    [ESC] MENU";
+        help.text = "[HOLD LMB] PRESS / GRAB    [MOVE] DRAG OR TURN    [WHEEL] FINE ADJUST    [SPACE] MONITOR    [1-4] ROOM    [ESC] MENU";
         help.raycastTarget = false;
         return label;
     }
@@ -506,6 +506,7 @@ public static class ExperimentSceneBuilder
         var control = knob.AddComponent<StepControl>();
         control.Configure(label, steps, start, false);
         control.ConfigureMotion(knob.transform, Vector3.up, from, to, Vector3.zero, Vector3.zero);
+        control.ConfigureDrag(StepControl.DragStyle.Turn);
         return control;
     }
 
@@ -524,12 +525,16 @@ public static class ExperimentSceneBuilder
         return control;
     }
 
-    /// <summary>A control whose part doesn't move (a panel, a joystick housing): its state shows on the terminal.</summary>
-    static StepControl Fixed(GameObject part, string label, string[] steps, int start, bool wrap, Color? lampColor)
+    /// <summary>
+    /// A control whose part doesn't move (a panel, a joystick housing): its state shows on the
+    /// terminal. style says how the hand drags it.
+    /// </summary>
+    static StepControl Fixed(GameObject part, string label, string[] steps, int start, bool wrap, Color? lampColor, StepControl.DragStyle style)
     {
         var control = part.AddComponent<StepControl>();
         control.Configure(label, steps, start, wrap);
         control.ConfigureMotion(part.transform, Vector3.up, 0f, 0f, Vector3.zero, Vector3.zero);
+        control.ConfigureDrag(style);
         if (lampColor.HasValue)
         {
             var b = BoundsOf(part);

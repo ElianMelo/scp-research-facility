@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 
 /// <summary>
 /// A physical control on the operator's desk (button, knob, lever, slider, toggle). The operator
-/// points at it with the mouse: left click interacts forward (+1), right click backward (-1), and
-/// the scroll wheel steps controls that accept it. See OperatorInteraction.
+/// works it by hand with the mouse: holding the left button grabs it (a button goes down while
+/// held), moving the mouse drags it (a slider slides, a lever throws, a knob turns), releasing
+/// lets go. The scroll wheel steps controls that accept it. See OperatorInteraction.
 /// </summary>
 public abstract class PanelControl : MonoBehaviour, IClickable
 {
@@ -14,6 +16,23 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     [SerializeField] Renderer[] highlight;
 
     MaterialPropertyBlock block;
+
+    /// <summary>Played on each detent, press and release (pitch); set by OperatorInteraction.</summary>
+    public static Action<float> Feedback;
+
+    protected static void Click(float pitch = 1f) => Feedback?.Invoke(pitch);
+
+    /// <summary>The hand movement this control takes, shown beside its name: PRESS, DRAG, TURN.</summary>
+    public virtual string Gesture => "PRESS";
+
+    /// <summary>The left button went down on the control.</summary>
+    public virtual void Grab(Camera cam, Vector2 pointer) => Interact(1);
+
+    /// <summary>The mouse moved while the control is held (pointer in screen pixels).</summary>
+    public virtual void Hold(Camera cam, Vector2 pointer) { }
+
+    /// <summary>The left button was released.</summary>
+    public virtual void Release() { }
 
     /// <summary>What the hover label shows, usually the control's name and current value.</summary>
     public virtual string Label => label;

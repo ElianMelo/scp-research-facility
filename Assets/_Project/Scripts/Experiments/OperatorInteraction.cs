@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The seated operator: looks around a little with the mouse, highlights the desk control under
-/// the cursor and names it, and works it (left click +1, right click -1, scroll wheel steps).
+/// the cursor and names it, and works it by hand: hold the left button to grab it (buttons go down while held) and move the
+/// mouse to drag it (sliders slide, levers throw, knobs turn); the scroll wheel steps it.
 /// Space or the middle button leans in to the monitor so the terminal can be read, and back.
 /// </summary>
 [RequireComponent(typeof(Camera))]
@@ -17,7 +18,7 @@ public class OperatorInteraction : MonoBehaviour
     [SerializeField] Vector2 lookRange = new Vector2(7f, 3f);
     [Tooltip("How far the head tilts down (degrees) when the cursor reaches the bottom edge: the seat view frames " +
              "the monitor, and the front row of controls comes into view as the cursor goes down to the desk.")]
-    [SerializeField] float lookDown = 7f;
+    [SerializeField] float lookDown = 10f;
     [SerializeField] float lookSpeed = 3f;
     [Tooltip("The terminal screen to lean in to.")]
     [SerializeField] Transform monitorScreen;
@@ -29,6 +30,8 @@ public class OperatorInteraction : MonoBehaviour
     Vector3 restPosition;
     bool leaning;
     PanelControl hovered;
+    PanelControl grabbed;
+    Quaternion heldTurn = Quaternion.identity;
     AudioSource audioSource;
     AudioClip clickClip;
     readonly RaycastHit[] hits = new RaycastHit[16];
@@ -42,6 +45,7 @@ public class OperatorInteraction : MonoBehaviour
         audioSource.playOnAwake = false;
         audioSource.volume = 0.5f;
         clickClip = MakeClick();
+        PanelControl.Feedback = PlayClick;
         if (hoverLabel != null) hoverLabel.text = "";
     }
 
@@ -58,7 +62,9 @@ public class OperatorInteraction : MonoBehaviour
         // Head turns towards the cursor near the screen edges, much less when leaning in.
         var n = new Vector2(pointer.x / Mathf.Max(1, Screen.width), pointer.y / Mathf.Max(1, Screen.height)) * 2f - Vector2.one;
         n = Vector2.ClampMagnitude(n, 1.4f) * (leaning ? 0.2f : 1f);
-        var turn = Quaternion.Euler(-n.y * (n.y < 0f ? lookDown : lookRange.y), n.x * lookRange.x, 0f);
+        // While a control is held the head stays put, so the control stays under the hand.
+        var turn = grabbed != null ? heldTurn : Quaternion.Euler(-n.y * (n.y < 0f ? lookDown : lookRange.y), n.x * lookRange.x, 0f);
+        heldTurn = turn;
         var position = restPosition;
         var rotation = restRotation;
         if (leaning) MonitorPose(out position, out rotation);
@@ -66,7 +72,14 @@ public class OperatorInteraction : MonoBehaviour
         transform.localPosition = Vector3.Lerp(transform.localPosition, position, k);
         transform.localRotation = Quaternion.Slerp(transform.localRotation, rotation * turn, k);
 
-        var control = ControlUnder(pointer);
+        // A held control keeps the hand until the button comes up, wherever the pointer goes.
+        if (grabbed != null)
+        {
+            if (mouse.leftButton.isPressed) grabbed.Hold(cam, pointer);
+            else { grabbed.Release(); grabbed = null; }
+        }
+
+        var control = grabbed != null ? grabbed : ControlUnder(pointer);
         if (control != hovered)
         {
             if (hovered != null) hovered.SetHover(false);
@@ -74,29 +87,43 @@ public class OperatorInteraction : MonoBehaviour
             if (hovered != null) hovered.SetHover(true);
         }
 
-        if (hovered != null)
+        if (hovered != null && grabbed == null)
         {
-            int direction = 0;
-            if (mouse.leftButton.wasPressedThisFrame) direction = 1;
-            else if (mouse.rightButton.wasPressedThisFrame) direction = -1;
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                grabbed = hovered;
+                grabbed.Grab(cam, pointer);
+            }
             else if (hovered.AcceptsScroll)
             {
                 float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f) direction = scroll > 0 ? 1 : -1;
-            }
-            if (direction != 0)
-            {
-                hovered.Interact(direction);
-                audioSource.pitch = direction > 0 ? 1f : 0.85f;
-                audioSource.PlayOneShot(clickClip);
+                if (Mathf.Abs(scroll) > 0.01f)
+                {
+                    int direction = scroll > 0 ? 1 : -1;
+                    hovered.Interact(direction);
+                    PlayClick(direction > 0 ? 1f : 0.85f);
+                }
             }
         }
 
         if (hoverLabel != null)
         {
-            hoverLabel.text = hovered != null ? $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Label}</mark>" : "";
+            string gesture = grabbed == null && hovered != null ? $"  <color={TerminalScreen.Dim}>[{hovered.Gesture}]</color>" : "";
+            hoverLabel.text = hovered != null ? $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Label}{gesture}</mark>" : "";
             hoverLabel.rectTransform.position = pointer + new Vector2(18f, -14f);
         }
+    }
+
+    void OnDisable()
+    {
+        if (grabbed != null) { grabbed.Release(); grabbed = null; }
+        if (PanelControl.Feedback == (System.Action<float>)PlayClick) PanelControl.Feedback = null;
+    }
+
+    void PlayClick(float pitch)
+    {
+        audioSource.pitch = pitch;
+        audioSource.PlayOneShot(clickClip);
     }
 
     /// <summary>In front of the monitor's screen, square on, close enough for it to fill the view.</summary>
