@@ -94,6 +94,28 @@ public class ThermalExperiment : ExperimentController
         tubeLight = tube; heatLamp = heat; fillLight = fill;
     }
 
+    float bandScale = 1f, driftScale = 1f;
+
+    protected override UpgradeStat DataStat => UpgradeStat.ThermalData;
+
+    /// <summary>
+    /// The first run has the lever, the COLD and HEAT injectors and the COLD and NEUTRAL profiles;
+    /// the research grid fits the rest.
+    /// </summary>
+    protected override void ApplyResearch()
+    {
+        SealZones(profileStrip, (0, "t_cryo"), (3, "t_hot"), (4, "t_incin"), (5, "t_vacuum"));
+        if (Seal(powerKnob, "t_power")) powerKnob.SetIndex(0, false);
+        Seal(humiditySlider, "t_humid");
+        Seal(pressureSlider, "t_press");
+        if (Seal(ventToggle, "t_vent")) ventToggle.SetIndex(0, false);
+        if (Seal(lightsToggle, "t_lights")) lightsToggle.SetIndex(1, false);
+        bandScale = 1f + ResearchProgress.Stat(UpgradeStat.ThermalBand);
+        driftScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.ThermalDrift));
+    }
+
+    float Band => Current.Band * bandScale;
+
     protected override string StandbyHint => "Select a profile, then push the lever forward to start.";
     protected override string RunningHint => "Hold TEMP in the band with COLD / HEAT. Match HUMID and PRESS.";
     protected override string ReadoutTitle => "THERMAL CONTROL SYSTEM";
@@ -152,14 +174,14 @@ public class ThermalExperiment : ExperimentController
         }
 
         float distance = Mathf.Abs(p.Temperature - Ambient);
-        velocity += (Mathf.PerlinNoise(Time.time * 0.35f, 4.2f) - 0.5f) * (2f + distance * 0.04f) * dt * 2.5f;
+        velocity += (Mathf.PerlinNoise(Time.time * 0.35f, 4.2f) - 0.5f) * (2f + distance * 0.04f) * dt * 2.5f * driftScale;
         velocity += (Ambient - temperature) * 0.02f * dt;
         velocity *= Mathf.Exp(-0.8f * dt);
         temperature = Mathf.Clamp(temperature + velocity * dt, -200f, 400f);
         humidity = Mathf.MoveTowards(humidity, HumidityValues[humiditySlider.Index], 8f * dt);
         pressure = Mathf.MoveTowards(pressure, PressureValues[pressureSlider.Index], 15f * dt);
 
-        float tempError = Mathf.Abs(temperature - p.Temperature) / p.Band;
+        float tempError = Mathf.Abs(temperature - p.Temperature) / Band;
         bool inBand = tempError <= 1f;
         float humError = Mathf.Clamp01(Mathf.Abs(humidity - p.Humidity) / 25f);
         float presError = Mathf.Clamp01(Mathf.Abs(pressure - p.Pressure) / 30f);
@@ -179,6 +201,8 @@ public class ThermalExperiment : ExperimentController
         float outOfRange = grace > 0f ? 0f : 0.012f * Mathf.Min(tempError - 1f, 3f);
         float stress = p.Aggression * 0.035f + (inBand ? -0.03f : outOfRange);
         if (temperature > 80f) stress += 0.03f;
+        // In the dark 939 settles.
+        if (!LightsOn && stress > 0f) stress *= 0.67f;
         float before = agitation;
         agitation += stress * dt;
         if (before < 0.5f && agitation >= 0.5f) screen.Log($"{subjectId} vocalizing. Signs of agitation.", TerminalScreen.Amber);
@@ -236,8 +260,8 @@ public class ThermalExperiment : ExperimentController
             : $"<color={TerminalScreen.Dim}>STANDBY</color>";
         if (Venting) state = $"<color={TerminalScreen.Red}>VENTING</color>";
         return
-            $"PROFILE <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET {p.Temperature,4:0} °C ±{p.Band:0}  POWER {powerKnob.Index + 1}/5  {state}\n" +
-            $"TEMP  {temperature,6:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - p.Band, p.Temperature + p.Band, 44)}\n" +
+            $"PROFILE <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET {p.Temperature,4:0} °C ±{Band:0}  POWER {powerKnob.Index + 1}/5  {state}\n" +
+            $"TEMP  {temperature,6:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - Band, p.Temperature + Band, 44)}\n" +
             $"HUMID {humidity,6:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 44)}\n" +
             $"PRESS {pressure,6:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 44)}\n" +
             $"{AgitationLine()}   DATA RATE {rate:0.0}/s";

@@ -47,6 +47,8 @@ public class StepControl : PanelControl
 
     public event Action<int> Changed;
 
+    protected override Light IndicatorLamp => lamp;
+
     public int Index => index;
     public int Count => steps.Length;
     public string Value => steps.Length > 0 ? steps[Mathf.Clamp(index, 0, steps.Length - 1)] : "";
@@ -119,6 +121,7 @@ public class StepControl : PanelControl
 
     public override void Grab(Camera cam, Vector2 pointer)
     {
+        if (Sealed) return;
         Capture();
         moving.DOKill();
         dragT = startT = Normalized;
@@ -138,6 +141,7 @@ public class StepControl : PanelControl
 
     public override void Hold(Camera cam, Vector2 pointer)
     {
+        if (Sealed) return;
         switch (activeStyle)
         {
             case DragStyle.Along:
@@ -200,6 +204,7 @@ public class StepControl : PanelControl
 
     public override void Interact(int direction)
     {
+        if (Sealed) return;
         int next = index + direction;
         if (wrap) next = (next % steps.Length + steps.Length) % steps.Length;
         else next = Mathf.Clamp(next, 0, steps.Length - 1);

@@ -172,6 +172,7 @@ public static class ExperimentSceneBuilder
         var room = new Room("106", "ControlRoom", "TestChamber_106", "Chamber106Cam");
 
         var selectorPart = Find(room.Control, "MixSelector");
+        MouldMissingColumn(selectorPart, ChemicalExperiment.AgentNames.Length);
         var agents = Selector(selectorPart, "AGENT", ChemicalExperiment.AgentNames, Columns(selectorPart, ChemicalExperiment.AgentNames));
         var mode = Knob(Find(room.Control, "Knob"), "INJECTION MODE", ChemicalExperiment.Modes, 0, -60f, 60f);
         var sliders = Sliders(room.Control);
@@ -251,7 +252,7 @@ public static class ExperimentSceneBuilder
         var interaction = op.gameObject.AddComponent<OperatorInteraction>();
         SetField(interaction, "hoverLabel", BuildHud());
         SetField(interaction, "monitorScreen", room.Control.Find("Screen_Feed"));
-        op.gameObject.AddComponent<ExperimentSceneSwitcher>();
+        op.gameObject.AddComponent<RunController>();
 
         // The operator's arms, which reach for the controls as they are worked.
         if (AssetDatabase.LoadAssetAtPath<GameObject>(OperatorArmsBuilder.PrefabPath) == null) OperatorArmsBuilder.Build();
@@ -421,7 +422,7 @@ public static class ExperimentSceneBuilder
         help.rectTransform.sizeDelta = new Vector2(1200, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[HOLD LMB] PRESS / GRAB    [MOVE] DRAG OR TURN    [WHEEL] FINE ADJUST    [SPACE] MONITOR    [1-4] ROOM    [ESC] MENU";
+        help.text = "[HOLD LMB] PRESS / GRAB    [MOVE] DRAG OR TURN    [WHEEL] FINE ADJUST    [SPACE] MONITOR    [F1] OVERRIDE    [ESC] PAUSE / END RUN";
         help.raycastTarget = false;
         return label;
     }
@@ -686,16 +687,87 @@ public static class ExperimentSceneBuilder
         return control;
     }
 
+    /// <summary>
+    /// A part moulded with one column fewer than it needs (the mixer has five agent columns for six
+    /// agents): copies the last column's raised geometry one column further along, inside the part,
+    /// into a mesh of its own in the Generated folder.
+    /// </summary>
+    static void MouldMissingColumn(GameObject part, int count)
+    {
+        var filter = part.GetComponent<MeshFilter>();
+        var source = filter.sharedMesh;
+        var profile = DeskPartProfile.Of(source);
+        if (profile == null || profile.Columns.Count != count - 1 || count < 3) return;
+        var cols = profile.Columns;
+        Vector2 last = cols[cols.Count - 1], prev = cols[cols.Count - 2];
+        float centre = (last.x + last.y) / 2f, spacing = centre - (prev.x + prev.y) / 2f, half = (last.y - last.x) / 2f;
+        var b = source.bounds;
+        float shift = Mathf.Min(centre + spacing, b.max.x - half - b.size.x * 0.02f) - centre;
+
+        var vertices = new List<Vector3>(); source.GetVertices(vertices);
+        var normals = new List<Vector3>(); source.GetNormals(normals);
+        var tangents = new List<Vector4>(); source.GetTangents(tangents);
+        var uvs = new List<Vector2>(); source.GetUVs(0, uvs);
+        var colors = new List<Color>(); source.GetColors(colors);
+        var triangles = new List<int>(source.triangles);
+        var copied = new Dictionary<int, int>();
+        int original = triangles.Count;
+        float pad = half * 0.4f, sliver = b.size.z * 0.0005f;
+        for (int t = 0; t < original; t += 3)
+        {
+            var m = (vertices[triangles[t]] + vertices[triangles[t + 1]] + vertices[triangles[t + 2]]) / 3f;
+            if (m.x < last.x - pad || m.x > last.y + pad || m.z >= profile.FaceAt(m.y) - sliver) continue;
+            for (int k = 0; k < 3; k++)
+            {
+                int i = triangles[t + k];
+                if (!copied.TryGetValue(i, out int j))
+                {
+                    j = vertices.Count;
+                    copied[i] = j;
+                    vertices.Add(vertices[i] + Vector3.right * shift);
+                    if (normals.Count > 0) normals.Add(normals[i]);
+                    if (tangents.Count > 0) tangents.Add(tangents[i]);
+                    if (uvs.Count > 0) uvs.Add(uvs[i]);
+                    if (colors.Count > 0) colors.Add(colors[i]);
+                }
+                triangles.Add(j);
+            }
+        }
+        if (copied.Count == 0) return;
+
+        var mesh = new Mesh { name = source.name + "_" + count, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        mesh.SetVertices(vertices);
+        if (normals.Count == vertices.Count) mesh.SetNormals(normals);
+        if (tangents.Count == vertices.Count) mesh.SetTangents(tangents);
+        if (uvs.Count == vertices.Count) mesh.SetUVs(0, uvs);
+        if (colors.Count == vertices.Count) mesh.SetColors(colors);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateBounds();
+        var path = $"{GeneratedDir}/{part.name}_{count}Columns.asset";
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(mesh, path);
+        filter.sharedMesh = mesh;
+    }
+
     /// <summary>Equal columns across a part's width, one per name (left to right as the operator sees it).</summary>
     static PushButton[] Columns(GameObject part, string[] names) => Zones(part, names, names.Length, 1);
 
     /// <summary>
     /// Splits a part into a grid of push zones (cols across its width, rows down its height, row 0
-    /// at the top), each a trigger-free box collider on its own child named after the zone.
+    /// at the top), each a trigger-free box collider on its own child named after the zone. A single
+    /// row is fitted to the part's raised columns when there is one per zone (the moulded buttons
+    /// aren't spread evenly over the part); otherwise the columns are equal.
     /// </summary>
     static PushButton[] Zones(GameObject part, string[] names, int cols, int rows)
     {
-        var mb = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+        var mesh = part.GetComponent<MeshFilter>().sharedMesh;
+        var mb = mesh.bounds;
+        var profile = rows == 1 && cols == names.Length ? DeskPartProfile.Of(mesh) : null;
+        var raised = profile != null && profile.Columns.Count == cols ? profile.Columns : null;
+        float spacing = mb.size.x / cols;
+        if (raised != null)
+            for (int c = 1; c < cols; c++)
+                spacing = Mathf.Min(spacing, (raised[c].x + raised[c].y - raised[c - 1].x - raised[c - 1].y) / 2f);
         var zones = new PushButton[names.Length];
         for (int i = 0; i < names.Length; i++)
         {
@@ -703,8 +775,9 @@ public static class ExperimentSceneBuilder
             var go = new GameObject("Zone_" + names[i]);
             go.transform.SetParent(part.transform, false);
             var box = go.AddComponent<BoxCollider>();
-            var size = new Vector3(mb.size.x / cols, mb.size.y / rows, mb.size.z);
-            box.center = new Vector3(mb.min.x + size.x * (c + 0.5f), mb.max.y - size.y * (r + 0.5f), mb.center.z);
+            var size = new Vector3(spacing, mb.size.y / rows, mb.size.z);
+            float x = raised != null ? (raised[c].x + raised[c].y) / 2f : mb.min.x + size.x * (c + 0.5f);
+            box.center = new Vector3(x, mb.max.y - size.y * (r + 0.5f), mb.center.z);
             box.size = new Vector3(size.x * 0.96f, size.y * 0.96f, size.z * 1.02f);
             var button = go.AddComponent<PushButton>();
             button.Configure(names[i], null, Vector3.zero);

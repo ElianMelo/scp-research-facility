@@ -15,11 +15,11 @@ public class InterfaceManager : MonoBehaviour
 
     public void UpdateKnowledge(float amount)
     {
-        textKnowledge.text = amount.ToString();
+        textKnowledge.text = Mathf.FloorToInt(amount).ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
     }
     public void UpdateBattery(float amount)
     {
-        textBattery.text = amount.ToString();
+        textBattery.text = Mathf.CeilToInt(amount).ToString();
     }
     public void UpdateSecurity(float amount)
     {

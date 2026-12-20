@@ -48,7 +48,13 @@ public class RadiologicalExperiment : ExperimentController
     public float Absorbed => absorption;
     public float Dose => dose;
     public bool Emitting => Running;
-    public float BurstReadiness => Mathf.Clamp01(1f - (burstReadyAt - Time.time) / BurstRecharge);
+    public float BurstReadiness => Mathf.Clamp01(1f - (burstReadyAt - Time.time) / Recharge);
+    float Recharge => BurstRecharge * Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.RadioRecharge));
+
+    // How much data a unit of each emission is worth when the statue takes it: ionizing sources most.
+    static readonly float[] EmissionValue = { 1.0f, 1.6f, 2.2f, 0.8f, 1.0f, 0.6f };
+    float doseScale = 1f;
+    bool reportedNear;
     public Color BeamColor => EmissionColor(emissionStrip.Selected, tuningDial.Index);
     /// <summary>BURST pressed (the discharge follows BurstWindup later): the fraction the subject absorbs.</summary>
     public event System.Action<float> BurstFired;
@@ -71,18 +77,38 @@ public class RadiologicalExperiment : ExperimentController
         beamLight = beam; infraredLight = infrared; beacon = warningBeacon;
     }
 
+    protected override UpgradeStat DataStat => UpgradeStat.RadioData;
+
+    /// <summary>The first run has visible and infrared emitters, the tuning panel and the key, at low intensity.</summary>
+    protected override void ApplyResearch()
+    {
+        SealZones(emissionStrip, (0, "r_uv"), (4, "r_uv"), (1, "r_ion"), (2, "r_ion"));
+        if (Seal(intensityStick, "r_stick")) intensityStick.SetIndex(0, false);
+        Seal(burstSwitch, "r_burst");
+        doseScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.RadioDose));
+    }
+
+    /// <summary>Each session the statue takes one of the emissions the desk can produce.</summary>
+    static int PickResonantEmission()
+    {
+        var open = new System.Collections.Generic.List<int> { 5, 3 };
+        if (ResearchProgress.Has("r_uv")) { open.Add(0); open.Add(4); }
+        if (ResearchProgress.Has("r_ion")) { open.Add(1); open.Add(2); }
+        return open[Random.Range(0, open.Count)];
+    }
+
     protected override string StandbyHint => "Pick an emission, tune it, then turn the key to ARMED.";
     protected override string RunningHint => "Tune for highest ABSORPTION. BURST when READY. Watch DOSE.";
     protected override string ReadoutTitle => "RADIATION CONTROL";
 
     protected override void Start()
     {
-        resonantEmission = Random.Range(0, Emissions.Length);
+        resonantEmission = PickResonantEmission();
         resonantTuning = Random.Range(2, TuningSteps - 2);
         emissionStrip.Select(5, false);
         tuningDial.SetIndex(TuningSteps / 2, false);
-        emissionStrip.Changed += i => { screen.Log($"Emission type: {Emissions[i]}."); reportedLock = false; };
-        tuningDial.Changed += i => reportedLock = false;
+        emissionStrip.Changed += i => { screen.Log($"Emission type: {Emissions[i]}."); reportedLock = reportedNear = false; };
+        tuningDial.Changed += i => reportedLock = reportedNear = false;
         intensityStick.Changed += i => screen.Log($"Output intensity: {Intensities[i]}.");
         armKey.Changed += i => { if (i == 1) StartSession(); else StopSession("Emitters disarmed."); };
         burstSwitch.Pressed += Burst;
@@ -111,10 +137,16 @@ public class RadiologicalExperiment : ExperimentController
     {
         var band = Bands[emissionStrip.Selected];
         absorption = Mathf.MoveTowards(absorption, Absorption(), dt * 1.5f);
-        float doseRate = band.dose * Level;
+        float doseRate = band.dose * Level * doseScale;
         dose += doseRate * dt / 60f;
         dose = Mathf.Max(0f, dose - dt * 0.4f);
-        Collect(absorption * Level * dt * 1.4f);
+        Collect(absorption * Level * dt * 1.4f * EmissionValue[emissionStrip.Selected]);
+        if (!reportedNear && ResearchProgress.Has("r_scope") && emissionStrip.Selected == resonantEmission
+            && Mathf.Abs(tuningDial.Index - resonantTuning) <= 3 && absorption < 0.85f)
+        {
+            screen.Log($"SCOPE: absorption peak near {TuningLabel(resonantEmission, resonantTuning)}.", TerminalScreen.Dim);
+            reportedNear = true;
+        }
 
         float before = agitation;
         agitation += dt * (absorption * 0.02f * Level + band.harm * 0.01f * Level + Mathf.Clamp01(dose / 60f) * 0.05f - 0.035f);
@@ -139,11 +171,11 @@ public class RadiologicalExperiment : ExperimentController
     {
         if (!Running) { screen.Log("Emitters not armed.", TerminalScreen.Amber); return; }
         if (Time.time < burstReadyAt) { screen.Log("Burst capacitors charging.", TerminalScreen.Amber); return; }
-        burstReadyAt = Time.time + BurstRecharge;
+        burstReadyAt = Time.time + Recharge;
         burstFlashAt = Time.time + BurstWindup;
         float a = Absorption();
         BurstFired?.Invoke(a);
-        Collect(18f * a + 2f);
+        Collect((18f * a + 2f) * EmissionValue[emissionStrip.Selected]);
         agitation += 0.25f + (emissionStrip.Selected == 2 ? 0.15f : 0f);
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
         screen.Log($"Burst fired: {Emissions[emissionStrip.Selected]} at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Amber);
@@ -204,7 +236,7 @@ public class RadiologicalExperiment : ExperimentController
     protected override string Readout()
     {
         int e = emissionStrip.Selected;
-        float doseRate = Running ? Bands[e].dose * Level : 0f;
+        float doseRate = Running ? Bands[e].dose * Level * doseScale : 0f;
         string burst = Time.time >= burstReadyAt ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Amber}>CHARGING</color>";
         string key = Running ? $"<color={TerminalScreen.Red}>ARMED</color>" : $"<color={TerminalScreen.Dim}>SAFE</color>";
         return

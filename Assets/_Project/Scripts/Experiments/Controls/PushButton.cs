@@ -45,7 +45,7 @@ public class PushButton : PanelControl
 
     public override void Grab(Camera cam, Vector2 pointer)
     {
-        if (Time.time < readyAt) return;
+        if (Sealed || Time.time < readyAt) return;
         readyAt = Time.time + cooldown;
         held = true;
         if (cap != null)
@@ -71,7 +71,7 @@ public class PushButton : PanelControl
 
     public override void Interact(int direction)
     {
-        if (direction < 0 || Time.time < readyAt) return;
+        if (Sealed || direction < 0 || Time.time < readyAt) return;
         readyAt = Time.time + cooldown;
         if (cap != null)
         {

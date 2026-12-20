@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f70d1fcc70726e048b2b45657768aafd, type: 3}
+  m_Name: FacilityUiTheme
+  m_EditorClassIdentifier: Assembly-CSharp::FacilityUiTheme
+  font: {fileID: 11400000, guid: 2f15207acb2772f4d86f58dd394fff54, type: 2}

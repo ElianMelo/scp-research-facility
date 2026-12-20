@@ -1,0 +1,164 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// <summary>
+/// F1 opens the O5 override, a debug panel in every scene: credit knowledge in steps, refill the
+/// desk's power, authorize the whole research grid, or wipe the facility's progress (click twice).
+/// It lives across scene loads and takes the mouse while the pointer is over it.
+/// </summary>
+public class CheatMenu : MonoBehaviour
+{
+    static readonly (string label, float amount)[] Grants =
+    {
+        ("+100 KNOWLEDGE", 100f), ("+1,000 KNOWLEDGE", 1000f), ("+10,000 KNOWLEDGE", 10000f), ("+100,000 KNOWLEDGE", 100000f),
+    };
+
+    RectTransform canvas, panel;
+    TextMeshProUGUI status, log;
+    RawImage scanlines;
+    FacilityUi.Row[] rows;
+    FacilityUi.Row refillRow, authorizeRow, wipeRow, closeRow;
+    float wipeArmedUntil;
+    float logAge = 99f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Install()
+    {
+        if (FindFirstObjectByType<CheatMenu>() != null) return;
+        var go = new GameObject("O5Override");
+        DontDestroyOnLoad(go);
+        go.AddComponent<CheatMenu>();
+    }
+
+    public bool IsOpen => canvas != null && canvas.gameObject.activeSelf;
+
+    void Update()
+    {
+        var keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.f1Key.wasPressedThisFrame) Toggle();
+        if (!IsOpen) return;
+
+        FacilityUi.ScrollScanlines(scanlines);
+        Set(status, $"<color={FacilityUi.DimHex}>KNOWLEDGE</color>  {FacilityUi.Num(ResearchProgress.Knowledge)}    " +
+                    $"<color={FacilityUi.DimHex}>NODES</color>  {ResearchProgress.OwnedCount()}/{UpgradeCatalog.Nodes.Count}");
+        logAge += Time.unscaledDeltaTime;
+        log.alpha = Mathf.Clamp01(3f - logAge);
+        bool armed = Time.unscaledTime < wipeArmedUntil;
+        wipeRow.Text = armed ? $"<color={FacilityUi.RedHex}>CLICK AGAIN TO WIPE ALL PROGRESS</color>" : "WIPE PROGRESS";
+        refillRow.Enabled = GlobalValuesManager.Instance != null;
+
+        var mouse = Mouse.current;
+        if (mouse == null) return;
+        var pointer = mouse.position.ReadValue();
+        bool click = mouse.leftButton.wasPressedThisFrame;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            bool over = rows[i].Contains(pointer);
+            rows[i].Paint(over);
+            if (over && click) Activate(rows[i], i);
+        }
+    }
+
+    void Toggle()
+    {
+        if (canvas == null) Build();
+        bool open = !IsOpen;
+        canvas.gameObject.SetActive(open);
+        if (open)
+        {
+            FacilityUi.RegisterPointerPanel(panel);
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+            UiSounds.Open();
+        }
+        else
+        {
+            FacilityUi.UnregisterPointerPanel(panel);
+            UiSounds.Tick();
+        }
+    }
+
+    void Activate(FacilityUi.Row row, int index)
+    {
+        if (index < Grants.Length)
+        {
+            ResearchProgress.AddKnowledge(Grants[index].amount, false);
+            Say($"+{FacilityUi.Num(Grants[index].amount)} KNOWLEDGE CREDITED.", FacilityUi.GreenHex);
+            UiSounds.Chime();
+        }
+        else if (row == refillRow)
+        {
+            if (GlobalValuesManager.Instance == null) { Say("NO DESK POWER IN THIS ROOM.", FacilityUi.AmberHex); UiSounds.Clunk(); return; }
+            GlobalValuesManager.Instance.ResetBattery();
+            Say("DESK POWER REFILLED.", FacilityUi.GreenHex);
+            UiSounds.Chime();
+        }
+        else if (row == authorizeRow)
+        {
+            ResearchProgress.AuthorizeAll();
+            Say("EVERY NODE AUTHORIZED. ALL CONTROLS FITTED.", FacilityUi.GreenHex);
+            UiSounds.Chime();
+        }
+        else if (row == wipeRow)
+        {
+            if (Time.unscaledTime < wipeArmedUntil)
+            {
+                ResearchProgress.Wipe();
+                wipeArmedUntil = 0f;
+                Say("PROGRESS WIPED. NEW FACILITY ON FILE.", FacilityUi.RedHex);
+                UiSounds.Buzz();
+            }
+            else
+            {
+                wipeArmedUntil = Time.unscaledTime + 3f;
+                UiSounds.Clunk();
+            }
+        }
+        else if (row == closeRow) Toggle();
+    }
+
+    void Say(string text, string color)
+    {
+        log.text = $"<color={color}>> {text}</color>";
+        logAge = 0f;
+    }
+
+    void Build()
+    {
+        canvas = FacilityUi.Canvas("O5OverrideCanvas", 1000, transform);
+        const float w = 560f, rowH = 46f, gap = 8f;
+        float h = 150f + (Grants.Length + 4) * (rowH + gap) + 50f;
+        panel = FacilityUi.Panel(canvas, "Panel", 40, 40, w, h, new Color(0.012f, 0.028f, 0.02f, 0.97f), true);
+        var title = FacilityUi.Text(panel, "Title", 24, 16, w - 48, 44, 40, TextAlignmentOptions.TopLeft);
+        title.text = $"<color={FacilityUi.AmberHex}>O5 OVERRIDE</color>  <size=70%><color={FacilityUi.DimHex}>// DEBUG</color></size>";
+        var hint = FacilityUi.Text(panel, "Hint", 24, 60, w - 48, 30, 24, TextAlignmentOptions.TopLeft);
+        hint.text = "Test tools. Not part of the facility's record.";
+        hint.color = FacilityUi.Dim;
+        status = FacilityUi.Text(panel, "Status", 24, 94, w - 48, 32, 28, TextAlignmentOptions.TopLeft);
+        FacilityUi.Rule(panel, 24, 132, w - 48);
+
+        var list = new System.Collections.Generic.List<FacilityUi.Row>();
+        float y = 146f;
+        foreach (var g in Grants)
+        {
+            list.Add(FacilityUi.MakeRow(panel, "Row", 24, y, w - 48, rowH, 30, g.label));
+            y += rowH + gap;
+        }
+        refillRow = FacilityUi.MakeRow(panel, "Row_Refill", 24, y, w - 48, rowH, 30, "REFILL DESK POWER"); y += rowH + gap;
+        authorizeRow = FacilityUi.MakeRow(panel, "Row_Authorize", 24, y, w - 48, rowH, 30, "AUTHORIZE ALL NODES"); y += rowH + gap;
+        wipeRow = FacilityUi.MakeRow(panel, "Row_Wipe", 24, y, w - 48, rowH, 30, "WIPE PROGRESS"); y += rowH + gap;
+        closeRow = FacilityUi.MakeRow(panel, "Row_Close", 24, y, w - 48, rowH, 30, "[F1]  CLOSE"); y += rowH + gap;
+        list.AddRange(new[] { refillRow, authorizeRow, wipeRow, closeRow });
+        rows = list.ToArray();
+        log = FacilityUi.Text(panel, "Log", 24, y + 4, w - 48, 34, 26, TextAlignmentOptions.TopLeft);
+        scanlines = FacilityUi.ScanlineOverlay(panel, 0.35f);
+        canvas.gameObject.SetActive(false);
+    }
+
+    static void Set(TMP_Text text, string value)
+    {
+        if (text.text != value) text.text = value;
+    }
+}

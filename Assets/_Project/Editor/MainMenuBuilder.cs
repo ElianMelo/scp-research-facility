@@ -117,7 +117,8 @@ public static class MainMenuBuilder
                 objectClass = c.ObjectClass, experiment = c.Experiment, summary = c.Summary, preview = previews[i], row = row,
             };
         }
-        var quit = MakeRow(root, "Row_Quit", 72, 250 + Chambers.Length * 104 + 24, 820, 64, 34, "[ESC]  CLOSE TERMINAL");
+        var research = MakeRow(root, "Row_Research", 72, 250 + Chambers.Length * 104 + 24, 820, 64, 34, "[R]  RESEARCH GRID");
+        var quit = MakeRow(root, "Row_Quit", 72, 250 + Chambers.Length * 104 + 100, 820, 64, 34, "[ESC]  CLOSE TERMINAL");
 
         // Selected chamber: camera still and file.
         var previewFrame = Panel(root, "PreviewFrame", 940, 200, 908, 456, Color.black, true);
@@ -136,9 +137,9 @@ public static class MainMenuBuilder
 
         // Footer.
         Rule(root, 72, 962, 1776);
-        var footer = Text(root, "Footer", 72, 978, 700, 40, 32, TextAlignmentOptions.TopLeft);
-        var keys = Text(root, "Keys", 772, 980, 1076, 40, 28, TextAlignmentOptions.TopRight);
-        keys.text = "[MOUSE / UP DOWN] SELECT    [CLICK / ENTER] BEGIN    [1-4] QUICK START    [ESC] QUIT";
+        var footer = Text(root, "Footer", 72, 978, 600, 40, 32, TextAlignmentOptions.TopLeft);
+        var keys = Text(root, "Keys", 680, 982, 1168, 40, 26, TextAlignmentOptions.TopRight);
+        keys.text = "[UP DOWN] SELECT   [ENTER] BEGIN   [1-4] QUICK START   [R] RESEARCH GRID   [F1] OVERRIDE   [ESC] QUIT";
         keys.color = Dim;
 
         // Scanlines over everything.
@@ -152,11 +153,31 @@ public static class MainMenuBuilder
         lines.raycastTarget = false;
 
         var menu = canvasGo.AddComponent<MainMenu>();
-        menu.Configure(entries, quit, preview, overlay, detail, prompt, clock, footer, lines);
+        menu.Configure(entries, research, quit, preview, overlay, detail, prompt, clock, footer, lines);
+        canvasGo.AddComponent<ResearchGridScreen>();
+        BuildTheme();
 
         EditorSceneManager.SaveScene(scene, MenuScene);
         PutFirstInBuild();
         return "Saved " + MenuScene;
+    }
+
+    /// <summary>The font the code-built screens (research grid, run report, override) load from Resources.</summary>
+    const string ThemePath = "Assets/_Project/Resources/FacilityUiTheme.asset";
+
+    [MenuItem("Tools/Experiments/Build UI Theme", priority = 21)]
+    public static void BuildTheme()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(ThemePath));
+        var theme = AssetDatabase.LoadAssetAtPath<FacilityUiTheme>(ThemePath);
+        if (theme == null)
+        {
+            theme = ScriptableObject.CreateInstance<FacilityUiTheme>();
+            AssetDatabase.CreateAsset(theme, ThemePath);
+        }
+        theme.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        EditorUtility.SetDirty(theme);
+        AssetDatabase.SaveAssets();
     }
 
     // ---------------------------------------------------------------- previews

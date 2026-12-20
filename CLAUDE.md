@@ -36,6 +36,15 @@ An incremental game about running experiments on SCP entities.
 
 Effects in the chamber must come from what the experiment is doing (state and events of the room's `ExperimentController`), not generic ambience.
 
+## Progression
+
+- A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early (Esc → pause → End run early). The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
+- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** (049, 650, 106, O5) open the next chamber and cost several runs' worth of knowledge.
+- Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
+- At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and lamp, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
+- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe).
+- Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`).
+
 ## Concept art prompts
 
 The concept images were generated from these prompts, in this order. Use them as reference when generating 3D assets (Tripo) or concept art.

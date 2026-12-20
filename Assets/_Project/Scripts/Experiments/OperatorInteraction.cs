@@ -75,9 +75,11 @@ public class OperatorInteraction : MonoBehaviour
         var mouse = Mouse.current;
         if (mouse == null) return;
         var pointer = mouse.position.ReadValue();
+        // A pause menu, the run report or the override panel under the pointer has the mouse.
+        bool captured = FacilityUi.PointerCaptured(pointer);
 
         var keyboard = Keyboard.current;
-        if (monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
+        if (!FacilityUi.ModalOpen && monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
         {
             leaning = !leaning;
             zoom = 1f; // the desk and the monitor each start unzoomed
@@ -91,7 +93,7 @@ public class OperatorInteraction : MonoBehaviour
         float yaw = n.x * lookRange.x * reach;
         float fov = ZoomedFov(zoom);
         // While a control is held the head stays put, so the control stays under the hand.
-        var turn = grabbed != null ? heldTurn : LookTurn(n, pitch, yaw, fov);
+        var turn = grabbed != null || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
         heldTurn = turn;
         var position = restPosition;
         var rotation = restRotation;
@@ -108,7 +110,8 @@ public class OperatorInteraction : MonoBehaviour
             else { grabbed.Release(); grabbed = null; }
         }
 
-        var control = grabbed != null ? grabbed : ControlUnder(pointer);
+        if (captured && grabbed != null) { grabbed.Release(); grabbed = null; }
+        var control = grabbed != null ? grabbed : captured ? null : ControlUnder(pointer);
         if (control != hovered)
         {
             if (hovered != null) hovered.SetHover(false);
@@ -116,7 +119,7 @@ public class OperatorInteraction : MonoBehaviour
             if (hovered != null) hovered.SetHover(true);
         }
 
-        if (grabbed == null)
+        if (grabbed == null && !captured)
         {
             if (hovered != null && mouse.leftButton.wasPressedThisFrame)
             {
@@ -143,8 +146,13 @@ public class OperatorInteraction : MonoBehaviour
 
         if (hoverLabel != null)
         {
-            string gesture = grabbed == null && hovered != null ? $"  <color={TerminalScreen.Dim}>[{hovered.Gesture}]</color>" : "";
-            hoverLabel.text = hovered != null ? $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Label}{gesture}</mark>" : "";
+            string text = "";
+            if (hovered != null)
+            {
+                string gesture = grabbed == null ? $"  <color={TerminalScreen.Dim}>[{hovered.Gesture}]</color>" : "";
+                text = $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Label}{gesture}</mark>";
+            }
+            hoverLabel.text = text;
             hoverLabel.rectTransform.position = pointer + new Vector2(18f, -14f);
         }
     }

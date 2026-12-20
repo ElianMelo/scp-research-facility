@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -53,9 +54,21 @@ public abstract class ExperimentController : MonoBehaviour
     public bool IsRunning => phase == Phase.Running;
     public bool InBreach => phase == Phase.Breach;
     public Transform Subject => subjectModel;
+    public string CamId => camId;
+    public string ChamberName => chamberName;
+    public string SubjectId => subjectId;
+    public string SessionId => session;
+    /// <summary>Data collected in the running session (or kept through a lockdown), not yet archived.</summary>
+    public float UnarchivedData => phase == Phase.Standby ? 0f : data;
 
     /// <summary>Session events, for the chamber effects (ChamberVfx).</summary>
     public event System.Action SessionStarted, SessionStopped, Breached, LockdownLifted;
+    /// <summary>Archived data was credited: the raw data and the knowledge it became after bonuses.</summary>
+    public event System.Action<int, int> Credited;
+
+    // Research-grid figures, refreshed whenever the grid changes.
+    float dataMultiplier = 1f;
+    float agitationScale = 1f;
 
     public void ConfigureIdentity(string cam, string chamber, string subject, string nick, string objClass, string experiment, string prefix, string file)
     {
@@ -82,15 +95,68 @@ public abstract class ExperimentController : MonoBehaviour
         if (feedCamera != null) screen.FeedFps = feedCamera.FramesPerSecond;
         screen.Log($"Session {session} initialized.");
         screen.Log($"{subjectId} containment verified.");
-        screen.Log(StandbyHint, TerminalScreen.Amber);
         GameManager.OnGameStateChanged += OnGameStateChanged;
+        ResearchProgress.Changed += OnResearchChanged;
+        ApplyResearchGrid();
+        int unfitted = FindObjectsByType<PanelControl>(FindObjectsSortMode.None).Count(c => c.Sealed);
+        if (unfitted > 0) screen.Log($"{unfitted} desk controls not fitted. The research grid authorizes them.", TerminalScreen.Dim);
+        screen.Log(StandbyHint, TerminalScreen.Amber);
         Refresh();
     }
 
     protected virtual void OnDestroy()
     {
         GameManager.OnGameStateChanged -= OnGameStateChanged;
+        ResearchProgress.Changed -= OnResearchChanged;
     }
+
+    // ---------------------------------------------------------------- research grid
+
+    void OnResearchChanged() => ApplyResearchGrid();
+
+    /// <summary>Reads the research grid: seals the controls not yet authorized and sets the bonuses.</summary>
+    void ApplyResearchGrid()
+    {
+        dataMultiplier = 1f + ResearchProgress.Stat(UpgradeStat.DataRate) + ResearchProgress.Stat(DataStat);
+        agitationScale = Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.AgitationReduction));
+        fittedNow = 0;
+        ApplyResearch();
+        if (fittedNow > 0) screen.Log(fittedNow == 1 ? "New control fitted to the desk." : $"{fittedNow} new controls fitted to the desk.", TerminalScreen.Green);
+    }
+
+    int fittedNow;
+
+    /// <summary>
+    /// Keeps a control off the desk until a node is authorized; returns whether it is missing.
+    /// Authorized mid-run, it is fitted there and then.
+    /// </summary>
+    protected bool Seal(PanelControl control, string node)
+    {
+        bool locked = !ResearchProgress.Has(node);
+        if (control != null)
+        {
+            if (control.Sealed && !locked) fittedNow++;
+            control.SetSealed(locked);
+        }
+        return locked;
+    }
+
+    /// <summary>Keeps zones of a selector off the desk until their node is authorized, and moves the selection off a missing zone.</summary>
+    protected void SealZones(ZoneSelector selector, params (int zone, string node)[] zones)
+    {
+        if (selector == null) return;
+        foreach (var (zone, node) in zones) Seal(selector.Zone(zone), node);
+        if (!selector.Zone(selector.Selected).Sealed)
+            return;
+        for (int i = 0; i < selector.Count; i++)
+            if (!selector.Zone(i).Sealed) { selector.Select(i, true); break; }
+    }
+
+    /// <summary>The room's own data bonus in the research grid.</summary>
+    protected virtual UpgradeStat DataStat => UpgradeStat.None;
+
+    /// <summary>Seals the room's controls by the research grid and reads its room-specific upgrades.</summary>
+    protected virtual void ApplyResearch() { }
 
     protected virtual void Update()
     {
@@ -99,11 +165,14 @@ public abstract class ExperimentController : MonoBehaviour
         {
             case Phase.Running:
                 elapsed += dt;
+                float calm = agitation;
                 Simulate(dt);
+                // Sedatives slow every rise in agitation.
+                if (agitation > calm) agitation = calm + (agitation - calm) * agitationScale;
                 if (agitation >= 0.999f)
                 {
                     breachTimer += dt;
-                    if (breachTimer >= breachAfter) Breach();
+                    if (breachTimer >= breachAfter + ResearchProgress.Stat(UpgradeStat.BreachTolerance)) Breach();
                 }
                 else breachTimer = Mathf.Max(0f, breachTimer - dt);
                 break;
@@ -182,12 +251,14 @@ public abstract class ExperimentController : MonoBehaviour
     {
         phase = Phase.Breach;
         PowerOff();
-        lockdownLeft = breachLockdown;
+        float drills = ResearchProgress.Stat(UpgradeStat.LockdownReduction);
+        lockdownLeft = Mathf.Max(2f, breachLockdown - drills);
         breachTimer = 0f;
-        data *= 0.5f;
+        float kept = Mathf.Min(0.9f, 0.5f + drills * 0.05f);
+        data *= kept;
         screen.Alert("CONTAINMENT BREACH");
         screen.Log($"{subjectId} CONTAINMENT BREACH.", TerminalScreen.Red);
-        screen.Log("Lockdown engaged. Half the session data lost.", TerminalScreen.Red);
+        screen.Log($"Lockdown engaged. {(1f - kept) * 100f:0}% of the session data lost.", TerminalScreen.Red);
         ResetEnvironment();
         OnSessionStopped();
         Breached?.Invoke();
@@ -243,20 +314,17 @@ public abstract class ExperimentController : MonoBehaviour
     /// <summary>Adds research data, if the session is running and recording.</summary>
     protected void Collect(float amount)
     {
-        if (phase == Phase.Running && recording) data += amount;
+        if (phase == Phase.Running && recording) data += amount * dataMultiplier;
     }
 
     /// <summary>Turns archived data into facility knowledge (the System prefab's GlobalValuesManager).</summary>
     void AwardKnowledge(int amount)
     {
         if (amount <= 0) return;
-        if (GlobalValuesManager.Instance == null || InterfaceManager.Instance == null)
-        {
-            screen.Log("No link to facility records. Data not credited.", TerminalScreen.Amber);
-            return;
-        }
-        GlobalValuesManager.Instance.AddKnowledge(amount);
-        screen.Log($"+{amount} KNOWLEDGE credited.", TerminalScreen.Green);
+        int credited = Mathf.RoundToInt(amount * (1f + ResearchProgress.Stat(UpgradeStat.KnowledgeBonus)));
+        ResearchProgress.AddKnowledge(credited);
+        screen.Log(credited > amount ? $"+{credited} KNOWLEDGE credited ({amount} data, +{credited - amount} bonus)." : $"+{credited} KNOWLEDGE credited.", TerminalScreen.Green);
+        Credited?.Invoke(amount, credited);
     }
 
     /// <summary>

@@ -80,6 +80,22 @@ public class ChemicalExperiment : ExperimentController
     public event System.Action<bool> InjectionChanged;
     public event System.Action PurgeStarted;
 
+    float toxicScale = 1f;
+
+    protected override UpgradeStat DataStat => UpgradeStat.ChemData;
+
+    /// <summary>The first run has glycerol and mineral oil as gas, at medium dispersion and flow, without ventilation.</summary>
+    protected override void ApplyResearch()
+    {
+        SealZones(agentSelector, (0, "c_acid"), (3, "c_acid"), (1, "c_organic"), (4, "c_organic"));
+        if (Seal(modeDial, "c_mode")) modeDial.SetIndex(0, false);
+        Seal(dispersionSlider, "c_sliders");
+        Seal(flowSlider, "c_sliders");
+        if (Seal(strip[3], "c_vent")) ventilating = false;
+        Seal(purgeButton, "c_purge");
+        toxicScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.ChemToxicity));
+    }
+
     protected override string StandbyHint => "Choose an agent and mode, press START, then INJECT.";
     protected override string RunningHint => "INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.";
     protected override string ReadoutTitle => "CHEMICAL INJECTION SYSTEM";
@@ -148,7 +164,7 @@ public class ChemicalExperiment : ExperimentController
         density -= dt * (ventilating ? 0.12f : 0.012f / mode.linger);
         density = Mathf.Clamp01(density);
 
-        toxicity += density * agent.Toxicity * dt * 5f;
+        toxicity += density * agent.Toxicity * dt * 5f * toxicScale;
         toxicity -= dt * (ventilating ? 3f : 0.25f);
         toxicity = Mathf.Clamp(toxicity, 0f, 100f);
 

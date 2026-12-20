@@ -21,6 +21,8 @@ public class ZoneSelector : MonoBehaviour
     public string SelectedName => names != null && selected < names.Length ? names[selected] : selected.ToString();
     public int Count => zones?.Length ?? 0;
 
+    public PushButton Zone(int i) => zones[i];
+
     public void Configure(string text, PushButton[] buttons, string[] zoneNames, Transform lamp, Vector3 lampOffset)
     {
         title = text;

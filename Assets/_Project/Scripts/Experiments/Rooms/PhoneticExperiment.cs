@@ -65,6 +65,19 @@ public class PhoneticExperiment : ExperimentController
         speaker = deskSpeaker; examLamp = lamp;
     }
 
+    float calmScale = 1f;
+
+    protected override UpgradeStat DataStat => UpgradeStat.PhoneticData;
+
+    /// <summary>The first run has "Hello?" and "What is your name?", a neutral voice and a 432 Hz carrier.</summary>
+    protected override void ApplyResearch()
+    {
+        SealZones(phraseCartridges, (1, "p_cart"), (2, "p_cart"), (4, "p_cart2"));
+        SealZones(emotionPanel, (1, "p_eq"), (2, "p_eq"), (4, "p_eq"), (3, "p_eq2"), (5, "p_eq2"));
+        if (Seal(frequencyDial, "p_dial")) frequencyDial.SetIndex(2, false);
+        calmScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.PhoneticCalm));
+    }
+
     protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
     protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep 049 calm.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
@@ -133,8 +146,10 @@ public class PhoneticExperiment : ExperimentController
         response = match;
 
         bool hostile = (emotion == 3 || emotion == 5) && emotion != targetEmotion;
-        if (hostile) agitation += 0.22f;
-        if (freq >= 4) agitation += 0.12f;
+        if (hostile) agitation += 0.22f * calmScale;
+        if (freq >= 4) agitation += 0.12f * calmScale;
+        if (ResearchProgress.Has("p_analyzer"))
+            screen.Log($"ANALYZER: PHRASE {(phrase == targetPhrase ? "MATCH" : "--")}  INFLECTION {(emotion == targetEmotion ? "MATCH" : "--")}  CARRIER {(freq == targetFrequency ? "MATCH" : freq < targetFrequency ? "LOW" : "HIGH")}", TerminalScreen.Dim);
 
         if (match >= 0.95f)
         {
