@@ -1,11 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// SCP-049 phonetic experiment. The operator loads a phrase cartridge, picks an emotional
-/// inflection on the equalizer and a carrier frequency on the dial, then transmits. Each trial
-/// SCP-049 is receptive to one phrase, inflection and frequency; how close the transmission came
-/// shows as the response match, so the operator homes in on it. Hostile inflections and shrill
-/// frequencies agitate it. The upper push-to-talk button transmits, the lower ends the session.
+/// Phonetic response trials, on whichever subject is in the chamber. The operator loads a phrase
+/// cartridge, picks an emotional inflection on the equalizer and a carrier frequency on the dial,
+/// then transmits. Each trial the subject is receptive to one phrase, inflection and frequency
+/// among those fitted to the desk, drawn by its tastes; how close the transmission came shows as the
+/// response match, so the operator homes in on it. How much each part counts, how it answers, and
+/// what a hostile tone, a plea or a shrill carrier does to it, is in its profile (SCP-049 listens to
+/// the words, SCP-939 to the tone, SCP-650 only to the carrier). The upper push-to-talk button
+/// transmits, the lower ends the session.
 /// </summary>
 public class PhoneticExperiment : ExperimentController
 {
@@ -13,16 +16,6 @@ public class PhoneticExperiment : ExperimentController
     public static readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
     public static readonly string[] Frequencies = { "110 Hz", "220 Hz", "432 Hz", "880 Hz", "1760 Hz", "3520 Hz" };
     static readonly float[] Hz = { 110f, 220f, 432f, 880f, 1760f, 3520f };
-
-    // Original lines; the subject's reply grows longer the closer the transmission came.
-    static readonly string[] Replies =
-    {
-        "\"Who speaks? Show yourself.\"",
-        "\"Your voice trembles. A symptom, perhaps.\"",
-        "\"I hear no sickness in you. Not yet.\"",
-        "\"Come closer. I only wish to examine you.\"",
-        "\"You understand, then. The cure is all that matters.\"",
-    };
 
     [Header("Controls")]
     [SerializeField] ZoneSelector phraseCartridges;
@@ -51,6 +44,7 @@ public class PhoneticExperiment : ExperimentController
     int targetPhrase, targetEmotion, targetFrequency;
     int trial = 1;
     float transmitLeft;
+    float silentFor;
     float lastMatch = -1f;
     float response;
     float lampBase = -1f;
@@ -79,12 +73,11 @@ public class PhoneticExperiment : ExperimentController
     }
 
     protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
-    protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep 049 calm.";
+    protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep the subject calm.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
 
     protected override void Start()
     {
-        NewTrial();
         phraseCartridges.Changed += i => screen.Log($"Cartridge loaded: \"{Phrases[i]}\"");
         emotionPanel.Changed += i => screen.Log($"Inflection: {Emotions[i]}.");
         frequencyDial.Changed += i => screen.Log($"Carrier frequency: {Frequencies[i]}.");
@@ -92,14 +85,39 @@ public class PhoneticExperiment : ExperimentController
         endButton.Pressed += () => StopSession("Session ended by operator.");
         if (examLamp != null) lampBase = examLamp.intensity;
         base.Start();
+        // After the research grid has fitted the desk: the first trial is drawn from what is fitted.
+        NewTrial();
     }
 
+    /// <summary>
+    /// What the subject will answer this trial: a phrase and an inflection fitted to the desk, drawn by
+    /// its tastes, and a carrier up to the highest it wants (432 Hz while the dial is not fitted).
+    /// </summary>
     void NewTrial()
     {
-        targetPhrase = Random.Range(0, Phrases.Length);
-        targetEmotion = Random.Range(0, Emotions.Length);
-        targetFrequency = Random.Range(0, 4); // the shrillest carriers are never what it wants
+        var p = Profile;
+        targetPhrase = Pick(phraseCartridges, p.PhraseOdds);
+        targetEmotion = Pick(emotionPanel, p.EmotionOdds);
+        targetFrequency = frequencyDial.Sealed ? 2 : Random.Range(0, Mathf.Min(p.MaxCarrier, Frequencies.Length - 1) + 1);
     }
+
+    static int Pick(ZoneSelector selector, float[] odds)
+    {
+        float total = 0f;
+        for (int i = 0; i < selector.Count; i++)
+            if (!selector.Zone(i).Sealed) total += Odds(odds, i);
+        if (total <= 0f) return selector.Selected;
+        float r = Random.value * total;
+        for (int i = 0; i < selector.Count; i++)
+        {
+            if (selector.Zone(i).Sealed) continue;
+            r -= Odds(odds, i);
+            if (r <= 0f) return i;
+        }
+        return selector.Selected;
+    }
+
+    static float Odds(float[] odds, int i) => i < odds.Length ? Mathf.Max(0f, odds[i]) : 1f;
 
     void Transmit()
     {
@@ -110,6 +128,7 @@ public class PhoneticExperiment : ExperimentController
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
         screen.Log($"Playback: \"{Phrases[phrase]}\" [{Emotions[emotion]}, {Frequencies[freq]}]");
         transmitLeft = TransmitSeconds;
+        silentFor = 0f;
         Transmitted?.Invoke(phrase, emotion, freq);
         if (speaker != null)
         {
@@ -127,6 +146,9 @@ public class PhoneticExperiment : ExperimentController
             transmitLeft -= dt;
             if (transmitLeft <= 0f) Evaluate();
         }
+        else silentFor += dt;
+        // A link left open with nothing said on it.
+        Sense(Stimulus.Silence, Mathf.Clamp01((silentFor - 12f) / 20f));
         UpdateLamp();
     }
 
@@ -134,27 +156,28 @@ public class PhoneticExperiment : ExperimentController
     {
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
         transmitLeft = 0f;
+        silentFor = 0f;
         UpdateLamp();
     }
 
     void Evaluate()
     {
+        var p = Profile;
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
-        float match = (phrase == targetPhrase ? 0.5f : 0f)
-                      + (emotion == targetEmotion ? 0.3f : 0f)
-                      + 0.2f * (1f - Mathf.Abs(freq - targetFrequency) / 5f);
+        var weights = p.MatchWeights / Mathf.Max(0.01f, p.MatchWeights.x + p.MatchWeights.y + p.MatchWeights.z);
+        float match = (phrase == targetPhrase ? weights.x : 0f)
+                      + (emotion == targetEmotion ? weights.y : 0f)
+                      + weights.z * (1f - Mathf.Abs(freq - targetFrequency) / 5f);
         lastMatch = match;
         response = match;
 
         bool hostile = (emotion == 3 || emotion == 5) && emotion != targetEmotion;
-        if (hostile) agitation += 0.22f * calmScale;
-        if (freq >= 4) agitation += 0.12f * calmScale;
         if (ResearchProgress.Has("p_analyzer"))
             screen.Log($"ANALYZER: PHRASE {(phrase == targetPhrase ? "MATCH" : "--")}  INFLECTION {(emotion == targetEmotion ? "MATCH" : "--")}  CARRIER {(freq == targetFrequency ? "MATCH" : freq < targetFrequency ? "LOW" : "HIGH")}", TerminalScreen.Dim);
 
         if (match >= 0.95f)
         {
-            screen.Log($"{subjectId}: {Replies[4]}", TerminalScreen.White);
+            screen.Log(Reply(4, phrase), TerminalScreen.White);
             screen.Log($"Vocal pattern recorded. Trial {trial:00} complete.", TerminalScreen.Green);
             Collect(25f);
             agitation -= 0.15f;
@@ -163,44 +186,51 @@ public class PhoneticExperiment : ExperimentController
         }
         else if (match >= 0.6f)
         {
-            screen.Log($"{subjectId}: {Replies[3]}", TerminalScreen.White);
+            screen.Log(Reply(3, phrase), TerminalScreen.White);
             Collect(8f * match);
         }
         else if (match >= 0.4f)
         {
-            screen.Log($"{subjectId}: {Replies[hostile ? 0 : 2]}", TerminalScreen.White);
+            screen.Log(Reply(hostile ? 0 : 2, phrase), TerminalScreen.White);
             Collect(3f);
         }
         else if (match >= 0.25f)
         {
-            screen.Log(hostile ? $"{subjectId} turns towards the speaker." : "Low-frequency vocalization detected.");
+            screen.Log(hostile ? $"{subjectId} turns towards the speaker." : "Faint response detected.");
             Collect(1f);
         }
         else screen.Log("No response detected.", TerminalScreen.Dim);
 
-        if (hostile) screen.Log($"{subjectId}: {Replies[1]}", TerminalScreen.Amber);
-        ProvokeFrom(phrase, emotion, freq, match, hostile);
+        if (hostile) screen.Log(Reply(1, phrase), TerminalScreen.Amber);
+        JoltFrom(phrase, emotion, freq, match, hostile);
         Answered?.Invoke(match, hostile);
     }
 
-    // ---------------------------------------------------------------- interference
+    string Reply(int tier, int phrase)
+    {
+        var replies = Profile.Replies;
+        string line = replies != null && tier < replies.Length ? replies[tier] : "Response recorded.";
+        return string.Format(line, subjectId, Phrases[phrase]);
+    }
 
-    public override Anomaly[] Interferences => new[] { Anomaly.Diagnosis, Anomaly.Examination, Anomaly.TheCured };
+    // ---------------------------------------------------------------- what it heard
 
     /// <summary>
-    /// Every transmission is a conversation with the doctor. A strained voice or a personal question
-    /// sounds to it like a symptom (the diagnosis); getting through to it makes it want to examine the
-    /// speaker (the examination); a plea for help or a shrill carrier stirs up its "cured" (the 049-2).
+    /// Every transmission is a conversation with the subject: what it hears (a voice, a personal
+    /// question, a plea, a hostile or frightened tone, a shrill carrier) and how far it got through.
+    /// Its profile says what each does to it. The dampening research softens all but the voice and
+    /// the contact.
     /// </summary>
-    void ProvokeFrom(int phrase, int emotion, int freq, float match, bool hostile)
+    void JoltFrom(int phrase, int emotion, int freq, float match, bool hostile)
     {
         float scale = calmScale;
-        float diagnosis = (hostile ? 0.3f : 0f) + (phrase == 1 || phrase == 3 ? 0.12f : 0f) + (match < 0.25f ? 0.05f : 0f);
-        float examination = match >= 0.95f ? 0.4f : match >= 0.6f ? 0.25f : 0f;
-        float cured = (phrase == 2 ? 0.3f : 0f) + (emotion == 1 || emotion == 5 ? 0.15f : 0f) + (freq >= 4 ? 0.2f : 0f);
-        Provoke(Anomaly.Diagnosis, diagnosis * scale);
-        Provoke(Anomaly.Examination, examination);
-        Provoke(Anomaly.TheCured, cured * scale);
+        Jolt(Stimulus.Voice, 1f);
+        if (phrase == 1 || phrase == 3) Jolt(Stimulus.Question, 1f, scale);
+        if (phrase == 2) Jolt(Stimulus.Plea, 1f, scale);
+        if (hostile) Jolt(Stimulus.Hostile, 1f, scale);
+        if (emotion == 1 || emotion == 5) Jolt(Stimulus.Fear, 1f, scale);
+        if (freq >= 4) Jolt(Stimulus.Shrill, 1f, scale);
+        Jolt(Stimulus.Contact, match >= 0.95f ? 1f : match >= 0.6f ? 0.6f : 0f);
     }
 
     void UpdateLamp()

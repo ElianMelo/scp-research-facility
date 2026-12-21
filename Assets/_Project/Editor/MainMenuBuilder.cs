@@ -10,9 +10,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Generates the main menu (an experiment scheduler in the CRT terminal style) and makes it the
-/// first scene in the build. Each chamber's preview is a still from that room's security camera,
-/// so build the experiment rooms first. Tools → Experiments → Build Main Menu.
+/// Generates the main menu (an experiment scheduler in the CRT terminal style: a subject column, a
+/// protocol column, the cross-test record) and makes it the first scene in the build. Each pairing's
+/// preview is a still from its chamber's security camera with that subject switched on, so build the
+/// experiment rooms first. Tools → Experiments → Build Main Menu.
 /// </summary>
 public static class MainMenuBuilder
 {
@@ -28,39 +29,6 @@ public static class MainMenuBuilder
     static readonly Color Green = new Color(0.72f, 0.97f, 0.76f);
     static readonly Color Dim = new Color(0.42f, 0.66f, 0.48f);
 
-    struct Chamber
-    {
-        public string Id, Scene, Cam, Name, Subject, Nickname, ObjectClass, Experiment, Summary;
-    }
-
-    static readonly Chamber[] Chambers =
-    {
-        new Chamber
-        {
-            Id = "939", Scene = "Experiment_939_Thermal", Cam = "CAM 02", Name = "THERMAL EXPERIMENT CHAMBER",
-            Subject = "SCP-939", Nickname = "With Many Voices", ObjectClass = "KETER", Experiment = "THERMAL CONDITIONING",
-            Summary = "Hold the chamber inside a temperature profile, from cryogenics to incineration, while the pack drifts toward aggression. Humidity and pressure shape its response.",
-        },
-        new Chamber
-        {
-            Id = "049", Scene = "Experiment_049_Phonetic", Cam = "CAM 04", Name = "PHONETIC TEST CHAMBER",
-            Subject = "SCP-049", Nickname = "The Plague Doctor", ObjectClass = "EUCLID", Experiment = "PHONETIC RESPONSE",
-            Summary = "Broadcast phrases with a chosen inflection and carrier frequency. Find the combination it answers to without provoking it.",
-        },
-        new Chamber
-        {
-            Id = "650", Scene = "Experiment_650_Radiological", Cam = "CAM 06", Name = "RADIATION CHAMBER",
-            Subject = "SCP-650", Nickname = "Startling Statue", ObjectClass = "EUCLID", Experiment = "RADIOLOGICAL EXPOSURE",
-            Summary = "Sweep ultraviolet, X-ray, gamma, infrared and microwave emissions across the statue. Find what it absorbs while keeping the dose down.",
-        },
-        new Chamber
-        {
-            Id = "106", Scene = "Experiment_106_Chemical", Cam = "CAM 07", Name = "CHEMICAL EXPERIMENT CHAMBER",
-            Subject = "SCP-106", Nickname = "The Old Man", ObjectClass = "KETER", Experiment = "CHEMICAL IMMERSION",
-            Summary = "Inject acids, solvents and oils as gas, mist or fog. Log its reactions while keeping toxicity below seal tolerance.",
-        },
-    };
-
     [MenuItem("Tools/Experiments/Build Main Menu", priority = 20)]
     static void BuildMenuItem() => Debug.Log(Build());
 
@@ -68,7 +36,7 @@ public static class MainMenuBuilder
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return "Cancelled.";
         Directory.CreateDirectory(GeneratedDir);
-        var previews = Chambers.Select(CapturePreview).ToArray();
+        var previews = CapturePreviews();
         var scanlines = ScanlineTexture();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -101,24 +69,25 @@ public static class MainMenuBuilder
         motto.color = Dim;
         Rule(root, 72, 172, 1776);
 
-        // Chamber list.
-        var listTitle = Text(root, "ListTitle", 72, 200, 820, 36, 32, TextAlignmentOptions.TopLeft);
-        listTitle.text = "SELECT TEST CHAMBER";
-        listTitle.color = Dim;
-        var entries = new MainMenu.Entry[Chambers.Length];
-        for (int i = 0; i < Chambers.Length; i++)
-        {
-            var c = Chambers[i];
-            var row = MakeRow(root, $"Row_{c.Id}", 72, 250 + i * 104, 820, 88, 42,
-                $"[{i + 1}]  {c.Subject}  <size=70%><color=#{Hex(Dim)}>{c.Experiment}</color></size>");
-            entries[i] = new MainMenu.Entry
-            {
-                scene = c.Scene, cam = c.Cam, chamber = c.Name, subject = c.Subject, nickname = c.Nickname,
-                objectClass = c.ObjectClass, experiment = c.Experiment, summary = c.Summary, preview = previews[i], row = row,
-            };
-        }
-        var research = MakeRow(root, "Row_Research", 72, 250 + Chambers.Length * 104 + 24, 820, 64, 34, "[R]  RESEARCH GRID");
-        var quit = MakeRow(root, "Row_Quit", 72, 250 + Chambers.Length * 104 + 100, 820, 64, 34, "[ESC]  CLOSE TERMINAL");
+        // Subject and protocol columns (labels are painted by MainMenu from the catalog).
+        const float columnWidth = 404f, rowTop = 246f, rowStep = 82f, rowHeight = 70f;
+        var subjectTitle = Text(root, "SubjectTitle", 72, 200, columnWidth, 36, 32, TextAlignmentOptions.TopLeft);
+        subjectTitle.text = "SUBJECT";
+        subjectTitle.color = Dim;
+        var protocolTitle = Text(root, "ProtocolTitle", 72 + columnWidth + 12, 200, columnWidth, 36, 32, TextAlignmentOptions.TopLeft);
+        protocolTitle.text = "PROTOCOL";
+        protocolTitle.color = Dim;
+        var subjects = SubjectCatalog.Subjects.Select((sub, i) =>
+            MakeRow(root, $"Row_Subject_{sub.Code}", 72, rowTop + i * rowStep, columnWidth, rowHeight, 36, sub.Designation)).ToArray();
+        var protocols = SubjectCatalog.Protocols.Select((pro, i) =>
+            MakeRow(root, $"Row_Protocol_{pro.Id}", 72 + columnWidth + 12, rowTop + i * rowStep, columnWidth, rowHeight, 36, pro.Short)).ToArray();
+        float below = rowTop + SubjectCatalog.SubjectCount * rowStep + 10;
+        var research = MakeRow(root, "Row_Research", 72, below, 820, 58, 32, "[R]  RESEARCH GRID");
+        var quit = MakeRow(root, "Row_Quit", 72, below + 68, 820, 58, 32, "[ESC]  CLOSE TERMINAL");
+
+        // The cross-test record: sessions on file for every pairing.
+        var matrix = Text(root, "CrossTest", 72, below + 146, 820, 200, 27, TextAlignmentOptions.TopLeft);
+        matrix.lineSpacing = -4f;
 
         // Selected chamber: camera still and file.
         var previewFrame = Panel(root, "PreviewFrame", 940, 200, 908, 456, Color.black, true);
@@ -139,7 +108,7 @@ public static class MainMenuBuilder
         Rule(root, 72, 962, 1776);
         var footer = Text(root, "Footer", 72, 978, 600, 40, 32, TextAlignmentOptions.TopLeft);
         var keys = Text(root, "Keys", 680, 982, 1168, 40, 26, TextAlignmentOptions.TopRight);
-        keys.text = "[UP DOWN] SELECT   [ENTER] BEGIN   [1-4] QUICK START   [R] RESEARCH GRID   [F1] OVERRIDE   [ESC] QUIT";
+        keys.text = "[ARROWS] SELECT   [ENTER] PICK / BEGIN   [Q E] SUBJECT   [1-4] BEGIN PROTOCOL   [R] RESEARCH GRID   [F1] OVERRIDE   [ESC] QUIT";
         keys.color = Dim;
 
         // Scanlines over everything.
@@ -153,7 +122,7 @@ public static class MainMenuBuilder
         lines.raycastTarget = false;
 
         var menu = canvasGo.AddComponent<MainMenu>();
-        menu.Configure(entries, research, quit, preview, overlay, detail, prompt, clock, footer, lines);
+        menu.Configure(subjects, protocols, previews, research, quit, preview, overlay, detail, prompt, matrix, clock, footer, lines);
         canvasGo.AddComponent<ResearchGridScreen>();
         BuildTheme();
 
@@ -182,14 +151,39 @@ public static class MainMenuBuilder
 
     // ---------------------------------------------------------------- previews
 
-    /// <summary>Renders the room's security camera to a low-res still, graded like the CRT.</summary>
-    static Texture2D CapturePreview(Chamber chamber)
+    /// <summary>
+    /// A still of every pairing, protocol × 4 + subject: each chamber's security camera with one
+    /// subject at a time switched on (the scene is reopened, not saved).
+    /// </summary>
+    static Texture[] CapturePreviews()
     {
-        var path = $"{RoomDir}/{Path.GetFileName(chamber.Scene)}.unity";
-        EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-        var feed = Object.FindFirstObjectByType<CctvFeedCamera>();
-        var cam = feed != null ? feed.GetComponent<Camera>() : null;
-        if (cam == null) { Debug.LogWarning("No security camera in " + path); return null; }
+        // Stills from before subjects were paired, one per chamber.
+        foreach (var id in new[] { "939", "049", "650", "106" }) AssetDatabase.DeleteAsset($"{GeneratedDir}/MenuPreview_{id}.png");
+        var stills = new Texture[SubjectCatalog.ProtocolCount * SubjectCatalog.SubjectCount];
+        foreach (var protocol in SubjectCatalog.Protocols)
+        {
+            var path = $"{RoomDir}/{protocol.Scene}.unity";
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var experiment = Object.FindFirstObjectByType<ExperimentController>();
+            var feed = Object.FindFirstObjectByType<CctvFeedCamera>();
+            var cam = feed != null ? feed.GetComponent<Camera>() : null;
+            if (cam == null || experiment == null) { Debug.LogWarning("No security camera or experiment in " + path); continue; }
+            var models = experiment.SubjectModels;
+            foreach (var subject in SubjectCatalog.Subjects)
+            {
+                int i = (int)subject.Id;
+                if (i >= models.Count || models[i] == null) continue;
+                for (int k = 0; k < models.Count; k++)
+                    if (models[k] != null) models[k].gameObject.SetActive(k == i);
+                stills[(int)protocol.Id * SubjectCatalog.SubjectCount + i] = CapturePreview(cam, $"{protocol.Id}_{subject.Code}");
+            }
+        }
+        return stills;
+    }
+
+    /// <summary>Renders a security camera to a low-res still, graded like the CRT.</summary>
+    static Texture2D CapturePreview(Camera cam, string name)
+    {
 
         var rt = new RenderTexture(320, 240, 24) { filterMode = FilterMode.Point };
         var previousTarget = cam.targetTexture;
@@ -219,7 +213,7 @@ public static class MainMenuBuilder
         image.SetPixels(pixels);
         image.Apply();
 
-        var pngPath = $"{GeneratedDir}/MenuPreview_{chamber.Id}.png";
+        var pngPath = $"{GeneratedDir}/MenuPreview_{name}.png";
         File.WriteAllBytes(pngPath, image.EncodeToPNG());
         Object.DestroyImmediate(image);
         return ImportPixelTexture(pngPath, TextureWrapMode.Clamp);

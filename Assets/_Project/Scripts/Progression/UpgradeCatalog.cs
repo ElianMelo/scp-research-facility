@@ -10,11 +10,14 @@ public enum NodeKind
     Minor,
     /// <summary>A tool authorization: fits a control or option to an experiment's desk. One level.</summary>
     Tool,
-    /// <summary>A clearance: a new SCP and experiment, or the charter and the council at either end.</summary>
+    /// <summary>A clearance: a new SCP and the protocol cleared with it, or the charter and the council at either end.</summary>
     Keystone,
 }
 
-/// <summary>Which part of the facility a node belongs to; sets its accent and the line in its file.</summary>
+/// <summary>
+/// Which part of the facility a node belongs to; sets its accent and the line in its file. A wing's
+/// tools fit its protocol's desk, and work on whichever subject is put through it.
+/// </summary>
 public enum NodeBranch { Facility, Thermal, Phonetic, Radiological, Chemical }
 
 /// <summary>The numbers protocol upgrades add to. Percentages are fractions (0.15 = 15 %).</summary>
@@ -74,8 +77,10 @@ public class UpgradeNode
 }
 
 /// <summary>
-/// The whole research grid. It reads left to right: the charter, then SCP-939's thermal tools,
-/// SCP-049's phonetic wing, SCP-650's radiation wing, SCP-106's chemical wing and the O5 council.
+/// The whole research grid. It reads left to right: the charter, then the thermal tools, the
+/// phonetic wing, the radiation wing, the chemical wing and the O5 council. Each wing's keystone
+/// clears a subject and a protocol together (049 and phonetic, 650 and radiological, 106 and
+/// chemical); the scheduler pairs any cleared subject with any cleared protocol.
 /// Each wing's tools run along its middle row, its protocol upgrades above and below; the facility's
 /// power and economy upgrades run along the top and bottom rows. A node shows once its
 /// prerequisites are all authorized, and as a classified silhouette once any prerequisite shows.
@@ -108,7 +113,7 @@ public static class UpgradeCatalog
 
         // ---------------------------------------------------------------- charter
         Add(Root, "S19", "RESEARCH CHARTER", NodeKind.Keystone, NodeBranch.Facility, 0, 0, 0,
-            "Site-19 authorizes a single thermal protocol on SCP-939: one injector, two profiles, one power cell. Nothing else is fitted to the desk until the grid authorizes it.");
+            "Site-19 clears one subject, SCP-939, and one protocol, thermal conditioning: one injector, two profiles, one power cell. Nothing else is fitted to the desk until the grid authorizes it.");
 
         // ---------------------------------------------------------------- facility: power and safety (top row)
         Stat("f_cells", "CEL", "AUXILIARY CELLS", NodeBranch.Facility, 1, 2, 12, 1.55f, 5, UpgradeStat.PowerSeconds, 6f, "+{0} s POWER PER RUN",
@@ -151,7 +156,7 @@ public static class UpgradeCatalog
 
         // ---------------------------------------------------------------- SCP-939 thermal
         Add("t_hot", "HOT", "HEAT PROFILE", NodeKind.Tool, NodeBranch.Thermal, 1, 0, 10,
-            "Fits HOT on the profile strip: 70 °C, worth more data than COLD but 939 hates heat.", Root);
+            "Fits HOT on the profile strip: 70 °C, worth more data than COLD, but most subjects take heat badly (939 hates it).", Root);
         Add("t_power", "PWR", "INJECTOR POWER KNOB", NodeKind.Tool, NodeBranch.Thermal, 2, 0, 30,
             "Fits the THERMAL POWER knob. Each COLD or HEAT press can push up to five times harder.", "t_hot");
         Add("t_humid", "HUM", "HUMIDITY CONTROL", NodeKind.Tool, NodeBranch.Thermal, 3, 0, 70,
@@ -163,7 +168,7 @@ public static class UpgradeCatalog
         Add("t_cryo", "CRY", "CRYOGENIC PROFILE", NodeKind.Tool, NodeBranch.Thermal, 3, 1, 90,
             "Fits CRYOGENICS: -150 °C, a hard target to hold and a lot of data.", "t_power");
         Add("t_vent", "VNT", "EMERGENCY VENT", NodeKind.Tool, NodeBranch.Thermal, 4, 1, 60,
-            "Fits the EMERGENCY VENT toggle: abort the session, dump the chamber and calm 939.", "t_cryo");
+            "Fits the EMERGENCY VENT toggle: abort the session, dump the chamber and calm the subject.", "t_cryo");
         Add("t_incin", "INC", "INCINERATION PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 1, 300,
             "Fits INCINERATION: 300 °C. The most valuable profile and the fastest way to a breach.", "t_vent");
         // ---------------------------------------------------------------- facility: interference (beside the thermal wing, where it first happens)
@@ -177,12 +182,12 @@ public static class UpgradeCatalog
         Stat("t_insul", "INS", "CHAMBER INSULATION", NodeBranch.Thermal, 3, -1, 30, 1.6f, 3, UpgradeStat.ThermalDrift, 0.2f, "-{0}% TEMPERATURE DRIFT",
             "The chamber holds its temperature: less random drift to correct.", "t_band");
         Stat("t_yield", "SPC", "VOCAL SPECTROGRAPHY", NodeBranch.Thermal, 4, -1, 40, 1.5f, 5, UpgradeStat.ThermalData, 0.2f, "+{0}% THERMAL DATA",
-            "Records 939's vocal mimicry under thermal stress alongside the readings.", "t_humid");
+            "Records the subject's vocalizations under thermal stress alongside the readings.", "t_humid");
         Add("t_lights", "LUX", "LIGHTING CONTROL", NodeKind.Tool, NodeBranch.Thermal, 5, -1, 80,
-            "Fits the CHAMBER LIGHTS toggle. In the dark, 939 settles: a third less agitation.", "t_yield");
+            "Fits the CHAMBER LIGHTS toggle. Some subjects settle in the dark (939); others move when nobody can see them (650).", "t_yield");
 
         Add("k_049", "049", "SCP-049 // PHONETIC WING", NodeKind.Keystone, NodeBranch.Phonetic, 6, 0, 500,
-            "Clearance for CAM 04: phonetic response trials on SCP-049. Starts with two phrase cartridges, a neutral voice and a fixed carrier.", "t_vacuum");
+            "Clears SCP-049 for testing and opens CAM 04 for phonetic response trials, on it or any cleared subject. Starts with two phrase cartridges, a neutral voice and a fixed carrier.", "t_vacuum");
 
         // ---------------------------------------------------------------- SCP-049 phonetic
         Add("p_cart", "PH2", "PHRASE CARTRIDGES II", NodeKind.Tool, NodeBranch.Phonetic, 7, 0, 120,
@@ -192,18 +197,18 @@ public static class UpgradeCatalog
         Add("p_eq", "EQ", "INFLECTION EQUALIZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 0, 380,
             "Fits FEAR, SADNESS and JOY on the equalizer.", "p_dial");
         Add("p_eq2", "EQ2", "HOSTILE INFLECTIONS", NodeKind.Tool, NodeBranch.Phonetic, 10, 0, 520,
-            "Fits ANGER and DESPERATION. 049 sometimes wants them; often they provoke it.", "p_eq");
+            "Fits ANGER and DESPERATION. A subject sometimes wants them; often they provoke it.", "p_eq");
         Add("p_cart2", "PH3", "CARTRIDGE: WHAT DO YOU WANT?", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 200,
             "Fits the last phrase cartridge.", "p_cart");
         Add("p_analyzer", "ANL", "SPECTRAL ANALYZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 1, 300,
-            "The log reports which part of each transmission 049 responded to: phrase, inflection, carrier.", "p_cart2");
+            "The log reports which part of each transmission the subject responded to: phrase, inflection, carrier.", "p_cart2");
         Stat("p_damp", "DMP", "ACOUSTIC DAMPENING", NodeBranch.Phonetic, 8, -1, 90, 1.6f, 3, UpgradeStat.PhoneticCalm, 0.2f, "-{0}% PROVOCATION",
             "Foam baffles soften hostile and shrill transmissions.", "p_cart");
         Stat("p_yield", "VSA", "VOICE STRESS ANALYSIS", NodeBranch.Phonetic, 9, -1, 120, 1.5f, 5, UpgradeStat.PhoneticData, 0.2f, "+{0}% PHONETIC DATA",
-            "Scores 049's replies for stress and intent.", "p_damp");
+            "Scores the subject's replies for stress and intent.", "p_damp");
 
         Add("k_650", "650", "SCP-650 // RADIATION WING", NodeKind.Keystone, NodeBranch.Radiological, 11, 0, 1500,
-            "Clearance for CAM 06: radiological exposure of SCP-650. Starts with visible and infrared emitters at low intensity.", "p_eq2");
+            "Clears SCP-650 for testing and opens CAM 06 for radiological exposure, of it or any cleared subject. Starts with visible and infrared emitters at low intensity.", "p_eq2");
 
         // ---------------------------------------------------------------- SCP-650 radiological
         Add("r_uv", "UV", "UV / MICROWAVE EMITTERS", NodeKind.Tool, NodeBranch.Radiological, 12, 0, 700,
@@ -211,21 +216,21 @@ public static class UpgradeCatalog
         Add("r_stick", "INT", "INTENSITY JOYSTICK", NodeKind.Tool, NodeBranch.Radiological, 13, 0, 1100,
             "Fits the INTENSITY joystick: up to three times the output, and the dose.", "r_uv");
         Add("r_ion", "ION", "IONIZING SOURCES", NodeKind.Tool, NodeBranch.Radiological, 14, 0, 1600,
-            "Fits X-RAY and GAMMA: radium and uranium sources, worth the most when 650 takes them.", "r_stick");
+            "Fits X-RAY and GAMMA: radium and uranium sources, worth the most when the subject takes them.", "r_stick");
         Add("r_burst", "BST", "CAPACITOR BURST", NodeKind.Tool, NodeBranch.Radiological, 15, 0, 2200,
-            "Fits the guarded BURST switch: one huge discharge into the statue.", "r_ion");
+            "Fits the guarded BURST switch: one huge discharge into the subject, and a blinding flash.", "r_ion");
         Add("r_scope", "SCP", "ABSORPTION SCOPE", NodeKind.Tool, NodeBranch.Radiological, 13, 1, 900,
-            "The log warns when the tuning is close to what 650 absorbs.", "r_uv");
+            "The log warns when the tuning is close to what the subject absorbs.", "r_uv");
         Add("r_cap", "CAP", "CAPACITOR BANK", NodeKind.Minor, NodeBranch.Radiological, 15, 1, 1200,
             "More capacitors: the burst recharges faster.", "r_burst")
             .WithLevels(3, 1.6f).WithStat(UpgradeStat.RadioRecharge, 0.2f, "-{0}% BURST RECHARGE");
         Stat("r_shield", "PB", "LEAD SHIELDING", NodeBranch.Radiological, 13, -1, 600, 1.6f, 3, UpgradeStat.RadioDose, 0.25f, "-{0}% DOSE",
             "Lead-lined walls: the chamber's dose builds more slowly.", "r_uv");
         Stat("r_yield", "SPA", "SPECTROMETRY ARRAY", NodeBranch.Radiological, 14, -1, 800, 1.5f, 5, UpgradeStat.RadioData, 0.2f, "+{0}% RADIOLOGICAL DATA",
-            "Measures what the statue absorbs across the whole spectrum.", "r_shield");
+            "Measures what the subject absorbs across the whole spectrum.", "r_shield");
 
         Add("k_106", "106", "SCP-106 // CHEMICAL WING", NodeKind.Keystone, NodeBranch.Chemical, 16, 0, 5000,
-            "Clearance for CAM 07: chemical immersion of SCP-106. Starts with glycerol and mineral oil as gas.", "r_burst");
+            "Clears SCP-106 for testing and opens CAM 07 for chemical immersion, of it or any cleared subject. Starts with glycerol and mineral oil as gas.", "r_burst");
 
         // ---------------------------------------------------------------- SCP-106 chemical
         Add("c_vent", "VEN", "VENTILATION", NodeKind.Tool, NodeBranch.Chemical, 17, 0, 2500,
@@ -243,7 +248,7 @@ public static class UpgradeCatalog
         Stat("c_filters", "FLT", "CARBON FILTERS", NodeBranch.Chemical, 18, -1, 2800, 1.6f, 3, UpgradeStat.ChemToxicity, 0.2f, "-{0}% TOXICITY BUILD-UP",
             "Scrubbers on the chamber's exhaust.", "c_vent");
         Stat("c_yield", "MSS", "MASS SPECTROMETER", NodeBranch.Chemical, 19, -1, 3200, 1.5f, 5, UpgradeStat.ChemData, 0.2f, "+{0}% CHEMICAL DATA",
-            "Reads what 106's tissue sheds into the mist.", "c_filters");
+            "Reads what the subject sheds into the mist.", "c_filters");
 
         Add("o5", "O5", "O5 COUNCIL CLEARANCE", NodeKind.Keystone, NodeBranch.Facility, 21, 0, 20000,
             "The council reads your file. Every piece of knowledge credited is doubled.", "c_organic")

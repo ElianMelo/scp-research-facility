@@ -1,21 +1,22 @@
 using UnityEngine;
 
 /// <summary>
-/// SCP-939 thermal experiment. The operator picks a thermal profile on the preset strip, then
-/// holds the chamber temperature inside the profile's band with the cold and hot buttons while
-/// it drifts and the chamber pulls back towards room temperature. Humidity and pressure sliders
-/// match the profile for full data. The lever runs the session; toggles: recording, chamber
-/// lights, emergency vent. 939 hates heat: hot profiles agitate it.
+/// Thermal conditioning, on whichever subject is in the chamber. The operator picks a thermal
+/// profile on the preset strip, then holds the chamber temperature inside the profile's band with
+/// the cold and hot buttons while it drifts and the chamber pulls back towards room temperature.
+/// Humidity and pressure sliders match the profile for full data. The lever runs the session;
+/// toggles: recording, chamber lights, emergency vent. Holding the band settles any subject; what
+/// the heat, cold, thin or dry air and darkness do to it is in its profile (SCP-939 hates heat).
 /// </summary>
 public class ThermalExperiment : ExperimentController
 {
-    struct Profile
+    struct ThermalProfile
     {
         public string Name;
-        public float Temperature, Band, Humidity, Pressure, Value, Aggression;
-        public Profile(string name, float t, float band, float humidity, float pressure, float value, float aggression)
+        public float Temperature, Band, Humidity, Pressure, Value;
+        public ThermalProfile(string name, float t, float band, float humidity, float pressure, float value)
         {
-            Name = name; Temperature = t; Band = band; Humidity = humidity; Pressure = pressure; Value = value; Aggression = aggression;
+            Name = name; Temperature = t; Band = band; Humidity = humidity; Pressure = pressure; Value = value;
         }
     }
 
@@ -26,14 +27,14 @@ public class ThermalExperiment : ExperimentController
     static readonly float[] HumidityValues = { 0, 25, 50, 75, 100 };
     static readonly float[] PressureValues = { 5, 25, 50, 75, 101.3f };
 
-    static readonly Profile[] Profiles =
+    static readonly ThermalProfile[] Profiles =
     {
-        new Profile("CRYOGENICS", -150f, 15f, 0f, 101.3f, 3.0f, 0.5f),
-        new Profile("COLD", -20f, 8f, 25f, 101.3f, 1.5f, 0.15f),
-        new Profile("NEUTRAL", 22f, 5f, 50f, 101.3f, 0.6f, 0f),
-        new Profile("HOT", 70f, 8f, 75f, 101.3f, 1.6f, 0.6f),
-        new Profile("INCINERATION", 300f, 30f, 0f, 101.3f, 4.0f, 1.0f),
-        new Profile("VACUUM", 22f, 10f, 0f, 5f, 3.0f, 0.4f),
+        new ThermalProfile("CRYOGENICS", -150f, 15f, 0f, 101.3f, 3.0f),
+        new ThermalProfile("COLD", -20f, 8f, 25f, 101.3f, 1.5f),
+        new ThermalProfile("NEUTRAL", 22f, 5f, 50f, 101.3f, 0.6f),
+        new ThermalProfile("HOT", 70f, 8f, 75f, 101.3f, 1.6f),
+        new ThermalProfile("INCINERATION", 300f, 30f, 0f, 101.3f, 4.0f),
+        new ThermalProfile("VACUUM", 22f, 10f, 0f, 5f, 3.0f),
     };
 
     const float Ambient = 22f;
@@ -64,10 +65,10 @@ public class ThermalExperiment : ExperimentController
     float rate;
     float grace;
 
-    // Seconds after a start or a profile change before being out of range starts to stress 939.
+    // Seconds after a start or a profile change before being out of range starts to stress the subject.
     const float GraceSeconds = 10f;
 
-    Profile Current => Profiles[profileStrip != null ? profileStrip.Selected : 2];
+    ThermalProfile Current => Profiles[profileStrip != null ? profileStrip.Selected : 2];
     bool Venting => ventToggle != null && ventToggle.Index == 1;
 
     // Read by the chamber effects (ThermalChamberVfx).
@@ -169,6 +170,7 @@ public class ThermalExperiment : ExperimentController
             Settle(dt, 3f);
             rate = 0f;
             agitation -= dt * 0.08f;
+            SenseChamber(0f);
             UpdateChamber();
             return;
         }
@@ -197,17 +199,25 @@ public class ThermalExperiment : ExperimentController
             wasInBand = inBand;
         }
 
+        // Held in the band, any subject settles; a chamber swinging out of it stresses it.
         grace = Mathf.Max(0f, grace - dt);
-        float outOfRange = grace > 0f ? 0f : 0.012f * Mathf.Min(tempError - 1f, 3f);
-        float stress = p.Aggression * 0.035f + (inBand ? -0.03f : outOfRange);
-        if (temperature > 80f) stress += 0.03f;
-        // In the dark 939 settles.
-        if (!LightsOn && stress > 0f) stress *= 0.67f;
-        float before = agitation;
-        agitation += stress * dt;
-        if (before < 0.5f && agitation >= 0.5f) screen.Log($"{subjectId} vocalizing. Signs of agitation.", TerminalScreen.Amber);
-        if (before < 0.8f && agitation >= 0.8f) screen.Log($"{subjectId} attacking the chamber walls.", TerminalScreen.Red);
+        float strain = inBand || grace > 0f ? 0f : Mathf.Clamp01((tempError - 1f) / 3f);
+        agitation += (inBand ? -0.03f : 0.036f * strain) * dt;
+        SenseChamber(strain);
         UpdateChamber();
+    }
+
+    /// <summary>What the chamber's air is doing to the subject; its profile says how it takes each.</summary>
+    void SenseChamber(float strain)
+    {
+        Sense(Stimulus.Heat, Mathf.Clamp01((temperature - 30f) / 120f));
+        Sense(Stimulus.Cold, Mathf.Clamp01((Ambient - temperature) / 170f));
+        Sense(Stimulus.Vacuum, Mathf.Clamp01((101.3f - pressure) / 96f));
+        Sense(Stimulus.Dry, Mathf.Clamp01((50f - humidity) / 50f));
+        Sense(Stimulus.Damp, Mathf.Clamp01((humidity - 50f) / 50f));
+        Sense(Stimulus.Airflow, Venting ? 1f : 0f);
+        Sense(Stimulus.Dark, LightsOn ? 0f : 1f);
+        Sense(Stimulus.Strain, strain);
     }
 
     protected override void Idle(float dt)
@@ -241,30 +251,6 @@ public class ThermalExperiment : ExperimentController
     protected override void OnStartRefused()
     {
         if (sessionLever != null) sessionLever.SetIndex(0, false);
-    }
-
-    // ---------------------------------------------------------------- interference
-
-    public override Anomaly[] Interferences => new[] { Anomaly.ManyVoices, Anomaly.AmnesticBreath, Anomaly.PackHunt };
-
-    /// <summary>
-    /// Heat distresses 939 and it calls out in its victims' voices; a chamber drawn below the control
-    /// room's pressure, or dried out, sends its amnestic breath up the ducts; cold extremes, a profile
-    /// it can't settle in and darkness wake the hunter.
-    /// </summary>
-    public override float Provocation(Anomaly anomaly)
-    {
-        if (!Running) return 0f;
-        switch (anomaly)
-        {
-            case Anomaly.ManyVoices:
-                return Mathf.Clamp01((temperature - 35f) / 150f) * 0.05f + (Current.Aggression >= 0.5f ? 0.01f : 0f);
-            case Anomaly.AmnesticBreath:
-                return Mathf.Clamp01((101.3f - pressure) / 70f) * 0.05f + Mathf.Clamp01((50f - humidity) / 50f) * 0.015f + (Venting ? 0.02f : 0f);
-            case Anomaly.PackHunt:
-                return Mathf.Clamp01(-temperature / 150f) * 0.04f + (LightsOn ? 0f : 0.03f) + (inBandTime > 0f || grace > 0f ? 0f : 0.01f);
-        }
-        return 0f;
     }
 
     void UpdateChamber()

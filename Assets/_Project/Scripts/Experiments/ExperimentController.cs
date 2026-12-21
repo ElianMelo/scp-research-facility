@@ -3,17 +3,25 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>
-/// One experiment on one SCP, run from the operator's desk. Shared parts: the session (standby,
-/// running, breach), the subject's agitation, the research data collected while recording, the
-/// terminal overlay and log, and the subject twitching on camera as it gets agitated. Each room
-/// subclasses it with its controls and simulation.
+/// One protocol run from the operator's desk on whichever subject the scheduler put in the chamber
+/// (Loadout): every subject's model stands in the chamber and the chosen one is switched on. Shared
+/// parts: the session (standby, running, breach), the subject's agitation, the research data
+/// collected while recording, the terminal overlay and log, and the subject twitching on camera as it
+/// gets agitated. Each room subclasses it with its controls and simulation, and reports what it does
+/// to the subject as stimuli (Sense, Jolt); the subject's profile (SubjectCatalog) turns them into
+/// agitation and into provocation of its interferences.
 /// </summary>
 public abstract class ExperimentController : MonoBehaviour
 {
     /// <summary>Lost: an interference took the control room (ContainmentInterference); nothing runs again this run.</summary>
     protected enum Phase { Standby, Running, Breach, Lost }
 
-    [Header("Identity")]
+    [Header("Protocol")]
+    [SerializeField] protected Protocol protocol;
+    [Tooltip("Every subject's model in the chamber, by SubjectId; the one in the loadout is switched on, the rest off.")]
+    [SerializeField] Transform[] subjectModels = new Transform[0];
+
+    [Header("Identity (set from the catalog when the room loads)")]
     [SerializeField] protected string camId = "CAM 02";
     [SerializeField] protected string chamberName = "EXPERIMENT CHAMBER";
     [SerializeField] protected string subjectId = "SCP-000";
@@ -50,6 +58,11 @@ public abstract class ExperimentController : MonoBehaviour
     bool subjectMotion;
 
     ContainmentInterference interference;
+    SubjectProfile profile;
+    // This frame's continuous stimuli (Sense), and agitation from one-offs (Jolt) not yet applied.
+    readonly float[] levels = new float[SubjectCatalog.StimulusCount];
+    float pendingAgitation;
+    bool newPairing;
 
     protected bool Running => phase == Phase.Running;
     /// <summary>
@@ -69,6 +82,14 @@ public abstract class ExperimentController : MonoBehaviour
     public string ChamberName => chamberName;
     public string SubjectId => subjectId;
     public string SessionId => session;
+    public Protocol Protocol => protocol;
+    public string ProtocolName => experimentName;
+    /// <summary>The subject in the chamber: the loadout's once the room has loaded, else the protocol's partner.</summary>
+    public SubjectProfile Profile => profile ?? SubjectCatalog.Of(Loadout.For(protocol));
+    /// <summary>Every subject's model in the chamber, by SubjectId.</summary>
+    public System.Collections.Generic.IReadOnlyList<Transform> SubjectModels => subjectModels;
+    /// <summary>This run archived the pairing's first session: its data counted double.</summary>
+    public bool NewPairingThisRun { get; private set; }
     /// <summary>Data collected in the running session (or kept through a lockdown), not yet archived.</summary>
     public float UnarchivedData => phase == Phase.Standby ? 0f : data;
 
@@ -81,10 +102,12 @@ public abstract class ExperimentController : MonoBehaviour
     float dataMultiplier = 1f;
     float agitationScale = 1f;
 
-    public void ConfigureIdentity(string cam, string chamber, string subject, string nick, string objClass, string experiment, string prefix, string file)
+    /// <summary>The room's protocol and every subject's model in its chamber (by SubjectId).</summary>
+    public void ConfigureProtocol(Protocol p, Transform[] models)
     {
-        camId = cam; chamberName = chamber; subjectId = subject; nickname = nick; objectClass = objClass;
-        experimentName = experiment; sessionPrefix = prefix; description = file;
+        protocol = p;
+        subjectModels = models;
+        ApplyIdentity(SubjectCatalog.Of(p).Partner);
     }
 
     public void ConfigureScene(TerminalScreen terminal, Transform subject, CctvFeedCamera feed)
@@ -97,6 +120,36 @@ public abstract class ExperimentController : MonoBehaviour
     protected virtual void Awake()
     {
         interference = GetComponent<ContainmentInterference>();
+        PlaceSubject(Loadout.For(protocol));
+    }
+
+    /// <summary>
+    /// Switches on the chosen subject's model in the chamber and the rest off, and takes its file.
+    /// Runs before anything else starts, so the chamber effects, the interference rig and the
+    /// close-up all find the subject actually in the room.
+    /// </summary>
+    void PlaceSubject(SubjectId id)
+    {
+        if ((int)id >= subjectModels.Length || subjectModels[(int)id] == null)
+        {
+            // A scene built before every subject stood in it: it holds its partner only.
+            if (subjectModels.Length > 0) Debug.LogWarning($"No {SubjectCatalog.Of(id).Designation} model in this chamber; rebuild the experiment scenes.");
+            id = SubjectCatalog.Of(protocol).Partner;
+        }
+        for (int i = 0; i < subjectModels.Length; i++)
+            if (subjectModels[i] != null) subjectModels[i].gameObject.SetActive(i == (int)id);
+        if ((int)id < subjectModels.Length && subjectModels[(int)id] != null) subjectModel = subjectModels[(int)id];
+        ApplyIdentity(id);
+        profile = SubjectCatalog.Of(id);
+        newPairing = ResearchProgress.Sessions(id, protocol) == 0;
+    }
+
+    void ApplyIdentity(SubjectId id)
+    {
+        var p = SubjectCatalog.Of(protocol);
+        var s = SubjectCatalog.Of(id);
+        camId = p.Cam; chamberName = p.Chamber; experimentName = p.Name; sessionPrefix = p.Prefix;
+        subjectId = s.Designation; nickname = s.Nickname; objectClass = s.ObjectClass; description = s.File;
     }
 
     protected virtual void Start()
@@ -110,7 +163,8 @@ public abstract class ExperimentController : MonoBehaviour
         }
         if (feedCamera != null) screen.FeedFps = feedCamera.FramesPerSecond;
         screen.Log($"Session {session} initialized.");
-        screen.Log($"{subjectId} containment verified.");
+        screen.Log($"{subjectId} containment verified. Protocol: {experimentName}.");
+        if (newPairing) screen.Log($"No {subjectId} {experimentName} sessions on file. The first one archived counts double.", TerminalScreen.Amber);
         GameManager.OnGameStateChanged += OnGameStateChanged;
         ResearchProgress.Changed += OnResearchChanged;
         ApplyResearchGrid();
@@ -182,9 +236,14 @@ public abstract class ExperimentController : MonoBehaviour
             case Phase.Running:
                 elapsed += dt;
                 float calm = agitation;
+                System.Array.Clear(levels, 0, levels.Length);
                 Simulate(dt);
+                React(dt);
+                agitation += pendingAgitation;
+                pendingAgitation = 0f;
                 // Sedatives slow every rise in agitation.
                 if (agitation > calm) agitation = calm + (agitation - calm) * agitationScale;
+                Remark(calm);
                 if (agitation >= 0.999f)
                 {
                     breachTimer += dt;
@@ -193,6 +252,7 @@ public abstract class ExperimentController : MonoBehaviour
                 else breachTimer = Mathf.Max(0f, breachTimer - dt);
                 break;
             case Phase.Standby:
+                pendingAgitation = 0f;
                 Idle(dt);
                 agitation = Mathf.MoveTowards(agitation, 0f, dt * 0.05f);
                 break;
@@ -240,6 +300,8 @@ public abstract class ExperimentController : MonoBehaviour
         PowerOn();
         elapsed = 0f;
         data = 0f;
+        pendingAgitation = 0f;
+        System.Array.Clear(levels, 0, levels.Length);
         screen.Log($"Experiment started: {experimentName}.", TerminalScreen.Green);
         OnSessionStarted();
         SessionStarted?.Invoke();
@@ -376,11 +438,23 @@ public abstract class ExperimentController : MonoBehaviour
         if (phase == Phase.Running && recording) data += amount * dataMultiplier;
     }
 
-    /// <summary>Turns archived data into facility knowledge (the System prefab's GlobalValuesManager).</summary>
+    /// <summary>
+    /// Turns archived data into facility knowledge (the System prefab's GlobalValuesManager). The first
+    /// session of a pairing of subject and protocol to go on file counts double.
+    /// </summary>
     void AwardKnowledge(int amount)
     {
         if (amount <= 0) return;
-        int credited = Mathf.RoundToInt(amount * (1f + ResearchProgress.Stat(UpgradeStat.KnowledgeBonus)));
+        var p = Profile;
+        float pairing = 0f;
+        if (ResearchProgress.Sessions(p.Id, protocol) == 0)
+        {
+            pairing = 1f;
+            NewPairingThisRun = true;
+            screen.Log($"NEW PAIRING ON FILE: {subjectId} / {experimentName}. Data counted double.", TerminalScreen.Amber);
+        }
+        ResearchProgress.RecordSession(p.Id, protocol);
+        int credited = Mathf.RoundToInt(amount * (1f + pairing + ResearchProgress.Stat(UpgradeStat.KnowledgeBonus)));
         ResearchProgress.AddKnowledge(credited);
         screen.Log(credited > amount ? $"+{credited} KNOWLEDGE credited ({amount} data, +{credited - amount} bonus)." : $"+{credited} KNOWLEDGE credited.", TerminalScreen.Green);
         Credited?.Invoke(amount, credited);
@@ -495,20 +569,68 @@ public abstract class ExperimentController : MonoBehaviour
     /// <summary>A start was refused (lockdown, or an interference in the control room): put the start control back.</summary>
     protected virtual void OnStartRefused() { }
 
+    // ---------------------------------------------------------------- the subject's reactions
+
+    /// <summary>
+    /// What the running experiment is doing to the subject this frame, 0 to 1 (call it from Simulate
+    /// every frame the stimulus lasts). The subject's profile turns it into agitation and provocation.
+    /// </summary>
+    protected void Sense(Stimulus stimulus, float level) => levels[(int)stimulus] = Mathf.Max(0f, level);
+
+    /// <summary>
+    /// Something the experiment just did to the subject (a transmission, a burst, a purge): its
+    /// agitation and provocation at once, amount 1 for a full event, scaled by a room's dampening.
+    /// </summary>
+    protected void Jolt(Stimulus stimulus, float amount, float scale = 1f)
+    {
+        if (phase != Phase.Running || amount <= 0f) return;
+        var p = Profile;
+        pendingAgitation += p.Agitation[(int)stimulus] * amount * scale;
+        if (interference == null) return;
+        foreach (var (anomaly, s, weight) in p.Provocations)
+            if (s == stimulus && weight > 0f) interference.Provoke(anomaly, weight * amount * scale);
+    }
+
+    /// <summary>Agitation from something the operator did outside the simulation (a button), applied with the next frame's.</summary>
+    protected void Stir(float amount) => pendingAgitation += amount;
+
+    /// <summary>The level a stimulus was sensed at this frame (for a room's readout or effects).</summary>
+    protected float Sensed(Stimulus stimulus) => levels[(int)stimulus];
+
+    /// <summary>The subject reacts to what it is going through: agitation per second from every stimulus sensed.</summary>
+    void React(float dt)
+    {
+        var weights = Profile.Agitation;
+        float rate = 0f;
+        for (int i = 0; i < levels.Length; i++)
+            if (levels[i] > 0f) rate += weights[i] * levels[i];
+        agitation += rate * dt;
+    }
+
+    /// <summary>The log notes the subject passing half and four fifths agitation, in its own way.</summary>
+    void Remark(float before)
+    {
+        var p = Profile;
+        if (before < 0.5f && agitation >= 0.5f) screen.Log(string.Format(p.AgitatedLine, subjectId), TerminalScreen.Amber);
+        if (before < 0.8f && agitation >= 0.8f) screen.Log(string.Format(p.HostileLine, subjectId), TerminalScreen.Red);
+    }
+
     // ---------------------------------------------------------------- interference
 
     /// <summary>The subject's three interferences, in the order of the countermeasure dial (see Anomaly).</summary>
-    public virtual Anomaly[] Interferences => new Anomaly[0];
+    public Anomaly[] Interferences => Profile.Interferences;
 
     /// <summary>
     /// How hard the running experiment is pushing the subject towards one of its interferences,
-    /// per second (on top of a little from any session and from its agitation).
+    /// per second (on top of a little from any session and from its agitation): its profile's
+    /// provocation by every stimulus sensed this frame.
     /// </summary>
-    public virtual float Provocation(Anomaly anomaly) => 0f;
-
-    /// <summary>Something the experiment just did provoked one of the subject's interferences.</summary>
-    protected void Provoke(Anomaly anomaly, float amount)
+    public float Provocation(Anomaly anomaly)
     {
-        if (interference != null) interference.Provoke(anomaly, amount);
+        if (phase != Phase.Running) return 0f;
+        float total = 0f;
+        foreach (var (a, s, weight) in Profile.Provocations)
+            if (a == anomaly) total += weight * levels[(int)s];
+        return total;
     }
 }

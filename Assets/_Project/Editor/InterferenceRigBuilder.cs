@@ -57,7 +57,7 @@ public static class InterferenceRigBuilder
         rig.ShadowArea = new Vector4(left + 0.05f, seen + 0.3f, 1.05f, ceiling - 0.1f);
         rig.ShadowLight = EmergencyLamp(root, new Vector3(Mathf.Lerp(left, cb.min.x, 0.85f), ceiling - 0.3f, front + 0.2f));
 
-        rig.Caster = ShadowCaster(root, subject);
+        rig.Caster = SubjectShadow.Copy(subject, root);
         rig.Melt = WallMelt(id, root, noise, wallZ, left, right, ceiling);
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
@@ -74,39 +74,6 @@ public static class InterferenceRigBuilder
         var t = control.Find(name);
         var r = t != null ? t.GetComponent<Renderer>() : null;
         return r != null ? face(r.bounds) : fallback;
-    }
-
-    // ---------------------------------------------------------------- the subject's shadow
-
-    static readonly System.Type[] Kept = { typeof(Transform), typeof(MeshFilter), typeof(MeshRenderer), typeof(SkinnedMeshRenderer), typeof(Animator) };
-
-    /// <summary>
-    /// A copy of the subject's model with nothing but its meshes and animator, casting shadows only.
-    /// ControlRoomAnomalyFx places it between the ceiling light and the back wall; its renderers
-    /// stay off until a shadow is wanted.
-    /// </summary>
-    static Transform ShadowCaster(Transform root, Transform subject)
-    {
-        if (subject == null) return null;
-        var copy = Object.Instantiate(subject.gameObject, subject.position, subject.rotation, root);
-        copy.name = "SubjectShadow";
-        copy.transform.localScale = subject.lossyScale;
-        // Scripts first (they may require the rest), then anything else that is not a mesh or the animator.
-        foreach (var c in copy.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(c);
-        foreach (var c in copy.GetComponentsInChildren<ParticleSystem>(true)) Object.DestroyImmediate(c);
-        foreach (var c in copy.GetComponentsInChildren<Component>(true))
-            if (c != null && !Kept.Any(k => k.IsInstanceOfType(c))) Object.DestroyImmediate(c);
-        foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
-        {
-            r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-            r.receiveShadows = false;
-            r.lightProbeUsage = LightProbeUsage.Off;
-            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            r.enabled = false;
-        }
-        // Parked out of the way under the floor; it is moved into place when it shows.
-        copy.transform.position = new Vector3(0f, -10f, 0f);
-        return copy.transform;
     }
 
     /// <summary>
@@ -142,11 +109,15 @@ public static class InterferenceRigBuilder
     /// <summary>
     /// A grid quad over the back wall, a few millimetres in front of it, drawn with the WallMelt
     /// shader. SCP-106's corrosion is black mucus with a rusted halo; SCP-939's amnestic breath
-    /// makes the wall seem to run red. Rooms whose interferences don't use it get none.
+    /// makes the wall seem to run red. Every room gets one, since either subject may be loaded into
+    /// it: both looks are made for this room's wall and WallMeltStyle picks one when the room loads.
     /// </summary>
     static Renderer WallMelt(string id, Transform root, Texture2D noise, float wallZ, float left, float right, float top)
     {
-        if (id != "939" && id != "106") return null;
+        // The looks were once one per room, named after it.
+        AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_939.mat");
+        AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_106.mat");
+
         var go = new GameObject("WallMelt");
         go.transform.SetParent(root, false);
         go.transform.SetPositionAndRotation(new Vector3(0f, 0f, wallZ - 0.006f), Quaternion.identity);
@@ -158,33 +129,33 @@ public static class InterferenceRigBuilder
         r.reflectionProbeUsage = ReflectionProbeUsage.Off;
         r.enabled = false;
 
-        bool rot = id == "106";
-        r.sharedMaterial = Mat("Anomaly_WallMelt_" + id, "SCP/Anomaly/WallMelt", noise, m =>
+        // The wall seems to bleed and run, beside the monitor and above it.
+        var bleed = Mat($"Anomaly_WallMelt_{id}_Bleed", "SCP/Anomaly/WallMelt", noise, m =>
         {
             m.SetFloat("_Amount", 0f);
-            if (rot)
-            {
-                // From the corners and the ceiling, where it comes through.
-                m.SetVector("_Seed0", new Vector4(left + 0.7f, top - 0.35f, 1.6f, 0f));
-                m.SetVector("_Seed1", new Vector4(right - 0.6f, top - 0.2f, 1.3f, 0f));
-                m.SetVector("_Seed2", new Vector4(0f, top, 1.0f, 0f));
-                m.SetColor("_Color", new Color(0.018f, 0.014f, 0.01f));
-                m.SetColor("_RotColor", new Color(0.16f, 0.08f, 0.03f));
-                m.SetFloat("_DripLength", 1.4f);
-                m.SetFloat("_Bulge", 0.03f);
-            }
-            else
-            {
-                // The wall seems to bleed and run, beside the monitor and above it.
-                m.SetVector("_Seed0", new Vector4(left + 0.9f, top - 0.5f, 1.3f, 0f));
-                m.SetVector("_Seed1", new Vector4(right - 0.9f, top - 0.6f, 1.2f, 0f));
-                m.SetVector("_Seed2", new Vector4(0f, top - 0.1f, 0.9f, 0f));
-                m.SetColor("_Color", new Color(0.08f, 0.012f, 0.01f));
-                m.SetColor("_RotColor", new Color(0.2f, 0.07f, 0.05f));
-                m.SetFloat("_DripLength", 1.8f);
-                m.SetFloat("_Bulge", 0.015f);
-            }
+            m.SetVector("_Seed0", new Vector4(left + 0.9f, top - 0.5f, 1.3f, 0f));
+            m.SetVector("_Seed1", new Vector4(right - 0.9f, top - 0.6f, 1.2f, 0f));
+            m.SetVector("_Seed2", new Vector4(0f, top - 0.1f, 0.9f, 0f));
+            m.SetColor("_Color", new Color(0.08f, 0.012f, 0.01f));
+            m.SetColor("_RotColor", new Color(0.2f, 0.07f, 0.05f));
+            m.SetFloat("_DripLength", 1.8f);
+            m.SetFloat("_Bulge", 0.015f);
         });
+        // From the corners and the ceiling, where it comes through.
+        var rot = Mat($"Anomaly_WallMelt_{id}_Rot", "SCP/Anomaly/WallMelt", noise, m =>
+        {
+            m.SetFloat("_Amount", 0f);
+            m.SetVector("_Seed0", new Vector4(left + 0.7f, top - 0.35f, 1.6f, 0f));
+            m.SetVector("_Seed1", new Vector4(right - 0.6f, top - 0.2f, 1.3f, 0f));
+            m.SetVector("_Seed2", new Vector4(0f, top, 1.0f, 0f));
+            m.SetColor("_Color", new Color(0.018f, 0.014f, 0.01f));
+            m.SetColor("_RotColor", new Color(0.16f, 0.08f, 0.03f));
+            m.SetFloat("_DripLength", 1.4f);
+            m.SetFloat("_Bulge", 0.03f);
+        });
+        // The partner's look until the room loads and picks.
+        r.sharedMaterial = id == "106" ? rot : bleed;
+        go.AddComponent<WallMeltStyle>().Configure(bleed, rot);
         return r;
     }
 

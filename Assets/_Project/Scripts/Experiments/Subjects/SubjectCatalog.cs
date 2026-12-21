@@ -1,0 +1,483 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>The subjects on the facility's books, in the order the research grid clears them.</summary>
+public enum SubjectId { Scp939, Scp049, Scp650, Scp106 }
+
+/// <summary>The test protocols, one per chamber, in the order the research grid clears them.</summary>
+public enum Protocol { Thermal, Phonetic, Radiological, Chemical }
+
+/// <summary>
+/// What a chamber does to whichever subject is in it, in terms each subject's file can answer. The
+/// room senses the continuous ones every frame (ExperimentController.Sense, 0 to 1) and fires the
+/// one-offs as they happen (ExperimentController.Jolt, 1 for a full event). The subject's profile
+/// says how much each agitates it and which of its interferences each one provokes.
+/// </summary>
+public enum Stimulus
+{
+    // Thermal chamber. Heat also comes from the radiological infrared and microwave emitters.
+    Heat, Cold, Vacuum, Dry, Damp, Airflow, Dark,
+    /// <summary>A chamber the operator can't hold steady (thermal: out of the profile's band).</summary>
+    Strain,
+    // Radiological chamber.
+    Glare, Ionizing, Dose, Absorbed,
+    // Chemical chamber.
+    Mist, Fog, Corrosive, Irritant, Fluid, Toxic,
+    /// <summary>Phonetic: a session running with nothing said on the link for a while.</summary>
+    Silence,
+    // One-off events.
+    Voice, Question, Plea, Hostile, Fear, Shrill, Contact, Flash, Surge, Purge,
+}
+
+/// <summary>A chamber and the protocol run in it.</summary>
+public sealed class ProtocolInfo
+{
+    public Protocol Id;
+    /// <summary>What the terminal and the run report call it ("THERMAL CONDITIONING").</summary>
+    public string Name;
+    /// <summary>A short name for lists and the cross-test record ("THERMAL").</summary>
+    public string Short;
+    public string Scene;
+    public string Cam;
+    public string Chamber;
+    /// <summary>Session numbers start with it ("#T-1234").</summary>
+    public string Prefix;
+    /// <summary>The research-grid node that clears it, with its partner subject; empty for the first.</summary>
+    public string Clearance;
+    /// <summary>The subject cleared with it.</summary>
+    public SubjectId Partner;
+    public string Summary;
+}
+
+/// <summary>
+/// One subject: its file, its three interferences, how it reacts to every stimulus any chamber can
+/// put it through, and its tastes in the protocols that look for a particular response (the phrase
+/// it answers, the wavelength it absorbs, what it does in each agent). Everything here comes from
+/// its file on the SCP wiki (see CLAUDE.md, "SCP lore"). Where the file says nothing about a
+/// protocol, the reaction is the game's own: CLAUDE.md lists those as game additions.
+/// </summary>
+public sealed class SubjectProfile
+{
+    public SubjectId Id;
+    public string Code;
+    public string Designation;
+    public string Nickname;
+    public string ObjectClass;
+    /// <summary>The research-grid node that clears it, with its partner protocol; empty for the first.</summary>
+    public string Clearance;
+    /// <summary>The protocol cleared with it, whose chamber it was first contained in.</summary>
+    public Protocol Partner;
+    public SubjectMotion.Style Motion;
+    public string File;
+    /// <summary>In the order of the countermeasure dial.</summary>
+    public Anomaly[] Interferences;
+    /// <summary>Logged as agitation passes 50 % and 80 %; {0} is its designation.</summary>
+    public string AgitatedLine, HostileLine;
+
+    /// <summary>Agitation per second at a full continuous level, or per full one-off, for each stimulus.</summary>
+    public readonly float[] Agitation = new float[SubjectCatalog.StimulusCount];
+    /// <summary>Provocation towards an interference: per second at a full level, or per full one-off.</summary>
+    public readonly List<(Anomaly anomaly, Stimulus stimulus, float weight)> Provocations = new List<(Anomaly, Stimulus, float)>();
+    /// <summary>What the file says to expect of it in each protocol's chamber, shown once a session is on file.</summary>
+    public string[] Notes = new string[SubjectCatalog.ProtocolCount];
+
+    // Phonetic: which transmission it answers each trial, and how it weighs the parts.
+    public float[] PhraseOdds = { 1, 1, 1, 1, 1 };
+    public float[] EmotionOdds = { 1, 1, 1, 1, 1, 1 };
+    /// <summary>The highest carrier it ever wants (index into the dial).</summary>
+    public int MaxCarrier = 3;
+    /// <summary>How much of the match the phrase, the inflection and the carrier make up.</summary>
+    public Vector3 MatchWeights = new Vector3(0.5f, 0.3f, 0.2f);
+    /// <summary>
+    /// Its answers, by how close the transmission came: 0 curt (a hostile tone), 1 what it says to a
+    /// hostile tone, 2 a weak match, 3 a close one, 4 the one it wanted. {0} its designation, {1} the phrase.
+    /// </summary>
+    public string[] Replies;
+
+    // Radiological: the emissions it can take in, and how much of the beam at most.
+    public int[] Resonances;
+    public float AbsorptionCap = 1f;
+
+    // Chemical: what it does in each agent (RadiologicalExperiment.Emissions order for the emitters,
+    // ChemicalExperiment.AgentNames for these).
+    public string[] AgentResponses;
+
+    public SubjectProfile Feels(Stimulus stimulus, float weight)
+    {
+        Agitation[(int)stimulus] = weight;
+        return this;
+    }
+
+    public SubjectProfile Provokes(Anomaly anomaly, Stimulus stimulus, float weight)
+    {
+        Provocations.Add((anomaly, stimulus, weight));
+        return this;
+    }
+}
+
+/// <summary>
+/// The subjects and protocols, and which go together. Any subject can be put through any protocol
+/// whose chamber is cleared: the research grid clears a subject and a protocol together (its
+/// keystones), and the scheduler pairs them as the operator likes.
+/// </summary>
+public static class SubjectCatalog
+{
+    public static readonly int StimulusCount = System.Enum.GetValues(typeof(Stimulus)).Length;
+    public const int SubjectCount = 4;
+    public const int ProtocolCount = 4;
+
+    static ProtocolInfo[] protocols;
+    static SubjectProfile[] subjects;
+
+    public static IReadOnlyList<ProtocolInfo> Protocols { get { Build(); return protocols; } }
+    public static IReadOnlyList<SubjectProfile> Subjects { get { Build(); return subjects; } }
+
+    public static ProtocolInfo Of(Protocol p) { Build(); return protocols[(int)p]; }
+    public static SubjectProfile Of(SubjectId s) { Build(); return subjects[(int)s]; }
+
+    public static bool Cleared(Protocol p) => ResearchProgress.Has(Of(p).Clearance);
+    public static bool Cleared(SubjectId s) => ResearchProgress.Has(Of(s).Clearance);
+
+    static void Build()
+    {
+        if (protocols != null) return;
+
+        protocols = new[]
+        {
+            new ProtocolInfo
+            {
+                Id = Protocol.Thermal, Name = "THERMAL CONDITIONING", Short = "THERMAL", Scene = "Experiment_939_Thermal",
+                Cam = "CAM 02", Chamber = "THERMAL EXPERIMENT CHAMBER", Prefix = "T", Clearance = "", Partner = SubjectId.Scp939,
+                Summary = "Hold the chamber inside a temperature profile, from cryogenics to incineration. Humidity, pressure and the lights shape the subject's response.",
+            },
+            new ProtocolInfo
+            {
+                Id = Protocol.Phonetic, Name = "PHONETIC RESPONSE", Short = "PHONETIC", Scene = "Experiment_049_Phonetic",
+                Cam = "CAM 04", Chamber = "PHONETIC TEST CHAMBER", Prefix = "PH", Clearance = "k_049", Partner = SubjectId.Scp049,
+                Summary = "Broadcast phrases with a chosen inflection and carrier frequency. Find the transmission the subject answers to without provoking it.",
+            },
+            new ProtocolInfo
+            {
+                Id = Protocol.Radiological, Name = "RADIOLOGICAL EXPOSURE", Short = "RADIO", Scene = "Experiment_650_Radiological",
+                Cam = "CAM 06", Chamber = "RADIATION CHAMBER", Prefix = "RAD", Clearance = "k_650", Partner = SubjectId.Scp650,
+                Summary = "Sweep visible, ultraviolet, X-ray, gamma, infrared and microwave emissions across the subject. Find what it absorbs while keeping the dose down.",
+            },
+            new ProtocolInfo
+            {
+                Id = Protocol.Chemical, Name = "CHEMICAL IMMERSION", Short = "CHEMICAL", Scene = "Experiment_106_Chemical",
+                Cam = "CAM 07", Chamber = "CHEMICAL EXPERIMENT CHAMBER", Prefix = "CHM", Clearance = "k_106", Partner = SubjectId.Scp106,
+                Summary = "Inject acids, solvents and oils as gas, mist or fog. Log the subject's reactions while keeping toxicity below seal tolerance.",
+            },
+        };
+
+        subjects = new[] { Scp939(), Scp049(), Scp650(), Scp106() };
+    }
+
+    // ---------------------------------------------------------------- SCP-939
+
+    /// <summary>
+    /// Pack predator with no eyes. Kept at 16 °C, saturated air and negative pressure; senses heat,
+    /// airflow and pressure; light-sensitive spots on its back keep it from bright light; hunts in
+    /// the dark; lures prey with stolen voices; its breath carries the amnestic AMN-C227.
+    /// </summary>
+    static SubjectProfile Scp939()
+    {
+        var s = new SubjectProfile
+        {
+            Id = SubjectId.Scp939, Code = "939", Designation = "SCP-939", Nickname = "With Many Voices", ObjectClass = "KETER",
+            Clearance = "", Partner = Protocol.Thermal, Motion = SubjectMotion.Style.Prowler,
+            File = "Pack predators with no eyes. They lure prey with the voices of people they have taken. Their breath carries an amnestic. Kept cold, saturated and under negative pressure.",
+            Interferences = new[] { Anomaly.ManyVoices, Anomaly.AmnesticBreath, Anomaly.PackHunt },
+            AgitatedLine = "{0} vocalizing. Signs of agitation.",
+            HostileLine = "{0} attacking the chamber walls.",
+            Notes = new[]
+            {
+                "Heat distresses it and it calls out in stolen voices. Thin or dry air sends its breath up the ducts. Cold and darkness wake the hunter.",
+                "It answers in borrowed voices and keeps every one it hears. Frightened tones carry furthest.",
+                "Bright light on its back drives it off; it senses heat. Light makes it call out; ionizing sources wake the pack.",
+                "Aerosols mix with its breath in the ducts. Pesticide enrages it.",
+            },
+            // Game's own: it answers the tones a lure needs, in voices that are not its own.
+            PhraseOdds = new[] { 2f, 0.5f, 3f, 1f, 1f },
+            EmotionOdds = new[] { 1f, 3f, 1f, 0.5f, 0.5f, 2.5f },
+            MaxCarrier = 3,
+            MatchWeights = new Vector3(0.3f, 0.5f, 0.2f),
+            Replies = new[]
+            {
+                "A man's voice from the chamber, not one on the roster: \"Who's there?\"",
+                "It plays your tone back at you, slightly wrong.",
+                "A woman's voice from the chamber: \"Hello? Is someone there?\"",
+                "Your own voice, from inside the chamber: \"{1}\"",
+                "Many voices at once, all of them staff: \"{1}\"",
+            },
+            // Game's own: the heat it senses, and the light its back reacts to.
+            Resonances = new[] { 3, 4, 5 },
+            AbsorptionCap = 0.75f,
+            AgentResponses = new[]
+            {
+                "Translucent skin blistering.",
+                "Thrashing; voices in several registers at once.",
+                "Its breath condenses in the mist.",
+                "Skin clouding where the mist settles.",
+                "Mimicry breaks down into noise.",
+                "Movements slowed, slick with oil.",
+            },
+        };
+        return s
+            .Feels(Stimulus.Heat, 0.065f).Feels(Stimulus.Cold, 0.02f).Feels(Stimulus.Vacuum, 0.014f)
+            .Feels(Stimulus.Dry, 0.006f).Feels(Stimulus.Damp, -0.006f).Feels(Stimulus.Airflow, 0.01f).Feels(Stimulus.Dark, -0.012f)
+            .Feels(Stimulus.Glare, 0.03f).Feels(Stimulus.Ionizing, 0.02f).Feels(Stimulus.Dose, 0.03f).Feels(Stimulus.Absorbed, 0.01f)
+            .Feels(Stimulus.Mist, 0.01f).Feels(Stimulus.Corrosive, 0.03f).Feels(Stimulus.Irritant, 0.05f).Feels(Stimulus.Fluid, -0.005f).Feels(Stimulus.Toxic, 0.02f)
+            .Feels(Stimulus.Hostile, 0.15f).Feels(Stimulus.Fear, 0.06f).Feels(Stimulus.Plea, 0.04f).Feels(Stimulus.Shrill, 0.18f)
+            .Feels(Stimulus.Flash, 0.3f).Feels(Stimulus.Surge, 0.05f).Feels(Stimulus.Purge, 0.05f)
+            // Distressed, it calls out in its victims' voices; every voice it hears is one more it can use.
+            .Provokes(Anomaly.ManyVoices, Stimulus.Heat, 0.05f).Provokes(Anomaly.ManyVoices, Stimulus.Glare, 0.025f)
+            .Provokes(Anomaly.ManyVoices, Stimulus.Toxic, 0.02f).Provokes(Anomaly.ManyVoices, Stimulus.Irritant, 0.02f)
+            .Provokes(Anomaly.ManyVoices, Stimulus.Voice, 0.12f).Provokes(Anomaly.ManyVoices, Stimulus.Plea, 0.2f)
+            .Provokes(Anomaly.ManyVoices, Stimulus.Question, 0.1f).Provokes(Anomaly.ManyVoices, Stimulus.Contact, 0.25f)
+            .Provokes(Anomaly.ManyVoices, Stimulus.Flash, 0.2f)
+            // The cell's negative pressure holds its breath in: thin, dry or moving air lets it out.
+            .Provokes(Anomaly.AmnesticBreath, Stimulus.Vacuum, 0.05f).Provokes(Anomaly.AmnesticBreath, Stimulus.Dry, 0.015f)
+            .Provokes(Anomaly.AmnesticBreath, Stimulus.Damp, -0.01f).Provokes(Anomaly.AmnesticBreath, Stimulus.Airflow, 0.02f)
+            .Provokes(Anomaly.AmnesticBreath, Stimulus.Mist, 0.04f).Provokes(Anomaly.AmnesticBreath, Stimulus.Fog, 0.02f)
+            .Provokes(Anomaly.AmnesticBreath, Stimulus.Purge, 0.2f)
+            // It hunts in the dark, in packs, after frightened prey; light keeps it in its cell.
+            .Provokes(Anomaly.PackHunt, Stimulus.Cold, 0.04f).Provokes(Anomaly.PackHunt, Stimulus.Dark, 0.03f)
+            .Provokes(Anomaly.PackHunt, Stimulus.Strain, 0.01f).Provokes(Anomaly.PackHunt, Stimulus.Glare, -0.015f)
+            .Provokes(Anomaly.PackHunt, Stimulus.Ionizing, 0.03f).Provokes(Anomaly.PackHunt, Stimulus.Dose, 0.03f)
+            .Provokes(Anomaly.PackHunt, Stimulus.Irritant, 0.03f)
+            .Provokes(Anomaly.PackHunt, Stimulus.Fear, 0.2f).Provokes(Anomaly.PackHunt, Stimulus.Shrill, 0.1f);
+    }
+
+    // ---------------------------------------------------------------- SCP-049
+
+    /// <summary>
+    /// Polite, talkative, sure it cures "the Pestilence" only it can see. Asks staff whether they feel
+    /// well; its touch kills and the dead rise as its "cured". Lavender calms it. The game reads the
+    /// plague doctor's old fear of foul air (miasma) into its reactions to mist, damp and heat.
+    /// </summary>
+    static SubjectProfile Scp049()
+    {
+        var s = new SubjectProfile
+        {
+            Id = SubjectId.Scp049, Code = "049", Designation = "SCP-049", Nickname = "The Plague Doctor", ObjectClass = "EUCLID",
+            Clearance = "k_049", Partner = Protocol.Phonetic, Motion = SubjectMotion.Style.Walker,
+            File = "Humanoid in a plague doctor's robes and mask. Polite and conversational; believes it cures a \"Pestilence\" only it perceives. Its touch is lethal.",
+            Interferences = new[] { Anomaly.Diagnosis, Anomaly.Examination, Anomaly.TheCured },
+            AgitatedLine = "{0} pacing the chamber, muttering in French.",
+            HostileLine = "{0} at the glass, demanding to see its patients.",
+            Notes = new[]
+            {
+                "It reads heat and damp as fever and asks after the operator's health. Cold stirs the bodies it has cured.",
+                "It answers words more than tone. Personal questions and hostile tones it hears as symptoms.",
+                "A lit subject is a patient to it, and it returns the examination. Dose sickens the wing; it offers cures.",
+                "Foul air is the Pestilence to it. Medical agents interest it; caustics anger it.",
+            },
+            PhraseOdds = new[] { 1f, 2f, 1f, 2f, 1.5f },
+            EmotionOdds = new[] { 2f, 1f, 1.5f, 0.5f, 1f, 0.5f },
+            MaxCarrier = 3,
+            MatchWeights = new Vector3(0.5f, 0.3f, 0.2f),
+            Replies = new[]
+            {
+                "{0}: \"Who speaks? Show yourself.\"",
+                "{0}: \"Your voice trembles. A symptom, perhaps.\"",
+                "{0}: \"I hear no sickness in you. Not yet.\"",
+                "{0}: \"Come closer. I only wish to examine you.\"",
+                "{0}: \"You understand, then. The cure is all that matters.\"",
+            },
+            // Game's own.
+            Resonances = new[] { 0, 4, 5 },
+            AbsorptionCap = 0.65f,
+            AgentResponses = new[]
+            {
+                "It covers its mask and steps back from the mist.",
+                "It names the agent aloud and calls it poison.",
+                "It takes a sample into a vial from its bag.",
+                "Robes scorched. It is offended.",
+                "It complains of the smell, at length.",
+                "It anoints its instruments with the oil.",
+            },
+        };
+        return s
+            .Feels(Stimulus.Heat, 0.03f).Feels(Stimulus.Cold, 0.012f).Feels(Stimulus.Vacuum, 0.02f).Feels(Stimulus.Dry, 0.004f)
+            .Feels(Stimulus.Damp, 0.006f).Feels(Stimulus.Dark, 0.004f)
+            .Feels(Stimulus.Glare, 0.008f).Feels(Stimulus.Ionizing, 0.03f).Feels(Stimulus.Dose, 0.03f).Feels(Stimulus.Absorbed, 0.005f)
+            .Feels(Stimulus.Mist, 0.02f).Feels(Stimulus.Fog, 0.01f).Feels(Stimulus.Corrosive, 0.04f).Feels(Stimulus.Irritant, 0.03f)
+            .Feels(Stimulus.Fluid, -0.01f).Feels(Stimulus.Toxic, 0.03f).Feels(Stimulus.Silence, 0.006f)
+            // It likes to talk: being spoken to settles it.
+            .Feels(Stimulus.Voice, -0.02f).Feels(Stimulus.Hostile, 0.22f).Feels(Stimulus.Shrill, 0.12f).Feels(Stimulus.Plea, 0.03f)
+            .Feels(Stimulus.Flash, 0.15f).Feels(Stimulus.Purge, 0.04f)
+            // It hears symptoms everywhere, and speaks to the operator about them.
+            .Provokes(Anomaly.Diagnosis, Stimulus.Hostile, 0.3f).Provokes(Anomaly.Diagnosis, Stimulus.Question, 0.12f)
+            .Provokes(Anomaly.Diagnosis, Stimulus.Silence, 0.03f).Provokes(Anomaly.Diagnosis, Stimulus.Heat, 0.03f)
+            .Provokes(Anomaly.Diagnosis, Stimulus.Damp, 0.015f).Provokes(Anomaly.Diagnosis, Stimulus.Mist, 0.03f)
+            .Provokes(Anomaly.Diagnosis, Stimulus.Toxic, 0.03f).Provokes(Anomaly.Diagnosis, Stimulus.Dose, 0.03f)
+            // Whoever gets through to it, or treats it as a specimen, it wants to examine in turn.
+            .Provokes(Anomaly.Examination, Stimulus.Contact, 0.4f).Provokes(Anomaly.Examination, Stimulus.Glare, 0.025f)
+            .Provokes(Anomaly.Examination, Stimulus.Absorbed, 0.02f).Provokes(Anomaly.Examination, Stimulus.Fluid, 0.035f)
+            // Pleas, fear and shocks stir its "cured" in the wing outside.
+            .Provokes(Anomaly.TheCured, Stimulus.Plea, 0.3f).Provokes(Anomaly.TheCured, Stimulus.Fear, 0.15f)
+            .Provokes(Anomaly.TheCured, Stimulus.Shrill, 0.2f).Provokes(Anomaly.TheCured, Stimulus.Cold, 0.03f)
+            .Provokes(Anomaly.TheCured, Stimulus.Ionizing, 0.03f).Provokes(Anomaly.TheCured, Stimulus.Corrosive, 0.03f)
+            .Provokes(Anomaly.TheCured, Stimulus.Irritant, 0.03f).Provokes(Anomaly.TheCured, Stimulus.Flash, 0.15f)
+            .Provokes(Anomaly.TheCured, Stimulus.Purge, 0.1f);
+    }
+
+    // ---------------------------------------------------------------- SCP-650
+
+    /// <summary>
+    /// A black statue that moves only while unobserved and turns up behind whoever watches it. The
+    /// game has it absorb radiant energy and give it back; it never answers, so its phonetic response
+    /// is the carrier ringing in its surface (the game's own).
+    /// </summary>
+    static SubjectProfile Scp650()
+    {
+        var s = new SubjectProfile
+        {
+            Id = SubjectId.Scp650, Code = "650", Designation = "SCP-650", Nickname = "Startling Statue", ObjectClass = "EUCLID",
+            Clearance = "k_650", Partner = Protocol.Radiological, Motion = SubjectMotion.Style.Statue,
+            File = "Black humanoid statue that relocates behind observers when unwatched. Absorbs radiant energy at unknown frequencies. Keep the camera on it.",
+            Interferences = new[] { Anomaly.LostSight, Anomaly.BehindYou, Anomaly.RadiantBleed },
+            AgitatedLine = "{0}: mass fluctuation detected.",
+            HostileLine = "{0} has moved. Observation compromised.",
+            Notes = new[]
+            {
+                "It soaks up radiant heat and gives it back. In the dark nobody is watching it, and it moves.",
+                "It never answers. Contact microphones read the carrier ringing in its surface: only the frequency matters.",
+                "It absorbs at every wavelength. What it takes in, it gives back.",
+                "Fog hides it from the camera, and unseen it moves. The agents barely mark it.",
+            },
+            MaxCarrier = 5,
+            MatchWeights = new Vector3(0.1f, 0.1f, 0.8f),
+            Replies = new[]
+            {
+                "No response. The statue has not moved.",
+                "Contact microphone: a dull knock inside the statue.",
+                "Contact microphone: faint ringing in the statue's surface.",
+                "The statue's surface rings with the carrier.",
+                "The statue rings like a bell. On the recording it is a little nearer.",
+            },
+            Resonances = new[] { 0, 1, 2, 3, 4, 5 },
+            AbsorptionCap = 1f,
+            AgentResponses = new[]
+            {
+                "Surface etched where the mist settles.",
+                "No reaction.",
+                "A film on the surface. Between two frames, its pose has changed.",
+                "Surface dulled.",
+                "No reaction.",
+                "Oil beads on the surface and runs off.",
+            },
+        };
+        return s
+            .Feels(Stimulus.Heat, 0.012f).Feels(Stimulus.Cold, 0.004f).Feels(Stimulus.Vacuum, 0.004f).Feels(Stimulus.Dark, 0.03f)
+            .Feels(Stimulus.Glare, 0.003f).Feels(Stimulus.Ionizing, 0.048f).Feels(Stimulus.Dose, 0.05f).Feels(Stimulus.Absorbed, 0.06f)
+            .Feels(Stimulus.Mist, 0.008f).Feels(Stimulus.Fog, 0.04f).Feels(Stimulus.Corrosive, 0.01f)
+            .Feels(Stimulus.Shrill, 0.06f).Feels(Stimulus.Hostile, 0.02f).Feels(Stimulus.Flash, 0.25f).Feels(Stimulus.Surge, 0.05f)
+            .Feels(Stimulus.Purge, 0.03f)
+            // Anything that takes it out of sight lets it move: glare on the lens, darkness, fog.
+            .Provokes(Anomaly.LostSight, Stimulus.Glare, 0.036f).Provokes(Anomaly.LostSight, Stimulus.Dark, 0.04f)
+            .Provokes(Anomaly.LostSight, Stimulus.Fog, 0.05f).Provokes(Anomaly.LostSight, Stimulus.Mist, 0.01f)
+            .Provokes(Anomaly.LostSight, Stimulus.Flash, 0.35f).Provokes(Anomaly.LostSight, Stimulus.Shrill, 0.05f)
+            .Provokes(Anomaly.LostSight, Stimulus.Purge, 0.1f)
+            // What it takes in drives it towards whoever is watching; so does being spoken to.
+            .Provokes(Anomaly.BehindYou, Stimulus.Absorbed, 0.12f).Provokes(Anomaly.BehindYou, Stimulus.Heat, 0.02f)
+            .Provokes(Anomaly.BehindYou, Stimulus.Dark, 0.015f).Provokes(Anomaly.BehindYou, Stimulus.Voice, 0.05f)
+            .Provokes(Anomaly.BehindYou, Stimulus.Question, 0.1f).Provokes(Anomaly.BehindYou, Stimulus.Contact, 0.2f)
+            // The energy it soaked up comes back to the control room.
+            .Provokes(Anomaly.RadiantBleed, Stimulus.Dose, 0.06f).Provokes(Anomaly.RadiantBleed, Stimulus.Ionizing, 0.045f)
+            .Provokes(Anomaly.RadiantBleed, Stimulus.Heat, 0.04f).Provokes(Anomaly.RadiantBleed, Stimulus.Surge, 0.2f)
+            .Provokes(Anomaly.RadiantBleed, Stimulus.Flash, 0.15f);
+    }
+
+    // ---------------------------------------------------------------- SCP-106
+
+    /// <summary>
+    /// A rotting old man: what it touches corrodes, it passes through walls and hangs from ceilings,
+    /// and it drags prey into its pocket dimension. Sudden bright light drives it back there; lead
+    /// slows it. That it is drawn to frightened prey, and that heat and damp speed its rot, is the game's own.
+    /// </summary>
+    static SubjectProfile Scp106()
+    {
+        var s = new SubjectProfile
+        {
+            Id = SubjectId.Scp106, Code = "106", Designation = "SCP-106", Nickname = "The Old Man", ObjectClass = "KETER",
+            Clearance = "k_106", Partner = Protocol.Chemical, Motion = SubjectMotion.Style.Phaser,
+            File = "Elderly humanoid that corrodes all matter it touches and passes through solid walls. Sudden bright light drives it into its pocket dimension. Lead slows it.",
+            Interferences = new[] { Anomaly.Corrosion, Anomaly.InTheWalls, Anomaly.PocketDimension },
+            AgitatedLine = "{0} is pressing against the chamber walls.",
+            HostileLine = "Corrosion spreading across the chamber seal.",
+            Notes = new[]
+            {
+                "Heat and damp speed its rot. Cold slows it; darkness lets it roam the walls.",
+                "It is drawn to fear. Pleas and frightened voices bring it closer.",
+                "Sudden bright light drives it into its pocket dimension, and the room goes with it. Light keeps it out of the walls.",
+                "Corrosives answer in kind; pesticide enrages it; fluids confuse it.",
+            },
+            PhraseOdds = new[] { 1f, 0.5f, 3f, 0.5f, 1.5f },
+            EmotionOdds = new[] { 0.5f, 3f, 1f, 1f, 0.3f, 3f },
+            MaxCarrier = 2,
+            MatchWeights = new Vector3(0.2f, 0.5f, 0.3f),
+            Replies = new[]
+            {
+                "A wet rattle from the chamber.",
+                "{0} grins at the speaker.",
+                "{0} turns its head towards the speaker.",
+                "{0} drifts towards the speaker, leaving black prints.",
+                "{0} presses its face to the speaker grille. The grille corrodes.",
+            },
+            // Game's own: its rot takes in ionizing radiation, and heat.
+            Resonances = new[] { 1, 2, 3 },
+            AbsorptionCap = 0.8f,
+            AgentResponses = new[]
+            {
+                "Tissue corrosion observed.",
+                "Increased aggression.",
+                "No significant change.",
+                "Surface tissue sloughing.",
+                "Skin dissolution.",
+                "Mobility reduction.",
+            },
+        };
+        return s
+            .Feels(Stimulus.Heat, 0.03f).Feels(Stimulus.Cold, -0.006f).Feels(Stimulus.Vacuum, 0.01f).Feels(Stimulus.Damp, 0.008f)
+            .Feels(Stimulus.Dark, 0.02f)
+            .Feels(Stimulus.Glare, 0.03f).Feels(Stimulus.Ionizing, 0.015f).Feels(Stimulus.Dose, 0.02f).Feels(Stimulus.Absorbed, 0.01f)
+            .Feels(Stimulus.Mist, 0.005f).Feels(Stimulus.Corrosive, 0.04f).Feels(Stimulus.Irritant, 0.064f).Feels(Stimulus.Fluid, -0.012f)
+            .Feels(Stimulus.Toxic, 0.02f)
+            .Feels(Stimulus.Voice, 0.01f).Feels(Stimulus.Fear, 0.12f).Feels(Stimulus.Plea, 0.08f).Feels(Stimulus.Hostile, 0.05f)
+            .Feels(Stimulus.Shrill, 0.06f).Feels(Stimulus.Flash, 0.3f).Feels(Stimulus.Purge, 0.04f)
+            // Corrosives answer in kind, and its rot runs faster in heat and damp.
+            .Provokes(Anomaly.Corrosion, Stimulus.Corrosive, 0.06f).Provokes(Anomaly.Corrosion, Stimulus.Toxic, 0.03f)
+            .Provokes(Anomaly.Corrosion, Stimulus.Heat, 0.03f).Provokes(Anomaly.Corrosion, Stimulus.Damp, 0.025f)
+            .Provokes(Anomaly.Corrosion, Stimulus.Ionizing, 0.015f)
+            // Enraged or hunting, it leaves the chamber through the structure; light keeps it back.
+            .Provokes(Anomaly.InTheWalls, Stimulus.Irritant, 0.048f).Provokes(Anomaly.InTheWalls, Stimulus.Corrosive, 0.03f)
+            .Provokes(Anomaly.InTheWalls, Stimulus.Toxic, 0.02f).Provokes(Anomaly.InTheWalls, Stimulus.Dark, 0.04f)
+            .Provokes(Anomaly.InTheWalls, Stimulus.Vacuum, 0.015f).Provokes(Anomaly.InTheWalls, Stimulus.Glare, -0.02f)
+            .Provokes(Anomaly.InTheWalls, Stimulus.Fear, 0.25f).Provokes(Anomaly.InTheWalls, Stimulus.Plea, 0.15f)
+            .Provokes(Anomaly.InTheWalls, Stimulus.Hostile, 0.08f)
+            // Fluids confuse it and a flash drives it home: either way it pulls the room into its pocket dimension.
+            .Provokes(Anomaly.PocketDimension, Stimulus.Fluid, 0.07f).Provokes(Anomaly.PocketDimension, Stimulus.Glare, 0.02f)
+            .Provokes(Anomaly.PocketDimension, Stimulus.Cold, 0.015f).Provokes(Anomaly.PocketDimension, Stimulus.Vacuum, 0.02f)
+            .Provokes(Anomaly.PocketDimension, Stimulus.Silence, 0.02f).Provokes(Anomaly.PocketDimension, Stimulus.Flash, 0.4f);
+    }
+}
+
+/// <summary>
+/// The pairing the operator picked in the scheduler, carried into the room it loads. A room opened
+/// without one (straight from the editor) holds its protocol's partner subject.
+/// </summary>
+public static class Loadout
+{
+    static SubjectId? chosen;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => chosen = null;
+
+    /// <summary>The subject picked for the next room, or none yet.</summary>
+    public static SubjectId? Chosen { get => chosen; set => chosen = value; }
+
+    /// <summary>The subject a room of this protocol holds.</summary>
+    public static SubjectId For(Protocol protocol) => chosen ?? SubjectCatalog.Of(protocol).Partner;
+}

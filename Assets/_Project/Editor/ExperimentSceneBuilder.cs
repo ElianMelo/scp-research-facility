@@ -13,8 +13,10 @@ using static TripoMockupKit;
 /// Builds the playable experiment rooms from the Tripo mockup layouts: each room's mockup is
 /// built into Scenes/Experiments, then given the control terminal on the CRT (security feed
 /// overlay, log, subject file, readout, drawn through the CRT shader), working desk controls,
-/// the room's experiment controller and the operator's interaction. Rebuild after changing a
-/// mockup layout; hand edits to these scenes are overwritten.
+/// the room's experiment controller and the operator's interaction. Every subject stands in every
+/// chamber, where the mockup put the chamber's partner; the room switches on the one the scheduler
+/// picked when it loads (Loadout). Rebuild after changing a mockup layout; hand edits to these
+/// scenes are overwritten.
 /// </summary>
 public static class ExperimentSceneBuilder
 {
@@ -96,10 +98,7 @@ public static class ExperimentSceneBuilder
         var lights = Flip(sticks[1], "CHAMBER LIGHTS", new[] { "OFF", "ON" }, 1, 25f, new Color(1f, 0.75f, 0.3f));
         var vent = Flip(sticks[2], "EMERGENCY VENT", new[] { "CLOSED", "OPEN" }, 0, 25f, new Color(1f, 0.2f, 0.15f));
 
-        var experiment = room.Experiment<ThermalExperiment>(Find(room.Chamber, "SCP-939"));
-        experiment.ConfigureIdentity("CAM 02", "THERMAL EXPERIMENT CHAMBER", "SCP-939", "With Many Voices", "KETER",
-            "THERMAL CONDITIONING", "T",
-            "Pack predators with no eyes, hunting by sound and mimicking human voices. Highly sensitive to environmental change: heat makes it aggressive.");
+        var experiment = room.Experiment<ThermalExperiment>(Protocol.Thermal, Find(room.Chamber, "SCP-939"));
         experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_TubeCold"), Light(room.Chamber, "Light_HeatLamp"), Light(room.Chamber, "Light_Fill"));
         ChamberVfxBuilder.Thermal(room.Chamber, experiment);
@@ -125,10 +124,7 @@ public static class ExperimentSceneBuilder
         var ptt = Find(room.Control, "PttBox");
         var pttZones = Zones(ptt, new[] { "TRANSMIT", "END SESSION" }, 1, 2);
 
-        var experiment = room.Experiment<PhoneticExperiment>(Find(room.Chamber, "SCP-049"));
-        experiment.ConfigureIdentity("CAM 04", "PHONETIC TEST CHAMBER", "SCP-049", "The Plague Doctor", "EUCLID",
-            "PHONETIC RESPONSE", "PH",
-            "Humanoid resembling a medieval plague doctor. Intelligent and conversational; believes it can cure a \"Pestilence\" only it perceives. Avoid physical contact.");
+        var experiment = room.Experiment<PhoneticExperiment>(Protocol.Phonetic, Find(room.Chamber, "SCP-049"));
         experiment.ConfigureControls(phrases, emotions, frequency, pttZones[0], pttZones[1]);
 
         var speakerHost = Find(room.Control, "MonitorSpeaker") ?? room.Control.gameObject;
@@ -155,10 +151,7 @@ public static class ExperimentSceneBuilder
         var key = Fixed(Find(room.Control, "KeySwitch"), "EMITTERS", RadiologicalExperiment.KeyPositions, 0, false, new Color(1f, 0.15f, 0.1f), StepControl.DragStyle.Turn);
         var burst = Button(Find(room.Control, "GuardedSwitch").transform, "BURST", false);
 
-        var experiment = room.Experiment<RadiologicalExperiment>(Find(room.Chamber, "Statue650"));
-        experiment.ConfigureIdentity("CAM 06", "RADIATION CHAMBER", "SCP-650", "Startling Statue", "EUCLID",
-            "RADIOLOGICAL EXPOSURE", "RAD",
-            "Black humanoid statue that relocates behind observers when unwatched. Absorbs radiant energy at unknown frequencies. Keep the camera on it.");
+        var experiment = room.Experiment<RadiologicalExperiment>(Protocol.Radiological, Find(room.Chamber, "Statue650"));
         experiment.ConfigureControls(emissions, tuning, intensity, key, burst);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_Uv"), Light(room.Chamber, "Light_Ir"), Light(room.Chamber, "Light_Beacon"));
         ChamberVfxBuilder.Radiological(room.Chamber, experiment);
@@ -181,10 +174,7 @@ public static class ExperimentSceneBuilder
         var strip = Zones(Find(room.Control, "ButtonStrip"), ChemicalExperiment.StripButtons, ChemicalExperiment.StripButtons.Length, 1);
         var purge = Button(Find(room.Control, "PurgeBox").transform, "PURGE CHAMBER", false);
 
-        var experiment = room.Experiment<ChemicalExperiment>(Find(room.Chamber, "Scp106"));
-        experiment.ConfigureIdentity("CAM 07", "CHEMICAL EXPERIMENT CHAMBER", "SCP-106", "The Old Man", "KETER",
-            "CHEMICAL IMMERSION", "CHM",
-            "Elderly humanoid that corrodes all matter it touches and passes through solid walls. Responses to chemical agents vary. Keep toxicity below seal tolerance.");
+        var experiment = room.Experiment<ChemicalExperiment>(Protocol.Chemical, Find(room.Chamber, "Scp106"));
         experiment.ConfigureControls(agents, mode, dispersion, flow, strip, purge);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_Gas"));
         ChamberVfxBuilder.Chemical(room.Chamber, experiment);
@@ -212,15 +202,20 @@ public static class ExperimentSceneBuilder
             Operator = Control.Find("OperatorCam").GetComponent<Camera>();
         }
 
-        public T Experiment<T>(GameObject subject) where T : ExperimentController
+        /// <summary>The room's controller; subject is the partner the mockup stood in the chamber.</summary>
+        public T Experiment<T>(Protocol protocol, GameObject subject) where T : ExperimentController
         {
             var go = new GameObject("Experiment");
             var e = go.AddComponent<T>();
             experiment = e;
+            Protocol = protocol;
             Subject = subject != null ? subject.transform : null;
             return e;
         }
 
+        public Protocol Protocol;
+        public SubjectId Partner => SubjectCatalog.Of(Protocol).Partner;
+        /// <summary>The partner subject the mockup stood in the chamber.</summary>
         public Transform Subject;
         public ExperimentController Controller => experiment;
     }
@@ -244,7 +239,7 @@ public static class ExperimentSceneBuilder
 
         room.Terminal = BuildTerminal(room);
         room.Controller.ConfigureScene(room.Terminal, room.Subject, room.FeedClock);
-        AddSubjectMotion(room);
+        AddSubjects(room);
 
         var op = room.Operator;
         op.cullingMask &= ~(1 << UiLayer);
@@ -286,7 +281,8 @@ public static class ExperimentSceneBuilder
     static void AddInterference(Room room, OperatorInteraction interaction)
     {
         var experiment = room.Controller;
-        var names = experiment.Interferences.Select(a => AnomalyInfo.Of(a).Countermeasure).ToArray();
+        // The partner's countermeasures; the room relabels the dial for the subject it loads with.
+        var names = SubjectCatalog.Of(room.Partner).Interferences.Select(a => AnomalyInfo.Of(a).Countermeasure).ToArray();
         StepControl dial = null;
         var knob = Find(room.Control, "CmKnob");
         if (knob != null && names.Length > 0) dial = Knob(knob, "COUNTERMEASURE", names, 0, -60f, 60f);
@@ -638,21 +634,77 @@ public static class ExperimentSceneBuilder
         return controller;
     }
 
+    const string Scp049Fbx = "Assets/_Project/Models/Lowpoly/049/SCP-049.fbx";
+
     /// <summary>
-    /// Has the subject move about its chamber by its mood (see SubjectMotion): how it moves, the
+    /// Stands every other subject where the mockup put the chamber's partner, turned to the security
+    /// camera, gives each its motion, and hands them all to the controller; all but the partner are
+    /// left switched off (the room switches on the one it loads with).
+    /// </summary>
+    static void AddSubjects(Room room)
+    {
+        var models = new Transform[SubjectCatalog.SubjectCount];
+        var partner = room.Subject;
+        if (partner != null)
+        {
+            models[(int)room.Partner] = partner;
+            var b = RendererBounds(partner.gameObject);
+            var spot = new Vector3(b.center.x, b.min.y, b.center.z);
+            foreach (var profile in SubjectCatalog.Subjects)
+                if (profile.Id != room.Partner) models[(int)profile.Id] = PlaceSubject(profile.Id, room.Chamber, spot, room.Feed.transform.position);
+        }
+        foreach (var profile in SubjectCatalog.Subjects)
+            if (models[(int)profile.Id] != null) AddSubjectMotion(room, models[(int)profile.Id], profile);
+        room.Controller.ConfigureProtocol(room.Protocol, models);
+        foreach (var model in models)
+            if (model != null && model != partner) model.gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// A subject's model standing on the floor at spot, turned to face the camera, at the size its
+    /// own chamber gives it.
+    /// </summary>
+    static Transform PlaceSubject(SubjectId id, Transform chamber, Vector3 spot, Vector3 camera)
+    {
+        var d = camera - spot;
+        float toCamera = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        GameObject go = null;
+        switch (id)
+        {
+            case SubjectId.Scp939:
+                // Sized by its length standing square, then turned so its head points at the camera.
+                go = PlaceModel(Scp939Fbx, "SCP-939", chamber, spot, 0f, 2.2f, true);
+                var head = go != null ? FindDeep(go.transform, "Head") : null;
+                var hips = go != null ? FindDeep(go.transform, "Hips") : null;
+                if (head != null && hips != null)
+                {
+                    var front = head.position - hips.position;
+                    go.transform.RotateAround(spot, Vector3.up, Mathf.DeltaAngle(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, toCamera));
+                }
+                break;
+            case SubjectId.Scp049:
+                go = PlaceModel(Scp049Fbx, "SCP-049", chamber, spot, toCamera, 1.95f);
+                break;
+            // Tripo parts face -Z.
+            case SubjectId.Scp650:
+                go = Spawn("Statue650", chamber, spot, toCamera + 180f);
+                break;
+            case SubjectId.Scp106:
+                go = Spawn("Scp106", chamber, spot, toCamera + 180f);
+                break;
+        }
+        if (go == null) Debug.LogWarning($"Could not place {SubjectCatalog.Of(id).Designation} in {chamber.name}.");
+        return go != null ? go.transform : null;
+    }
+
+    /// <summary>
+    /// Has a subject move about its chamber by its mood (see SubjectMotion): how it moves, the
     /// floor it may roam (inside the walls), its size, which way the model faces.
     /// </summary>
-    static void AddSubjectMotion(Room room)
+    static void AddSubjectMotion(Room room, Transform subject, SubjectProfile profile)
     {
-        var subject = room.Subject;
         if (subject == null) return;
-        var style = room.Id switch
-        {
-            "939" => SubjectMotion.Style.Prowler,
-            "049" => SubjectMotion.Style.Walker,
-            "650" => SubjectMotion.Style.Statue,
-            _ => SubjectMotion.Style.Phaser,
-        };
+        var style = profile.Motion;
         var floor = room.Chamber.Find("ConcreteFloor") ?? room.Chamber.Find("Floor");
         var area = floor != null ? RendererBounds(floor.gameObject) : new Bounds(subject.position, new Vector3(5f, 0f, 5f));
         area.Expand(new Vector3(-1.3f, 0f, -1.3f));
@@ -679,6 +731,7 @@ public static class ExperimentSceneBuilder
         Animator animator = null;
         if (style == SubjectMotion.Style.Prowler)
         {
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>($"{GeneratedDir}/Scp939.controller") == null) Scp939Controller();
             animator = subject.GetComponent<Animator>();
             if (animator == null) animator = subject.gameObject.AddComponent<Animator>();
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{GeneratedDir}/Scp939.controller");

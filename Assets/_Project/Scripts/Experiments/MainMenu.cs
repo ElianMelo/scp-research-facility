@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,28 +8,18 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// The experiment scheduler: a terminal-styled list of test chambers, the research grid and the
-/// exit. Mouse hover or the arrow keys select a row, a click or Enter opens it, 1-4 open a chamber
-/// directly, R opens the research grid, Esc quits. Chambers whose clearance is not yet authorized
-/// in the research grid are classified and refuse to open. Built by Tools → Experiments → Build Main Menu.
+/// The experiment scheduler: pick a subject and a protocol, in any pairing the research grid has
+/// cleared, and open the protocol's chamber with that subject in it (Loadout). A terminal-styled
+/// screen: the subject column, the protocol column, the research grid and the exit; a still of the
+/// pairing from the chamber's camera, its file, and the cross-test record of sessions archived for
+/// every pairing. Mouse hover or the arrow keys move the cursor, left and right switch columns; a
+/// click or Enter picks a subject, or picks a protocol and begins; 1-4 begin a protocol with the
+/// picked subject, Q and E step through the subjects, R opens the research grid, Esc quits.
+/// Subjects and protocols not yet cleared are classified and can't be picked.
+/// Built by Tools → Experiments → Build Main Menu.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
-    [Serializable]
-    public class Entry
-    {
-        public string scene;
-        public string cam;
-        public string chamber;
-        public string subject;
-        public string nickname;
-        public string objectClass;
-        public string experiment;
-        [TextArea] public string summary;
-        public Texture preview;
-        public Row row;
-    }
-
     [Serializable]
     public class Row
     {
@@ -40,24 +31,40 @@ public class MainMenu : MonoBehaviour
 
     /// <summary>Set by a run report that asked for the research grid: the menu opens on it.</summary>
     public static bool OpenGridOnLoad;
+    /// <summary>The protocol picked last, kept while the game runs (the subject is in Loadout).</summary>
+    static int lastProtocol = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => lastProtocol = -1;
 
     static readonly Color Green = new Color(0.72f, 0.97f, 0.76f);
     static readonly Color Dim = new Color(0.42f, 0.66f, 0.48f);
     static readonly Color RowIdle = new Color(0.03f, 0.07f, 0.045f, 0.6f);
+    static readonly Color RowPicked = new Color(0.06f, 0.15f, 0.085f, 0.85f);
     static readonly Color RowSelected = new Color(0.1f, 0.26f, 0.14f, 0.95f);
+    const string Bright = "#B8F8C2";
+    const string Red = "#FF4A3D";
 
-    [SerializeField] Entry[] entries;
+    [Tooltip("One row per subject, by SubjectId.")]
+    [SerializeField] Row[] subjectRows;
+    [Tooltip("One row per protocol, by Protocol.")]
+    [SerializeField] Row[] protocolRows;
+    [Tooltip("A still of each pairing from its chamber's camera: protocol × 4 + subject.")]
+    [SerializeField] Texture[] previews;
     [SerializeField] Row gridRow;
     [SerializeField] Row quit;
     [SerializeField] RawImage preview;
     [SerializeField] TMP_Text previewOverlay;
     [SerializeField] TMP_Text detail;
     [SerializeField] TMP_Text prompt;
+    [SerializeField] TMP_Text matrix;
     [SerializeField] TMP_Text clock;
     [SerializeField] TMP_Text footer;
     [SerializeField] RawImage scanlines;
 
-    int selected = -1;
+    int subject, protocol;
+    int focus = -1;
+    int column = 1;
     bool leaving;
     Vector2 lastPointer;
     ResearchGridScreen grid;
@@ -65,21 +72,27 @@ public class MainMenu : MonoBehaviour
     string notice;
     float noticeUntil;
 
-    bool HasGrid => gridRow != null && gridRow.rect != null;
-    int GridIndex => HasGrid ? entries.Length : -1;
-    int QuitIndex => entries.Length + (HasGrid ? 1 : 0);
-    int RowCount => QuitIndex + 1;
+    int Subjects => subjectRows.Length;
+    int Protocols => protocolRows.Length;
+    int GridIndex => Subjects + Protocols;
+    int QuitIndex => GridIndex + 1;
+    bool IsSubject(int row) => row >= 0 && row < Subjects;
+    bool IsProtocol(int row) => row >= Subjects && row < GridIndex;
 
-    public void Configure(Entry[] chambers, Row researchRow, Row quitRow, RawImage previewImage, TMP_Text overlay, TMP_Text detailText,
-        TMP_Text promptText, TMP_Text clockText, TMP_Text footerText, RawImage scanlineImage)
+    public void Configure(Row[] subjectList, Row[] protocolList, Texture[] pairingStills, Row researchRow, Row quitRow,
+        RawImage previewImage, TMP_Text overlay, TMP_Text detailText, TMP_Text promptText, TMP_Text matrixText,
+        TMP_Text clockText, TMP_Text footerText, RawImage scanlineImage)
     {
-        entries = chambers;
+        subjectRows = subjectList;
+        protocolRows = protocolList;
+        previews = pairingStills;
         gridRow = researchRow;
         quit = quitRow;
         preview = previewImage;
         previewOverlay = overlay;
         detail = detailText;
         prompt = promptText;
+        matrix = matrixText;
         clock = clockText;
         footer = footerText;
         scanlines = scanlineImage;
@@ -95,7 +108,12 @@ public class MainMenu : MonoBehaviour
         grid = GetComponent<ResearchGridScreen>();
         if (grid == null) grid = gameObject.AddComponent<ResearchGridScreen>();
         grid.Closed += OnGridClosed;
-        Select(0);
+
+        subject = Loadout.Chosen.HasValue ? (int)Loadout.Chosen.Value : 0;
+        if (!SubjectCatalog.Cleared((SubjectId)subject)) subject = 0;
+        protocol = lastProtocol >= 0 && SubjectCatalog.Cleared((Protocol)lastProtocol) ? lastProtocol : (int)SubjectCatalog.Of((SubjectId)subject).Partner;
+        if (!SubjectCatalog.Cleared((Protocol)protocol)) protocol = 0;
+        Focus(Subjects + protocol);
         if (OpenGridOnLoad)
         {
             OpenGridOnLoad = false;
@@ -111,55 +129,49 @@ public class MainMenu : MonoBehaviour
     void OnGridClosed()
     {
         gridClosedFrame = Time.frameCount;
-        // Clearances may have changed: repaint the list.
-        int keep = selected;
-        selected = -1;
-        Select(Mathf.Max(0, keep));
+        // Clearances may have changed: repaint.
+        Repaint();
     }
-
-    /// <summary>The research-grid node that clears an entry's chamber, or empty.</summary>
-    static string Clearance(Entry e)
-    {
-        int i = Array.IndexOf(ExperimentSceneSwitcher.Scenes, e.scene);
-        return i >= 0 ? ExperimentSceneSwitcher.Clearances[i] : "";
-    }
-
-    static bool Locked(Entry e) => !ResearchProgress.Has(Clearance(e));
 
     void Update()
     {
         clock.text = DateTime.Now.ToString("dd/MM/yyyy   HH:mm:ss");
         FacilityUi.ScrollScanlines(scanlines);
         int ready = ResearchProgress.AffordableCount();
-        footer.text = $"KNOWLEDGE: <color=#B8F8C2>{FacilityUi.Num(ResearchProgress.Knowledge)}</color>    RUNS: <color=#B8F8C2>{ResearchProgress.Runs}</color>";
-        if (HasGrid)
-        {
-            string badge = ready > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{ready} READY</color></size>" : "";
-            string label = $"[R]  RESEARCH GRID{badge}";
-            if (gridRow.label != label) { gridRow.label = label; Paint(gridRow, selected == GridIndex); }
-        }
+        footer.text = $"KNOWLEDGE: <color={Bright}>{FacilityUi.Num(ResearchProgress.Knowledge)}</color>    RUNS: <color={Bright}>{ResearchProgress.Runs}</color>";
+        string badge = ready > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{ready} READY</color></size>" : "";
+        string label = $"[R]  RESEARCH GRID{badge}";
+        if (gridRow.label != label) { gridRow.label = label; Paint(gridRow, focus == GridIndex, false); }
 
         if (grid != null && grid.IsOpen) return;
         if (preview != null && preview.texture != null)
         {
-            bool locked = selected >= 0 && selected < entries.Length && Locked(entries[selected]);
-            preview.color = Color.white * UnityEngine.Random.Range(0.86f, 1f) * (locked ? 0.16f : 1f);
+            var (s, p) = Shown();
+            bool cleared = SubjectCatalog.Cleared(s) && SubjectCatalog.Cleared(p);
+            preview.color = Color.white * UnityEngine.Random.Range(0.86f, 1f) * (cleared ? 1f : 0.16f);
         }
 
         if (leaving || Time.frameCount == gridClosedFrame) return;
         if (Time.unscaledTime < noticeUntil) prompt.text = notice;
-        else
-        {
-            string caret = FacilityUi.Caret;
-            prompt.text = selected == QuitIndex ? $"> PRESS ENTER TO CLOSE THE TERMINAL{caret}"
-                : selected == GridIndex ? $"> PRESS ENTER TO OPEN THE RESEARCH GRID{caret}"
-                : selected >= 0 && selected < entries.Length && Locked(entries[selected]) ? $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>"
-                : $"> PRESS ENTER TO ESTABLISH LINK{caret}";
-        }
+        else prompt.text = Prompt();
 
         HandlePointer();
         HandleKeyboard();
     }
+
+    string Prompt()
+    {
+        string caret = FacilityUi.Caret;
+        if (focus == QuitIndex) return $"> PRESS ENTER TO CLOSE THE TERMINAL{caret}";
+        if (focus == GridIndex) return $"> PRESS ENTER TO OPEN THE RESEARCH GRID{caret}";
+        if (IsSubject(focus))
+            return SubjectCatalog.Cleared((SubjectId)focus) ? $"> PRESS ENTER TO ASSIGN THE SUBJECT{caret}" : $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>";
+        var (s, p) = Shown();
+        if (!SubjectCatalog.Cleared(p)) return $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>";
+        return $"> PRESS ENTER TO BEGIN: {SubjectCatalog.Of(s).Designation} / {SubjectCatalog.Of(p).Short}{caret}";
+    }
+
+    // ---------------------------------------------------------------- input
 
     void HandlePointer()
     {
@@ -168,7 +180,7 @@ public class MainMenu : MonoBehaviour
         var position = mouse.position.ReadValue();
         if (FacilityUi.PointerCaptured(position)) return;
         int hovered = RowAt(position);
-        if (position != lastPointer && hovered >= 0) Select(hovered);
+        if (position != lastPointer && hovered >= 0) Focus(hovered);
         lastPointer = position;
         if (mouse.leftButton.wasPressedThisFrame && hovered >= 0) Activate(hovered);
     }
@@ -177,104 +189,107 @@ public class MainMenu : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
-        int count = RowCount;
-        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) Select((selected + 1) % count);
-        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Select((selected - 1 + count) % count);
-        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Activate(selected);
+        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) Step(1);
+        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Step(-1);
+        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) Switch(0);
+        if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame) Switch(1);
+        if (keyboard.qKey.wasPressedThisFrame) CycleSubject(-1);
+        if (keyboard.eKey.wasPressedThisFrame) CycleSubject(1);
+        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Activate(focus);
         if (keyboard.escapeKey.wasPressedThisFrame) Activate(QuitIndex);
-        if (HasGrid && (keyboard.rKey.wasPressedThisFrame || keyboard.gKey.wasPressedThisFrame)) Activate(GridIndex);
+        if (keyboard.rKey.wasPressedThisFrame || keyboard.gKey.wasPressedThisFrame) Activate(GridIndex);
         var digits = new[] { keyboard.digit1Key, keyboard.digit2Key, keyboard.digit3Key, keyboard.digit4Key };
-        for (int i = 0; i < digits.Length && i < entries.Length; i++)
-            if (digits[i].wasPressedThisFrame) { Select(i); Activate(i); }
+        for (int i = 0; i < digits.Length && i < Protocols; i++)
+            if (digits[i].wasPressedThisFrame) { Focus(Subjects + i); Activate(Subjects + i); }
+    }
+
+    /// <summary>Up or down: within a column, then the research grid and the exit below both.</summary>
+    void Step(int direction)
+    {
+        int first = column == 0 ? 0 : Subjects, count = column == 0 ? Subjects : Protocols;
+        var order = new int[count + 2];
+        for (int i = 0; i < count; i++) order[i] = first + i;
+        order[count] = GridIndex;
+        order[count + 1] = QuitIndex;
+        int at = Array.IndexOf(order, focus);
+        Focus(order[((at < 0 ? 0 : at + direction) + order.Length) % order.Length]);
+    }
+
+    /// <summary>Left or right: to the picked row of the other column.</summary>
+    void Switch(int to)
+    {
+        if (!IsSubject(focus) && !IsProtocol(focus) || column == to) return;
+        Focus(to == 0 ? subject : Subjects + protocol);
+    }
+
+    void CycleSubject(int direction)
+    {
+        for (int k = 1; k <= Subjects; k++)
+        {
+            int s = ((subject + direction * k) % Subjects + Subjects) % Subjects;
+            if (!SubjectCatalog.Cleared((SubjectId)s)) continue;
+            subject = s;
+            UiSounds.Tick();
+            Repaint();
+            return;
+        }
     }
 
     int RowAt(Vector2 screenPoint)
     {
-        for (int i = 0; i < entries.Length; i++)
-            if (RectTransformUtility.RectangleContainsScreenPoint(entries[i].row.rect, screenPoint, null)) return i;
-        if (HasGrid && RectTransformUtility.RectangleContainsScreenPoint(gridRow.rect, screenPoint, null)) return GridIndex;
+        for (int i = 0; i < Subjects; i++)
+            if (RectTransformUtility.RectangleContainsScreenPoint(subjectRows[i].rect, screenPoint, null)) return i;
+        for (int i = 0; i < Protocols; i++)
+            if (RectTransformUtility.RectangleContainsScreenPoint(protocolRows[i].rect, screenPoint, null)) return Subjects + i;
+        if (RectTransformUtility.RectangleContainsScreenPoint(gridRow.rect, screenPoint, null)) return GridIndex;
         if (RectTransformUtility.RectangleContainsScreenPoint(quit.rect, screenPoint, null)) return QuitIndex;
         return -1;
     }
 
-    void Select(int index)
+    void Focus(int row)
     {
-        if (index == selected) return;
-        selected = index;
-        for (int i = 0; i < entries.Length; i++) Paint(entries[i].row, i == selected, Locked(entries[i]) ? LockedLabel(i) : null);
-        if (HasGrid) Paint(gridRow, selected == GridIndex);
-        Paint(quit, selected == QuitIndex);
-        string dim = ColorUtility.ToHtmlStringRGB(Dim);
-
-        if (selected == QuitIndex)
-        {
-            preview.texture = null;
-            preview.color = Color.black;
-            previewOverlay.text = "<color=#FF4A3D>NO SIGNAL</color>";
-            detail.text = $"<color=#{dim}>Archive the session and close the control terminal.</color>";
-            return;
-        }
-        if (selected == GridIndex)
-        {
-            preview.texture = null;
-            preview.color = Color.black;
-            int ready = ResearchProgress.AffordableCount();
-            previewOverlay.text = $"RESEARCH DIRECTORATE\n<size=80%><color=#{dim}>GRID LINK STANDING BY</color></size>";
-            detail.text =
-                $"<mspace=0.5em><color=#{dim}>AUTHORIZED </color></mspace>{ResearchProgress.OwnedCount()} / {UpgradeCatalog.Nodes.Count} NODES\n" +
-                $"<mspace=0.5em><color=#{dim}>READY      </color></mspace>{(ready > 0 ? $"<color={FacilityUi.AmberHex}>{ready}</color>" : "0")}\n" +
-                $"<mspace=0.5em><color=#{dim}>KNOWLEDGE  </color></mspace>{FacilityUi.Num(ResearchProgress.Knowledge)}\n\n" +
-                $"<color=#{dim}>Spend the knowledge your runs earn: fit new desk tools, extend the power cells, open new chambers.</color>";
-            return;
-        }
-
-        var e = entries[selected];
-        preview.texture = e.preview;
-        if (Locked(e))
-        {
-            var node = UpgradeCatalog.Get(Clearance(e));
-            bool known = node != null && ResearchProgress.Visible(node);
-            previewOverlay.text = $"{e.cam} - <color=#FF4A3D>NO CLEARANCE</color>\n<size=80%><color=#{dim}>FEED RESTRICTED</color></size>";
-            detail.text =
-                $"<mspace=0.5em><color=#{dim}>SUBJECT    </color></mspace>SCP-███  <color=#{dim}>\"██████████\"</color>\n" +
-                $"<mspace=0.5em><color=#{dim}>CLASS      </color></mspace><color=#FF4A3D>CLASSIFIED</color>\n" +
-                $"<mspace=0.5em><color=#{dim}>CLEARANCE  </color></mspace>{(known ? $"{node.Title}  <color={FacilityUi.AmberHex}>{FacilityUi.Num(node.Cost(0))} KN</color>" : "[REDACTED]")}\n\n" +
-                $"<color=#{dim}>{(known ? "Authorize this chamber's clearance in the research grid to open it." : "Progress further through the research grid to declassify this chamber.")}</color>";
-            return;
-        }
-        previewOverlay.text = $"{e.cam} - {e.chamber}\n<size=80%><color=#{dim}>LIVE FEED</color></size>";
-        string classColor = e.objectClass == "KETER" ? "#FF4A3D" : "#FFB347";
-        detail.text =
-            $"<mspace=0.5em><color=#{dim}>SUBJECT    </color></mspace>{e.subject}  <color=#{dim}>\"{e.nickname}\"</color>\n" +
-            $"<mspace=0.5em><color=#{dim}>CLASS      </color></mspace><color={classColor}>{e.objectClass}</color>\n" +
-            $"<mspace=0.5em><color=#{dim}>PROTOCOL   </color></mspace>{e.experiment}\n\n" +
-            $"<color=#{dim}>{e.summary}</color>";
+        if (row == focus) return;
+        focus = row;
+        if (IsSubject(row)) column = 0;
+        else if (IsProtocol(row)) column = 1;
+        Repaint();
     }
 
-    string LockedLabel(int i) => $"[{i + 1}]  SCP-███  <size=70%><color=#FF4A3D>CLASSIFIED</color></size>";
-
-    static void Paint(Row row, bool on, string labelOverride = null)
+    void Activate(int row)
     {
-        row.back.color = on ? RowSelected : RowIdle;
-        row.text.text = (on ? "<color=#B8F8C2>></color> " : "  ") + (labelOverride ?? row.label);
-        row.text.color = on ? Green : Dim;
-    }
-
-    void Activate(int index)
-    {
-        if (leaving || index < 0) return;
-        Select(index);
-        if (index == GridIndex) { OpenGrid(); return; }
-        if (index < entries.Length && Locked(entries[index]))
+        if (leaving || row < 0) return;
+        Focus(row);
+        if (row == GridIndex) { OpenGrid(); return; }
+        if (row == QuitIndex)
         {
-            var node = UpgradeCatalog.Get(Clearance(entries[index]));
-            notice = $"<color=#FF4A3D>> ACCESS DENIED. {(node != null && ResearchProgress.Visible(node) ? $"AUTHORIZE {node.Title} IN THE RESEARCH GRID." : "CLEARANCE NOT ON FILE.")}</color>";
-            noticeUntil = Time.unscaledTime + 2.5f;
-            UiSounds.Buzz();
+            leaving = true;
+            StartCoroutine(QuitRoutine());
             return;
         }
+        if (IsSubject(row))
+        {
+            var s = (SubjectId)row;
+            if (!SubjectCatalog.Cleared(s)) { Deny(SubjectCatalog.Of(s).Clearance); return; }
+            subject = row;
+            UiSounds.Tick();
+            // Next, the protocol to put it through.
+            Focus(Subjects + protocol);
+            Repaint();
+            return;
+        }
+        var p = (Protocol)(row - Subjects);
+        if (!SubjectCatalog.Cleared(p)) { Deny(SubjectCatalog.Of(p).Clearance); return; }
+        protocol = (int)p;
         leaving = true;
-        StartCoroutine(index == QuitIndex ? QuitRoutine() : OpenRoutine(entries[index]));
+        StartCoroutine(OpenRoutine((SubjectId)subject, p));
+    }
+
+    void Deny(string clearance)
+    {
+        var node = UpgradeCatalog.Get(clearance);
+        notice = $"<color={Red}>> ACCESS DENIED. {(node != null && ResearchProgress.Visible(node) ? $"AUTHORIZE {node.Title} IN THE RESEARCH GRID." : "CLEARANCE NOT ON FILE.")}</color>";
+        noticeUntil = Time.unscaledTime + 2.5f;
+        UiSounds.Buzz();
     }
 
     void OpenGrid()
@@ -283,14 +298,17 @@ public class MainMenu : MonoBehaviour
         grid.Open();
     }
 
-    IEnumerator OpenRoutine(Entry entry)
+    IEnumerator OpenRoutine(SubjectId s, Protocol p)
     {
-        prompt.text = $"> ESTABLISHING LINK TO {entry.cam}...";
+        var info = SubjectCatalog.Of(p);
+        Loadout.Chosen = s;
+        lastProtocol = (int)p;
+        prompt.text = $"> TRANSFERRING {SubjectCatalog.Of(s).Designation} TO {info.Cam}...";
         yield return new WaitForSecondsRealtime(0.6f);
-        if (Application.CanStreamedLevelBeLoaded(entry.scene)) SceneManager.LoadScene(entry.scene);
+        if (Application.CanStreamedLevelBeLoaded(info.Scene)) SceneManager.LoadScene(info.Scene);
         else
         {
-            prompt.text = $"<color=#FF4A3D>> {entry.scene} IS NOT IN THE BUILD SETTINGS.</color>";
+            prompt.text = $"<color={Red}>> {info.Scene} IS NOT IN THE BUILD SETTINGS.</color>";
             leaving = false;
         }
     }
@@ -304,5 +322,148 @@ public class MainMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    // ---------------------------------------------------------------- painting
+
+    /// <summary>The pairing the cursor is on: the hovered subject with the picked protocol, or the reverse.</summary>
+    (SubjectId, Protocol) Shown()
+    {
+        int s = IsSubject(focus) ? focus : subject;
+        int p = IsProtocol(focus) ? focus - Subjects : protocol;
+        return ((SubjectId)s, (Protocol)p);
+    }
+
+    void Repaint()
+    {
+        for (int i = 0; i < Subjects; i++) Paint(subjectRows[i], focus == i, subject == i, SubjectLabel((SubjectId)i));
+        for (int i = 0; i < Protocols; i++) Paint(protocolRows[i], focus == Subjects + i, protocol == i, ProtocolLabel((Protocol)i));
+        Paint(gridRow, focus == GridIndex, false);
+        Paint(quit, focus == QuitIndex, false);
+        PaintMatrix();
+        PaintPreview();
+    }
+
+    static string SubjectLabel(SubjectId id)
+    {
+        var s = SubjectCatalog.Of(id);
+        if (!SubjectCatalog.Cleared(id)) return $"SCP-███  <size=70%><color={Red}>CLASSIFIED</color></size>";
+        string color = s.ObjectClass == "KETER" ? Red : FacilityUi.AmberHex;
+        return $"{s.Designation}  <size=70%><color={color}>{s.ObjectClass}</color></size>";
+    }
+
+    static string ProtocolLabel(Protocol id)
+    {
+        var p = SubjectCatalog.Of(id);
+        string key = $"[{(int)id + 1}]  ";
+        if (!SubjectCatalog.Cleared(id)) return $"{key}█████  <size=70%><color={Red}>CLASSIFIED</color></size>";
+        return $"{key}{p.Short}  <size=70%><color=#{ColorUtility.ToHtmlStringRGB(Dim)}>{p.Cam}</color></size>";
+    }
+
+    static void Paint(Row row, bool focused, bool picked, string labelOverride = null)
+    {
+        if (labelOverride != null) row.label = labelOverride;
+        row.back.color = focused ? RowSelected : picked ? RowPicked : RowIdle;
+        string mark = focused ? $"<color={Bright}>></color> " : picked ? $"<color={Bright}>*</color> " : "  ";
+        row.text.text = mark + row.label;
+        row.text.color = focused || picked ? Green : Dim;
+    }
+
+    void PaintPreview()
+    {
+        string dim = ColorUtility.ToHtmlStringRGB(Dim);
+        if (focus == QuitIndex || focus == GridIndex)
+        {
+            preview.texture = null;
+            preview.color = Color.black;
+            if (focus == QuitIndex)
+            {
+                previewOverlay.text = $"<color={Red}>NO SIGNAL</color>";
+                detail.text = $"<color=#{dim}>Archive the session and close the control terminal.</color>";
+                return;
+            }
+            int ready = ResearchProgress.AffordableCount();
+            previewOverlay.text = $"RESEARCH DIRECTORATE\n<size=80%><color=#{dim}>GRID LINK STANDING BY</color></size>";
+            detail.text =
+                $"<mspace=0.5em><color=#{dim}>AUTHORIZED </color></mspace>{ResearchProgress.OwnedCount()} / {UpgradeCatalog.Nodes.Count} NODES\n" +
+                $"<mspace=0.5em><color=#{dim}>READY      </color></mspace>{(ready > 0 ? $"<color={FacilityUi.AmberHex}>{ready}</color>" : "0")}\n" +
+                $"<mspace=0.5em><color=#{dim}>KNOWLEDGE  </color></mspace>{FacilityUi.Num(ResearchProgress.Knowledge)}\n\n" +
+                $"<color=#{dim}>Spend the knowledge your runs earn: fit new desk tools, extend the power cells, clear new subjects and chambers.</color>";
+            return;
+        }
+
+        var (sid, pid) = Shown();
+        var s = SubjectCatalog.Of(sid);
+        var p = SubjectCatalog.Of(pid);
+        bool subjectCleared = SubjectCatalog.Cleared(sid), protocolCleared = SubjectCatalog.Cleared(pid);
+        int index = (int)pid * SubjectCatalog.SubjectCount + (int)sid;
+        preview.texture = previews != null && index < previews.Length ? previews[index] : null;
+        if (preview.texture == null) preview.color = Color.black;
+
+        string subjectLine = subjectCleared
+            ? $"{s.Designation}  <color=#{dim}>\"{s.Nickname}\"</color>  <color={(s.ObjectClass == "KETER" ? Red : FacilityUi.AmberHex)}>{s.ObjectClass}</color>"
+            : $"SCP-███  <color={Red}>CLASSIFIED</color>";
+        string protocolLine = protocolCleared ? $"{p.Name}  <color=#{dim}>{p.Cam}</color>" : $"████████  <color={Red}>CLASSIFIED</color>";
+        var sb = new StringBuilder();
+        sb.AppendLine($"<mspace=0.5em><color=#{dim}>SUBJECT    </color></mspace>{subjectLine}");
+        sb.AppendLine($"<mspace=0.5em><color=#{dim}>PROTOCOL   </color></mspace>{protocolLine}");
+
+        if (!subjectCleared || !protocolCleared)
+        {
+            var node = UpgradeCatalog.Get(!protocolCleared ? p.Clearance : s.Clearance);
+            bool known = node != null && ResearchProgress.Visible(node);
+            previewOverlay.text = $"{(protocolCleared ? p.Cam : "CAM ██")} - <color={Red}>NO CLEARANCE</color>\n<size=80%><color=#{dim}>FEED RESTRICTED</color></size>";
+            sb.AppendLine($"<mspace=0.5em><color=#{dim}>CLEARANCE  </color></mspace>{(known ? $"{node.Title}  <color={FacilityUi.AmberHex}>{FacilityUi.Num(node.Cost(0))} KN</color>" : "[REDACTED]")}");
+            sb.Append($"\n<color=#{dim}>{(known ? "Authorize this clearance in the research grid: it clears a subject and its chamber together." : "Progress further through the research grid to declassify it.")}</color>");
+            detail.text = sb.ToString();
+            return;
+        }
+
+        previewOverlay.text = $"{p.Cam} - {p.Chamber}\n<size=80%><color=#{dim}>LIVE FEED  //  {s.Designation}</color></size>";
+        int sessions = ResearchProgress.Sessions(sid, pid);
+        sb.AppendLine($"<mspace=0.5em><color=#{dim}>ON FILE    </color></mspace>" + (sessions > 0
+            ? $"{sessions} SESSION{(sessions == 1 ? "" : "S")}"
+            : $"<color={FacilityUi.AmberHex}>NONE. NEW PAIRING: THE FIRST SESSION COUNTS DOUBLE</color>"));
+        string text = sessions > 0 ? $"<color={FacilityUi.AmberHex}>FILE NOTE</color>  {s.Notes[(int)pid]}" : IsSubject(focus) ? s.File : p.Summary;
+        sb.Append($"\n<color=#{dim}>{text}</color>");
+        detail.text = sb.ToString();
+    }
+
+    /// <summary>
+    /// The cross-test record: sessions archived for every pairing, NEW where a cleared pairing has
+    /// none yet, dashes where either side is classified; the shown pairing is bracketed.
+    /// </summary>
+    void PaintMatrix()
+    {
+        if (matrix == null) return;
+        const int nameWidth = 10, cellWidth = 10;
+        string dim = "#" + ColorUtility.ToHtmlStringRGB(Dim);
+        var (shownS, shownP) = Shown();
+        bool cursorOnPairing = IsSubject(focus) || IsProtocol(focus);
+        var sb = new StringBuilder();
+        sb.Append($"<color={dim}>CROSS-TEST RECORD  //  PAIRINGS ON FILE </color>{ResearchProgress.PairingsOnFile()} / {SubjectCatalog.SubjectCount * SubjectCatalog.ProtocolCount}\n");
+        sb.Append("<mspace=0.5em>");
+        sb.Append($"<color={dim}>{"".PadRight(nameWidth)}");
+        foreach (var p in SubjectCatalog.Protocols)
+            sb.Append((SubjectCatalog.Cleared(p.Id) ? p.Short : "███").PadRight(cellWidth));
+        sb.Append("</color>\n");
+        foreach (var s in SubjectCatalog.Subjects)
+        {
+            bool sCleared = SubjectCatalog.Cleared(s.Id);
+            sb.Append($"<color={(sCleared ? Bright : dim)}>{(sCleared ? s.Designation : "SCP-███").PadRight(nameWidth)}</color>");
+            foreach (var p in SubjectCatalog.Protocols)
+            {
+                bool cleared = sCleared && SubjectCatalog.Cleared(p.Id);
+                int n = cleared ? ResearchProgress.Sessions(s.Id, p.Id) : 0;
+                string cell = !cleared ? "---" : n > 0 ? n.ToString() : "NEW";
+                string color = !cleared ? dim : n > 0 ? Bright : FacilityUi.AmberHex;
+                bool here = cursorOnPairing && s.Id == shownS && p.Id == shownP;
+                if (here) cell = $"[{cell}]";
+                sb.Append($"<color={color}>{cell}</color>{new string(' ', Mathf.Max(1, cellWidth - cell.Length))}");
+            }
+            sb.Append('\n');
+        }
+        sb.Append("</mspace>");
+        matrix.text = sb.ToString();
     }
 }

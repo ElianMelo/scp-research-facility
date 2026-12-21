@@ -2,33 +2,38 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// SCP-106 chemical experiment. The selector picks the agent, the dial the injection mode, the
-/// sliders the dispersion and flow. INJECT sprays the agent into the chamber: the denser the mist,
-/// the more data and the more toxic the chamber gets. Each agent and mode first seen on SCP-106 is
-/// a new finding. Ventilation clears the air slowly, the purge box all at once; a chamber left
-/// too toxic agitates the subject towards a breach.
+/// Chemical immersion, on whichever subject is in the chamber. The selector picks the agent, the
+/// dial the injection mode, the sliders the dispersion and flow. INJECT sprays the agent into the
+/// chamber: the denser the mist, the more data and the more toxic the chamber gets. Each agent and
+/// mode first seen on the subject is a new finding, its response from its profile. Ventilation
+/// clears the air slowly, the purge box all at once; a chamber left too toxic agitates any subject
+/// towards a breach. The mist, the fog, and how corrosive, irritant, fluid and toxic it is are the
+/// subject's stimuli (SCP-106 answers corrosives in kind, and fluids confuse it).
 /// </summary>
 public class ChemicalExperiment : ExperimentController
 {
     struct Agent
     {
-        public string Name, Formula, Response;
+        public string Name, Formula;
         public Color Color;
-        public float Toxicity, Value, Aggression;
-        public Agent(string name, string formula, Color color, float toxicity, float value, float aggression, string response)
+        public float Toxicity, Value;
+        /// <summary>What it is to the subject, 0 to 1 per unit of density.</summary>
+        public float Corrosive, Irritant, Fluid;
+        public Agent(string name, string formula, Color color, float toxicity, float value, float corrosive, float irritant, float fluid)
         {
-            Name = name; Formula = formula; Color = color; Toxicity = toxicity; Value = value; Aggression = aggression; Response = response;
+            Name = name; Formula = formula; Color = color; Toxicity = toxicity; Value = value;
+            Corrosive = corrosive; Irritant = irritant; Fluid = fluid;
         }
     }
 
     static readonly Agent[] Agents =
     {
-        new Agent("SULFURIC ACID", "H2SO4", new Color(0.85f, 0.95f, 0.45f), 1.0f, 1.6f, 0.5f, "Tissue corrosion observed."),
-        new Agent("PESTICIDE", "ORG-PST", new Color(0.45f, 0.9f, 0.35f), 0.8f, 1.2f, 0.8f, "Increased aggression."),
-        new Agent("GLYCEROL", "C3H8O3", new Color(0.95f, 0.95f, 0.95f), 0.1f, 0.4f, 0.0f, "No significant change."),
-        new Agent("CAUSTIC SODA", "NaOH", new Color(0.75f, 0.85f, 1f), 0.9f, 1.4f, 0.4f, "Surface tissue sloughing."),
-        new Agent("SOLVENT", "ORG-SLV", new Color(1f, 0.75f, 0.35f), 0.7f, 1.8f, 0.3f, "Skin dissolution."),
-        new Agent("MINERAL OIL", "MO-15", new Color(0.55f, 0.4f, 0.2f), 0.2f, 0.8f, -0.3f, "Mobility reduction."),
+        new Agent("SULFURIC ACID", "H2SO4", new Color(0.85f, 0.95f, 0.45f), 1.0f, 1.6f, 1f, 0f, 0f),
+        new Agent("PESTICIDE", "ORG-PST", new Color(0.45f, 0.9f, 0.35f), 0.8f, 1.2f, 0f, 1f, 0f),
+        new Agent("GLYCEROL", "C3H8O3", new Color(0.95f, 0.95f, 0.95f), 0.1f, 0.4f, 0f, 0f, 1f),
+        new Agent("CAUSTIC SODA", "NaOH", new Color(0.75f, 0.85f, 1f), 0.9f, 1.4f, 0.8f, 0f, 0f),
+        new Agent("SOLVENT", "ORG-SLV", new Color(1f, 0.75f, 0.35f), 0.7f, 1.8f, 0.6f, 0f, 0f),
+        new Agent("MINERAL OIL", "MO-15", new Color(0.55f, 0.4f, 0.2f), 0.2f, 0.8f, 0f, 0f, 1f),
     };
 
     public static readonly string[] AgentNames = { "SULFURIC ACID", "PESTICIDE", "GLYCEROL", "CAUSTIC SODA", "SOLVENT", "MINERAL OIL" };
@@ -151,6 +156,7 @@ public class ChemicalExperiment : ExperimentController
         if (injecting) InjectionChanged?.Invoke(false);
         injecting = false;
         PurgeStarted?.Invoke();
+        Jolt(Stimulus.Purge, 1f);
         screen.Log("PURGE CHAMBER engaged.", TerminalScreen.Red);
     }
 
@@ -171,15 +177,23 @@ public class ChemicalExperiment : ExperimentController
 
         Collect(density * agent.Value * mode.value * dt * 2f);
 
-        float before = agitation;
-        agitation += dt * (density * agent.Aggression * 0.08f + (toxicity > 70f ? 0.06f : 0f) - 0.02f);
-        if (before < 0.5f && agitation >= 0.5f) screen.Log($"{subjectId} is pressing against the chamber walls.", TerminalScreen.Amber);
-        if (before < 0.8f && agitation >= 0.8f) screen.Log("Corrosion spreading across the chamber seal.", TerminalScreen.Red);
+        // Past seal tolerance any subject is pushed towards a breach; otherwise it settles, and its
+        // profile answers the mist itself.
+        agitation += dt * ((toxicity > 70f ? 0.06f : 0f) - 0.02f);
+        Sense(Stimulus.Mist, density);
+        Sense(Stimulus.Fog, modeDial.Index == 2 ? density : 0f);
+        Sense(Stimulus.Corrosive, density * agent.Corrosive);
+        Sense(Stimulus.Irritant, density * agent.Irritant);
+        Sense(Stimulus.Fluid, density * agent.Fluid);
+        Sense(Stimulus.Toxic, toxicity / 100f);
+        Sense(Stimulus.Airflow, ventilating || purgeLeft > 0f ? 1f : 0f);
 
         int key = agentSelector.Selected * Modes.Length + modeDial.Index;
         if (density > 0.3f && findings.Add(key))
         {
-            screen.Log($"Response to {agent.Formula} {Modes[modeDial.Index]}: {agent.Response}", TerminalScreen.White);
+            var responses = Profile.AgentResponses;
+            string response = responses != null && agentSelector.Selected < responses.Length ? responses[agentSelector.Selected] : "Response recorded.";
+            screen.Log($"Response to {agent.Formula} {Modes[modeDial.Index]}: {response}", TerminalScreen.White);
             screen.Log("New finding recorded.", TerminalScreen.Green);
             Collect(10f);
         }
@@ -210,32 +224,6 @@ public class ChemicalExperiment : ExperimentController
     }
 
     protected override void OnSessionStopped() => injecting = false;
-
-    // ---------------------------------------------------------------- interference
-
-    public override Anomaly[] Interferences => new[] { Anomaly.Corrosion, Anomaly.InTheWalls, Anomaly.PocketDimension };
-
-    /// <summary>
-    /// Corrosive agents and a toxic chamber answer in kind: its corrosion comes through the control
-    /// room wall. Agents that enrage it drive it out into the structure round the control room. Fluids
-    /// confuse it (glycerol, mineral oil), and it pulls the room into its pocket dimension.
-    /// </summary>
-    public override float Provocation(Anomaly anomaly)
-    {
-        if (!Running) return 0f;
-        int a = agentSelector.Selected;
-        var agent = Current;
-        switch (anomaly)
-        {
-            case Anomaly.Corrosion:
-                return (a == 0 || a == 3 || a == 4 ? density * 0.06f : 0f) + (toxicity > 40f ? 0.02f : 0f);
-            case Anomaly.InTheWalls:
-                return density * Mathf.Max(0f, agent.Aggression) * 0.06f + (toxicity > 70f ? 0.02f : 0f);
-            case Anomaly.PocketDimension:
-                return a == 2 || a == 5 ? density * 0.07f : 0f;
-        }
-        return 0f;
-    }
 
     void UpdateChamber()
     {

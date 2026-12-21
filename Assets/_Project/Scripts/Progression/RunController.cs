@@ -240,6 +240,8 @@ public class RunController : MonoBehaviour
         reportText = new[]
         {
             $"<color={FacilityUi.DimHex}>CHAMBER           </color>{where}",
+            $"<color={FacilityUi.DimHex}>PROTOCOL          </color>{(experiment != null ? experiment.ProtocolName : "--")}" +
+                (experiment != null && experiment.NewPairingThisRun ? $"  <color={FacilityUi.AmberHex}>NEW PAIRING, DATA DOUBLED</color>" : ""),
             $"<color={FacilityUi.DimHex}>SESSIONS RUN      </color>{sessions}",
             $"<color={FacilityUi.DimHex}>BREACHES          </color>{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}",
             $"<color={FacilityUi.DimHex}>INTERFERENCES     </color>{interferences}",
@@ -328,7 +330,7 @@ public class RunController : MonoBehaviour
         pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 414, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
 
         // Report.
-        const float rw = 980f, rh = 760f;
+        const float rw = 980f, rh = 810f;
         reportPanel = FacilityUi.Panel(canvas, "Report", (1920 - rw) / 2f, (1080 - rh) / 2f, rw, rh, FacilityUi.PanelColor, true);
         var header = FacilityUi.Text(reportPanel, "Org", 32, 20, rw - 64, 30, 26, TextAlignmentOptions.TopLeft);
         header.text = "<b>SCP</b> FOUNDATION  //  SITE-19 RESEARCH DIRECTORATE";
@@ -336,15 +338,15 @@ public class RunController : MonoBehaviour
         reportTitle = FacilityUi.Text(reportPanel, "Title", 32, 54, rw - 64, 60, 56, TextAlignmentOptions.TopLeft);
         reportCause = FacilityUi.Text(reportPanel, "Cause", 32, 116, rw - 64, 36, 32, TextAlignmentOptions.TopLeft);
         FacilityUi.Rule(reportPanel, 32, 160, rw - 64);
-        reportLines = FacilityUi.Text(reportPanel, "Lines", 32, 176, rw - 64, 250, 32, TextAlignmentOptions.TopLeft);
+        reportLines = FacilityUi.Text(reportPanel, "Lines", 32, 176, rw - 64, 300, 32, TextAlignmentOptions.TopLeft);
         reportLines.lineSpacing = -2f;
-        FacilityUi.Rule(reportPanel, 32, 436, rw - 64);
-        reportTotal = FacilityUi.Text(reportPanel, "Total", 32, 450, rw - 64, 96, 44, TextAlignmentOptions.TopLeft);
+        FacilityUi.Rule(reportPanel, 32, 486, rw - 64);
+        reportTotal = FacilityUi.Text(reportPanel, "Total", 32, 500, rw - 64, 96, 44, TextAlignmentOptions.TopLeft);
         reportTotal.lineSpacing = -6f;
-        reportHint = FacilityUi.Text(reportPanel, "Hint", 32, 548, rw - 64, 34, 28, TextAlignmentOptions.TopLeft);
-        gridRow = FacilityUi.MakeRow(reportPanel, "Row_Grid", 32, 596, rw - 64, 44, 32, "[ENTER]  OPEN RESEARCH GRID");
-        againRow = FacilityUi.MakeRow(reportPanel, "Row_Again", 32, 648, rw - 64, 44, 32, "[R]  NEW RUN IN THIS CHAMBER");
-        menuRow = FacilityUi.MakeRow(reportPanel, "Row_Menu", 32, 700, rw - 64, 44, 32, "[M]  EXPERIMENT SCHEDULER");
+        reportHint = FacilityUi.Text(reportPanel, "Hint", 32, 598, rw - 64, 34, 28, TextAlignmentOptions.TopLeft);
+        gridRow = FacilityUi.MakeRow(reportPanel, "Row_Grid", 32, 646, rw - 64, 44, 32, "[ENTER]  OPEN RESEARCH GRID");
+        againRow = FacilityUi.MakeRow(reportPanel, "Row_Again", 32, 698, rw - 64, 44, 32, "[R]  NEW RUN IN THIS CHAMBER");
+        menuRow = FacilityUi.MakeRow(reportPanel, "Row_Menu", 32, 750, rw - 64, 44, 32, "[M]  EXPERIMENT SCHEDULER");
         reportRows = new[] { gridRow, againRow, menuRow };
 
         scanlines = FacilityUi.ScanlineOverlay(canvas, 0.45f);

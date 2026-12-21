@@ -1,12 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// SCP-650 radiological experiment. The key switch arms the emitters (runs the session). The
-/// strip picks the emission type, the dial tunes it (wavelength, energy or band) and the joystick
-/// sets the intensity. Each session SCP-650 absorbs one emission at one tuning: the absorption
-/// gauge shows how close the operator is, and absorbed energy is the data. Dose builds up and
-/// agitates it, ionizing radiation most. The guarded switch fires a burst: a lot of data and a
-/// lot of agitation.
+/// Radiological exposure, on whichever subject is in the chamber. The key switch arms the emitters
+/// (runs the session). The strip picks the emission type, the dial tunes it (wavelength, energy or
+/// band) and the joystick sets the intensity. Each session the subject absorbs one emission at one
+/// tuning, among those its profile can take in (SCP-650 takes any, and all of it): the absorption
+/// gauge shows how close the operator is, and absorbed energy is the data. Glare, ionizing sources,
+/// the dose building up and what it absorbs are its stimuli. The guarded switch fires a burst: a lot
+/// of data, and a flash.
 /// </summary>
 public class RadiologicalExperiment : ExperimentController
 {
@@ -15,15 +16,16 @@ public class RadiologicalExperiment : ExperimentController
     public static readonly string[] KeyPositions = { "SAFE", "ARMED" };
     public const int TuningSteps = 21;
 
-    // Per emission: tuning range, unit, dose rate (mSv/h at low intensity), how much it agitates.
-    static readonly (float from, float to, string unit, string format, float dose, float harm)[] Bands =
+    // Per emission: tuning range, unit, dose rate (mSv/h at low intensity), and what it is to the
+    // subject at full intensity: glare (visible, ultraviolet), heat (infrared, microwave), ionizing.
+    static readonly (float from, float to, string unit, string format, float dose, float glare, float heat, float ionizing)[] Bands =
     {
-        (200f, 380f, "nm", "0", 8f, 0.3f),
-        (10f, 150f, "keV", "0", 40f, 1.0f),
-        (0.1f, 2.5f, "MeV", "0.00", 90f, 1.6f),
-        (750f, 1400f, "nm", "0", 2f, 0.1f),
-        (1f, 300f, "GHz", "0", 4f, 0.3f),
-        (380f, 750f, "nm", "0", 1f, 0.05f),
+        (200f, 380f, "nm", "0", 8f, 0.7f, 0f, 0f),
+        (10f, 150f, "keV", "0", 40f, 0f, 0f, 0.6f),
+        (0.1f, 2.5f, "MeV", "0.00", 90f, 0f, 0f, 1f),
+        (750f, 1400f, "nm", "0", 2f, 0f, 0.6f, 0f),
+        (1f, 300f, "GHz", "0", 4f, 0f, 0.8f, 0f),
+        (380f, 750f, "nm", "0", 1f, 1f, 0f, 0f),
     };
 
     [Header("Controls")]
@@ -51,7 +53,7 @@ public class RadiologicalExperiment : ExperimentController
     public float BurstReadiness => Mathf.Clamp01(1f - (burstReadyAt - Time.time) / Recharge);
     float Recharge => BurstRecharge * Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.RadioRecharge));
 
-    // How much data a unit of each emission is worth when the statue takes it: ionizing sources most.
+    // How much data a unit of each emission is worth when the subject takes it: ionizing sources most.
     static readonly float[] EmissionValue = { 1.0f, 1.6f, 2.2f, 0.8f, 1.0f, 0.6f };
     float doseScale = 1f;
     bool reportedNear;
@@ -60,6 +62,7 @@ public class RadiologicalExperiment : ExperimentController
     public event System.Action<float> BurstFired;
 
     int resonantEmission, resonantTuning;
+    float absorptionCap = 1f;
     float burstFlashAt = -1f;
     float absorption;
     float dose;
@@ -88,13 +91,21 @@ public class RadiologicalExperiment : ExperimentController
         doseScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.RadioDose));
     }
 
-    /// <summary>Each session the statue takes one of the emissions the desk can produce.</summary>
-    static int PickResonantEmission()
+    /// <summary>
+    /// Each session the subject takes one of the emissions the desk can produce, among those its
+    /// profile can absorb; if the desk can make none of those yet, it takes half as much of another.
+    /// </summary>
+    void PickResonance()
     {
-        var open = new System.Collections.Generic.List<int> { 5, 3 };
-        if (ResearchProgress.Has("r_uv")) { open.Add(0); open.Add(4); }
-        if (ResearchProgress.Has("r_ion")) { open.Add(1); open.Add(2); }
-        return open[Random.Range(0, open.Count)];
+        var fitted = new System.Collections.Generic.List<int> { 5, 3 };
+        if (ResearchProgress.Has("r_uv")) { fitted.Add(0); fitted.Add(4); }
+        if (ResearchProgress.Has("r_ion")) { fitted.Add(1); fitted.Add(2); }
+        var p = Profile;
+        var open = fitted.FindAll(e => p.Resonances == null || System.Array.IndexOf(p.Resonances, e) >= 0);
+        absorptionCap = p.AbsorptionCap * (open.Count > 0 ? 1f : 0.5f);
+        if (open.Count == 0) open = fitted;
+        resonantEmission = open[Random.Range(0, open.Count)];
+        resonantTuning = Random.Range(2, TuningSteps - 2);
     }
 
     protected override string StandbyHint => "Pick an emission, tune it, then turn the key to ARMED.";
@@ -103,8 +114,7 @@ public class RadiologicalExperiment : ExperimentController
 
     protected override void Start()
     {
-        resonantEmission = PickResonantEmission();
-        resonantTuning = Random.Range(2, TuningSteps - 2);
+        PickResonance();
         emissionStrip.Select(5, false);
         tuningDial.SetIndex(TuningSteps / 2, false);
         emissionStrip.Changed += i => { screen.Log($"Emission type: {Emissions[i]}."); reportedLock = reportedNear = false; };
@@ -125,10 +135,10 @@ public class RadiologicalExperiment : ExperimentController
     {
         int e = emissionStrip.Selected;
         float tuning = Mathf.Exp(-Mathf.Pow((tuningDial.Index - resonantTuning) / 3f, 2f));
-        if (e == resonantEmission) return tuning;
+        if (e == resonantEmission) return tuning * absorptionCap;
         // Neighbouring parts of the spectrum leak a little.
         bool spectral(int k) => k == 0 || k == 3 || k == 5;
-        return spectral(e) && spectral(resonantEmission) ? 0.12f * tuning : 0.03f;
+        return (spectral(e) && spectral(resonantEmission) ? 0.12f * tuning : 0.03f) * absorptionCap;
     }
 
     float Level => intensityStick.Index + 1f;
@@ -142,17 +152,22 @@ public class RadiologicalExperiment : ExperimentController
         dose = Mathf.Max(0f, dose - dt * 0.4f);
         Collect(absorption * Level * dt * 1.4f * EmissionValue[emissionStrip.Selected]);
         if (!reportedNear && ResearchProgress.Has("r_scope") && emissionStrip.Selected == resonantEmission
-            && Mathf.Abs(tuningDial.Index - resonantTuning) <= 3 && absorption < 0.85f)
+            && Mathf.Abs(tuningDial.Index - resonantTuning) <= 3 && absorption < 0.85f * absorptionCap)
         {
             screen.Log($"SCOPE: absorption peak near {TuningLabel(resonantEmission, resonantTuning)}.", TerminalScreen.Dim);
             reportedNear = true;
         }
 
-        float before = agitation;
-        agitation += dt * (absorption * 0.02f * Level + band.harm * 0.01f * Level + Mathf.Clamp01(dose / 60f) * 0.05f - 0.035f);
-        if (before < 0.5f && agitation >= 0.5f) screen.Log($"{subjectId}: mass fluctuation detected.", TerminalScreen.Amber);
-        if (before < 0.8f && agitation >= 0.8f) screen.Log($"{subjectId} has moved. Observation compromised.", TerminalScreen.Red);
-        if (!reportedLock && absorption > 0.85f)
+        // The beam on the subject: its profile says what glare, heat, ionizing sources, the dose and
+        // the energy it takes in do to it. Left alone, it settles.
+        float level = Level / 3f;
+        agitation -= dt * 0.035f;
+        Sense(Stimulus.Glare, band.glare * level);
+        Sense(Stimulus.Heat, band.heat * level);
+        Sense(Stimulus.Ionizing, band.ionizing * level);
+        Sense(Stimulus.Dose, Mathf.Clamp01(dose / 60f));
+        Sense(Stimulus.Absorbed, absorption * level);
+        if (!reportedLock && absorption > 0.85f * absorptionCap)
         {
             screen.Log($"Strong absorption at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Green);
             reportedLock = true;
@@ -176,13 +191,13 @@ public class RadiologicalExperiment : ExperimentController
         float a = Absorption();
         BurstFired?.Invoke(a);
         Collect((18f * a + 2f) * EmissionValue[emissionStrip.Selected]);
-        agitation += 0.25f + (emissionStrip.Selected == 2 ? 0.15f : 0f);
+        // A gamma burst is a lot of energy into anything; the flash and what it took in are the subject's to answer.
+        if (emissionStrip.Selected == 2) Stir(0.15f);
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
         screen.Log($"Burst fired: {Emissions[emissionStrip.Selected]} at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Amber);
         screen.Log(a > 0.6f ? "Subject absorbed the burst." : "Burst scattered. Little absorbed.");
-        // The flash blinds the camera and trips the chamber lights; what it soaks up, it can give back.
-        Provoke(Anomaly.LostSight, 0.35f);
-        Provoke(Anomaly.RadiantBleed, 0.15f + 0.2f * a);
+        Jolt(Stimulus.Flash, 1f);
+        Jolt(Stimulus.Surge, a);
     }
 
     protected override void ResetEnvironment()
@@ -193,31 +208,6 @@ public class RadiologicalExperiment : ExperimentController
     protected override void OnStartRefused()
     {
         if (armKey != null) armKey.SetIndex(0, false);
-    }
-
-    // ---------------------------------------------------------------- interference
-
-    public override Anomaly[] Interferences => new[] { Anomaly.LostSight, Anomaly.BehindYou, Anomaly.RadiantBleed };
-
-    /// <summary>
-    /// Light in the visible and ultraviolet glares on the camera and loads the lighting circuits
-    /// (650 moves when it is not seen); what it absorbs drives it to move towards whoever watches it;
-    /// the dose it soaks up, ionizing sources most, it gives back to the control room.
-    /// </summary>
-    public override float Provocation(Anomaly anomaly)
-    {
-        if (!Running) return 0f;
-        int e = emissionStrip.Selected;
-        switch (anomaly)
-        {
-            case Anomaly.LostSight:
-                return (e == 5 || e == 0 ? 0.012f * Level : 0.002f);
-            case Anomaly.BehindYou:
-                return absorption * 0.04f * Level;
-            case Anomaly.RadiantBleed:
-                return Mathf.Clamp01(dose / 60f) * 0.06f + (e == 1 || e == 2 ? 0.015f * Level : 0f);
-        }
-        return 0f;
     }
 
     protected override void OnSessionStopped()

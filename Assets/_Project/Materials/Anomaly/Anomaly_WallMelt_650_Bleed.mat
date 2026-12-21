@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Anomaly_WallMelt_939
+  m_Name: Anomaly_WallMelt_650_Bleed
   m_Shader: {fileID: 4800000, guid: 6a791138267706640a4f69fb8d95faff, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

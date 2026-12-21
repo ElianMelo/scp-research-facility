@@ -212,6 +212,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         {
             subjectRenderers = subject.GetComponentsInChildren<Renderer>();
             subjectMotion = subject.GetComponent<SubjectMotion>();
+            // The scene's caster copies the chamber's partner; the room may hold another subject (Loadout).
+            shadowCaster = SubjectShadow.Match(shadowCaster, subject, transform);
         }
         if (shadowCaster != null)
         {

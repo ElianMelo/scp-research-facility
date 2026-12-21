@@ -22,7 +22,8 @@ public enum PurchaseResult { Bought, Maxed, Classified, TooExpensive, Unknown }
 
 /// <summary>
 /// The facility's research record, kept between runs and between sessions of the game: knowledge,
-/// the levels bought in the research grid, and the runs on file. Saved as JSON in the player's
+/// the levels bought in the research grid, the runs on file and the sessions archived for each
+/// pairing of subject and protocol (the cross-test record). Saved as JSON in the player's
 /// data folder after every change that matters.
 /// </summary>
 public static class ResearchProgress
@@ -35,9 +36,12 @@ public static class ResearchProgress
         public int runs;
         public List<string> ids = new List<string>();
         public List<int> levels = new List<int>();
+        public List<string> pairings = new List<string>();
+        public List<int> pairingSessions = new List<int>();
     }
 
     static readonly Dictionary<string, int> levels = new Dictionary<string, int>();
+    static readonly Dictionary<string, int> pairings = new Dictionary<string, int>();
     static float knowledge;
     static float lifetime;
     static int runs;
@@ -138,6 +142,30 @@ public static class ResearchProgress
         return true;
     }
 
+    static string PairingKey(SubjectId subject, Protocol protocol) => $"{subject}/{protocol}";
+
+    /// <summary>Sessions archived with data for a pairing of subject and protocol.</summary>
+    public static int Sessions(SubjectId subject, Protocol protocol)
+    {
+        Load();
+        return pairings.TryGetValue(PairingKey(subject, protocol), out var n) ? n : 0;
+    }
+
+    /// <summary>How many pairings have a session on file.</summary>
+    public static int PairingsOnFile()
+    {
+        Load();
+        return pairings.Count(p => p.Value > 0);
+    }
+
+    public static void RecordSession(SubjectId subject, Protocol protocol)
+    {
+        Load();
+        pairings[PairingKey(subject, protocol)] = Sessions(subject, protocol) + 1;
+        Save();
+        Changed?.Invoke();
+    }
+
     public static void RecordRun()
     {
         Load();
@@ -160,6 +188,7 @@ public static class ResearchProgress
     {
         Load();
         levels.Clear();
+        pairings.Clear();
         knowledge = lifetime = 0f;
         runs = 0;
         Save();
@@ -171,6 +200,7 @@ public static class ResearchProgress
         if (loaded) return;
         loaded = true;
         levels.Clear();
+        pairings.Clear();
         knowledge = lifetime = 0f;
         runs = 0;
         try
@@ -183,6 +213,8 @@ public static class ResearchProgress
             runs = data.runs;
             for (int i = 0; i < data.ids.Count && i < data.levels.Count; i++)
                 if (UpgradeCatalog.Get(data.ids[i]) != null) levels[data.ids[i]] = data.levels[i];
+            if (data.pairings != null && data.pairingSessions != null)
+                for (int i = 0; i < data.pairings.Count && i < data.pairingSessions.Count; i++) pairings[data.pairings[i]] = data.pairingSessions[i];
         }
         catch (Exception e)
         {
@@ -197,6 +229,11 @@ public static class ResearchProgress
         {
             data.ids.Add(pair.Key);
             data.levels.Add(pair.Value);
+        }
+        foreach (var pair in pairings)
+        {
+            data.pairings.Add(pair.Key);
+            data.pairingSessions.Add(pair.Value);
         }
         try { File.WriteAllText(SavePath, JsonUtility.ToJson(data, true)); }
         catch (Exception e) { Debug.LogWarning("Research progress could not be saved: " + e.Message); }

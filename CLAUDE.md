@@ -6,8 +6,9 @@ Unity 6 (URP) game. This file records the design decisions; follow them when add
 
 An incremental game about running experiments on SCP entities.
 
-- You start with **one SCP, one experiment and one tool**.
-- A **skill/upgrade tree** unlocks more tools inside an experiment first, then new experiments and new SCPs.
+- You start with **one SCP, one experiment and one tool** (SCP-939, the thermal protocol and one injector).
+- A **skill/upgrade tree** unlocks more tools inside an experiment first; each of its keystones then clears **a new SCP and a new experiment together**.
+- **Mix and match:** any cleared SCP can be run in any cleared experiment, so the four subjects and four protocols make 16 pairings. Each pairing plays differently because the subject reacts in its own way to what the chamber does.
 - Running experiments earns the research that pays for the tree.
 
 ## How it should feel
@@ -27,7 +28,9 @@ An incremental game about running experiments on SCP entities.
 
 ## Experiments
 
-| SCP | Experiment | What the player changes |
+Each experiment (protocol) has one chamber and one desk. **Any subject can be loaded into any chamber.** The SCP column is the subject cleared with the protocol (its partner), the one the concept art and the room were designed around.
+
+| SCP (partner) | Experiment | What the player changes |
 |---|---|---|
 | SCP-939 | Thermal (first room) | Humidity, temperature and pressure: cryogenics, incineration, cold, hot, vacuum. Engaging interfaces and possible minigames for each thermal manipulation. |
 | SCP-049 | Phonetic | Emits sounds and tones; changes pitch and frequency; plays phrases with emotion: "Hello?", "How old are you?", "Please Help!", "What is your name?", "What do you want?" |
@@ -35,6 +38,13 @@ An incremental game about running experiments on SCP entities.
 | SCP-106 | Chemical | Injects mists and gases of different chemicals: sulfuric acid, pesticide, glycerol, caustic soda, solvent, mineral oil. |
 
 Effects in the chamber must come from what the experiment is doing (state and events of the room's `ExperimentController`), not generic ambience.
+
+### Any subject in any chamber
+
+- **The room never names the subject.** It turns what the desk is doing into **stimuli** (`Stimulus` in `Scripts/Experiments/Subjects/SubjectCatalog.cs`): heat, cold, vacuum, dry and damp air, airflow, darkness, glare, ionizing radiation, dose, absorbed energy, mist, fog, corrosive, irritant, fluid and toxic agents, silence, voices, questions, pleas, hostile and frightened tones, shrill tones, a close vocal match, and one-off flashes, surges and purges. It calls `Sense(stimulus, level)` every frame and `Jolt(stimulus, amount)` for sudden events. The room still sets its own data, the operator's targets and the "out of band" strain.
+- **The subject's `SubjectProfile` decides the rest:** how much each stimulus agitates it, which stimuli provoke each of its interferences, its file note for each protocol (shown on the menu once a session is on file), and what it wants from the protocols that look for a response: phrase and inflection odds, replies and vocal-match weights (phonetic), resonant emissions and how much it can absorb (radiological), its response to each agent (chemical). New subject behaviour goes in the profile and follows its lore; add a stimulus only when a room does something no stimulus covers.
+- Its interferences, the countermeasure dial's labels, its motion style (`SubjectMotion`), the shadow behind the seat and the terminal's lines all follow the loaded subject.
+- Tune a cross pairing in the subject's profile without upsetting its native pairing, which keeps the balance it had before mixing.
 
 ## SCP lore
 
@@ -45,13 +55,20 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 - **SCP-650, "Startling Statue"** (Euclid). A black, featureless human figure about 1.67 m tall. It **moves only when nobody is looking** and turns up **directly behind whoever is watching it**, in a startling pose. Silent and harmless, but it must be watched by at least three people; cameras are only for emergencies. *Game addition:* the radiological chamber treats it as absorbing radiant energy, which it can give back.
 - **SCP-106, "The Old Man"** (Keter). A rotting old man covered in black mucus. Solid matter it touches **corrodes** a few seconds later. It **passes through walls**, leaving the corrosion behind, climbs any surface and **hangs upside down**. It drags prey into its **pocket dimension**, where recordings decay. **Sudden bright light** drives it back there; **lead slows it**, which is why its cell is lead-lined. Its current cell is held on **electromagnetic supports** and lit by floodlights. (The femur-breaker recall is lore, but the player never does it.)
 
+*Game additions for mixing:* the files say little about most protocols, so these reactions are the game's own (each subject's file notes in `SubjectCatalog` say them in the terminal's voice):
+
+- **939:** light makes it call out in its stolen voices; ionizing sources wake the pack; aerosols carry its breath up the ducts; pesticide enrages it; frightened tones are the voices it answers best.
+- **049:** it takes heat and damp for fever and asks after the operator's health; cold stirs the bodies it has cured; a brightly lit subject is a patient to it and it returns the examination; dose and foul air are the Pestilence to it; personal questions and hostile tones sound like symptoms; caustics anger it.
+- **650:** it never answers, but contact microphones pick up a carrier ringing in its surface, so only the frequency matters; it soaks up radiant heat as well as light; fog hides it from the camera, so it moves; the chemical agents barely mark it.
+- **106:** heat and damp speed its rot and cold slows it; darkness lets it roam the walls; fear, pleas and frightened voices draw it closer; pesticide enrages it; fluids confuse it.
+
 ## Interferences: the subject fights back
 
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
 
 - **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (a countermeasure can't fire while it runs, and a run can't restart while an interference lasts) → on the **countermeasure panel** on the side cabinet they turn the dial to a countermeasure and **hold ENGAGE** until it fires → the right one clears it, and the experiment can resume. The wrong one makes the interference worse and prints the file line that points to the answer.
 - **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. If it is ignored to the end, **containment is lost**: the room goes dark, the subject comes up to the CCTV camera and stares into it in close-up (`CloseUpStare`), and the run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
-- **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; the room's `Provocation()` adds what this experiment is doing, and `Provoke()` adds sudden jolts (a burst, a phrase).
+- **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; `ExperimentController.Provocation()` adds what the room is doing to the subject (the stimuli it senses, weighed by the subject's profile), and jolts (a burst, a phrase) add sudden spikes through `ContainmentInterference.Provoke()`.
 - **Research:** COUNTERMEASURE DRILLS (slower escalation, shorter hold) and INTERFERENCE ANALYSIS (the terminal names the interference and its countermeasure; without it the source is "unidentified"). F1 → TRIGGER INTERFERENCE starts one.
 
 | SCP | Interference | What happens in the control room | Provoked by | Countermeasure |
@@ -69,12 +86,15 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 | 106 | In the Walls | Something climbs inside the walls and under the floor; its shadow hangs upside down from the top of the wall | aggravating agents, high toxicity | FLOODLIGHTS |
 | 106 | Pocket Dimension | The room drifts into its space: the clock runs backwards, a brown murk closes in, recordings degrade | glycerol, mineral oil (fluids confuse it) | EM SUPPORTS |
 
+"Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
+
 - **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto the strip of back wall the seat sees beside the monitor, as if it stood behind you; the back wall melts (`WallMelt`); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
 
 ## Progression
 
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early (Esc → pause → End run early). The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
-- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** (049, 650, 106, O5) open the next chamber and cost several runs' worth of knowledge.
+- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
+- The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Sessions per pairing are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and lamp, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
 - F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe).
@@ -103,6 +123,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure panel is placed by `TripoMockupKit.CountermeasurePanel` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
-- Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`.
+- Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
+- A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution.
 - Work happens on the `Programming` branch; `main` is the default branch.

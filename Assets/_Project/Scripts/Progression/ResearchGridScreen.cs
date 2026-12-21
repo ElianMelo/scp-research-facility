@@ -228,10 +228,10 @@ public class ResearchGridScreen : MonoBehaviour
     {
         (string keystone, float x, float divider, string name)[] list =
         {
-            (UpgradeCatalog.Root, 3f, -1f, "SCP-939  //  THERMAL CONDITIONING"),
-            ("k_049", 8.5f, 6f, "SCP-049  //  PHONETIC RESPONSE"),
-            ("k_650", 13.5f, 11f, "SCP-650  //  RADIOLOGICAL EXPOSURE"),
-            ("k_106", 18.5f, 16f, "SCP-106  //  CHEMICAL IMMERSION"),
+            (UpgradeCatalog.Root, 3f, -1f, "SCP-939  +  THERMAL CONDITIONING"),
+            ("k_049", 8.5f, 6f, "SCP-049  +  PHONETIC RESPONSE"),
+            ("k_650", 13.5f, 11f, "SCP-650  +  RADIOLOGICAL EXPOSURE"),
+            ("k_106", 18.5f, 16f, "SCP-106  +  CHEMICAL IMMERSION"),
         };
         foreach (var w in list)
         {
@@ -688,10 +688,10 @@ public class ResearchGridScreen : MonoBehaviour
         float knowledge = ResearchProgress.Knowledge;
         string branch = node.Branch switch
         {
-            NodeBranch.Thermal => "SCP-939 // THERMAL",
-            NodeBranch.Phonetic => "SCP-049 // PHONETIC",
-            NodeBranch.Radiological => "SCP-650 // RADIOLOGICAL",
-            NodeBranch.Chemical => "SCP-106 // CHEMICAL",
+            NodeBranch.Thermal => "THERMAL DESK",
+            NodeBranch.Phonetic => "PHONETIC DESK",
+            NodeBranch.Radiological => "RADIOLOGICAL DESK",
+            NodeBranch.Chemical => "CHEMICAL DESK",
             _ => "FACILITY",
         };
 
