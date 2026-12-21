@@ -66,6 +66,7 @@ public static class TripoThermalMockup
             cabinet.transform.position = new Vector3(db.max.x + Width(cabinet) / 2 + 0.1f, 0, backZ - Depth(cabinet) / 2 - 0.05f);
             var top = Surface(cabinet);
             DropOnto(Spawn("Printer", root, Vector3.zero), top, 0.5f, 0.5f, false, -10f);
+            CountermeasurePanel(root, cabinet);
         }
 
         // Hutch along the back of the desk: CRT in the middle, temperature on the nixie display,

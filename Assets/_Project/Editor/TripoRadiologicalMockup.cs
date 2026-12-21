@@ -85,6 +85,7 @@ public static class TripoRadiologicalMockup
             var top = Surface(cabinet);
             DropOnto(Spawn("ChartRecorder", root, Vector3.zero), top, 0.35f, 0.5f, false, -10f);
             DropOnto(Spawn("RadBeacon", root, Vector3.zero), top, 0.8f, 0.55f, false);
+            CountermeasurePanel(root, cabinet);
         }
 
         // Back wall: film badge board, clock. Left wall: lead-lined cabinet and filing cabinet.

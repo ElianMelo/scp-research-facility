@@ -238,6 +238,35 @@ public class ThermalExperiment : ExperimentController
         if (sessionLever != null) sessionLever.SetIndex(0, false);
     }
 
+    protected override void OnStartRefused()
+    {
+        if (sessionLever != null) sessionLever.SetIndex(0, false);
+    }
+
+    // ---------------------------------------------------------------- interference
+
+    public override Anomaly[] Interferences => new[] { Anomaly.ManyVoices, Anomaly.AmnesticBreath, Anomaly.PackHunt };
+
+    /// <summary>
+    /// Heat distresses 939 and it calls out in its victims' voices; a chamber drawn below the control
+    /// room's pressure, or dried out, sends its amnestic breath up the ducts; cold extremes, a profile
+    /// it can't settle in and darkness wake the hunter.
+    /// </summary>
+    public override float Provocation(Anomaly anomaly)
+    {
+        if (!Running) return 0f;
+        switch (anomaly)
+        {
+            case Anomaly.ManyVoices:
+                return Mathf.Clamp01((temperature - 35f) / 150f) * 0.05f + (Current.Aggression >= 0.5f ? 0.01f : 0f);
+            case Anomaly.AmnesticBreath:
+                return Mathf.Clamp01((101.3f - pressure) / 70f) * 0.05f + Mathf.Clamp01((50f - humidity) / 50f) * 0.015f + (Venting ? 0.02f : 0f);
+            case Anomaly.PackHunt:
+                return Mathf.Clamp01(-temperature / 150f) * 0.04f + (LightsOn ? 0f : 0.03f) + (inBandTime > 0f || grace > 0f ? 0f : 0.01f);
+        }
+        return 0f;
+    }
+
     void UpdateChamber()
     {
         float cold = Mathf.Clamp01((Ambient - temperature) / 170f);

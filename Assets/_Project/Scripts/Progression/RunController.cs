@@ -63,6 +63,28 @@ public class RunController : MonoBehaviour
         AudioListener.pause = false;
     }
 
+    /// <summary>The run is ending or over: the report is coming or up.</summary>
+    public bool Over => mode == Mode.Ending || mode == Mode.Report;
+
+    /// <summary>
+    /// Ends the run after a while, with a cause for the report (containment lost: the close-up plays
+    /// out first). A pause in progress is closed.
+    /// </summary>
+    public void BeginEnding(string why, float delay)
+    {
+        if (mode == Mode.Report || mode == Mode.Ending) return;
+        if (mode == Mode.Paused)
+        {
+            ReleaseModal();
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            canvas.gameObject.SetActive(false);
+        }
+        mode = Mode.Ending;
+        endingAt = Time.unscaledTime + delay;
+        cause = why;
+    }
+
     void OnCredited(int raw, int total) { rawData += raw; credited += total; }
     void OnSessionStarted() => sessions++;
     void OnBreached() => breaches++;
@@ -209,12 +231,18 @@ public class RunController : MonoBehaviour
         float bonus = ResearchProgress.Stat(UpgradeStat.KnowledgeBonus);
         string where = experiment != null ? $"{experiment.CamId}  //  {experiment.SubjectId}" : SceneManager.GetActiveScene().name;
         Set(reportTitle, $"RUN REPORT  <size=60%><color={FacilityUi.DimHex}>FILE {(experiment != null ? experiment.SessionId : "#----")}</color></size>");
-        Set(reportCause, cause == "POWER DEPLETED" ? $"<color={FacilityUi.RedHex}>{cause}</color>" : $"<color={FacilityUi.AmberHex}>{cause}</color>");
+        bool bad = cause == "POWER DEPLETED" || cause.StartsWith("CONTAINMENT LOST");
+        Set(reportCause, bad ? $"<color={FacilityUi.RedHex}>{cause}</color>" : $"<color={FacilityUi.AmberHex}>{cause}</color>");
+        var interference = experiment != null ? experiment.Interference : null;
+        string interferences = interference == null || interference.Started == 0 ? "0"
+            : $"{interference.Started}  <color={FacilityUi.DimHex}>CLEARED</color> {interference.Cleared}" +
+              (interference.Lost ? $"  <color={FacilityUi.RedHex}>CONTAINMENT LOST</color>" : "");
         reportText = new[]
         {
             $"<color={FacilityUi.DimHex}>CHAMBER           </color>{where}",
             $"<color={FacilityUi.DimHex}>SESSIONS RUN      </color>{sessions}",
             $"<color={FacilityUi.DimHex}>BREACHES          </color>{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}",
+            $"<color={FacilityUi.DimHex}>INTERFERENCES     </color>{interferences}",
             $"<color={FacilityUi.DimHex}>DATA ARCHIVED     </color>{rawData}",
             $"<color={FacilityUi.DimHex}>KNOWLEDGE BONUS   </color>+{bonus * 100f:0}%",
             $"<color={FacilityUi.DimHex}>RUN STIPEND       </color>+{stipend}",

@@ -24,6 +24,9 @@ public class PushButton : PanelControl
 
     public override bool AcceptsScroll => false;
 
+    /// <summary>Held down by the operator's hand right now.</summary>
+    public bool Held => held;
+
     public override Vector3 HandPoint => cap != null ? TopOf(cap) : base.HandPoint;
 
     void Awake()

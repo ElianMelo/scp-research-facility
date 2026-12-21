@@ -90,6 +90,7 @@ public static class TripoChemicalMockup
             DropOnto(Spawn("Chromatograph", root, Vector3.zero), top, 0.45f, 0.5f, false, -10f);
             DropOnto(Spawn("AcidBottle", root, Vector3.zero), top, 0.88f, 0.3f, false, 20f);
             DropOnto(Spawn("GasMask", root, Vector3.zero), top, 0.2f, 0.25f, false, 25f);
+            CountermeasurePanel(root, cabinet);
         }
 
         // Back wall: regulator and gas detector beside the desk, clock, biohazard sign.

@@ -39,6 +39,11 @@ public class OperatorInteraction : MonoBehaviour
     Quaternion restRotation;
     Vector3 restPosition;
     bool leaning;
+    bool locked;
+    // The head's pose before any shake, smoothed towards where it looks; the shake goes on top.
+    Vector3 posePosition;
+    Quaternion poseRotation;
+    Vector3 shakeOffset, shakeEuler;
     PanelControl hovered;
     PanelControl grabbed;
     Quaternion heldTurn = Quaternion.identity;
@@ -51,6 +56,29 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>The control held by the left button, if any.</summary>
     public PanelControl Grabbed => grabbed;
     public bool Leaning => leaning;
+    public bool Locked => locked;
+
+    /// <summary>Shakes, sways and rolls the view (an interference in the room): an offset in metres and a turn in degrees, set every frame.</summary>
+    public void SetShake(Vector3 offset, Vector3 euler)
+    {
+        shakeOffset = offset;
+        shakeEuler = euler;
+    }
+
+    /// <summary>
+    /// Takes the operator's hands off the desk and pulls them in to the monitor (containment lost):
+    /// nothing can be grabbed, and the view stays on the screen.
+    /// </summary>
+    public void Lock(bool on)
+    {
+        locked = on;
+        if (!on) return;
+        if (grabbed != null) { grabbed.Release(); grabbed = null; }
+        if (hovered != null) { hovered.SetHover(false); hovered = null; }
+        if (monitorScreen != null) leaning = true;
+        zoom = 1f;
+        if (hoverLabel != null) hoverLabel.text = "";
+    }
 
     /// <summary>The seat: where the head rests, in world space, before it turns or leans. The body sits here.</summary>
     public Vector3 SeatPosition => transform.parent != null ? transform.parent.TransformPoint(restPosition) : restPosition;
@@ -68,6 +96,8 @@ public class OperatorInteraction : MonoBehaviour
         clickClip = MakeClick();
         PanelControl.Feedback = PlayClick;
         if (hoverLabel != null) hoverLabel.text = "";
+        posePosition = restPosition;
+        poseRotation = restRotation;
     }
 
     void Update()
@@ -76,10 +106,11 @@ public class OperatorInteraction : MonoBehaviour
         if (mouse == null) return;
         var pointer = mouse.position.ReadValue();
         // A pause menu, the run report or the override panel under the pointer has the mouse.
-        bool captured = FacilityUi.PointerCaptured(pointer);
+        // Locked (containment lost), the hands are off the desk as well.
+        bool captured = FacilityUi.PointerCaptured(pointer) || locked;
 
         var keyboard = Keyboard.current;
-        if (!FacilityUi.ModalOpen && monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
+        if (!locked && !FacilityUi.ModalOpen && monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
         {
             leaning = !leaning;
             zoom = 1f; // the desk and the monitor each start unzoomed
@@ -93,14 +124,17 @@ public class OperatorInteraction : MonoBehaviour
         float yaw = n.x * lookRange.x * reach;
         float fov = ZoomedFov(zoom);
         // While a control is held the head stays put, so the control stays under the hand.
-        var turn = grabbed != null || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
+        var turn = locked ? Quaternion.identity : grabbed != null || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
         heldTurn = turn;
         var position = restPosition;
         var rotation = restRotation;
         if (leaning) MonitorPose(out position, out rotation);
-        float k = 1f - Mathf.Exp(-lookSpeed * 1.6f * Time.deltaTime);
-        transform.localPosition = Vector3.Lerp(transform.localPosition, position, k);
-        transform.localRotation = Quaternion.Slerp(transform.localRotation, rotation * turn, k);
+        float k = 1f - Mathf.Exp(-lookSpeed * (locked ? 3f : 1.6f) * Time.deltaTime);
+        posePosition = Vector3.Lerp(posePosition, position, k);
+        poseRotation = Quaternion.Slerp(poseRotation, rotation * turn, k);
+        // The offset is in the head's own axes; its local rotation takes it to the parent's.
+        transform.localPosition = posePosition + poseRotation * shakeOffset;
+        transform.localRotation = poseRotation * Quaternion.Euler(shakeEuler);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, k);
 
         // A held control keeps the hand until the button comes up, wherever the pointer goes.

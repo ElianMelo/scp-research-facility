@@ -36,6 +36,41 @@ An incremental game about running experiments on SCP entities.
 
 Effects in the chamber must come from what the experiment is doing (state and events of the room's `ExperimentController`), not generic ambience.
 
+## SCP lore
+
+Everything a subject does in the game (its behaviour, its interferences, the terminal's file lines) should come from its file on the SCP wiki. Summaries below are in our own words; the source pages are CC BY-SA 3.0 (scp-wiki.wikidot.com/scp-939, /scp-049, /scp-650, /scp-106). Don't paste text from them. Where the game invents something, it says so.
+
+- **SCP-939, "With Many Voices"** (Keter). Pack predators with no eyes and translucent red skin. They lure prey by imitating human voices, often the voices of people they have taken; staff are told to ignore them. Their breath carries **AMN-C227**, an aerosol that causes memory loss and mild hallucinations. They sense heat, airflow and pressure, and light-sensitive spots on the back make them avoid bright light. They hunt at night, in packs. Cells are kept at **16 °C, 100 % humidity and negative pressure** (to hold the aerosol in) and watched only on infrared cameras.
+- **SCP-049, "The Plague Doctor"** (Euclid). A figure in a plague doctor's robes and mask. Polite and talkative (English and old French), it calls itself a doctor and believes it is curing **"the Pestilence"**, a disease only it can see. Its touch kills; it then operates on the body, which rises as a mindless, violent **SCP-049-2 ("cured")**. Before killing a researcher it once asked him whether he felt well. **Lavender calms it.** Its bag is bigger inside than out.
+- **SCP-650, "Startling Statue"** (Euclid). A black, featureless human figure about 1.67 m tall. It **moves only when nobody is looking** and turns up **directly behind whoever is watching it**, in a startling pose. Silent and harmless, but it must be watched by at least three people; cameras are only for emergencies. *Game addition:* the radiological chamber treats it as absorbing radiant energy, which it can give back.
+- **SCP-106, "The Old Man"** (Keter). A rotting old man covered in black mucus. Solid matter it touches **corrodes** a few seconds later. It **passes through walls**, leaving the corrosion behind, climbs any surface and **hangs upside down**. It drags prey into its **pocket dimension**, where recordings decay. **Sudden bright light** drives it back there; **lead slows it**, which is why its cell is lead-lined. Its current cell is held on **electromagnetic supports** and lit by floodlights. (The femur-breaker recall is lore, but the player never does it.)
+
+## Interferences: the subject fights back
+
+While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
+
+- **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (a countermeasure can't fire while it runs, and a run can't restart while an interference lasts) → on the **countermeasure panel** on the side cabinet they turn the dial to a countermeasure and **hold ENGAGE** until it fires → the right one clears it, and the experiment can resume. The wrong one makes the interference worse and prints the file line that points to the answer.
+- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. If it is ignored to the end, **containment is lost**: the room goes dark, the subject comes up to the CCTV camera and stares into it in close-up (`CloseUpStare`), and the run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
+- **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; the room's `Provocation()` adds what this experiment is doing, and `Provoke()` adds sudden jolts (a burst, a phrase).
+- **Research:** COUNTERMEASURE DRILLS (slower escalation, shorter hold) and INTERFERENCE ANALYSIS (the terminal names the interference and its countermeasure; without it the source is "unidentified"). F1 → TRIGGER INTERFERENCE starts one.
+
+| SCP | Interference | What happens in the control room | Provoked by | Countermeasure |
+|---|---|---|---|---|
+| 939 | Many Voices | A stolen voice on an unassigned intercom channel begs to be let in, then says it is behind you | heat, aggression | SEVER INTERCOM |
+| 939 | Amnestic Breath | Breath in the ducts: hazy, doubled sight, missing log entries, the clock jumping, the walls seem to run red | low pressure, dry air, venting | PURGE DUCTS |
+| 939 | Pack Hunt | Lights fail; it hammers the wall; its shadow prowls the back wall | deep cold, chamber lights off | FLOODLIGHTS |
+| 049 | The Diagnosis | It speaks over the audio link, calls you "doctor" and asks whether you feel well | hostile tones, questions, silence | SEVER AUDIO LINK |
+| 049 | The Examination | Its shadow stands over the desk and leans closer | a close vocal match (it takes an interest) | LAVENDER |
+| 049 | The Cured | A dead doctor's badge at the control room door; something beats on it and the frame gives | "Please Help!", fear, high carrier | SEAL CONTROL ROOM |
+| 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back | visible and UV light, bursts | EMERGENCY LIGHTS |
+| 650 | Behind You | Its shape on the wall behind the desk; each time the room lights blink it is nearer. "Do not turn around." | high absorption | OBSERVATION SWEEP |
+| 650 | Radiant Bleed | What it absorbed comes back: the desk glows in the beam's colour, the feed fills with snow, a Geiger counter ticks | dose, ionizing sources | LEAD SHUTTERS |
+| 106 | Corrosion | Black rot spreads down the back wall, the feed decays | acids, caustics, solvent, toxicity | LEAD SEALANT |
+| 106 | In the Walls | Something climbs inside the walls and under the floor; its shadow hangs upside down from the top of the wall | aggravating agents, high toxicity | FLOODLIGHTS |
+| 106 | Pocket Dimension | The room drifts into its space: the clock runs backwards, a brown murk closes in, recordings degrade | glycerol, mineral oil (fluids confuse it) | EM SUPPORTS |
+
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto the strip of back wall the seat sees beside the monitor, as if it stood behind you; the back wall melts (`WallMelt`); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
+
 ## Progression
 
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early (Esc → pause → End run early). The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
@@ -66,7 +101,8 @@ The concept images were generated from these prompts, in this order. Use them as
 - The four experiment rooms (`Assets/_Project/Scenes/Experiments`) and the main menu are **generated**: Tools → Experiments → Build All. A rebuild overwrites the scenes, so don't hand-edit them. Change the generators instead:
   - room layouts: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
-  - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`).
+  - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
+  - interferences: the countermeasure panel is placed by `TripoMockupKit.CountermeasurePanel` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`.
 - The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution.
 - Work happens on the `Programming` branch; `main` is the default branch.

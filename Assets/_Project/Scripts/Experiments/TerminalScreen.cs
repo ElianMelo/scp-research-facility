@@ -40,6 +40,24 @@ public class TerminalScreen : MonoBehaviour
     public bool Recording { get; set; } = true;
     public float FeedFps { get; set; } = 12f;
 
+    /// <summary>How the terminal's clock runs: normally, jumping ahead (lost minutes) or backwards (an interference).</summary>
+    public enum ClockMode { Normal, Jumping, Backwards }
+
+    /// <summary>Characters of the log garbled, 0 to 1 (saturated electronics, a rotting display).</summary>
+    public float Corruption { get; set; }
+    /// <summary>Log entries gone missing, 0 to 1 (an amnestic in the air).</summary>
+    public float Amnesia { get; set; }
+    public ClockMode Clock { get; set; }
+
+    // Time the clock has lost or gained; it stays lost once the interference is over.
+    double clockOffset;
+    float nextJump, nextGarble;
+    int garbleSeed;
+    bool garbled;
+
+    /// <summary>The time the terminal shows, which an interference can push around.</summary>
+    public DateTime Now => DateTime.Now.AddSeconds(clockOffset);
+
     void Awake()
     {
         if (alert != null) alert.text = "";
@@ -48,7 +66,31 @@ public class TerminalScreen : MonoBehaviour
 
     void Update()
     {
-        if (clock != null) clock.text = DateTime.Now.ToString("dd/MM/yyyy  HH:mm:ss");
+        switch (Clock)
+        {
+            case ClockMode.Backwards:
+                clockOffset -= Time.deltaTime * 2.0;
+                break;
+            case ClockMode.Jumping:
+                if (Time.unscaledTime >= nextJump)
+                {
+                    nextJump = Time.unscaledTime + UnityEngine.Random.Range(2.5f, 6f);
+                    clockOffset += UnityEngine.Random.Range(40f, 900f);
+                }
+                break;
+        }
+        if (Corruption > 0.001f || Amnesia > 0.001f)
+        {
+            // Re-garbled a few times a second, so the damage crawls.
+            if (Time.unscaledTime >= nextGarble)
+            {
+                nextGarble = Time.unscaledTime + 0.18f;
+                garbleSeed++;
+                RefreshLog();
+            }
+        }
+        else if (garbled) RefreshLog();
+        if (clock != null) clock.text = Now.ToString("dd/MM/yyyy  HH:mm:ss");
         if (rec != null)
         {
             bool on = Recording && Time.unscaledTime % 1f < 0.6f;
@@ -67,12 +109,56 @@ public class TerminalScreen : MonoBehaviour
 
     public void Log(string message, string color = null)
     {
-        var stamp = DateTime.Now.ToString("HH:mm:ss");
+        var stamp = Now.ToString("HH:mm:ss");
         lines.Add(color == null
             ? $"<color={Dim}>[{stamp}]</color> {message}"
             : $"<color={Dim}>[{stamp}]</color> <color={color}>{message}</color>");
         while (lines.Count > logLines) lines.RemoveAt(0);
-        if (log != null) log.text = string.Join("\n", lines);
+        RefreshLog();
+    }
+
+    void RefreshLog()
+    {
+        if (log == null) return;
+        garbled = Corruption > 0.001f || Amnesia > 0.001f;
+        if (!garbled) { log.text = string.Join("\n", lines); return; }
+        var rng = new System.Random(garbleSeed);
+        var sb = new StringBuilder();
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (i > 0) sb.Append('\n');
+            // Older entries go first; the newest always shows.
+            float age = 1f - i / (float)Mathf.Max(1, lines.Count - 1);
+            var lineRng = new System.Random(i * 7919 + lines[i].Length + (int)(Amnesia * 4f));
+            if (i < lines.Count - 1 && lineRng.NextDouble() < Amnesia * (0.4f + 0.6f * age))
+            {
+                sb.Append($"<color={Dim}>[--:--:--] -- entry missing --</color>");
+                continue;
+            }
+            sb.Append(Garble(lines[i], Corruption, rng));
+        }
+        log.text = sb.ToString();
+    }
+
+    const string GarbleChars = "#%&@$/\\|=+-_*?!";
+
+    /// <summary>Replaces some of a line's characters with noise, leaving its rich-text tags alone.</summary>
+    static string Garble(string line, float amount, System.Random rng)
+    {
+        if (amount <= 0.001f) return line;
+        var sb = new StringBuilder(line.Length);
+        bool tag = false;
+        foreach (char ch in line)
+        {
+            if (ch == '<') tag = true;
+            if (!tag && ch != ' ' && rng.NextDouble() < amount * 0.5f)
+            {
+                sb.Append(GarbleChars[rng.Next(GarbleChars.Length)]);
+            }
+            else sb.Append(ch);
+            if (ch == '>') tag = false;
+        }
+        return sb.ToString();
     }
 
     public void SetHeader(string text) { if (header != null) header.text = text; }

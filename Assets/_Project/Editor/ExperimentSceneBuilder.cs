@@ -253,6 +253,7 @@ public static class ExperimentSceneBuilder
         SetField(interaction, "hoverLabel", BuildHud());
         SetField(interaction, "monitorScreen", room.Control.Find("Screen_Feed"));
         op.gameObject.AddComponent<RunController>();
+        AddInterference(room, interaction);
 
         // The operator's arms, which reach for the controls as they are worked.
         if (AssetDatabase.LoadAssetAtPath<GameObject>(OperatorArmsBuilder.PrefabPath) == null) OperatorArmsBuilder.Build();
@@ -273,6 +274,78 @@ public static class ExperimentSceneBuilder
         AssetDatabase.SaveAssets();
         var issues = mockupReport.Split('\n').Skip(1).ToList();
         return $"Saved {path}" + (issues.Count > 0 ? "\n  " + string.Join("\n  ", issues) : "");
+    }
+
+    // ---------------------------------------------------------------- interference
+
+    /// <summary>
+    /// The subject fighting back (ContainmentInterference): the countermeasure panel on the side
+    /// cabinet (a dial choosing the countermeasure, ENGAGE held to fire it, a warning lamp), and
+    /// what an interference does to the control room (ControlRoomAnomalyFx, InterferenceRigBuilder).
+    /// </summary>
+    static void AddInterference(Room room, OperatorInteraction interaction)
+    {
+        var experiment = room.Controller;
+        var names = experiment.Interferences.Select(a => AnomalyInfo.Of(a).Countermeasure).ToArray();
+        StepControl dial = null;
+        var knob = Find(room.Control, "CmKnob");
+        if (knob != null && names.Length > 0) dial = Knob(knob, "COUNTERMEASURE", names, 0, -60f, 60f);
+        PushButton engage = null;
+        Light lamp = null;
+        var cap = Find(room.Control, "CmCap");
+        if (cap != null)
+        {
+            engage = Button(cap.transform, "ENGAGE COUNTERMEASURE", true);
+            var housing = Find(room.Control, "CmHousing");
+            var hb = BoundsOf(housing != null ? housing : cap);
+            lamp = WarningLamp(room.Control, "CmLamp", new Vector3(hb.center.x, hb.max.y + 0.035f, hb.min.z - 0.006f));
+        }
+
+        var rig = InterferenceRigBuilder.Build(room.Id, room.Control, room.Operator, room.Subject, room.Terminal);
+        var director = experiment.gameObject.AddComponent<ContainmentInterference>();
+        var fx = rig.Root.gameObject.AddComponent<ControlRoomAnomalyFx>();
+        director.Configure(experiment, fx, dial, engage, lamp);
+
+        // The ceiling light first: it throws the subject's shadow.
+        var roomLights = new[] { "Light_Ceiling", "Light_Beacon" }.Select(n => Light(room.Control, n)).Where(l => l != null).ToArray();
+        var fixtures = room.Control.GetComponentsInChildren<Renderer>()
+            .Where(r => r.name == "CagedLamp" || r.name == "PendantLamp" || r.name == "CeilingLight").ToArray();
+        var chamberLights = room.Chamber.Cast<Transform>().Select(t => t.GetComponent<Light>()).Where(l => l != null).ToArray();
+        fx.Configure(director, interaction, room.Terminal, roomLights, Light(room.Control, "Light_CrtGlow"), fixtures, chamberLights,
+            rig.Caster, rig.WallZ, rig.ShadowArea, rig.Melt, rig.Haze, rig.Feed, rig.Dust);
+        fx.ConfigureShadowLight(rig.ShadowLight);
+    }
+
+    /// <summary>A red glass bead with its light, dull until the interference lights it (its own material).</summary>
+    static Light WarningLamp(Transform parent, string name, Vector3 position)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.position = position;
+        var bead = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        Object.DestroyImmediate(bead.GetComponent<Collider>());
+        bead.name = "Bead";
+        bead.transform.SetParent(go.transform, false);
+        bead.transform.localScale = Vector3.one * 0.03f;
+        var path = $"{GeneratedDir}/Experiment_WarningLamp.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.SetColor("_BaseColor", new Color(0.16f, 0.03f, 0.02f));
+        EditorUtility.SetDirty(mat);
+        var r = bead.GetComponent<Renderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.12f, 0.06f);
+        light.range = 0.3f;
+        light.intensity = 0f;
+        light.shadows = LightShadows.None;
+        return light;
     }
 
     // ---------------------------------------------------------------- terminal

@@ -106,6 +106,7 @@ public class PhoneticExperiment : ExperimentController
         if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Audio link cut.", TerminalScreen.Red); return; }
         if (transmitLeft > 0f) { screen.Log("Playback in progress.", TerminalScreen.Amber); return; }
         if (!Running) StartSession();
+        if (!Running) return;
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
         screen.Log($"Playback: \"{Phrases[phrase]}\" [{Emotions[emotion]}, {Frequencies[freq]}]");
         transmitLeft = TransmitSeconds;
@@ -178,7 +179,28 @@ public class PhoneticExperiment : ExperimentController
         else screen.Log("No response detected.", TerminalScreen.Dim);
 
         if (hostile) screen.Log($"{subjectId}: {Replies[1]}", TerminalScreen.Amber);
+        ProvokeFrom(phrase, emotion, freq, match, hostile);
         Answered?.Invoke(match, hostile);
+    }
+
+    // ---------------------------------------------------------------- interference
+
+    public override Anomaly[] Interferences => new[] { Anomaly.Diagnosis, Anomaly.Examination, Anomaly.TheCured };
+
+    /// <summary>
+    /// Every transmission is a conversation with the doctor. A strained voice or a personal question
+    /// sounds to it like a symptom (the diagnosis); getting through to it makes it want to examine the
+    /// speaker (the examination); a plea for help or a shrill carrier stirs up its "cured" (the 049-2).
+    /// </summary>
+    void ProvokeFrom(int phrase, int emotion, int freq, float match, bool hostile)
+    {
+        float scale = calmScale;
+        float diagnosis = (hostile ? 0.3f : 0f) + (phrase == 1 || phrase == 3 ? 0.12f : 0f) + (match < 0.25f ? 0.05f : 0f);
+        float examination = match >= 0.95f ? 0.4f : match >= 0.6f ? 0.25f : 0f;
+        float cured = (phrase == 2 ? 0.3f : 0f) + (emotion == 1 || emotion == 5 ? 0.15f : 0f) + (freq >= 4 ? 0.2f : 0f);
+        Provoke(Anomaly.Diagnosis, diagnosis * scale);
+        Provoke(Anomaly.Examination, examination);
+        Provoke(Anomaly.TheCured, cured * scale);
     }
 
     void UpdateLamp()

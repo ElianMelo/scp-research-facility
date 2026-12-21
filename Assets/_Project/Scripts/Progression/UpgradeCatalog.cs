@@ -38,6 +38,7 @@ public enum UpgradeStat
     RadioRecharge,
     ChemData,
     ChemToxicity,
+    InterferenceTolerance,
 }
 
 public class UpgradeNode
@@ -165,6 +166,12 @@ public static class UpgradeCatalog
             "Fits the EMERGENCY VENT toggle: abort the session, dump the chamber and calm 939.", "t_cryo");
         Add("t_incin", "INC", "INCINERATION PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 1, 300,
             "Fits INCINERATION: 300 °C. The most valuable profile and the fastest way to a breach.", "t_vent");
+        // ---------------------------------------------------------------- facility: interference (beside the thermal wing, where it first happens)
+        Stat("f_drills", "DRL", "COUNTERMEASURE DRILLS", NodeBranch.Facility, 1, -1, 20, 1.7f, 3, UpgradeStat.InterferenceTolerance, 0.15f, "-{0}% INTERFERENCE ESCALATION",
+            "Operators drilled on the countermeasure panel. Subjects reach into the control room less often, it worsens more slowly, and ENGAGE fires sooner.", Root);
+        Add("f_analysis", "IFA", "INTERFERENCE ANALYSIS", NodeKind.Tool, NodeBranch.Facility, 2, 1, 25,
+            "The terminal names each interference and the countermeasure that answers it. Without it, the operator reads the signs and the subject's file.", "t_hot");
+
         Stat("t_band", "CAL", "CALIBRATED THERMOCOUPLES", NodeBranch.Thermal, 2, -1, 15, 1.6f, 3, UpgradeStat.ThermalBand, 0.2f, "+{0}% PROFILE BAND",
             "Finer sensors: every profile's temperature band is wider.", "t_hot");
         Stat("t_insul", "INS", "CHAMBER INSULATION", NodeBranch.Thermal, 3, -1, 30, 1.6f, 3, UpgradeStat.ThermalDrift, 0.2f, "-{0}% TEMPERATURE DRIFT",

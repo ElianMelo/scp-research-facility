@@ -1,0 +1,1006 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// What an interference does to the control room, read every frame from the room's
+/// ContainmentInterference: its anomaly, how far it has gone, and whether it has taken the room.
+/// Channels: the operator's view shakes, rolls and sways; the room's lights flicker, dim, fail or
+/// surge; the chamber's lights fail; a shadow of the subject is cast on the back wall by the room's
+/// own ceiling light (an invisible, shadow-only copy of its model); the back wall rots and drips;
+/// the operator's sight hazes, doubles and darkens; the CCTV feed snows, tears, ghosts and decays;
+/// the terminal's log garbles, loses entries and its clock jumps or runs backwards; the desk glows
+/// with re-emitted radiation; and the room is full of sound: voices on the intercom, impacts on the
+/// walls and the door, rumble, drone, corrosion, Geiger ticks. Each anomaly picks its own mix
+/// (Profile), all of it drawn from the subject's file (see CLAUDE.md, "SCP lore").
+/// </summary>
+public class ControlRoomAnomalyFx : MonoBehaviour
+{
+    static readonly int AmountId = Shader.PropertyToID("_Amount");
+    static readonly int ColorId = Shader.PropertyToID("_Color");
+    static readonly int HazeId = Shader.PropertyToID("_Haze");
+    static readonly int HazeColorId = Shader.PropertyToID("_HazeColor");
+    static readonly int DoubleId = Shader.PropertyToID("_Double");
+    static readonly int DarkId = Shader.PropertyToID("_Dark");
+    static readonly int BlackId = Shader.PropertyToID("_Black");
+    static readonly int SnowId = Shader.PropertyToID("_Snow");
+    static readonly int TearId = Shader.PropertyToID("_Tear");
+    static readonly int GhostId = Shader.PropertyToID("_Ghost");
+    static readonly int DecayId = Shader.PropertyToID("_Decay");
+    static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+
+    [SerializeField] ContainmentInterference director;
+    [SerializeField] OperatorInteraction operatorView;
+    [SerializeField] TerminalScreen screen;
+
+    [Header("Lights")]
+    [Tooltip("The control room's ceiling lights: they flicker, fail and surge. Without a shadow light, the first casts the subject's shadow.")]
+    [SerializeField] Light[] roomLights;
+    [Tooltip("The monitor's glow on the desk: it stays on, dimmer, when the room goes dark.")]
+    [SerializeField] Light crtGlow;
+    [Tooltip("The ceiling fixtures' glowing tubes, dimmed with the lights.")]
+    [SerializeField] Renderer[] fixtures;
+    [SerializeField] Light[] chamberLights;
+
+    [Header("Shadow on the back wall")]
+    [Tooltip("A shadow-only copy of the subject's model.")]
+    [SerializeField] Transform shadowCaster;
+    [Tooltip("The emergency lamp behind the operator that throws the shadow forward onto the back wall: off until " +
+             "a shadow shows, then up to the intensity it is set to here. Without one the first room light throws it.")]
+    [SerializeField] Light shadowLight;
+    [SerializeField] float wallZ = 1.75f;
+    [Tooltip("The part of the back wall the shadow falls on: x from, x to, y from, y to (metres).")]
+    [SerializeField] Vector4 wallArea = new Vector4(-1.95f, -0.95f, 0.85f, 2.5f);
+
+    [Header("Surfaces")]
+    [SerializeField] Renderer wallMelt;
+    [SerializeField] Renderer screenHaze;
+    [SerializeField] RawImage feed;
+    [SerializeField] ParticleSystem dust;
+
+    public void Configure(ContainmentInterference interference, OperatorInteraction view, TerminalScreen terminal,
+        Light[] room, Light glow, Renderer[] tubes, Light[] chamber, Transform caster, float backWallZ, Vector4 area,
+        Renderer melt, Renderer haze, RawImage feedImage, ParticleSystem ceilingDust)
+    {
+        director = interference; operatorView = view; screen = terminal; roomLights = room; crtGlow = glow; fixtures = tubes;
+        chamberLights = chamber; shadowCaster = caster; wallZ = backWallZ; wallArea = area; wallMelt = melt; screenHaze = haze;
+        feed = feedImage; dust = ceilingDust;
+    }
+
+    public void ConfigureShadowLight(Light light) => shadowLight = light;
+
+    /// <summary>How badly the CRT picture breaks up, for the experiment's terminal.</summary>
+    public float Glitch { get; private set; }
+
+    // ---------------------------------------------------------------- state
+
+    enum Impact { None, Wall, Door, Roaming, Creak }
+
+    struct Channels
+    {
+        public float room, crt, chamber, flicker, surge, chamberOutages;
+        public float tremor, roll, sway;
+        public float shadow, melt, hideSubject;
+        public float haze, doubled, dark, black;
+        public Color hazeColor;
+        public float snow, tear, ghost, decay, feedBlack;
+        public float corrupt, amnesia;
+        public TerminalScreen.ClockMode clock;
+        public float glow;
+        public Color glowColor;
+        public float glitch;
+        public float voiceRate, voicePitch, voiceVolume;
+        public AnomalyAudio.VoiceStyle voiceStyle;
+        public bool voiceBehind;
+        public float impactRate;
+        public Impact impact;
+        public AudioClip bed;
+        public float bedVolume, drone, ticks;
+    }
+
+    sealed class Dimmer
+    {
+        readonly Light light;
+        float baseIntensity, lastSet;
+
+        public Dimmer(Light l)
+        {
+            light = l;
+            baseIntensity = lastSet = l != null ? l.intensity : 0f;
+        }
+
+        /// <summary>Scales the light; if something else set its intensity since, that becomes its own level.</summary>
+        public void Apply(float mult)
+        {
+            if (light == null) return;
+            if (Mathf.Abs(light.intensity - lastSet) > 1e-4f) baseIntensity = light.intensity;
+            lastSet = baseIntensity * Mathf.Max(0f, mult);
+            light.intensity = lastSet;
+        }
+    }
+
+    Dimmer[] room, chamber;
+    Dimmer glowDimmer;
+    Color[] fixtureEmission;
+    MaterialPropertyBlock block;
+    Material meltMat, hazeMat, feedMat;
+    Light radiance;
+    Renderer[] subjectRenderers;
+    SubjectMotion subjectMotion;
+    bool subjectHidden;
+
+    Anomaly showing;
+    float presence, severity;
+    int stage;
+    float takeoverTime = -1f;
+
+    // Lights.
+    float dropUntil, dropLevel = 1f, flashUntil, flashLevel = 1f;
+    float chamberOutUntil, nextChamberOut;
+    bool chamberOut;
+    float blinkAt;
+
+    // View.
+    float impulse;
+
+    // Shadow.
+    Renderer[] casterRenderers;
+    Animator casterAnimator;
+    Vector3 casterScale;
+    Quaternion casterTilt = Quaternion.identity;
+    float casterYawOffset;
+    float casterHeight = 1.8f;
+    Vector3 casterCentre;
+    float shadowX, shadowDir = 1f, shadowGrowth;
+    Vector2 shadowSpot;
+    bool shadowShown;
+    float shadowLightLevel, shadowFade;
+
+    // Sound.
+    AudioSource voice, impactSource, bed, drone, panel, ticker;
+    float nextVoice, nextImpact, tickCharge;
+    int voiceSeed, impactSeed;
+
+    // ---------------------------------------------------------------- setup
+
+    void Awake()
+    {
+        block = new MaterialPropertyBlock();
+        room = Dimmers(roomLights);
+        chamber = Dimmers(chamberLights);
+        glowDimmer = crtGlow != null ? new Dimmer(crtGlow) : null;
+        if (fixtures != null)
+        {
+            fixtureEmission = new Color[fixtures.Length];
+            for (int i = 0; i < fixtures.Length; i++)
+            {
+                var m = fixtures[i] != null ? fixtures[i].sharedMaterial : null;
+                fixtureEmission[i] = m != null && m.HasProperty(EmissionId) ? m.GetColor(EmissionId) : Color.black;
+            }
+        }
+        if (wallMelt != null) { meltMat = wallMelt.material; meltMat.SetFloat(AmountId, 0f); wallMelt.enabled = false; }
+        if (screenHaze != null) { hazeMat = screenHaze.material; screenHaze.enabled = false; }
+        if (feed != null && feed.material != null && feed.material.shader.name == "SCP/Anomaly/FeedCorrupt") feedMat = feed.material = new Material(feed.material);
+
+        var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
+        if (shadowLight != null)
+        {
+            shadowLightLevel = shadowLight.intensity;
+            shadowLight.intensity = 0f;
+            shadowLight.enabled = false;
+        }
+
+        radiance = new GameObject("Light_Radiance").AddComponent<Light>();
+        radiance.transform.SetParent(transform, false);
+        radiance.transform.position = new Vector3(view.x, view.y + 0.2f, Mathf.Lerp(view.z, wallZ, 0.55f));
+        radiance.type = LightType.Point;
+        radiance.range = 3.5f;
+        radiance.intensity = 0f;
+        radiance.shadows = LightShadows.None;
+        radiance.enabled = false;
+
+        voice = Source("Audio_Intercom", new Vector3(view.x - 0.75f, view.y - 0.25f, view.z + 1.1f), 0.75f, false);
+        impactSource = Source("Audio_Impact", new Vector3(wallArea.x, 1.4f, wallZ), 0.85f, false);
+        bed = Source("Audio_Bed", view + Vector3.forward, 0.3f, true);
+        drone = Source("Audio_Drone", view + Vector3.forward, 0.1f, true);
+        drone.clip = AnomalyAudio.Drone();
+        var panelPoint = director != null ? director.Panel.position : view + Vector3.right;
+        panel = Source("Audio_Panel", panelPoint, 0.7f, false);
+        ticker = Source("Audio_Geiger", new Vector3(view.x + 0.4f, view.y - 0.35f, view.z + 0.8f), 0.6f, false);
+
+        var subject = director != null && director.Experiment != null ? director.Experiment.Subject : null;
+        if (subject != null)
+        {
+            subjectRenderers = subject.GetComponentsInChildren<Renderer>();
+            subjectMotion = subject.GetComponent<SubjectMotion>();
+        }
+        if (shadowCaster != null)
+        {
+            casterRenderers = shadowCaster.GetComponentsInChildren<Renderer>(true);
+            casterAnimator = shadowCaster.GetComponentInChildren<Animator>();
+            if (casterAnimator != null) casterAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            casterScale = shadowCaster.localScale;
+            casterYawOffset = subjectMotion != null ? subjectMotion.YawOffset : 0f;
+            casterTilt = subjectMotion != null ? subjectMotion.RestTilt : shadowCaster.rotation;
+            if (casterRenderers.Length > 0)
+            {
+                // Measured standing at rest scale, before it is turned and scaled for the wall
+                // (the scene keeps its renderers off: a disabled renderer has no bounds).
+                foreach (var r in casterRenderers) r.enabled = true;
+                shadowCaster.rotation = casterTilt;
+                var b = casterRenderers[0].bounds;
+                foreach (var r in casterRenderers) b.Encapsulate(r.bounds);
+                casterHeight = Mathf.Max(0.2f, b.size.y);
+                casterCentre = shadowCaster.InverseTransformPoint(b.center);
+            }
+            foreach (var r in casterRenderers)
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
+                r.enabled = false;
+            }
+        }
+    }
+
+    void Start()
+    {
+        if (director != null)
+        {
+            director.Began += OnBegan;
+            director.StageChanged += OnStage;
+            director.CountermeasureFired += OnCountermeasure;
+            director.TookOver += OnTookOver;
+        }
+        shadowX = Mathf.Lerp(wallArea.x, wallArea.y, 0.3f);
+    }
+
+    void OnDestroy()
+    {
+        if (director == null) return;
+        director.Began -= OnBegan;
+        director.StageChanged -= OnStage;
+        director.CountermeasureFired -= OnCountermeasure;
+        director.TookOver -= OnTookOver;
+    }
+
+    static Dimmer[] Dimmers(Light[] lights)
+    {
+        if (lights == null) return new Dimmer[0];
+        var d = new Dimmer[lights.Length];
+        for (int i = 0; i < lights.Length; i++) d[i] = new Dimmer(lights[i]);
+        return d;
+    }
+
+    AudioSource Source(string name, Vector3 position, float spatial, bool loop)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.transform.position = position;
+        var a = go.AddComponent<AudioSource>();
+        a.playOnAwake = false;
+        a.loop = loop;
+        a.spatialBlend = spatial;
+        a.dopplerLevel = 0f;
+        a.rolloffMode = AudioRolloffMode.Linear;
+        a.minDistance = 1f;
+        a.maxDistance = 14f;
+        a.volume = loop ? 0f : 1f;
+        return a;
+    }
+
+    // ---------------------------------------------------------------- events
+
+    void OnBegan(Anomaly a)
+    {
+        showing = a;
+        nextVoice = Time.time + Random.Range(0.6f, 1.8f);
+        nextImpact = Time.time + Random.Range(0.8f, 2f);
+        blinkAt = Time.time + Random.Range(1f, 2.5f);
+        nextChamberOut = Time.time + Random.Range(0.5f, 1.5f);
+        shadowGrowth = 0f;
+        shadowSpot = RandomWallSpot();
+        Pulse(0.7f, 0.25f);
+        impactSource.PlayOneShot(AnomalyAudio.Static(), 0.25f);
+    }
+
+    void OnStage(Anomaly a, int s)
+    {
+        if (s <= 1) return;
+        // Each stage arrives with a jolt: the lights stutter and the room shudders.
+        Pulse(0.15f, 0.35f);
+        impulse = Mathf.Max(impulse, 0.5f);
+        impactSource.transform.position = new Vector3(wallArea.x, 1.6f, wallZ);
+        impactSource.PlayOneShot(AnomalyAudio.Thud(7), 0.45f);
+    }
+
+    void OnCountermeasure(Anomaly chosen, bool right)
+    {
+        string name = AnomalyInfo.Of(chosen).Countermeasure;
+        panel.PlayOneShot(AnomalyAudio.Clunk(), 0.9f);
+        switch (name)
+        {
+            case "FLOODLIGHTS":
+            case "EMERGENCY LIGHTS":
+                flashUntil = Time.time + 0.7f;
+                flashLevel = 2.6f;
+                break;
+            case "SEVER INTERCOM":
+            case "SEVER AUDIO LINK":
+                voice.Stop();
+                voice.PlayOneShot(AnomalyAudio.Static(), 0.6f);
+                break;
+            case "SEAL CONTROL ROOM":
+                impactSource.transform.position = BehindOperator();
+                impactSource.PlayOneShot(AnomalyAudio.Bang(3), 0.8f);
+                impulse = Mathf.Max(impulse, 0.6f);
+                break;
+            case "LEAD SHUTTERS":
+                flashUntil = Time.time + 0.45f;
+                flashLevel = 0.25f;
+                impulse = Mathf.Max(impulse, 0.35f);
+                break;
+            case "OBSERVATION SWEEP":
+                voice.PlayOneShot(AnomalyAudio.Static(), 0.4f);
+                break;
+            case "EM SUPPORTS":
+                panel.PlayOneShot(AnomalyAudio.Hum(), 0.5f);
+                Pulse(0.3f, 0.4f);
+                break;
+        }
+        if (!right)
+        {
+            // It answers back.
+            impulse = Mathf.Max(impulse, 0.8f);
+            Pulse(0.1f, 0.5f);
+            impactSource.transform.position = new Vector3(wallArea.x, 1.5f, wallZ);
+            impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.8f);
+        }
+    }
+
+    void OnTookOver(Anomaly a)
+    {
+        showing = a;
+        takeoverTime = 0f;
+        voice.Stop();
+        panel.PlayOneShot(AnomalyAudio.Stinger(), 1f);
+        impulse = 1f;
+    }
+
+    /// <summary>The countermeasure charging while ENGAGE is held (the director), or stopped.</summary>
+    public void Charge(bool on, float seconds)
+    {
+        if (on) { panel.clip = AnomalyAudio.Whine(Mathf.Round(seconds * 10f) / 10f); panel.loop = false; panel.Play(); }
+        else if (panel.isPlaying && panel.clip != null && panel.clip.name == "Whine") panel.Stop();
+    }
+
+    /// <summary>The panel refused: a buzzer.</summary>
+    public void Refused() => panel.PlayOneShot(AnomalyAudio.Buzzer(), 0.6f);
+
+    // ---------------------------------------------------------------- update
+
+    void LateUpdate()
+    {
+        float dt = Time.deltaTime;
+        bool active = director != null && director.Active != Anomaly.None;
+        bool lost = director != null && director.Lost;
+        if (active) { showing = director.Active; stage = director.Stage; }
+        if (lost) takeoverTime += dt;
+        presence = Mathf.MoveTowards(presence, active || lost ? 1f : 0f, dt * (active || lost ? 1.2f : 0.55f));
+        severity = lost ? 1f : active ? Mathf.Lerp(severity, director.Severity, 1f - Mathf.Exp(-3f * dt)) : severity;
+        if (presence <= 0f && !lost) showing = Anomaly.None;
+
+        var c = Default();
+        if (showing != Anomaly.None) Profile(showing, severity, Mathf.Max(1, stage), ref c);
+        Scale(ref c, presence);
+        if (lost) Takeover(ref c);
+
+        ApplyView(c, dt);
+        ApplyLights(c, dt);
+        ApplyShadow(c, dt);
+        ApplySurfaces(c);
+        ApplySound(c, dt);
+        ApplySubject(c);
+        if (screen != null)
+        {
+            screen.Corruption = c.corrupt;
+            screen.Amnesia = c.amnesia;
+            screen.Clock = c.clock;
+        }
+        Glitch = c.glitch;
+    }
+
+    static Channels Default() => new Channels
+    {
+        room = 1f, crt = 1f, chamber = 1f, hazeColor = new Color(0.62f, 0.68f, 0.64f), glowColor = Color.white,
+        voicePitch = 1f, voiceVolume = 0.8f, clock = TerminalScreen.ClockMode.Normal,
+    };
+
+    /// <summary>Each anomaly's mix of effects at severity s (0 to 1) and stage st (1 to 3).</summary>
+    void Profile(Anomaly a, float s, int st, ref Channels c)
+    {
+        float late = Mathf.InverseLerp(0.35f, 1f, s); // 0 through stage 1, then up to 1
+        switch (a)
+        {
+            // ------------------------------------------------------ SCP-939
+            case Anomaly.ManyVoices:
+                // Voices of people it has taken, on an intercom channel nobody uses. They couple into the lights.
+                c.voiceRate = Mathf.Lerp(1f / 7f, 1f / 2f, s);
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Mimic;
+                c.voiceVolume = 0.65f + 0.35f * s;
+                c.flicker = st >= 2 ? 0.1f + 0.3f * s : 0f;
+                c.snow = 0.05f + 0.12f * s;
+                c.shadow = st >= 3 ? 1f : 0f;
+                c.bed = AnomalyAudio.Hiss();
+                c.bedVolume = 0.12f + 0.15f * s;
+                c.drone = st >= 3 ? 0.35f : 0f;
+                c.glitch = 0.08f + 0.2f * s;
+                break;
+            case Anomaly.AmnesticBreath:
+                // AMN-C227 in the duct: the operator's sight swims, minutes go missing, the walls run (a hallucination).
+                c.haze = 0.15f + 0.5f * s;
+                c.hazeColor = new Color(0.6f, 0.68f, 0.6f);
+                c.doubled = 0.15f + 0.85f * late;
+                c.dark = 0.1f + 0.35f * s;
+                c.sway = 0.4f + 1.8f * s;
+                c.amnesia = st >= 2 ? 0.25f + 0.5f * late : 0.08f;
+                c.clock = st >= 2 ? TerminalScreen.ClockMode.Jumping : TerminalScreen.ClockMode.Normal;
+                c.melt = 0.5f * late;
+                c.room = 1f - 0.25f * s;
+                c.voiceRate = Mathf.Lerp(1f / 9f, 1f / 4f, s);
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper;
+                c.voicePitch = 0.85f;
+                c.voiceVolume = 0.5f;
+                c.bed = AnomalyAudio.Hiss();
+                c.bedVolume = 0.25f + 0.3f * s;
+                c.drone = 0.3f * s;
+                c.glitch = 0.1f * s;
+                break;
+            case Anomaly.PackHunt:
+                // It hammers the wall and the lights fail: it hunts in the dark. Its shadow prowls the wall.
+                c.impactRate = Mathf.Lerp(1f / 6f, 1f / 1.8f, s);
+                c.impact = Impact.Wall;
+                c.room = Mathf.Lerp(0.9f, 0.12f, s);
+                c.flicker = 0.15f + 0.5f * s;
+                c.shadow = st >= 2 ? 1f : 0f;
+                c.tremor = 0.15f * s;
+                c.bed = AnomalyAudio.Rumble();
+                c.bedVolume = 0.2f + 0.4f * s;
+                c.drone = st >= 3 ? 0.5f : 0f;
+                c.voiceRate = st >= 3 ? 1f / 6f : 0f;
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Mimic;
+                c.voiceVolume = 0.5f;
+                c.dark = 0.25f * s;
+                c.glitch = 0.1f * s;
+                break;
+
+            // ------------------------------------------------------ SCP-049
+            case Anomaly.Diagnosis:
+                // The doctor talks to the operator over the audio link, and the operator starts to feel unwell.
+                c.voiceRate = Mathf.Lerp(1f / 8f, 1f / 2.8f, s);
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Doctor;
+                c.voiceVolume = 0.7f + 0.3f * s;
+                c.haze = 0.1f + 0.35f * s;
+                c.hazeColor = new Color(0.78f, 0.5f, 0.45f);
+                c.doubled = st >= 3 ? 0.5f : 0f;
+                c.dark = 0.15f + 0.3f * s;
+                c.sway = st >= 2 ? 0.7f * s : 0f;
+                c.bed = AnomalyAudio.Hiss();
+                c.bedVolume = 0.1f + 0.1f * s;
+                c.drone = st >= 3 ? 0.35f : 0f;
+                c.snow = 0.04f + 0.08f * s;
+                c.glitch = 0.05f + 0.15f * s;
+                break;
+            case Anomaly.Examination:
+                // Its shadow on the wall behind the desk, nearer and larger each stage, leaning over the operator.
+                c.shadow = 1f;
+                c.room = 1f - 0.45f * s;
+                c.flicker = 0.08f + 0.25f * s;
+                c.voiceRate = Mathf.Lerp(1f / 10f, 1f / 4f, s);
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Doctor;
+                c.voicePitch = 0.92f;
+                c.voiceVolume = 0.45f + 0.35f * s;
+                c.voiceBehind = st >= 2;
+                c.dark = 0.1f + 0.45f * s;
+                c.drone = 0.2f + 0.4f * s;
+                c.glitch = 0.06f * s;
+                break;
+            case Anomaly.TheCured:
+                // Its 049-2 instances at the control room door: blows, groans, the frame giving.
+                c.impactRate = Mathf.Lerp(1f / 5f, 1f / 1.2f, s);
+                c.impact = Impact.Door;
+                c.voiceRate = Mathf.Lerp(1f / 6f, 1f / 3f, s);
+                c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper;
+                c.voicePitch = 0.55f;
+                c.voiceVolume = 0.55f;
+                c.voiceBehind = true;
+                c.flicker = 0.12f + 0.4f * s;
+                c.room = 1f - 0.3f * s;
+                c.tremor = 0.1f * s;
+                c.bed = AnomalyAudio.Rumble();
+                c.bedVolume = 0.3f * s;
+                c.drone = st >= 3 ? 0.4f : 0f;
+                c.glitch = 0.06f * s;
+                break;
+
+            // ------------------------------------------------------ SCP-650
+            case Anomaly.LostSight:
+                // The chamber's lights trip; every time they go, the statue is nearer the camera.
+                c.chamberOutages = 0.25f + 0.6f * s;
+                c.flicker = st >= 2 ? 0.1f + 0.25f * s : 0f;
+                c.snow = 0.08f + 0.2f * s;
+                c.drone = 0.25f + 0.4f * s;
+                c.dark = 0.2f * s;
+                c.glitch = 0.1f + 0.25f * s;
+                break;
+            case Anomaly.BehindYou:
+                // Gone from the frame. Its shape is on the control room wall instead, nearer each time the lights blink.
+                c.hideSubject = 1f;
+                c.shadow = 1f;
+                c.room = 1f - 0.3f * s;
+                c.tear = 0.08f + 0.3f * s;
+                c.drone = 0.2f + 0.5f * s;
+                c.dark = 0.2f + 0.4f * s;
+                c.glitch = 0.08f + 0.2f * s;
+                break;
+            case Anomaly.RadiantBleed:
+                // It gives back what it absorbed: the desk glows, the dosimeter clicks, the electronics saturate.
+                c.glow = 0.4f + 2.8f * s;
+                c.glowColor = director != null && director.Experiment is RadiologicalExperiment r ? r.BeamColor : new Color(0.6f, 1f, 0.6f);
+                c.snow = 0.15f + 0.6f * s;
+                c.haze = 0.1f + 0.35f * s;
+                c.hazeColor = new Color(0.92f, 0.96f, 0.88f);
+                c.ticks = Mathf.Lerp(2f, 40f, s);
+                c.bed = AnomalyAudio.Hum();
+                c.bedVolume = 0.12f + 0.35f * s;
+                c.corrupt = st >= 2 ? 0.1f + 0.4f * late : 0f;
+                c.surge = 0.1f + 0.3f * s;
+                c.tremor = 0.05f * s;
+                c.glitch = 0.15f + 0.5f * s;
+                break;
+
+            // ------------------------------------------------------ SCP-106
+            case Anomaly.Corrosion:
+                // The back wall rots through: black residue seeps out and runs down it.
+                c.melt = 0.15f + 0.85f * s;
+                c.bed = AnomalyAudio.Sizzle();
+                c.bedVolume = 0.25f + 0.5f * s;
+                c.dark = 0.1f + 0.3f * s;
+                c.corrupt = st >= 3 ? 0.3f : 0f;
+                c.room = 1f - 0.25f * s;
+                c.flicker = st >= 2 ? 0.15f : 0f;
+                c.impactRate = st >= 3 ? 1f / 4f : 0f;
+                c.impact = Impact.Creak;
+                c.drone = st >= 3 ? 0.4f : 0f;
+                c.decay = 0.1f * s;
+                c.glitch = 0.05f + 0.15f * s;
+                break;
+            case Anomaly.InTheWalls:
+                // Gone from the chamber, moving through the structure round the control room; it climbs upside down.
+                c.hideSubject = 1f;
+                c.impactRate = Mathf.Lerp(1f / 6f, 1f / 1.6f, s);
+                c.impact = Impact.Roaming;
+                c.shadow = st >= 2 ? 1f : 0f;
+                c.melt = 0.1f + 0.25f * s;
+                c.room = Mathf.Lerp(0.9f, 0.3f, s);
+                c.flicker = 0.2f + 0.4f * s;
+                c.tremor = 0.12f * s;
+                c.bed = AnomalyAudio.Rumble();
+                c.bedVolume = 0.2f + 0.3f * s;
+                c.drone = st >= 3 ? 0.5f : 0f;
+                c.glitch = 0.08f + 0.15f * s;
+                break;
+            case Anomaly.PocketDimension:
+                // The control room slides into its pocket dimension: the view tilts, time runs wrong, recordings rot.
+                c.roll = 2f + 8f * s;
+                c.sway = 0.5f + 1f * s;
+                c.decay = 0.3f + 0.7f * s;
+                c.tear = 0.1f + 0.4f * s;
+                c.ghost = 0.2f + 0.6f * s;
+                c.clock = st >= 2 ? TerminalScreen.ClockMode.Backwards : TerminalScreen.ClockMode.Jumping;
+                c.haze = 0.1f + 0.3f * s;
+                c.hazeColor = new Color(0.36f, 0.42f, 0.3f);
+                c.doubled = 0.15f + 0.3f * s;
+                c.dark = 0.2f + 0.5f * s;
+                c.room = 1f - 0.4f * s;
+                c.melt = st >= 3 ? 0.45f : 0f;
+                c.bed = AnomalyAudio.Rumble();
+                c.bedVolume = 0.15f * s;
+                c.drone = 0.3f + 0.5f * s;
+                c.glitch = 0.2f + 0.4f * s;
+                break;
+        }
+    }
+
+    /// <summary>Fades every effect in as the interference arrives and out once it is cleared.</summary>
+    static void Scale(ref Channels c, float k)
+    {
+        c.room = Mathf.Lerp(1f, c.room, k);
+        c.crt = Mathf.Lerp(1f, c.crt, k);
+        c.chamber = Mathf.Lerp(1f, c.chamber, k);
+        c.flicker *= k; c.surge *= k; c.chamberOutages *= k;
+        c.tremor *= k; c.roll *= k; c.sway *= k;
+        c.shadow = k > 0.5f ? c.shadow : 0f;
+        c.hideSubject = k > 0.5f ? c.hideSubject : 0f;
+        c.melt *= k;
+        c.haze *= k; c.doubled *= k; c.dark *= k;
+        c.snow *= k; c.tear *= k; c.ghost *= k; c.decay *= k;
+        c.corrupt *= k; c.amnesia *= k;
+        c.glow *= k; c.glitch *= k;
+        c.bedVolume *= k; c.drone *= k; c.ticks *= k;
+        if (k < 0.95f) { c.voiceRate = 0f; c.impactRate = 0f; }
+        if (k < 0.5f) c.clock = TerminalScreen.ClockMode.Normal;
+    }
+
+    /// <summary>Containment lost: a last violent second, then the room goes dark and only the monitor is left.</summary>
+    void Takeover(ref Channels c)
+    {
+        float t = takeoverTime;
+        c.voiceRate = 0f;
+        c.impactRate = 0f;
+        c.drone = 0.8f;
+        c.bedVolume *= Mathf.Clamp01(1f - t);
+        c.ticks = 0f;
+        if (t < 1.1f)
+        {
+            c.flicker = 1f;
+            c.tremor = Mathf.Max(c.tremor, 0.6f);
+        }
+        else
+        {
+            c.room = 0f;
+            c.crt = 0.45f;
+            c.flicker = 0f;
+            c.surge = 0f;
+            c.shadow = 0f;
+            c.tremor = 0.08f;
+            c.dark = Mathf.Max(c.dark, 0.55f);
+            c.glow *= 0.3f;
+        }
+        var stare = CloseUpStare.Current;
+        if (stare != null)
+        {
+            // The picture clears for the stare: its face has to read. It breaks up only as it comes.
+            c.feedBlack = stare.Cut ? 1f : 0f;
+            c.snow = stare.Noise * 0.25f;
+            c.tear = stare.Noise * 0.15f;
+            c.ghost = 0f;
+            c.decay = 0f;
+            c.haze = 0f;
+            c.doubled = 0f;
+            c.glitch = 0.04f + stare.Noise * 0.22f;
+            // The alert stays off its face, flashing up only in the cuts to black.
+            if (screen != null) screen.Alert(stare.Cut ? "CONTAINMENT LOST" : null);
+        }
+    }
+
+    // ---------------------------------------------------------------- channels
+
+    void ApplyView(in Channels c, float dt)
+    {
+        if (operatorView == null) return;
+        impulse = Mathf.MoveTowards(impulse * Mathf.Exp(-4f * dt), 0f, dt * 0.05f);
+        float t = Time.time;
+        float shake = c.tremor * 0.35f + impulse;
+        var offset = new Vector3(Noise(t * 23f, 1f), Noise(t * 21f, 2f), Noise(t * 19f, 3f)) * (0.012f * shake);
+        var euler = new Vector3(Noise(t * 17f, 4f), Noise(t * 15f, 5f), Noise(t * 13f, 6f)) * (1.6f * shake);
+        euler += new Vector3(Noise(t * 0.35f, 7f), Noise(t * 0.3f, 8f), 0f) * (2f * c.sway);
+        euler.z += Mathf.Sin(t * 0.45f) * c.roll + Noise(t * 0.25f, 9f) * c.roll * 0.4f;
+        operatorView.SetShake(offset, euler);
+    }
+
+    static float Noise(float x, float seed) => Mathf.PerlinNoise(x, seed * 13.7f) * 2f - 1f;
+
+    void ApplyLights(in Channels c, float dt)
+    {
+        float t = Time.time;
+        // Dropouts: a flickering tube stutters off for a moment at random.
+        if (t >= dropUntil && Random.value < c.flicker * dt * 6f)
+        {
+            dropUntil = t + Random.Range(0.04f, 0.22f);
+            dropLevel = Random.Range(0.02f, 0.45f);
+        }
+        float mult = c.room * (t < dropUntil ? dropLevel : 1f);
+        if (c.surge > 0f) mult *= 1f + c.surge * Mathf.Max(0f, Mathf.Sin(t * 7.3f) * Mathf.Sin(t * 2.1f)) * 1.5f;
+
+        // 650 behind you: the room's lights blink, and its shape has moved when they come back.
+        if (showing == Anomaly.BehindYou && c.shadow > 0f && t >= blinkAt)
+        {
+            blinkAt = t + Mathf.Lerp(5f, 1.6f, severity) * Random.Range(0.7f, 1.3f);
+            dropUntil = t + Random.Range(0.12f, 0.22f);
+            dropLevel = 0f;
+            shadowSpot = RandomWallSpot();
+            shadowGrowth = Mathf.Min(1f, shadowGrowth + 0.2f);
+            impactSource.transform.position = BehindOperator();
+            impactSource.PlayOneShot(AnomalyAudio.Static(), 0.12f);
+        }
+        if (t < flashUntil) mult = flashLevel;
+
+        // The emergency lamp behind the seat comes on as the shadow shows, and the room lights sink
+        // under it so the shape stands out; it drops out with them.
+        shadowFade = Mathf.MoveTowards(shadowFade, shadowShown ? 1f : 0f, dt * (shadowShown ? 1.2f : 2.5f));
+        if (shadowLight != null)
+        {
+            shadowLight.enabled = shadowFade > 0.001f;
+            shadowLight.intensity = shadowLightLevel * shadowFade * (t < dropUntil ? dropLevel : 1f) * (t < flashUntil ? 0.2f : 1f);
+            if (t >= flashUntil) mult *= 1f - 0.6f * shadowFade;
+        }
+        foreach (var d in room) d.Apply(mult);
+        if (glowDimmer != null) glowDimmer.Apply(Mathf.Max(c.crt, Mathf.Min(1f, mult)) * (t < dropUntil ? 0.85f : 1f));
+        if (fixtures != null)
+            for (int i = 0; i < fixtures.Length; i++)
+            {
+                if (fixtures[i] == null) continue;
+                fixtures[i].GetPropertyBlock(block);
+                block.SetColor(EmissionId, fixtureEmission[i] * Mathf.Clamp(mult, 0f, 2f));
+                fixtures[i].SetPropertyBlock(block);
+            }
+
+        // 650 lost sight: the chamber's lights trip, and between outages it has come closer.
+        float chamberMult = c.chamber;
+        if (c.chamberOutages > 0f)
+        {
+            if (!chamberOut && t >= nextChamberOut)
+            {
+                chamberOut = true;
+                chamberOutUntil = t + Random.Range(0.35f, 0.9f) * (0.6f + severity);
+                if (stage >= 2 || severity > 0.25f) subjectMotion?.JumpCloser();
+                voice.PlayOneShot(AnomalyAudio.Static(), 0.25f);
+            }
+            else if (chamberOut && t >= chamberOutUntil)
+            {
+                chamberOut = false;
+                nextChamberOut = t + Mathf.Lerp(5f, 1.4f, c.chamberOutages) * Random.Range(0.7f, 1.3f);
+            }
+        }
+        else chamberOut = false;
+        if (chamberOut) chamberMult *= 0.03f;
+        if (t < flashUntil && flashLevel > 1f) chamberMult *= 1.8f;
+        foreach (var d in chamber) d.Apply(chamberMult);
+
+        // Re-emitted radiation: the desk lit in the beam's colour, pulsing.
+        if (radiance != null)
+        {
+            radiance.enabled = c.glow > 0.01f;
+            radiance.color = c.glowColor;
+            radiance.intensity = c.glow * (0.75f + 0.25f * Mathf.Sin(t * 9f) + 0.15f * Noise(t * 6f, 11f));
+        }
+    }
+
+    // ---------------------------------------------------------------- shadow
+
+    void ApplyShadow(in Channels c, float dt)
+    {
+        if (shadowCaster == null || casterRenderers == null) return;
+        bool show = c.shadow > 0f;
+        if (show != shadowShown)
+        {
+            shadowShown = show;
+            foreach (var r in casterRenderers) r.enabled = show;
+            if (show)
+            {
+                shadowSpot = RandomWallSpot();
+                if (casterAnimator != null) casterAnimator.CrossFadeInFixedTime("Walking", 0.1f);
+            }
+        }
+        if (!show) return;
+
+        float s = severity;
+        var style = subjectMotion != null ? subjectMotion.MotionStyle : SubjectMotion.Style.Walker;
+        float midY = (wallArea.z + wallArea.w) * 0.5f;
+        switch (showing)
+        {
+            case Anomaly.Examination:
+            {
+                // Standing at the wall, facing the desk; nearer the light (larger, leaning over) as it escalates.
+                float grow = Mathf.SmoothStep(0f, 1f, s);
+                float sway = Mathf.Sin(Time.time * 0.8f) * 2f;
+                Place(new Vector2(Mathf.Lerp(wallArea.x + 0.45f, wallArea.y, grow * 0.5f), midY + 0.15f), Mathf.Lerp(1.2f, 2.1f, grow),
+                    Mathf.Lerp(1.25f, 2.5f, grow), Vector3.right, false, Mathf.Lerp(4f, 24f, grow) + sway);
+                break;
+            }
+            case Anomaly.BehindYou:
+            {
+                // Frozen, moved only while the lights are out, bigger (closer) each time.
+                float grow = Mathf.Max(shadowGrowth, s);
+                Place(shadowSpot, Mathf.Lerp(0.9f, 1.9f, grow), Mathf.Lerp(1.2f, 2.4f, grow), Vector3.back, false, 0f);
+                break;
+            }
+            case Anomaly.InTheWalls:
+            {
+                // Hanging upside down from the top of the wall, crawling.
+                Crawl(dt, 0.12f);
+                float h = Mathf.Lerp(1.0f, 1.7f, s);
+                float m = Mathf.Lerp(1.3f, 2f, s);
+                float bob = Mathf.Sin(Time.time * 3.1f) * 0.03f;
+                Place(new Vector2(shadowX, wallArea.w - h * 0.5f + bob), h, m, shadowDir > 0f ? Vector3.right : Vector3.left, true, 0f);
+                break;
+            }
+            default:
+            {
+                // A prowl along the wall, back and forth, its gait animated. A long body (939) is
+                // kept small enough to pass whole across the strip of wall beside the monitor.
+                bool prowler = style == SubjectMotion.Style.Prowler;
+                Crawl(dt, prowler ? 0.28f : 0.18f);
+                float h = prowler ? Mathf.Lerp(0.45f, 0.8f, s) : Mathf.Lerp(0.85f, 1.5f, s);
+                float m = prowler ? Mathf.Lerp(1.2f, 1.6f, s) : Mathf.Lerp(1.3f, 2.1f, s);
+                Place(new Vector2(shadowX, wallArea.z + 0.1f + h * 0.5f), h, m, shadowDir > 0f ? Vector3.right : Vector3.left, false, 0f);
+                break;
+            }
+        }
+    }
+
+    void Crawl(float dt, float speed)
+    {
+        shadowX += shadowDir * speed * dt;
+        if (shadowX > wallArea.y - 0.1f) shadowDir = -1f;
+        if (shadowX < wallArea.x + 0.25f) shadowDir = 1f;
+    }
+
+    Vector2 RandomWallSpot() => new Vector2(Random.Range(wallArea.x + 0.3f, wallArea.y - 0.1f), Random.Range(wallArea.z + 0.6f, wallArea.w - 0.5f));
+
+    /// <summary>
+    /// Puts the caster between the shadow light and the wall so its shadow lands centred on a wall
+    /// point, a given height on the wall, magnified m times (1 at the wall; larger is nearer the light,
+    /// softer and bigger), facing along the wall or out of it, upright or hanging upside down.
+    /// </summary>
+    void Place(Vector2 wallPoint, float shadowHeight, float m, Vector3 face, bool upsideDown, float lean)
+    {
+        var light = shadowLight != null ? shadowLight.transform.position
+            : roomLights != null && roomLights.Length > 0 && roomLights[0] != null ? roomLights[0].transform.position : new Vector3(0f, 2.2f, -0.2f);
+        var w = new Vector3(wallPoint.x, wallPoint.y, wallZ);
+        var centre = light + (w - light) / Mathf.Max(1.05f, m);
+        float scale = shadowHeight / (casterHeight * m);
+        float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg + casterYawOffset;
+        var leanAxis = Quaternion.Euler(0f, -casterYawOffset, 0f) * Vector3.right;
+        var rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.AngleAxis(lean, leanAxis) * casterTilt;
+        if (upsideDown) rotation = Quaternion.AngleAxis(180f, face) * rotation;
+        shadowCaster.rotation = rotation;
+        shadowCaster.localScale = casterScale * scale;
+        shadowCaster.position += centre - shadowCaster.TransformPoint(casterCentre);
+    }
+
+    // ---------------------------------------------------------------- surfaces
+
+    void ApplySurfaces(in Channels c)
+    {
+        if (meltMat != null)
+        {
+            wallMelt.enabled = c.melt > 0.002f;
+            meltMat.SetFloat(AmountId, c.melt);
+        }
+        if (hazeMat != null)
+        {
+            bool on = c.haze + c.doubled + c.dark + c.black > 0.002f;
+            screenHaze.enabled = on;
+            if (on)
+            {
+                hazeMat.SetFloat(HazeId, c.haze);
+                hazeMat.SetColor(HazeColorId, c.hazeColor);
+                hazeMat.SetFloat(DoubleId, c.doubled);
+                hazeMat.SetFloat(DarkId, c.dark);
+                hazeMat.SetFloat(BlackId, c.black);
+            }
+        }
+        if (feedMat != null)
+        {
+            float black = Mathf.Max(c.feedBlack, chamberOut ? 0.6f : 0f);
+            feedMat.SetFloat(SnowId, c.snow);
+            feedMat.SetFloat(TearId, c.tear);
+            feedMat.SetFloat(GhostId, c.ghost);
+            feedMat.SetFloat(DecayId, c.decay);
+            feedMat.SetFloat(BlackId, black);
+        }
+    }
+
+    void ApplySubject(in Channels c)
+    {
+        bool hide = c.hideSubject > 0f && CloseUpStare.Current == null;
+        if (hide == subjectHidden || subjectRenderers == null) return;
+        subjectHidden = hide;
+        foreach (var r in subjectRenderers) if (r != null) r.enabled = !hide;
+    }
+
+    // ---------------------------------------------------------------- sound
+
+    void ApplySound(in Channels c, float dt)
+    {
+        float t = Time.time;
+        if (c.voiceRate > 0f && t >= nextVoice)
+        {
+            nextVoice = t + 1f / c.voiceRate * Random.Range(0.7f, 1.3f);
+            voice.transform.position = c.voiceBehind ? BehindOperator() + Vector3.up * 0.3f : IntercomPoint();
+            voice.pitch = c.voicePitch * Random.Range(0.95f, 1.05f);
+            voice.PlayOneShot(AnomalyAudio.Voice(voiceSeed++ % 7, c.voiceStyle), c.voiceVolume);
+            // The voice couples into the lights.
+            if (stage >= 2 && c.voiceStyle != AnomalyAudio.VoiceStyle.Whisper) Pulse(0.35f, 0.25f);
+        }
+        if (c.impactRate > 0f && t >= nextImpact)
+        {
+            nextImpact = t + 1f / c.impactRate * Random.Range(0.6f, 1.4f);
+            Hit(c.impact);
+        }
+        if (c.ticks > 0f)
+        {
+            tickCharge += c.ticks * dt;
+            if (tickCharge >= 1f && Random.value < 0.6f)
+            {
+                tickCharge = 0f;
+                ticker.pitch = Random.Range(0.85f, 1.2f);
+                ticker.PlayOneShot(AnomalyAudio.Tick(), 0.45f);
+            }
+        }
+        Loop(bed, c.bed, c.bedVolume, dt);
+        Loop(drone, drone.clip, c.drone * 0.6f, dt);
+    }
+
+    static void Loop(AudioSource source, AudioClip clip, float volume, float dt)
+    {
+        if (clip != null && source.clip != clip)
+        {
+            if (source.volume > 0.02f) { source.volume = Mathf.MoveTowards(source.volume, 0f, dt * 1.5f); return; }
+            source.clip = clip;
+        }
+        source.volume = Mathf.MoveTowards(source.volume, volume, dt * 0.6f);
+        if (source.volume > 0.001f && source.clip != null && !source.isPlaying) source.Play();
+        else if (source.volume <= 0.001f && source.isPlaying) source.Stop();
+    }
+
+    void Hit(Impact kind)
+    {
+        var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
+        Vector3 at;
+        AudioClip clip;
+        float strength = 0.45f + 0.55f * severity;
+        switch (kind)
+        {
+            case Impact.Door:
+                at = BehindOperator();
+                clip = AnomalyAudio.Bang(impactSeed++ % 4);
+                break;
+            case Impact.Roaming:
+                // Under the floor, inside the side walls, above the ceiling.
+                at = (impactSeed++ % 4) switch
+                {
+                    0 => view + new Vector3(Random.Range(-0.6f, 0.6f), -1.4f, 0.6f),
+                    1 => new Vector3(-1.95f, Random.Range(0.8f, 2f), Random.Range(0f, 1.5f)),
+                    2 => new Vector3(1.95f, Random.Range(0.8f, 2f), Random.Range(0f, 1.5f)),
+                    _ => new Vector3(Random.Range(-1f, 1f), 2.6f, Random.Range(0f, 1.5f)),
+                };
+                clip = AnomalyAudio.Thud(impactSeed % 5);
+                break;
+            case Impact.Creak:
+                at = new Vector3(Random.Range(wallArea.x, -wallArea.x), Random.Range(1f, 2.4f), wallZ);
+                clip = AnomalyAudio.Thud(20 + impactSeed++ % 3);
+                strength *= 0.5f;
+                break;
+            default:
+                at = new Vector3(Random.Range(wallArea.x, wallArea.y), Random.Range(0.8f, 2.2f), wallZ);
+                clip = AnomalyAudio.Thud(impactSeed++ % 5);
+                break;
+        }
+        impactSource.transform.position = at;
+        impactSource.pitch = Random.Range(0.85f, 1.1f);
+        impactSource.PlayOneShot(clip, Mathf.Clamp01(0.55f + 0.45f * severity));
+        impulse = Mathf.Max(impulse, strength);
+        Pulse(Random.Range(0.05f, 0.4f), 0.12f + 0.1f * severity);
+        if (dust != null && kind != Impact.Creak) dust.Emit(Mathf.RoundToInt(12 + 30 * severity));
+    }
+
+    /// <summary>The lights stutter once: down to a level for a moment.</summary>
+    void Pulse(float level, float seconds)
+    {
+        dropLevel = Mathf.Min(level, Time.time < dropUntil ? dropLevel : 1f);
+        dropUntil = Mathf.Max(dropUntil, Time.time + seconds);
+    }
+
+    Vector3 IntercomPoint()
+    {
+        var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
+        return new Vector3(view.x - 0.75f, view.y - 0.25f, view.z + 1.1f);
+    }
+
+    Vector3 BehindOperator()
+    {
+        var view = operatorView != null ? operatorView.SeatPosition : new Vector3(0f, 1.4f, -0.4f);
+        return view + new Vector3(0.2f, -0.2f, -1.3f);
+    }
+}

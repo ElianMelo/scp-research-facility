@@ -14,7 +14,18 @@ public class CctvFeedCamera : MonoBehaviour
     Camera cam;
     float nextFrame;
 
-    public float FramesPerSecond => framesPerSecond;
+    public float FramesPerSecond
+    {
+        get => framesPerSecond;
+        set => framesPerSecond = Mathf.Max(1f, value);
+    }
+
+    /// <summary>The chance each frame is dropped, 0 to 0.5.</summary>
+    public float DropChance
+    {
+        get => dropChance;
+        set => dropChance = Mathf.Clamp(value, 0f, 0.5f);
+    }
 
     void Awake() => cam = GetComponent<Camera>();
 

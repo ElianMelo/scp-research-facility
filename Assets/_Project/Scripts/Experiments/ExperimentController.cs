@@ -10,7 +10,8 @@ using UnityEngine;
 /// </summary>
 public abstract class ExperimentController : MonoBehaviour
 {
-    protected enum Phase { Standby, Running, Breach }
+    /// <summary>Lost: an interference took the control room (ContainmentInterference); nothing runs again this run.</summary>
+    protected enum Phase { Standby, Running, Breach, Lost }
 
     [Header("Identity")]
     [SerializeField] protected string camId = "CAM 02";
@@ -48,12 +49,22 @@ public abstract class ExperimentController : MonoBehaviour
     Quaternion subjectRestRotation;
     bool subjectMotion;
 
+    ContainmentInterference interference;
+
     protected bool Running => phase == Phase.Running;
-    /// <summary>How stirred up the subject is, 0 to 1: its agitation, or 1 in a breach. SubjectMotion moves it by this.</summary>
-    public float Mood => phase == Phase.Breach ? 1f : agitation;
+    /// <summary>
+    /// How stirred up the subject is, 0 to 1: its agitation, or 1 in a breach. While its interference
+    /// lasts it is at least alert, watching the camera. SubjectMotion moves it by this.
+    /// </summary>
+    public float Mood => phase == Phase.Breach || phase == Phase.Lost ? 1f : Mathf.Max(agitation, interference != null ? interference.MoodFloor : 0f);
+    public float Agitation => agitation;
     public bool IsRunning => phase == Phase.Running;
     public bool InBreach => phase == Phase.Breach;
+    public bool ContainmentLost => phase == Phase.Lost;
     public Transform Subject => subjectModel;
+    public TerminalScreen Screen => screen;
+    public CctvFeedCamera FeedCamera => feedCamera;
+    public ContainmentInterference Interference => interference;
     public string CamId => camId;
     public string ChamberName => chamberName;
     public string SubjectId => subjectId;
@@ -81,6 +92,11 @@ public abstract class ExperimentController : MonoBehaviour
         screen = terminal;
         subjectModel = subject;
         feedCamera = feed;
+    }
+
+    protected virtual void Awake()
+    {
+        interference = GetComponent<ContainmentInterference>();
     }
 
     protected virtual void Start()
@@ -185,11 +201,15 @@ public abstract class ExperimentController : MonoBehaviour
                 lockdownLeft -= dt;
                 if (lockdownLeft <= 0f) EndLockdown();
                 break;
+            case Phase.Lost:
+                Idle(dt);
+                break;
         }
         agitation = Mathf.Clamp01(agitation);
         AnimateSubject();
         screen.Recording = recording && phase == Phase.Running;
         float shake = phase == Phase.Breach ? 0.9f : Mathf.Pow(agitation, 2.5f) * 0.6f;
+        if (interference != null) shake = Mathf.Max(shake, interference.Glitch);
         screen.SetGlitch(shake);
 
         if (Time.unscaledTime >= refreshAt)
@@ -203,7 +223,19 @@ public abstract class ExperimentController : MonoBehaviour
 
     protected void StartSession()
     {
-        if (phase != Phase.Standby) { if (phase == Phase.Breach) screen.Log("LOCKDOWN ACTIVE. Controls refused.", TerminalScreen.Red); return; }
+        if (phase != Phase.Standby)
+        {
+            if (phase == Phase.Breach) screen.Log("LOCKDOWN ACTIVE. Controls refused.", TerminalScreen.Red);
+            if (phase != Phase.Running) OnStartRefused();
+            return;
+        }
+        // The control room has to be cleared before the chamber is worked again.
+        if (interference != null && interference.Blocking)
+        {
+            screen.Log("INTERFERENCE IN THE CONTROL ROOM. Clear it with a COUNTERMEASURE first.", TerminalScreen.Red);
+            OnStartRefused();
+            return;
+        }
         phase = Phase.Running;
         PowerOn();
         elapsed = 0f;
@@ -263,6 +295,33 @@ public abstract class ExperimentController : MonoBehaviour
         OnSessionStopped();
         Breached?.Invoke();
     }
+
+    /// <summary>
+    /// An interference took the control room (ContainmentInterference): the session is cut off with
+    /// half its data, the power goes, and nothing runs again this run.
+    /// </summary>
+    public void LoseContainment(string cause)
+    {
+        if (phase == Phase.Lost) return;
+        bool wasRunning = phase == Phase.Running;
+        phase = Phase.Lost;
+        PowerOff();
+        screen.Alert("CONTAINMENT LOST");
+        screen.Log($"{cause}.", TerminalScreen.Red);
+        if (wasRunning || data > 0f)
+        {
+            data *= 0.5f;
+            screen.Log("Session cut off. Half of its data recovered.", TerminalScreen.Red);
+            AwardKnowledge(Mathf.FloorToInt(data));
+        }
+        data = 0f;
+        ResetEnvironment();
+        OnSessionStopped();
+        if (wasRunning) SessionStopped?.Invoke();
+    }
+
+    /// <summary>Calms the subject (a countermeasure that worked).</summary>
+    public void Soothe(float amount) => agitation = Mathf.Max(0f, agitation - amount);
 
     void EndLockdown()
     {
@@ -360,9 +419,10 @@ public abstract class ExperimentController : MonoBehaviour
         sb.Append($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
         screen.SetStatus(sb.ToString());
 
-        string objective = phase switch
+        string objective = (interference != null ? interference.Objective() : null) ?? phase switch
         {
             Phase.Breach => $"<color={TerminalScreen.Red}>LOCKDOWN. Controls refused until {subjectId} is recontained.</color>",
+            Phase.Lost => $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>",
             Phase.Running => $"<color={TerminalScreen.Green}>> {RunningHint}</color>",
             _ => $"<color={TerminalScreen.Amber}>> {StandbyHint}</color>",
         };
@@ -376,16 +436,18 @@ public abstract class ExperimentController : MonoBehaviour
         _ => TerminalScreen.Green,
     };
 
-    string StatusWord() => phase switch
+    string StatusWord() => (interference != null ? interference.StatusWord() : null) ?? phase switch
     {
         Phase.Breach => $"<color={TerminalScreen.Red}>BREACH</color>",
+        Phase.Lost => $"<color={TerminalScreen.Red}>CONTAINMENT LOST</color>",
         Phase.Running => $"<color={TerminalScreen.Green}>UNDER TEST</color>",
         _ => $"<color={TerminalScreen.Green}>CONTAINED</color>",
     };
 
     protected string BehaviourWord()
     {
-        if (phase == Phase.Breach) return $"<color={TerminalScreen.Red}>HOSTILE</color>";
+        if (phase == Phase.Breach || phase == Phase.Lost) return $"<color={TerminalScreen.Red}>HOSTILE</color>";
+        if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>WATCHING</color>";
         if (agitation > 0.8f) return $"<color={TerminalScreen.Red}>AGGRESSIVE</color>";
         if (agitation > 0.5f) return $"<color={TerminalScreen.Amber}>AGITATED</color>";
         if (agitation > 0.2f) return "ALERT";
@@ -430,4 +492,23 @@ public abstract class ExperimentController : MonoBehaviour
     protected virtual void ResetEnvironment() { }
     protected virtual void OnSessionStarted() { }
     protected virtual void OnSessionStopped() { }
+    /// <summary>A start was refused (lockdown, or an interference in the control room): put the start control back.</summary>
+    protected virtual void OnStartRefused() { }
+
+    // ---------------------------------------------------------------- interference
+
+    /// <summary>The subject's three interferences, in the order of the countermeasure dial (see Anomaly).</summary>
+    public virtual Anomaly[] Interferences => new Anomaly[0];
+
+    /// <summary>
+    /// How hard the running experiment is pushing the subject towards one of its interferences,
+    /// per second (on top of a little from any session and from its agitation).
+    /// </summary>
+    public virtual float Provocation(Anomaly anomaly) => 0f;
+
+    /// <summary>Something the experiment just did provoked one of the subject's interferences.</summary>
+    protected void Provoke(Anomaly anomaly, float amount)
+    {
+        if (interference != null) interference.Provoke(anomaly, amount);
+    }
 }

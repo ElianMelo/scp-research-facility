@@ -406,6 +406,52 @@ public static class TripoMockupKit
     }
 
     /// <summary>
+    /// The countermeasure panel on the front of the side cabinet, beside the desk: a selector dial
+    /// and an ENGAGE button the operator works to clear an interference (ContainmentInterference).
+    /// It is the facility's own equipment, fitted in every room from the start. Its parts are named
+    /// apart from the desk's (CmDial, CmKnob, CmHousing, CmCap) so the scene builder's lookups of
+    /// the desk's dials and buttons, by name and placement order, are unchanged.
+    /// </summary>
+    internal static void CountermeasurePanel(Transform root, GameObject cabinet)
+    {
+        if (cabinet == null) return;
+        Physics.SyncTransforms();
+        var cb = BoundsOf(cabinet);
+        float y = Mathf.Lerp(cb.min.y, cb.max.y, 0.84f);
+        var dial = Spawn("RotaryDial", root, Vector3.zero);
+        if (dial != null)
+        {
+            dial.name = "CmDial";
+            OnFrontFace(dial, new Vector3(Mathf.Lerp(cb.min.x, cb.max.x, 0.3f), y, cb.min.z), 0f);
+            var knob = Spawn("Knob", root, Vector3.zero);
+            if (knob != null) { knob.name = "CmKnob"; OnFace(knob, dial, 0.5f, 0.5f); }
+        }
+        var housing = Spawn("ButtonHousing", root, Vector3.zero);
+        if (housing != null)
+        {
+            housing.name = "CmHousing";
+            OnFrontFace(housing, new Vector3(Mathf.Lerp(cb.min.x, cb.max.x, 0.66f), y, cb.min.z), 0.03f);
+            var cap = Spawn("ButtonCap", root, Vector3.zero);
+            if (cap != null) { cap.name = "CmCap"; OnFace(cap, housing, 0.5f, 0.5f, 0.012f); }
+        }
+    }
+
+    /// <summary>
+    /// Mounts a front-facing panel part on an upright face looking towards the operator (-Z), as
+    /// LayInto sets one into the desk: its front faces out, its top points up. point is on the face
+    /// (its centre); proud as in LayInto.
+    /// </summary>
+    internal static void OnFrontFace(GameObject item, Vector3 point, float proud)
+    {
+        item.transform.rotation = Quaternion.Euler(-90, 0, 0) * YawFix(item) * Quaternion.Euler(90, 0, 0);
+        var mb = item.GetComponent<MeshFilter>().sharedMesh.bounds;
+        var frontCentre = item.transform.TransformPoint(new Vector3(mb.center.x, mb.center.y, mb.min.z)) - item.transform.position;
+        float depth = Depth(item);
+        float lift = proud > 0 ? Mathf.Min(proud, depth) : depth;
+        item.transform.position = point - frontCentre + Vector3.back * lift;
+    }
+
+    /// <summary>
     /// Places a part against a wall. wallPoint is on the wall's inner face (its y is the part's
     /// bottom); yaw turns the part's front (-Z) to face into the room: 0 back wall, 90 right, -90 left.
     /// </summary>

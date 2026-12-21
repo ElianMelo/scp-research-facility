@@ -180,11 +180,44 @@ public class RadiologicalExperiment : ExperimentController
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
         screen.Log($"Burst fired: {Emissions[emissionStrip.Selected]} at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Amber);
         screen.Log(a > 0.6f ? "Subject absorbed the burst." : "Burst scattered. Little absorbed.");
+        // The flash blinds the camera and trips the chamber lights; what it soaks up, it can give back.
+        Provoke(Anomaly.LostSight, 0.35f);
+        Provoke(Anomaly.RadiantBleed, 0.15f + 0.2f * a);
     }
 
     protected override void ResetEnvironment()
     {
         if (armKey != null) armKey.SetIndex(0, false);
+    }
+
+    protected override void OnStartRefused()
+    {
+        if (armKey != null) armKey.SetIndex(0, false);
+    }
+
+    // ---------------------------------------------------------------- interference
+
+    public override Anomaly[] Interferences => new[] { Anomaly.LostSight, Anomaly.BehindYou, Anomaly.RadiantBleed };
+
+    /// <summary>
+    /// Light in the visible and ultraviolet glares on the camera and loads the lighting circuits
+    /// (650 moves when it is not seen); what it absorbs drives it to move towards whoever watches it;
+    /// the dose it soaks up, ionizing sources most, it gives back to the control room.
+    /// </summary>
+    public override float Provocation(Anomaly anomaly)
+    {
+        if (!Running) return 0f;
+        int e = emissionStrip.Selected;
+        switch (anomaly)
+        {
+            case Anomaly.LostSight:
+                return (e == 5 || e == 0 ? 0.012f * Level : 0.002f);
+            case Anomaly.BehindYou:
+                return absorption * 0.04f * Level;
+            case Anomaly.RadiantBleed:
+                return Mathf.Clamp01(dose / 60f) * 0.06f + (e == 1 || e == 2 ? 0.015f * Level : 0f);
+        }
+        return 0f;
     }
 
     protected override void OnSessionStopped()

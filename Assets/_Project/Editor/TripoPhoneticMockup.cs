@@ -93,6 +93,7 @@ public static class TripoPhoneticMockup
             DropOnto(Spawn("CartDeck", root, Vector3.zero), top, 0.35f, 0.5f, false, -10f);
             DropOnto(Spawn("MonitorSpeaker", root, Vector3.zero), top, 0.82f, 0.5f, false, -20f);
             DropOnto(Spawn("Headphones", root, Vector3.zero), top, 0.55f, 0.15f, false, 10f);
+            CountermeasurePanel(root, cabinet);
         }
 
         // Back wall: patch bay and a monitor speaker either side of the desk, the clock.

@@ -130,6 +130,7 @@ public class ChemicalExperiment : ExperimentController
     {
         if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Dispensers locked.", TerminalScreen.Red); return; }
         if (!Running) StartSession();
+        if (!Running) return;
         if (purgeLeft > 0f) { screen.Log("Purge in progress.", TerminalScreen.Amber); return; }
         injecting = !injecting;
         InjectionChanged?.Invoke(injecting);
@@ -209,6 +210,32 @@ public class ChemicalExperiment : ExperimentController
     }
 
     protected override void OnSessionStopped() => injecting = false;
+
+    // ---------------------------------------------------------------- interference
+
+    public override Anomaly[] Interferences => new[] { Anomaly.Corrosion, Anomaly.InTheWalls, Anomaly.PocketDimension };
+
+    /// <summary>
+    /// Corrosive agents and a toxic chamber answer in kind: its corrosion comes through the control
+    /// room wall. Agents that enrage it drive it out into the structure round the control room. Fluids
+    /// confuse it (glycerol, mineral oil), and it pulls the room into its pocket dimension.
+    /// </summary>
+    public override float Provocation(Anomaly anomaly)
+    {
+        if (!Running) return 0f;
+        int a = agentSelector.Selected;
+        var agent = Current;
+        switch (anomaly)
+        {
+            case Anomaly.Corrosion:
+                return (a == 0 || a == 3 || a == 4 ? density * 0.06f : 0f) + (toxicity > 40f ? 0.02f : 0f);
+            case Anomaly.InTheWalls:
+                return density * Mathf.Max(0f, agent.Aggression) * 0.06f + (toxicity > 70f ? 0.02f : 0f);
+            case Anomaly.PocketDimension:
+                return a == 2 || a == 5 ? density * 0.07f : 0f;
+        }
+        return 0f;
+    }
 
     void UpdateChamber()
     {

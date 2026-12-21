@@ -52,6 +52,17 @@ public class SubjectMotion : MonoBehaviour
     float yaw;           // the transform's heading; leans and sways are applied on top
     Quaternion tilt;     // the rest rotation without its heading (an imported model's own axes)
 
+    bool started;
+
+    public Style MotionStyle => style;
+    public float YawOffset => yawOffset;
+    public float Height => height;
+    public Animator Animator => animator;
+    /// <summary>The floor it stands on (its height when the room loaded).</summary>
+    public float GroundY => started ? groundY : transform.position.y;
+    /// <summary>Its rest rotation without the heading: an imported model's own axes.</summary>
+    public Quaternion RestTilt => started ? tilt : Quaternion.Inverse(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)) * transform.rotation;
+
     public void Configure(Style s, ExperimentController e, Transform watcher, Bounds area, float r, float faceOffset, float h, Animator a)
     {
         style = s; experiment = e; observer = watcher;
@@ -70,6 +81,25 @@ public class SubjectMotion : MonoBehaviour
         target = basePosition;
         if (animator != null) animator.applyRootMotion = false;
         Play("Idle");
+        started = true;
+    }
+
+    /// <summary>
+    /// Between two frames it is somewhere nearer the camera, turned to face it (SCP-650 while the
+    /// chamber lights are out). Returns whether it found a spot.
+    /// </summary>
+    public bool JumpCloser()
+    {
+        if (!started || observer == null || !TryPick(1f, out var spot, false)) return false;
+        var now = basePosition - observer.position; now.y = 0f;
+        var next = spot - observer.position; next.y = 0f;
+        if (next.magnitude > now.magnitude && !TryPick(1f, out spot, false)) return false;
+        basePosition = spot;
+        transform.position = spot;
+        Face(observer.position, 9999f);
+        Turn(Quaternion.identity);
+        wait = Mathf.Max(wait, 2f);
+        return true;
     }
 
     float Mood => experiment != null ? experiment.Mood : 0f;
