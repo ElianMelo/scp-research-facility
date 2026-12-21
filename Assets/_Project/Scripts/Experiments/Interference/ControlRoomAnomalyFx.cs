@@ -657,10 +657,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             c.dark = Mathf.Max(c.dark, 0.55f);
             c.glow *= 0.3f;
         }
-        var stare = CloseUpStare.Current;
-        if (stare != null)
+        var stare = HijackFeed.Current;
+        if (stare != null && stare.Takeover)
         {
-            // The picture clears for the stare: its face has to read. It breaks up only as it comes.
+            // The picture clears for the hijacked views: its face has to read. It breaks up as it comes.
             c.feedBlack = stare.Cut ? 1f : 0f;
             c.snow = stare.Noise * 0.25f;
             c.tear = stare.Noise * 0.15f;
@@ -895,7 +895,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void ApplySubject(in Channels c)
     {
-        bool hide = c.hideSubject > 0f && CloseUpStare.Current == null;
+        bool hide = c.hideSubject > 0f;
         if (hide == subjectHidden || subjectRenderers == null) return;
         subjectHidden = hide;
         foreach (var r in subjectRenderers) if (r != null) r.enabled = !hide;

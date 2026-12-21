@@ -29,6 +29,9 @@ public class CctvFeedCamera : MonoBehaviour
 
     void Awake() => cam = GetComponent<Camera>();
 
+    /// <summary>Draws a frame at the next update, whatever the frame rate.</summary>
+    public void RenderNow() => nextFrame = 0f;
+
     void Update()
     {
         cam.enabled = false;

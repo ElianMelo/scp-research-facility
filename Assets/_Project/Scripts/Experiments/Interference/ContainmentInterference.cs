@@ -8,8 +8,10 @@ using UnityEngine;
 /// The operator stops the experiment, sets the COUNTERMEASURE dial on the side cabinet and holds
 /// ENGAGE; the right countermeasure clears it and the experiment may resume, a wrong one makes it
 /// worse. Ignored, it escalates through three stages, faster while the experiment keeps running, and
-/// then it takes the room: containment is lost, the run ends, and the feed closes in on the subject
-/// staring into the camera (CloseUpStare). The control room's effects are ControlRoomAnomalyFx.
+/// then it takes the room: containment is lost, the run ends, and it takes over the feed: views from
+/// impossible cameras, each with it staring into the lens, then the control room with it behind the
+/// operator's seat (HijackFeed). A glimpse of those views flickers up at each worse stage. The
+/// control room's effects are ControlRoomAnomalyFx.
 /// </summary>
 public class ContainmentInterference : MonoBehaviour
 {
@@ -39,7 +41,7 @@ public class ContainmentInterference : MonoBehaviour
     [Tooltip("Seconds of escalation a wrong countermeasure adds.")]
     [SerializeField] float wrongPenalty = 6f;
     [Tooltip("Seconds from losing containment to the run report.")]
-    [SerializeField] float takeoverSeconds = 8.5f;
+    [SerializeField] float takeoverSeconds = 11f;
 
     Anomaly[] options = new Anomaly[0];
     float[] charge = new float[0];
@@ -55,6 +57,7 @@ public class ContainmentInterference : MonoBehaviour
     bool lost;
     float tolerance;
     RunController run;
+    HijackFeed hijack;
 
     /// <summary>The interference in the control room now, or None.</summary>
     public Anomaly Active => active;
@@ -103,6 +106,8 @@ public class ContainmentInterference : MonoBehaviour
         limit = UnityEngine.Random.Range(threshold.x, threshold.y);
         graceLeft = graceSeconds;
         run = FindFirstObjectByType<RunController>();
+        hijack = GetComponent<HijackFeed>();
+        if (hijack == null) hijack = gameObject.AddComponent<HijackFeed>();
         if (dial != null)
         {
             var names = new string[options.Length];
@@ -223,6 +228,7 @@ public class ContainmentInterference : MonoBehaviour
             nextLine = Time.time + 3f;
             if (stage == 3) Screen.Log(experiment.IsRunning ? "Interference critical. STOP THE EXPERIMENT." : "Interference critical.", TerminalScreen.Red);
             StageChanged?.Invoke(active, stage);
+            if (stage >= 2 && hijack != null) hijack.Glimpse(stage);
         }
         if (severity >= 1f) TakeOver();
     }
@@ -334,7 +340,7 @@ public class ContainmentInterference : MonoBehaviour
         string cause = $"CONTAINMENT LOST: {AnomalyInfo.Of(anomaly).Title}";
         experiment.LoseContainment(cause);
         if (run != null) run.BeginEnding(cause, takeoverSeconds);
-        CloseUpStare.Begin(experiment, takeoverSeconds);
+        if (hijack != null) hijack.BeginTakeover(takeoverSeconds);
         TookOver?.Invoke(anomaly);
     }
 

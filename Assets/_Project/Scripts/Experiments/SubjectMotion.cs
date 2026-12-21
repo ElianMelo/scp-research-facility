@@ -60,6 +60,8 @@ public class SubjectMotion : MonoBehaviour
     public Animator Animator => animator;
     /// <summary>The floor it stands on (its height when the room loaded).</summary>
     public float GroundY => started ? groundY : transform.position.y;
+    /// <summary>The middle of the floor it moves about on.</summary>
+    public Vector3 AreaCentre => areaCentre;
     /// <summary>Its rest rotation without the heading: an imported model's own axes.</summary>
     public Quaternion RestTilt => started ? tilt : Quaternion.Inverse(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)) * transform.rotation;
 
