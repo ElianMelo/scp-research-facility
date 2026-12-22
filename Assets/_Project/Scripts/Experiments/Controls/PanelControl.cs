@@ -6,6 +6,8 @@ using UnityEngine;
 /// works it by hand with the mouse: holding the left button grabs it (a button goes down while
 /// held), moving the mouse drags it (a slider slides, a lever throws, a knob turns), releasing
 /// lets go. The scroll wheel steps controls that accept it. See OperatorInteraction.
+/// The subject can spoil its contacts (Fail, see ControlFaults): it then does nothing until the
+/// operator has worked it back to life by hand. Its light (ControlGlow) shows which state it is in.
 /// </summary>
 public abstract class PanelControl : MonoBehaviour, IClickable
 {
@@ -22,7 +24,19 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>Told of every touch: which control, what the hand did with it, and how far along its travel it is (0 to 1). Set by OperatorInteraction.</summary>
     public static Action<PanelControl, ControlTouch, float> Feedback;
 
-    protected void Touch(ControlTouch touch, float along = 0.5f) => Feedback?.Invoke(this, touch, along);
+    protected void Touch(ControlTouch touch, float along = 0.5f)
+    {
+        if (touch != ControlTouch.Up) TouchedAt = Time.time;
+        Feedback?.Invoke(this, touch, along);
+    }
+
+    /// <summary>When it was last pressed, moved a step or stopped: its light flares.</summary>
+    public float TouchedAt { get; private set; } = -10f;
+
+    /// <summary>What its light should show (ControlGlow), told by the room; without it the light goes by the control's own position.</summary>
+    public Func<GlowSignal> Signal { get; private set; }
+
+    public void LitBy(Func<GlowSignal> signal) => Signal = signal;
 
     public ControlVoice Voice => voice;
 
@@ -67,6 +81,66 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>What the hover label shows, usually the control's name and current value.</summary>
     public virtual string Label => label;
 
+    /// <summary>The hover label: its name and setting, or, while its contacts fail, how far they are back.</summary>
+    public string Caption => !Faulty ? Label : $"{label}: <color={TerminalScreen.Red}>NO CONTACT</color> {TerminalScreen.Meter(Contact, 8, TerminalScreen.Amber)}";
+
+    /// <summary>What the hand has to do to it now.</summary>
+    public string Action => Faulty ? Remedy : Gesture;
+
+    // ---------------------------------------------------------------- faults
+
+    /// <summary>The subject has spoiled its contacts: it does nothing until it has been worked loose.</summary>
+    public bool Faulty { get; private set; }
+    /// <summary>How much of the contact is back while it is faulty, 0 to 1.</summary>
+    public float Contact { get; private set; } = 1f;
+    /// <summary>What clears it: HIT IT, WORK IT LOOSE.</summary>
+    public virtual string Remedy => "WORK IT LOOSE";
+    public string Name => label;
+
+    /// <summary>Its contact went, and it came back.</summary>
+    public event Action<PanelControl> Failed, Mended;
+    float workedAt;
+
+    public void Fail()
+    {
+        if (Faulty || Sealed) return;
+        OnFail();
+        Faulty = true;
+        Contact = 0f;
+        workedAt = Time.time;
+        Failed?.Invoke(this);
+    }
+
+    /// <summary>As it fails, before it is stuck: a knob or a slider slips off its setting.</summary>
+    protected virtual void OnFail() { }
+
+    /// <summary>The operator's hand scraping the contacts clean.</summary>
+    protected void Work(float amount)
+    {
+        if (!Faulty) return;
+        workedAt = Time.time;
+        Contact = Mathf.Clamp01(Contact + amount);
+        if (Contact >= 1f) Mend();
+    }
+
+    public void Mend()
+    {
+        if (!Faulty) return;
+        Faulty = false;
+        Contact = 1f;
+        TouchedAt = Time.time;
+        Mended?.Invoke(this);
+    }
+
+    /// <summary>Left half done, it goes bad again.</summary>
+    public void Neglect(float dt)
+    {
+        if (Faulty && Time.time - workedAt > 1.1f) Contact = Mathf.Max(0f, Contact - dt * 0.14f);
+    }
+
+    /// <summary>Twitches on its own while it is failing (0 to 1 of a small movement).</summary>
+    public virtual void Twitch(float amount) { }
+
     /// <summary>Whether the scroll wheel steps this control.</summary>
     public virtual bool AcceptsScroll => true;
 
@@ -83,7 +157,10 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         ApplyTint();
     }
 
-    /// <summary>Brightened while pointed at.</summary>
+    /// <summary>The operator is pointing at it (or holding it).</summary>
+    public bool Hovered => hovering;
+
+    /// <summary>Pointed at, its lit parts brighten (ControlGlow), and the rest of it lifts a little in the same light.</summary>
     void ApplyTint()
     {
         if (highlight == null || highlight.Length == 0)
@@ -95,13 +172,15 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         foreach (var r in highlight)
         {
             if (r == null) continue;
-            // Each of its materials keeps its own colour, brightened.
+            // Each of its materials keeps its own colour; lit plastic is ControlGlow's.
             var used = r.sharedMaterials;
             for (int i = 0; i < used.Length; i++)
             {
+                if (used[i] == null || !used[i].HasProperty(BaseColorId)) continue;
                 if (!hovering) { r.SetPropertyBlock(null, i); continue; }
-                var baseColor = used[i] != null && used[i].HasProperty(BaseColorId) ? used[i].GetColor(BaseColorId) : Color.white;
-                var tint = baseColor * 1.7f + new Color(0.03f, 0.07f, 0.03f, 0f);
+                var baseColor = used[i].GetColor(BaseColorId);
+                if (glow == null) TryGetComponent(out glow);
+                var tint = baseColor * 1.35f + (glow != null ? glow.Colour : Color.white) * 0.022f;
                 tint.a = baseColor.a;
                 block.SetColor(BaseColorId, tint);
                 r.SetPropertyBlock(block, i);
@@ -133,19 +212,17 @@ public abstract class PanelControl : MonoBehaviour, IClickable
 
     /// <summary>
     /// Not fitted to the desk yet: the research grid hasn't authorized it. The control, its mount and
-    /// its lamp are gone from the desk (a zone of a larger part is cut out of that part's mesh), and
+    /// its light (ControlGlow sees to that) are gone from the desk (a zone of a larger part is cut out of that part's mesh), and
     /// nothing can touch it. Authorized during a run, it is fitted in front of the operator.
     /// </summary>
     public bool Sealed { get; private set; }
 
     bool hovering;
+    ControlGlow glow;
     Renderer[] parts;
     Transform[] moved;
     Vector3[] restScales;
     Coroutine fitting;
-
-    /// <summary>The lamp beside the control that lights when it is on, if it has one.</summary>
-    protected virtual Light IndicatorLamp => null;
 
     /// <summary>A zone of a larger part (a button of a strip): its own collider, no mesh of its own.</summary>
     bool IsZone => GetComponent<Renderer>() == null && GetComponent<BoxCollider>() != null &&
@@ -156,6 +233,7 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         if (Sealed == on) return;
         Sealed = on;
         if (on && hovering) SetHover(false);
+        if (on) Mend();
         foreach (var c in GetComponentsInChildren<Collider>(true)) c.enabled = !on;
 
         if (IsZone)
@@ -179,8 +257,6 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         foreach (var r in parts) if (r != null) r.enabled = !on;
         for (int i = 1; i < moved.Length; i++)
             foreach (var c in moved[i].GetComponentsInChildren<Collider>(true)) c.enabled = !on;
-        var lamp = IndicatorLamp;
-        if (lamp != null) lamp.enabled = !on;
 
         if (fitting != null) { StopCoroutine(fitting); fitting = null; RestoreScale(); }
         // Fitted mid-run (authorized from the override panel): it drops into place.

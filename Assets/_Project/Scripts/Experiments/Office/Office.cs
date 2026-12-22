@@ -55,6 +55,7 @@ public class Office : MonoBehaviour
     [Tooltip("Right behind the seat, and which way lies the wall behind it.")]
     [SerializeField] Vector3 behind = new Vector3(0.15f, 0f, -1.5f);
     [SerializeField] StepControl breaker;
+    [SerializeField] ControlGlow trippedLamp;
     [SerializeField] Loose[] loose = new Loose[0];
     [SerializeField] Transform fan;
     [Tooltip("Lights in the room that come through the windows, following the hall lamps nearest them.")]
@@ -111,7 +112,10 @@ public class Office : MonoBehaviour
         wallFoot = foot; wallAlong = along; wallOut = outward; wallArea = area; strikes = hits; panelPlace = panel;
     }
 
-    public void ConfigureBreaker(StepControl knife) => breaker = knife;
+    public void ConfigureBreaker(StepControl knife, ControlGlow tripped)
+    {
+        breaker = knife; trippedLamp = tripped;
+    }
 
     void Awake()
     {
@@ -127,7 +131,13 @@ public class Office : MonoBehaviour
 
     void Start()
     {
-        if (breaker != null) breaker.Changed += OnBreaker;
+        if (breaker != null)
+        {
+            breaker.Changed += OnBreaker;
+            // Its two pilot lamps: green with the halls lit, red and beating once they have tripped.
+            breaker.LitBy(() => HallsDark ? 0.03f : GlowSignal.On);
+        }
+        if (trippedLamp != null) trippedLamp.Source = () => !HallsDark ? 0.05f : Time.time * 1.5f % 1f < 0.6f ? 1.3f : 0.15f;
         reflectAt = Time.time + 0.2f;
     }
 

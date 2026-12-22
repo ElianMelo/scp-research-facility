@@ -323,8 +323,8 @@ public class OperatorInteraction : MonoBehaviour
             if (hovered != null)
             {
                 bool far = stretching != null || Vector3.Distance(transform.position, hovered.HandPoint) > armsReach;
-                string gesture = grabbed == null ? $"  <color={TerminalScreen.Dim}>[{(stretching != null ? "REACHING" : far && !leaning ? "HOLD TO REACH" : hovered.Gesture)}]</color>" : "";
-                text = $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Label}{gesture}</mark>";
+                string gesture = grabbed == null ? $"  <color={TerminalScreen.Dim}>[{(stretching != null ? "REACHING" : far && !leaning ? "HOLD TO REACH" : hovered.Action)}]</color>" : "";
+                text = $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Caption}{gesture}</mark>";
             }
             hoverLabel.text = text;
             hoverLabel.rectTransform.position = pointer + new Vector2(18f, -14f);

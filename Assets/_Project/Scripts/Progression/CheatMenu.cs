@@ -19,7 +19,7 @@ public class CheatMenu : MonoBehaviour
     TextMeshProUGUI status, log;
     RawImage scanlines;
     FacilityUi.Row[] rows;
-    FacilityUi.Row refillRow, interferenceRow, authorizeRow, wipeRow, closeRow;
+    FacilityUi.Row refillRow, interferenceRow, faultRow, authorizeRow, wipeRow, closeRow;
     float wipeArmedUntil;
     float logAge = 99f;
 
@@ -48,7 +48,7 @@ public class CheatMenu : MonoBehaviour
         bool armed = Time.unscaledTime < wipeArmedUntil;
         wipeRow.Text = armed ? $"<color={FacilityUi.RedHex}>CLICK AGAIN TO WIPE ALL PROGRESS</color>" : "WIPE PROGRESS";
         refillRow.Enabled = GlobalValuesManager.Instance != null;
-        interferenceRow.Enabled = FindFirstObjectByType<ContainmentInterference>() != null;
+        interferenceRow.Enabled = faultRow.Enabled = FindFirstObjectByType<ContainmentInterference>() != null;
 
         var mouse = Mouse.current;
         if (mouse == null) return;
@@ -104,6 +104,14 @@ public class CheatMenu : MonoBehaviour
             Say($"INTERFERENCE TRIGGERED: {AnomalyInfo.Of(director.Active).Title}.", FacilityUi.RedHex);
             UiSounds.Chime();
         }
+        else if (row == faultRow)
+        {
+            var faults = FindFirstObjectByType<ControlFaults>();
+            if (faults == null) { Say("NO EXPERIMENT IN THIS ROOM.", FacilityUi.AmberHex); UiSounds.Clunk(); return; }
+            if (!faults.Trigger()) { Say("NO MORE CONTROLS CAN FAIL NOW.", FacilityUi.AmberHex); UiSounds.Clunk(); return; }
+            Say("A CONTROL HAS LOST CONTACT.", FacilityUi.RedHex);
+            UiSounds.Chime();
+        }
         else if (row == authorizeRow)
         {
             ResearchProgress.AuthorizeAll();
@@ -138,7 +146,7 @@ public class CheatMenu : MonoBehaviour
     {
         canvas = FacilityUi.Canvas("O5OverrideCanvas", 1000, transform);
         const float w = 560f, rowH = 46f, gap = 8f;
-        float h = 150f + (Grants.Length + 5) * (rowH + gap) + 50f;
+        float h = 150f + (Grants.Length + 6) * (rowH + gap) + 50f;
         panel = FacilityUi.Panel(canvas, "Panel", 40, 40, w, h, new Color(0.012f, 0.028f, 0.02f, 0.97f), true);
         var title = FacilityUi.Text(panel, "Title", 24, 16, w - 48, 44, 40, TextAlignmentOptions.TopLeft);
         title.text = $"<color={FacilityUi.AmberHex}>O5 OVERRIDE</color>  <size=70%><color={FacilityUi.DimHex}>// DEBUG</color></size>";
@@ -157,10 +165,11 @@ public class CheatMenu : MonoBehaviour
         }
         refillRow = FacilityUi.MakeRow(panel, "Row_Refill", 24, y, w - 48, rowH, 30, "REFILL DESK POWER"); y += rowH + gap;
         interferenceRow = FacilityUi.MakeRow(panel, "Row_Interference", 24, y, w - 48, rowH, 30, "TRIGGER INTERFERENCE"); y += rowH + gap;
+        faultRow = FacilityUi.MakeRow(panel, "Row_Fault", 24, y, w - 48, rowH, 30, "TRIGGER CONTROL FAULT"); y += rowH + gap;
         authorizeRow = FacilityUi.MakeRow(panel, "Row_Authorize", 24, y, w - 48, rowH, 30, "AUTHORIZE ALL NODES"); y += rowH + gap;
         wipeRow = FacilityUi.MakeRow(panel, "Row_Wipe", 24, y, w - 48, rowH, 30, "WIPE PROGRESS"); y += rowH + gap;
         closeRow = FacilityUi.MakeRow(panel, "Row_Close", 24, y, w - 48, rowH, 30, "[F1]  CLOSE"); y += rowH + gap;
-        list.AddRange(new[] { refillRow, interferenceRow, authorizeRow, wipeRow, closeRow });
+        list.AddRange(new[] { refillRow, interferenceRow, faultRow, authorizeRow, wipeRow, closeRow });
         rows = list.ToArray();
         log = FacilityUi.Text(panel, "Log", 24, y + 4, w - 48, 34, 26, TextAlignmentOptions.TopLeft);
         scanlines = FacilityUi.ScanlineOverlay(panel, 0.35f);

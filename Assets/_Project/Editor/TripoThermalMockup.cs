@@ -83,7 +83,7 @@ public static class TripoThermalMockup
 
         PlaceKeys("ProfileKeys", root, deskSurface, 6, 1, 0f, Front(0f),
             ("CRYO", new Color(0.05f, 0.2f, 0.52f)), ("COLD", new Color(0.2f, 0.42f, 0.5f)), ("NEUTRAL", new Color(0.5f, 0.46f, 0.34f)),
-            ("HOT", new Color(0.62f, 0.27f, 0.03f)), ("INCIN.", new Color(0.5f, 0.045f, 0.02f)), ("VACUUM", new Color(0.09f, 0.09f, 0.1f)));
+            ("HOT", new Color(0.62f, 0.27f, 0.03f)), ("INCIN.", new Color(0.5f, 0.045f, 0.02f)), ("VACUUM", new Color(0.15f, 0.08f, 0.34f)));
         var cold = PlaceButton(root, deskSurface, U(area, -0.45f), V(area, Back(-0.45f)), FacingYaw(area, -0.45f, Back(-0.45f)));
         PlaceButton(root, deskSurface, U(area, -0.30f), V(area, Back(-0.30f)), FacingYaw(area, -0.30f, Back(-0.30f)));
         Tint(cold, "Mock_ButtonCold", new Color(0.03f, 0.13f, 0.48f));

@@ -105,6 +105,8 @@ public sealed class SubjectProfile
     public Anomaly[] Interferences;
     /// <summary>Logged as agitation passes 50 % and 80 %; {0} is its designation.</summary>
     public string AgitatedLine, HostileLine;
+    /// <summary>Logged as it spoils one of the desk's controls (ControlFaults); {0} is the control.</summary>
+    public string[] FaultLines = new string[0];
 
     /// <summary>Agitation per second at a full continuous level, or per full one-off, for each stimulus.</summary>
     public readonly float[] Agitation = new float[SubjectCatalog.StimulusCount];
@@ -277,6 +279,12 @@ public static class SubjectCatalog
             Interferences = new[] { Anomaly.ManyVoices, Anomaly.AmnesticBreath, Anomaly.PackHunt },
             AgitatedLine = "{0} vocalizing. Signs of agitation.",
             HostileLine = "{0} attacking the chamber walls.",
+            FaultLines = new[]
+            {
+                "Warm breath from the duct. Condensation in the {0} contacts.",
+                "Someone on the intercom says {0} is fine. Nobody is on the intercom.",
+                "Claw marks on the conduit behind {0}.",
+            },
             Notes = new[]
             {
                 "Heat distresses it and it calls out in stolen voices. Thin or dry air sends its breath up the ducts. Cold and darkness wake the hunter.",
@@ -370,6 +378,12 @@ public static class SubjectCatalog
             Interferences = new[] { Anomaly.Diagnosis, Anomaly.Examination, Anomaly.TheCured },
             AgitatedLine = "{0} pacing the chamber, muttering in French.",
             HostileLine = "{0} at the glass, demanding to see its patients.",
+            FaultLines = new[]
+            {
+                "SCP-049: \"Your instrument is unwell, doctor. {0}. I can hear it.\"",
+                "Something has been at the wiring of {0}. Neat stitches.",
+                "SCP-049 is taking the pulse of the chamber wall. {0} skips a beat.",
+            },
             Notes = new[]
             {
                 "It reads heat and damp as fever and asks after the operator's health. Cold stirs the bodies it has cured.",
@@ -464,6 +478,12 @@ public static class SubjectCatalog
             Interferences = new[] { Anomaly.LostSight, Anomaly.BehindYou, Anomaly.RadiantBleed },
             AgitatedLine = "{0}: mass fluctuation detected.",
             HostileLine = "{0} has moved. Observation compromised.",
+            FaultLines = new[]
+            {
+                "Nobody was looking at {0}. It has been moved.",
+                "{0} is ringing at the carrier of SCP-650's surface.",
+                "Fingerprints on {0}. They have no lines.",
+            },
             Notes = new[]
             {
                 "It soaks up radiant heat and gives it back. In the dark nobody is watching it, and it moves.",
@@ -541,6 +561,12 @@ public static class SubjectCatalog
             Interferences = new[] { Anomaly.Corrosion, Anomaly.InTheWalls, Anomaly.PocketDimension },
             AgitatedLine = "{0} is pressing against the chamber walls.",
             HostileLine = "Corrosion spreading across the chamber seal.",
+            FaultLines = new[]
+            {
+                "Black residue under {0}. The contacts are corroding.",
+                "{0} is wet. The desk is not.",
+                "The terminals of {0} have aged thirty years.",
+            },
             Notes = new[]
             {
                 "Heat and damp speed its rot. Cold slows it; darkness lets it roam the walls.",

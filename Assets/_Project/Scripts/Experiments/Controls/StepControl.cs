@@ -6,8 +6,8 @@ using UnityEngine;
 /// A control with a fixed set of positions: a knob with detents, a lever, a toggle, a slider.
 /// Each step turns and/or moves its moving part between two poses, measured from the part's
 /// authored pose. It is worked by dragging: the part follows the hand continuously and clicks
-/// through each detent, then settles on the nearest one when released. An optional lamp lights
-/// up when the control is past its first step.
+/// through each detent, then settles on the nearest one when released. While its contacts fail it
+/// moves but sets nothing, and springs back; dragging it back and forth clears them.
 /// </summary>
 public class StepControl : PanelControl
 {
@@ -44,13 +44,7 @@ public class StepControl : PanelControl
     [SerializeField] Vector3 grip;
     [SerializeField] bool hasGrip;
 
-    [Header("Lamp")]
-    [SerializeField] Light lamp;
-    [SerializeField] float lampIntensity = 0.6f;
-
     public event Action<int> Changed;
-
-    protected override Light IndicatorLamp => lamp;
 
     public int Index => index;
     public int Count => steps.Length;
@@ -65,6 +59,8 @@ public class StepControl : PanelControl
     // Drag state.
     DragStyle activeStyle;
     float dragT, startT;
+    bool held;
+    int rubbed;
     Vector2 startPointer, lastPointer, screenFirst, screenLast, screenCentre;
     float lastAngle;
 
@@ -130,18 +126,14 @@ public class StepControl : PanelControl
         hasGrip = true;
     }
 
-    public void ConfigureLamp(Light light, float intensity)
-    {
-        lamp = light;
-        lampIntensity = intensity;
-    }
-
     public override void Grab(Camera cam, Vector2 pointer)
     {
         if (Sealed) return;
         Capture();
         moving.DOKill();
+        held = true;
         dragT = startT = Normalized;
+        rubbed = index;
         startPointer = lastPointer = pointer;
         activeStyle = dragStyle;
         if (activeStyle == DragStyle.Along)
@@ -159,6 +151,7 @@ public class StepControl : PanelControl
     public override void Hold(Camera cam, Vector2 pointer)
     {
         if (Sealed) return;
+        float before = dragT;
         switch (activeStyle)
         {
             case DragStyle.Along:
@@ -181,15 +174,27 @@ public class StepControl : PanelControl
         }
         lastPointer = pointer;
         dragT = Mathf.Clamp01(dragT);
-        Pose(dragT, out var rot, out var pos);
+        // On bad contacts it grates and sticks under the hand.
+        float grate = Faulty ? (Mathf.PerlinNoise(dragT * 23f, Time.time * 5f) - 0.5f) * 0.05f : 0f;
+        Pose(Mathf.Clamp01(dragT + grate), out var rot, out var pos);
         moving.localRotation = rot;
         moving.localPosition = pos;
 
         int detent = steps.Length > 1 ? Mathf.RoundToInt(dragT * (steps.Length - 1)) : 0;
+        if (Faulty)
+        {
+            if (detent != rubbed)
+            {
+                rubbed = detent;
+                Touch(detent == 0 || detent == steps.Length - 1 ? ControlTouch.Stop : ControlTouch.Step, dragT);
+            }
+            // About three full travels.
+            Work(Mathf.Abs(dragT - before) / 2.8f);
+            return;
+        }
         if (detent != index)
         {
             index = detent;
-            if (lamp != null) lamp.intensity = index > 0 ? lampIntensity : 0f;
             Clack();
             Changed?.Invoke(index);
         }
@@ -197,6 +202,7 @@ public class StepControl : PanelControl
 
     public override void Release()
     {
+        held = false;
         Apply(false);
         Touch(ControlTouch.Up, Normalized);
     }
@@ -225,6 +231,19 @@ public class StepControl : PanelControl
     public override void Interact(int direction)
     {
         if (Sealed) return;
+        if (Faulty)
+        {
+            // It gives a little under the wheel, and springs back.
+            Capture();
+            moving.DOKill();
+            Pose(Mathf.Clamp01(Normalized + direction * 0.12f), out var rot, out var pos);
+            moving.localRotation = rot;
+            moving.localPosition = pos;
+            Touch(ControlTouch.Step, Normalized);
+            Work(0.06f);
+            Apply(false);
+            return;
+        }
         int next = index + direction;
         if (wrap) next = (next % steps.Length + steps.Length) % steps.Length;
         else next = Mathf.Clamp(next, 0, steps.Length - 1);
@@ -233,6 +252,23 @@ public class StepControl : PanelControl
         Clack();
         Apply(false);
         Changed?.Invoke(index);
+    }
+
+    /// <summary>A knob or a slider slips one step off its setting as its contacts go.</summary>
+    protected override void OnFail()
+    {
+        if (steps.Length < 3) return;
+        int way = index == 0 ? 1 : index == steps.Length - 1 ? -1 : UnityEngine.Random.value < 0.5f ? -1 : 1;
+        SetIndex(index + way, true);
+        Clack();
+    }
+
+    public override void Twitch(float amount)
+    {
+        if (held || Sealed || moving == null || DOTween.IsTweening(moving)) return;
+        Pose(Mathf.Clamp01(Normalized + (Normalized > 0.5f ? -1f : 1f) * amount * 0.045f), out var rot, out var pos);
+        moving.localRotation = rot;
+        moving.localPosition = pos;
     }
 
     public void SetIndex(int value, bool notify)
@@ -247,7 +283,6 @@ public class StepControl : PanelControl
     void Apply(bool instant)
     {
         Capture();
-        if (lamp != null) lamp.intensity = index > 0 ? lampIntensity : 0f;
         Pose(Normalized, out var rot, out var pos);
         if (instant || !Application.isPlaying)
         {

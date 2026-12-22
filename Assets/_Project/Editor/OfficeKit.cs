@@ -497,6 +497,7 @@ internal sealed class OfficeKit
         OnWall(housing, w.At(bx, 1.21f, 0.085f), w.yaw, 0.03f);
         var cap = Spawn("ButtonCap", control, Vector3.zero);
         cap.name = "DoorCap" + index;
+        cap.GetComponent<Renderer>().sharedMaterial = ControlKit.KeyPlastic(new Color(0.05f, 0.27f, 0.09f));
         OnFace(cap, housing, 0.5f, 0.5f, 0.012f);
         return door;
     }
@@ -907,6 +908,8 @@ internal sealed class OfficeKit
         OnFace(cap, housing, 0.5f, 0.5f, 0.012f);
         Written(w, "COUNTERMEASURES", x, y + 0.183f, plate, 0.026f, ControlKit.Chalk);
         Written(w, "HOLD TO ENGAGE", x + 0.15f, y - 0.092f, plate, 0.0125f, ControlKit.Chalk);
+        // Its lamp, under the hood.
+        GlowKit.Tube(control, "HoodLamp", w.At(x - 0.13f, y + 0.232f, 0.135f), w.At(x + 0.13f, y + 0.232f, 0.135f), 0.006f, new Color(1f, 0.58f, 0.28f));
         Glow("Light_CmPanel", w.At(x, y + 0.2f, 0.24f), new Color(1f, 0.66f, 0.42f), 0.05f, 0.8f, RoomLayer);
         // A run of conduit up to the ceiling.
         shell.Bar(pipe, w.At(x + 0.2f, y + 0.24f, 0.04f), w.At(x + 0.2f, RoomHeight, 0.04f), 0.02f, 8);
@@ -940,6 +943,7 @@ internal sealed class OfficeKit
         Slat(shell, stripe, w, x - 0.2f, x + 0.2f, y + half + 0.04f, y + half + 0.08f, 0.02f, 0f);
         Slat(shell, frame, w, x - 0.15f, x + 0.15f, y - half - 0.085f, y - half - 0.03f, 0.012f, 0f);
         Written(w, "HALL LIGHTS", x, y - half - 0.0575f, 0.012f, 0.03f, ControlKit.Chalk);
+        GlowKit.Tube(control, "BreakerLamp", w.At(x - 0.13f, y + half + 0.06f, 0.036f), w.At(x + 0.13f, y + half + 0.06f, 0.036f), 0.007f, new Color(0.45f, 1f, 0.6f));
         Glow("Light_Breaker", w.At(x, y + half + 0.05f, 0.3f), new Color(0.6f, 1f, 0.7f), 0.045f, 1f, RoomLayer);
     }
 

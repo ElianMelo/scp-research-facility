@@ -117,7 +117,8 @@ internal static class ControlKit
         mat.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
         mat.SetColor("_EmissionColor", colour * glow);
         if (glow > 0f) mat.EnableKeyword("_EMISSION"); else mat.DisableKeyword("_EMISSION");
-        mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        // Without a flag that says it glows, URP takes the keyword off again when the material is next checked.
+        mat.globalIlluminationFlags = glow > 0f ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.None;
         EditorUtility.SetDirty(mat);
         return materials[name] = mat;
     }
@@ -163,7 +164,7 @@ internal static class ControlKit
         if (part != null && paint != null) PaintDesk(part, id, paint.GetColor("_BaseColor"));
     }
 
-    /// <summary>A key's plastic, lit faintly from inside.</summary>
+    /// <summary>A key's plastic. GlowKit.Key takes the colour of its light from it.</summary>
     internal static Material KeyPlastic(Color colour) => Mat("Key_" + ColorUtility.ToHtmlStringRGB(colour), colour, 0f, 0.7f, "Office_Wear", 5f, 0.5f, 0.1f);
 
     // ---------------------------------------------------------------- writing
@@ -429,12 +430,15 @@ internal static class ControlKit
 
     /// <summary>
     /// The frame a block of keys sits in: a dark well with a switch post for each key (all that shows
-    /// where a key is not fitted), a raised rim, and a small lamp under each key, on the operator's side.
+    /// where a key is not fitted) and a raised rim. The light is in the keys and under them (GlowKit.Key).
     /// </summary>
-    internal const float KeyPitchX = 0.058f, KeyPitchZ = 0.072f, KeyLamp = -0.0325f, KeyWell = 0.004f;
+    /// <summary>KeyTop: how high the top of a key is over its foot.</summary>
+    internal const float KeyPitchX = 0.058f, KeyPitchZ = 0.06f, KeyWell = 0.004f, KeyTop = 0.0215f;
+    /// <summary>What a lit part is let into: black, so that its edge shows.</summary>
+    internal static Material Socket => Hole;
 
     internal static Vector3 KeyAt(int cols, int rows, int i) =>
-        new Vector3((i % cols - (cols - 1) * 0.5f) * KeyPitchX, KeyWell, ((rows - 1) * 0.5f - i / cols) * KeyPitchZ + 0.0055f);
+        new Vector3((i % cols - (cols - 1) * 0.5f) * KeyPitchX, KeyWell, ((rows - 1) * 0.5f - i / cols) * KeyPitchZ);
 
     static void BuildKeyFrame(int cols, int rows)
     {
@@ -447,8 +451,6 @@ internal static class ControlKit
             var at = KeyAt(cols, rows, i);
             frame.At(at.x, 0f, at.z).Plate(Hole, 0.052f, 0.049f, 0.0003f, 0.004f, 0.0001f, 0f, KeyWell);
             frame.Turn(Bakelite, 12, new Vector2(0.0055f, KeyWell), new Vector2(0.0055f, KeyWell + 0.004f), new Vector2(0.0048f, KeyWell + 0.005f));
-            frame.At(at.x, KeyWell, at.z + KeyLamp).Turn(Steel, 18, new Vector2(0.0058f, 0f), new Vector2(0.0058f, 0.0022f), new Vector2(0.0046f, 0.003f));
-            frame.Turn(Mat("LampOff", new Color(0.03f, 0.055f, 0.035f), 0f, 0.95f), 16, new Vector2(0.0042f, 0.002f), new Vector2(0.004f, 0.0042f), new Vector2(0.0028f, 0.0056f), new Vector2(0f, 0.0062f));
             if (i % cols > 0) frame.At(at.x - KeyPitchX * 0.5f, 0f, at.z).Plate(DarkSteel, 0.0032f, 0.05f, 0.0095f, 0.0012f, 0.0006f);
         }
         for (int r = 1; r < rows; r++) frame.At(0f, 0f, ((rows - 1) * 0.5f - r + 0.5f) * KeyPitchZ).Plate(Steel, width - 0.01f, 0.004f, 0.0105f, 0.001f, 0.0008f);

@@ -27,6 +27,31 @@ An incremental game about running experiments on SCP entities.
 - Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the hijack that takes the whole screen when containment is lost.
 - Each manipulation can become a **minigame** worked through the physical controls (asked for the thermal room first).
 
+## Control lights and faults
+
+Asked for with photos of an RGB keyboard, a RØDE Streamer X and ring-lit push buttons: **no lamps floating over the desk; the controls themselves glow** and throw a little of their light on the panel round them. The light always says what state the control is in.
+
+- **Every control has a `ControlGlow`**: a lit part that belongs to it (a ring round a button, knob or lever, a strip let into the top of a key, a bar in a slider's slot, the tip of a toggle) and one colour that is its own. Never use a bare point or spot light as an indicator.
+- **Only part of a control glows** (the user's correction): keycaps and button caps are plain plastic in their own colour, and the light that a control casts must not light up its own cap.
+
+| State | Look | Means |
+|---|---|---|
+| Inactive | the lit part is dim | not selected, switched off, or can't be used now |
+| Active | bright, whiter in the middle, light on the panel | selected, switched on, or ready to be used |
+| Failing | the lit part goes ash grey, cracked, crawling with noise, stuttering | the subject has got into it: it does nothing until it is fixed |
+
+- The lit part of a ring or a slider's bar shows **how far the control is turned up**, and on a door button how much charge the shutter has left.
+- **Hover** brightens the control and its own light; it doesn't add another colour.
+- A room says what a control's light means with `LitBy(() => signal)` (`GlowSignal`: `Idle`, `Ready`, `On`). When adding a control, give it a glow (`GlowKit`) and a signal, as well as its voice.
+
+**Control faults** (*game addition*, asked for): while an experiment runs, the subject spoils a control (`ControlFaults`).
+
+- The first comes after 20–30 s of running, then one every 28–46 s, sooner when it is agitated. One at a time, two when it is very agitated. An interference also breaks one at stages 2 and 3.
+- **Fixed by hand on the control:** hit a button until it lights again (about four hits); work a slider, knob, lever or toggle back and forth. The hover text says which, and shows how far along it is.
+- Each fault cuts the data rate to 70 %. The terminal logs it in words that fit the subject (`FaultLines` in its profile), names the control, and a bad contact buzzes where it is.
+- **It must stay fair:** the controls that stop a run or protect the operator never fail (session lever, arm key, START, STOP, END, VENT, the vent wheel, purge, doors, breaker, countermeasure panel). Each room lists the controls that can fail in `Fallible`; COUNTERMEASURE DRILLS make faults rarer.
+- F1 → TRIGGER CONTROL FAULT starts one.
+
 ## The control rooms
 
 Asked for with a sketch (two crossing corridors behind glass, two doors, lights that can fail, the experiment room far ahead) and with FNaF 1, 2 and 3 as references, FNaF 3 first. Every room keeps these principles:
@@ -163,8 +188,8 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 - The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
 - The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Sessions per pairing are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
-- At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and lamp, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
-- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe).
+- At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
+- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, and triggers for an interference and a control fault).
 - Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`).
 
 ## Concept art prompts
@@ -194,6 +219,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
+  - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.

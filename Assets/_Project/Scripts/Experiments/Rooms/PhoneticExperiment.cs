@@ -87,6 +87,11 @@ public class PhoneticExperiment : ExperimentController
         calmScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.PhoneticCalm));
     }
 
+    public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
+    {
+        new PanelControl[] { transmitButton }, new PanelControl[] { frequencyDial }, phraseCartridges.Zones, emotionPanel.Zones,
+    };
+
     protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
     protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep the subject calm.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
@@ -98,6 +103,11 @@ public class PhoneticExperiment : ExperimentController
         frequencyDial.Changed += i => screen.Log($"Carrier frequency: {Frequencies[i]}.");
         transmitButton.Pressed += Transmit;
         endButton.Pressed += () => StopSession("Session ended by operator.");
+        // TRANSMIT fills up as the phrase plays, louder with the voice; it also opens the session.
+        transmitButton.LitBy(() => Transmitting
+            ? new GlowSignal(0.75f + 0.45f * Mathf.PerlinNoise(Time.time * 9f, 2f), 1f - transmitLeft / TransmitSeconds)
+            : phase == Phase.Standby || Running ? GlowSignal.Ready : GlowSignal.Idle);
+        endButton.LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         if (examLamp != null) lampBase = examLamp.intensity;
         base.Start();
         // After the research grid has fitted the desk: the first trial is drawn from what is fitted.

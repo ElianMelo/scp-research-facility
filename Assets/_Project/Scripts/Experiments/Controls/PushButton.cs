@@ -27,6 +27,8 @@ public class PushButton : PanelControl
     /// <summary>Held down by the operator's hand right now.</summary>
     public bool Held => held;
 
+    public override string Remedy => "HIT IT";
+
     public override Vector3 HandPoint => cap != null ? TopOf(cap) : base.HandPoint;
 
     void Awake()
@@ -57,7 +59,20 @@ public class PushButton : PanelControl
             cap.DOLocalMove(capRest + pressOffset, 0.05f).SetEase(Ease.OutQuad);
         }
         Touch(ControlTouch.Down);
-        Pressed?.Invoke();
+        Fire();
+    }
+
+    /// <summary>A press goes through, unless its contacts are bad: then it takes a few good knocks to bring them back.</summary>
+    void Fire()
+    {
+        if (Faulty) Work(UnityEngine.Random.Range(0.22f, 0.3f));
+        else Pressed?.Invoke();
+    }
+
+    public override void Twitch(float amount)
+    {
+        if (cap == null || held || Sealed || DOTween.IsTweening(cap)) return;
+        cap.localPosition = capRest + pressOffset * (amount * 0.3f);
     }
 
     public override void Release()
@@ -83,6 +98,6 @@ public class PushButton : PanelControl
             cap.DOLocalMove(capRest + pressOffset, 0.06f).SetLoops(2, LoopType.Yoyo);
         }
         Touch(ControlTouch.Down);
-        Pressed?.Invoke();
+        Fire();
     }
 }

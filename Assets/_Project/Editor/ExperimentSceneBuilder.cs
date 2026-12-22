@@ -92,16 +92,25 @@ public static class ExperimentSceneBuilder
         var caps = FindAll(room.Control, "ButtonCap");
         var cold = Button(caps[0], "COLD INJECTION", true);
         var hot = Button(caps[1], "HEAT INJECTION", true);
+        var housings = FindAll(room.Control, "ButtonHousing");
+        GlowKit.Button(cold, housings[0], GlowKit.Blue);
+        GlowKit.Button(hot, housings[1], GlowKit.Orange);
         var power = Knob(Find(room.Control, "Knob"), "THERMAL POWER", ThermalExperiment.PowerSteps, 2, -120f, 120f);
+        GlowKit.Knob(power, Find(room.Control, "DialPlate").transform, GlowKit.Amber, -120f, 120f);
         var sliders = Sliders(room.Control);
-        var humidity = Slider(sliders[0], "HUMIDITY", ThermalExperiment.HumiditySteps, 2);
-        var pressure = Slider(sliders[1], "PRESSURE", ThermalExperiment.PressureSteps, 4);
-        var lever = Flip(Find(room.Control, "LeverHandle").transform, "EXPERIMENT", new[] { "STANDBY", "RUNNING" }, 0, 28f, null);
+        var humidity = Slider(sliders[0], "HUMIDITY", ThermalExperiment.HumiditySteps, 2, GlowKit.Cyan);
+        var pressure = Slider(sliders[1], "PRESSURE", ThermalExperiment.PressureSteps, 4, GlowKit.Warm);
+        var lever = Flip(Find(room.Control, "LeverHandle").transform, "EXPERIMENT", new[] { "STANDBY", "RUNNING" }, 0, 28f);
+        GlowKit.Lever(lever, Find(room.Control, "LeverBase").transform, GlowKit.Green, false);
         var sticks = FindAll(room.Control, "ToggleStick");
-        var rec = Flip(sticks[0], "DATA RECORDING", new[] { "OFF", "ON" }, 1, 25f, new Color(1f, 0.2f, 0.15f));
-        var lights = Flip(sticks[1], "CHAMBER LIGHTS", new[] { "OFF", "ON" }, 1, 25f, new Color(1f, 0.75f, 0.3f));
+        var rec = Flip(sticks[0], "DATA RECORDING", new[] { "OFF", "ON" }, 1, 25f);
+        var lights = Flip(sticks[1], "CHAMBER LIGHTS", new[] { "OFF", "ON" }, 1, 25f);
+        var plates = FindAll(room.Control, "TogglePlate");
+        GlowKit.Toggle(rec, plates[0], GlowKit.Red);
+        GlowKit.Toggle(lights, plates[1], GlowKit.Warm);
         // A hand wheel overhead, hauled round by more than half a turn.
         var vent = Wheel(Find(room.Control, "VentWheel"), "EMERGENCY VENT", new[] { "CLOSED", "OPEN" }, 200f);
+        GlowKit.Wheel(vent, vent.transform.GetChild(0), GlowKit.Amber);
 
         var experiment = room.Experiment<ThermalExperiment>(Protocol.Thermal, Find(room.Chamber, "SCP-939"));
         experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
@@ -121,15 +130,24 @@ public static class ExperimentSceneBuilder
             .OrderBy(t => t.position.x).Select(t => Button(t, "PHRASE", false, new Vector3(0, -0.004f, 0))).ToArray();
         var phraseRoot = new GameObject("PhraseSelector").transform;
         phraseRoot.SetParent(room.Control, false);
-        foreach (var cartridge in cartridges) cartridge.ConfigureVoice(ControlVoice.Cartridge);
-        var phrases = Selector(phraseRoot.gameObject, "PHRASE", PhoneticExperiment.Phrases.Select(p => $"\"{p}\"").ToArray(), cartridges, new Vector3(0f, 0.011f, 0.025f));
+        foreach (var cartridge in cartridges)
+        {
+            cartridge.ConfigureVoice(ControlVoice.Cartridge);
+            GlowKit.Cartridge(cartridge, GlowKit.Amber);
+        }
+        var phrases = Selector(phraseRoot.gameObject, "PHRASE", PhoneticExperiment.Phrases.Select(p => $"\"{p}\"").ToArray(), cartridges);
 
         var eq = Find(room.Control, "Equalizer");
         var emotions = Selector(eq, "INFLECTION", PhoneticExperiment.Emotions, Columns(eq, PhoneticExperiment.Emotions));
+        GlowKit.Columns(emotions.Zones, eq.transform, GlowKit.Green);
         var frequency = Knob(Find(room.Control, "Knob"), "CARRIER FREQUENCY", PhoneticExperiment.Frequencies, 2, -135f, 135f);
+        GlowKit.Knob(frequency, Find(room.Control, "FreqDial").transform, GlowKit.Cyan, -135f, 135f);
         var caps = FindAll(room.Control, "ButtonCap");
         var transmit = Button(caps[0], "TRANSMIT", true);
         var end = Button(caps[1], "END SESSION", true);
+        var housings = FindAll(room.Control, "ButtonHousing");
+        GlowKit.Button(transmit, housings[0], GlowKit.Amber);
+        GlowKit.Button(end, housings[1], GlowKit.Red);
 
         var experiment = room.Experiment<PhoneticExperiment>(Protocol.Phonetic, Find(room.Chamber, "SCP-049"));
         experiment.ConfigureControls(phrases, emotions, frequency, transmit, end);
@@ -154,18 +172,21 @@ public static class ExperimentSceneBuilder
         var emissions = KeySelector(room.Control, "EmissionKeys", "EMISSION", RadiologicalExperiment.Emissions);
         var tuningSteps = Enumerable.Range(0, RadiologicalExperiment.TuningSteps).Select(i => $"{i * 100 / (RadiologicalExperiment.TuningSteps - 1)} %").ToArray();
         var tuning = Knob(Find(room.Control, "Knob"), "TUNING", tuningSteps, RadiologicalExperiment.TuningSteps / 2, -120f, 120f);
+        GlowKit.Knob(tuning, Find(room.Control, "TuningPlate").transform, GlowKit.Cyan, -120f, 120f);
         var spectrum = Find(room.Control, "SpectrumStrip").transform;
         spectrum.Find("Pointer").gameObject.AddComponent<StepPointer>().Configure(tuning, ControlKit.SpectrumAt(0f), ControlKit.SpectrumAt(1f));
         tuning.ConfigureMounts(Find(room.Control, "TuningPlate").transform, spectrum);
-        var intensity = Flip(Find(room.Control, "Stick").transform, "INTENSITY", RadiologicalExperiment.Intensities, 0, 24f, null);
+        var intensity = Flip(Find(room.Control, "Stick").transform, "INTENSITY", RadiologicalExperiment.Intensities, 0, 24f);
+        GlowKit.Lever(intensity, Find(room.Control, "StickBase").transform, GlowKit.Amber, true);
         intensity.ConfigureMounts(Find(room.Control, "StickBase").transform);
-        // From SAFE on the left of its plate to ARM on the right; a lamp under it warns that it is armed.
+        // From SAFE on the left of its plate to ARM on the right; the ring round it warns that it is armed.
         var turnKey = Find(room.Control, "SourceKey");
         var key = Knob(turnKey, "EMITTERS", RadiologicalExperiment.KeyPositions, 0, -40f, 40f);
         key.ConfigureVoice(ControlVoice.Lock);
-        key.ConfigureLamp(Lamp(room.Control, "SourceKey_Lamp", turnKey.transform.position + turnKey.transform.up * 0.03f, new Color(1f, 0.15f, 0.1f)), 0.15f);
+        GlowKit.Lock(key, Find(room.Control, "KeyBarrel").transform, GlowKit.Red);
         var burst = Button(Find(room.Control, "BurstCap").transform, "BURST", true);
         burst.ConfigureMounts(Find(room.Control, "BurstHousing").transform, Find(room.Control, "BurstGuard").transform);
+        GlowKit.Button(burst, Find(room.Control, "BurstHousing").transform, GlowKit.Orange, 1.2f);
 
         var experiment = room.Experiment<RadiologicalExperiment>(Protocol.Radiological, Find(room.Chamber, "Statue650"));
         experiment.ConfigureControls(emissions, tuning, intensity, key, burst);
@@ -182,12 +203,14 @@ public static class ExperimentSceneBuilder
 
         var agents = KeySelector(room.Control, "AgentKeys", "AGENT", ChemicalExperiment.AgentNames);
         var mode = Knob(Find(room.Control, "Knob"), "INJECTION MODE", ChemicalExperiment.Modes, 0, -60f, 60f);
+        GlowKit.Knob(mode, Find(room.Control, "RotaryDial").transform, GlowKit.Green, -60f, 60f);
         var sliders = Sliders(room.Control);
-        var dispersion = Slider(sliders[0], "DISPERSION", ChemicalExperiment.DispersionSteps, 2);
-        var flow = Slider(sliders[1], "FLOW", ChemicalExperiment.FlowSteps, 2);
+        var dispersion = Slider(sliders[0], "DISPERSION", ChemicalExperiment.DispersionSteps, 2, GlowKit.Cyan);
+        var flow = Slider(sliders[1], "FLOW", ChemicalExperiment.FlowSteps, 2, GlowKit.Amber);
         var strip = Keys(room.Control, "ReleaseKeys", ChemicalExperiment.StripButtons);
         var purge = Button(Find(room.Control, "PurgeCap").transform, "PURGE CHAMBER", true);
         purge.ConfigureMounts(Find(room.Control, "PurgeHousing").transform, Find(room.Control, "PurgeBox").transform);
+        GlowKit.Button(purge, Find(room.Control, "PurgeHousing").transform, GlowKit.Red, 1.2f);
 
         var experiment = room.Experiment<ChemicalExperiment>(Protocol.Chemical, Find(room.Chamber, "Scp106"));
         experiment.ConfigureControls(agents, mode, dispersion, flow, strip, purge);
@@ -293,7 +316,7 @@ public static class ExperimentSceneBuilder
 
     /// <summary>
     /// The subject fighting back (ContainmentInterference): the countermeasure panel on a wall away
-    /// from the desk (OfficeKit.Countermeasures: a dial choosing the countermeasure, ENGAGE held to fire it, a warning lamp), and
+    /// from the desk (OfficeKit.Countermeasures: a dial choosing the countermeasure, ENGAGE held to fire it, which beats red while there is something to clear), and
     /// what an interference does to the control room (ControlRoomAnomalyFx, InterferenceRigBuilder).
     /// </summary>
     static ControlRoomAnomalyFx AddInterference(Room room, OperatorInteraction interaction)
@@ -303,25 +326,24 @@ public static class ExperimentSceneBuilder
         var names = SubjectCatalog.Of(room.Partner).Interferences.Select(a => AnomalyInfo.Of(a).Countermeasure).ToArray();
         StepControl dial = null;
         var knob = Find(room.Control, "CmKnob");
-        if (knob != null && names.Length > 0) dial = Knob(knob, "COUNTERMEASURE", names, 0, -60f, 60f);
+        if (knob != null && names.Length > 0)
+        {
+            dial = Knob(knob, "COUNTERMEASURE", names, 0, -60f, 60f);
+            GlowKit.Knob(dial, Find(room.Control, "CmDial").transform, GlowKit.Amber, -60f, 60f);
+        }
         PushButton engage = null;
-        Light lamp = null;
         var cap = Find(room.Control, "CmCap");
         if (cap != null)
         {
             engage = Button(cap.transform, "ENGAGE COUNTERMEASURE", true);
-            var housing = Find(room.Control, "CmHousing");
-            var hb = BoundsOf(housing != null ? housing : cap);
-            // Over the button, on the panel's face, whichever way that looks.
-            var facing = (housing != null ? housing : cap).transform.rotation * Vector3.back;
-            lamp = WarningLamp(room.Control, "CmLamp", hb.center + Vector3.up * (hb.extents.y + 0.035f) + facing * 0.02f);
-            lamp.range = 1.6f;
+            // It has to be found from across a dark room.
+            GlowKit.Button(engage, Find(room.Control, "CmHousing").transform, GlowKit.Red, 2f);
         }
 
         var rig = InterferenceRigBuilder.Build(room.Id, room.Control, room.Operator, room.Subject, room.Terminal);
         var director = experiment.gameObject.AddComponent<ContainmentInterference>();
         var fx = rig.Root.gameObject.AddComponent<ControlRoomAnomalyFx>();
-        director.Configure(experiment, fx, dial, engage, lamp);
+        director.Configure(experiment, fx, dial, engage);
 
         // The ceiling light first: it throws the subject's shadow.
         var roomLights = new[] { "Light_Ceiling", "Light_Beacon" }.Select(n => Light(room.Control, n)).Where(l => l != null).ToArray();
@@ -349,10 +371,9 @@ public static class ExperimentSceneBuilder
             var cap = Find(room.Control, "DoorCap" + i);
             var housing = Find(room.Control, "DoorHousing" + i);
             if (cap == null || housing == null) continue;
-            var hb = BoundsOf(housing);
-            var lamp = WarningLamp(room.Control, "DoorLamp" + i, hb.center + Vector3.up * (hb.extents.y + 0.045f) + housing.transform.rotation * Vector3.back * 0.02f);
-            lamp.range = 1.1f;
-            office.Doors[i].ConfigureButton(Button(cap.transform, office.Doors[i].DoorName, true), lamp);
+            var press = Button(cap.transform, office.Doors[i].DoorName, true);
+            GlowKit.Button(press, housing.transform, GlowKit.Green, 1.3f);
+            office.Doors[i].ConfigureButton(press);
         }
 
         var blade = Find(room.Control, "BreakerBlade");
@@ -372,7 +393,7 @@ public static class ExperimentSceneBuilder
             else knife.ConfigureMotion(blade.transform, Vector3.right, -62f, 0f, Vector3.zero, Vector3.zero);
             knife.ConfigureDrag(StepControl.DragStyle.Vertical);
             knife.ConfigureVoice(ControlVoice.Breaker);
-            office.ConfigureBreaker(knife);
+            office.ConfigureBreaker(knife, GlowKit.Breaker(knife, Find(room.Control, "BreakerBase").transform));
         }
         office.Chamber.Configure(room.Controller, room.Feed.targetTexture);
 
@@ -408,38 +429,6 @@ public static class ExperimentSceneBuilder
             if (part != null) solid.AddRange(part.GetComponents<Collider>());
         }
         interaction.ConfigureBlockers(solid.ToArray());
-    }
-
-    /// <summary>A red glass bead with its light, dull until the interference lights it (its own material).</summary>
-    static Light WarningLamp(Transform parent, string name, Vector3 position)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        go.transform.position = position;
-        var bead = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Object.DestroyImmediate(bead.GetComponent<Collider>());
-        bead.name = "Bead";
-        bead.transform.SetParent(go.transform, false);
-        bead.transform.localScale = Vector3.one * 0.03f;
-        var path = $"{GeneratedDir}/Experiment_WarningLamp.mat";
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (mat == null)
-        {
-            mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            AssetDatabase.CreateAsset(mat, path);
-        }
-        mat.SetColor("_BaseColor", new Color(0.16f, 0.03f, 0.02f));
-        EditorUtility.SetDirty(mat);
-        var r = bead.GetComponent<Renderer>();
-        r.sharedMaterial = mat;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        var light = go.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = new Color(1f, 0.12f, 0.06f);
-        light.range = 0.3f;
-        light.intensity = 0f;
-        light.shadows = LightShadows.None;
-        return light;
     }
 
     // ---------------------------------------------------------------- terminal
@@ -910,9 +899,9 @@ public static class ExperimentSceneBuilder
     /// <summary>
     /// A lever or toggle stick throwing fore and aft, square to the line from the operator's seat
     /// (parts on a curved desk are turned to face it): towards the operator in its first position,
-    /// away in its last. A lamp beside it lights when it is on.
+    /// away in its last.
     /// </summary>
-    static StepControl Flip(Transform stick, string label, string[] steps, int start, float angle, Color? lampColor)
+    static StepControl Flip(Transform stick, string label, string[] steps, int start, float angle)
     {
         var control = stick.gameObject.AddComponent<StepControl>();
         control.Configure(label, steps, start, true);
@@ -921,8 +910,6 @@ public static class ExperimentSceneBuilder
         var axis = Quaternion.Inverse(stick.rotation) * Vector3.Cross(Vector3.up, away);
         control.ConfigureMotion(stick, axis, -angle, angle, Vector3.zero, Vector3.zero);
         control.ConfigureVoice(stick.name == "ToggleStick" ? ControlVoice.Toggle : ControlVoice.Lever);
-        if (lampColor.HasValue)
-            control.ConfigureLamp(Lamp(stick.parent, stick.name + "_Lamp", stick.position + Vector3.up * 0.05f + Vector3.back * 0.03f, lampColor.Value), 0.12f);
         return control;
     }
 
@@ -931,7 +918,7 @@ public static class ExperimentSceneBuilder
         FindAll(root, "SliderKnob").Zip(FindAll(root, "SliderTrack"), (k, t) => (k, t)).ToList();
 
     /// <summary>A slider knob running along its track, nearest the operator at its first step.</summary>
-    static StepControl Slider((Transform knob, Transform track) s, string label, string[] steps, int start)
+    static StepControl Slider((Transform knob, Transform track) s, string label, string[] steps, int start, Color light)
     {
         var control = s.knob.gameObject.AddComponent<StepControl>();
         control.Configure(label, steps, start, false);
@@ -940,6 +927,7 @@ public static class ExperimentSceneBuilder
         var along = s.knob.parent.InverseTransformDirection(s.track.forward) * length;
         control.ConfigureMotion(s.knob, Vector3.up, 0f, 0f, -along * 0.5f, along * 0.2f);
         control.ConfigureVoice(ControlVoice.Slider);
+        GlowKit.Slider(control, s.track, light);
         return control;
     }
 
@@ -997,71 +985,19 @@ public static class ExperimentSceneBuilder
         // The frame stays, with an empty well in it, where a key is not fitted.
         key.ConfigureMounts();
         key.ConfigureVoice(ControlVoice.Key);
+        GlowKit.Key(key, Find(root, block).transform);
         return key;
     }).ToArray();
 
-    /// <summary>A block of keys of which one is selected: its lamp, in the frame under the key, is lit.</summary>
-    static ZoneSelector KeySelector(Transform root, string block, string title, string[] names)
-    {
-        var frame = Find(root, block);
-        var keys = Keys(root, block, names);
-        // From the middle of a key's box to the lamp by it.
-        var offset = new Vector3(0f, 0.004f, ControlKit.KeyLamp) - keys[0].GetComponent<BoxCollider>().center;
-        return Selector(frame, title, names, keys, frame.transform.rotation * offset);
-    }
+    /// <summary>A block of keys of which one is selected, and lit.</summary>
+    static ZoneSelector KeySelector(Transform root, string block, string title, string[] names) => Selector(Find(root, block), title, names, Keys(root, block, names));
 
-    /// <summary>
-    /// A selector over the zones of a part, with a small lamp sitting on the selected zone's
-    /// front face. offset overrides where the lamp sits relative to the zone's centre.
-    /// </summary>
-    static ZoneSelector Selector(GameObject host, string title, string[] names, PushButton[] zones, Vector3? offset = null)
+    /// <summary>A selector over the zones of a part, or over parts of their own.</summary>
+    static ZoneSelector Selector(GameObject host, string title, string[] names, PushButton[] zones)
     {
         var selector = host.AddComponent<ZoneSelector>();
-        var part = zones[0].transform.parent != null && zones[0].GetComponent<MeshFilter>() == null ? zones[0].transform.parent : zones[0].transform;
-        var front = part.TransformDirection(Vector3.back).normalized * (Depth(part.gameObject) / 2f + 0.008f);
-        var lamp = Lamp(host.transform.parent != null ? host.transform.parent : host.transform, title + "_Lamp", Vector3.zero, new Color(0.45f, 1f, 0.5f), true);
-        selector.Configure(title, zones, names, lamp, offset ?? front);
+        selector.Configure(title, zones, names);
         return selector;
-    }
-
-    /// <summary>A small glowing bead with a faint light, as an indicator lamp.</summary>
-    static Light Lamp(Transform parent, string name, Vector3 position, Color color) => Lamp(parent, name, position, color, false).GetComponent<Light>();
-
-    static Transform Lamp(Transform parent, string name, Vector3 position, Color color, bool bead)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        go.transform.position = position;
-        if (bead)
-        {
-            var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.DestroyImmediate(sphere.GetComponent<Collider>());
-            sphere.name = "Bead";
-            sphere.transform.SetParent(go.transform, false);
-            sphere.transform.localScale = Vector3.one * 0.014f;
-            sphere.GetComponent<Renderer>().sharedMaterial = LampMaterial(color);
-        }
-        var light = go.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = color;
-        light.range = bead ? 0.055f : 0.12f;
-        light.intensity = bead ? 0.25f : 0f;
-        light.shadows = LightShadows.None;
-        return go.transform;
-    }
-
-    static Material LampMaterial(Color color)
-    {
-        var path = $"{GeneratedDir}/Experiment_Lamp.mat";
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (mat == null)
-        {
-            mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            AssetDatabase.CreateAsset(mat, path);
-        }
-        mat.SetColor("_BaseColor", color * 1.6f);
-        EditorUtility.SetDirty(mat);
-        return mat;
     }
 
     static void SetField(Object target, string field, Object value)

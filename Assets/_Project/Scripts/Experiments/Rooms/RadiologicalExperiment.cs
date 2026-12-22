@@ -122,6 +122,11 @@ public class RadiologicalExperiment : ExperimentController
         resonantTuning = Random.Range(2, TuningSteps - 2);
     }
 
+    public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
+    {
+        new PanelControl[] { tuningDial }, new PanelControl[] { intensityStick }, new PanelControl[] { burstSwitch }, emissionStrip.Zones,
+    };
+
     protected override string StandbyHint => "Pick an emission, tune it, then turn the key to ARMED.";
     protected override string RunningHint => "Tune for highest ABSORPTION. BURST when READY. Watch DOSE.";
     protected override string ReadoutTitle => "RADIATION CONTROL";
@@ -136,6 +141,8 @@ public class RadiologicalExperiment : ExperimentController
         intensityStick.Changed += i => screen.Log($"Output intensity: {Intensities[i]}.");
         armKey.Changed += i => { if (i == 1) StartSession(); else StopSession("Emitters disarmed."); };
         burstSwitch.Pressed += Burst;
+        // The burst's ring fills as its capacitors charge.
+        burstSwitch.LitBy(() => !Running ? GlowSignal.Idle : BurstReadiness < 1f ? new GlowSignal(0.45f, BurstReadiness) : 0.95f);
         base.Start();
     }
 

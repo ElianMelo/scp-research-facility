@@ -20,7 +20,6 @@ public class ContainmentInterference : MonoBehaviour
     [Tooltip("The countermeasure selector: one position per interference, in the room's order.")]
     [SerializeField] StepControl dial;
     [SerializeField] PushButton engage;
-    [SerializeField] Light panelLamp;
 
     [Header("Onset")]
     [Tooltip("Seconds of the run's first session before anything can happen.")]
@@ -92,9 +91,9 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>A countermeasure fired: which, and whether it was the right one.</summary>
     public event Action<Anomaly, bool> CountermeasureFired;
 
-    public void Configure(ExperimentController e, ControlRoomAnomalyFx effects, StepControl selector, PushButton button, Light lamp)
+    public void Configure(ExperimentController e, ControlRoomAnomalyFx effects, StepControl selector, PushButton button)
     {
-        experiment = e; fx = effects; dial = selector; engage = button; panelLamp = lamp;
+        experiment = e; fx = effects; dial = selector; engage = button;
     }
 
     void Start()
@@ -114,11 +113,8 @@ public class ContainmentInterference : MonoBehaviour
             for (int i = 0; i < options.Length; i++) names[i] = AnomalyInfo.Of(options[i]).Countermeasure;
             dial.Configure("COUNTERMEASURE", names, Mathf.Clamp(dial.Index, 0, Mathf.Max(0, names.Length - 1)), false);
         }
-        if (panelLamp != null)
-        {
-            lampBead = panelLamp.GetComponentInChildren<Renderer>();
-            SetLamp(Color.red, 0f);
-        }
+        if (engage != null) engage.LitBy(EngageLight);
+        if (dial != null) dial.LitBy(() => new GlowSignal(active != Anomaly.None && !lost ? GlowSignal.On : 0.24f, Mathf.Max(GlowSignal.Least, dial.Normalized)));
     }
 
     float TotalSeconds => stageSeconds[0] + stageSeconds[1] + stageSeconds[2];
@@ -130,7 +126,6 @@ public class ContainmentInterference : MonoBehaviour
     {
         if (options.Length == 0) return;
         tolerance = Mathf.Clamp(ResearchProgress.Stat(UpgradeStat.InterferenceTolerance), 0f, 0.7f);
-        UpdateLamp();
         if (lost || RunOver) { if (engaging) Abort(null); return; }
 
         float dt = Time.deltaTime;
@@ -347,32 +342,13 @@ public class ContainmentInterference : MonoBehaviour
 
     // ---------------------------------------------------------------- panel and terminal
 
-    void UpdateLamp()
+    /// <summary>ENGAGE beats red while an interference lasts, faster as it worsens; held, its ring fills with amber until it fires.</summary>
+    GlowSignal EngageLight()
     {
-        if (panelLamp == null) return;
-        if (engaging) SetLamp(new Color(1f, 0.6f, 0.15f), 0.3f + hold * 1.2f);
-        else if (active != Anomaly.None || lost)
-        {
-            float rate = stage >= 3 || lost ? 5f : stage == 2 ? 3f : 1.6f;
-            SetLamp(new Color(1f, 0.12f, 0.06f), Time.time * rate % 1f < 0.5f ? 0.9f : 0f);
-        }
-        else SetLamp(new Color(1f, 0.12f, 0.06f), 0f);
-    }
-
-    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    Renderer lampBead;
-    MaterialPropertyBlock lampBlock;
-
-    /// <summary>The lamp's light, and its glass bead (if it has one) lit to match: dull red glass when off.</summary>
-    void SetLamp(Color color, float intensity)
-    {
-        panelLamp.color = color;
-        panelLamp.intensity = intensity;
-        if (lampBead == null) return;
-        lampBlock ??= new MaterialPropertyBlock();
-        float glow = Mathf.Clamp01(intensity / 0.9f);
-        lampBlock.SetColor(BaseColorId, Color.Lerp(new Color(0.16f, 0.03f, 0.02f), color * 2f, glow));
-        lampBead.SetPropertyBlock(lampBlock);
+        if (engaging) return new GlowSignal(1.1f, hold, new Color(1f, 0.6f, 0.15f));
+        if (active == Anomaly.None && !lost) return GlowSignal.Idle;
+        float rate = stage >= 3 || lost ? 5f : stage == 2 ? 3f : 1.6f;
+        return Time.time * rate % 1f < 0.5f ? 1.25f : 0.06f;
     }
 
     /// <summary>The operator's next step while an interference lasts, for the terminal; null with none.</summary>

@@ -112,6 +112,23 @@ public static class OfficeAudio
 
     // ---------------------------------------------------------------- lamps, doors, hands
 
+    /// <summary>A control with bad contacts (ControlFaults).</summary>
+    public static AudioClip BadContact()
+    {
+        float lp = 0f, spit = 0f;
+        return Make("BadContact", 2.3f, 211, (t, r) =>
+        {
+            // Mains hum breaking up over a loose contact, and it spitting.
+            float gate = Mathf.PerlinNoise(t * 21f, 4.3f) > 0.47f ? 1f : 0.12f;
+            if (r.NextDouble() < 0.0011) spit = 1f;
+            spit *= 0.994f;
+            lp += (White(r) - lp) * 0.6f;
+            float hum = Mathf.Clamp(Sin(100f, t) * 1.7f + Sin(300f, t) * 0.5f, -0.75f, 0.75f);
+            return hum * 0.42f * gate + lp * (0.1f * gate + spit * 0.9f);
+        }, 0.6f, 0.12f);
+    }
+
+    /// <summary>A lamp's filament going.</summary>
     public static AudioClip LampPop() => SoundBank.Any("LampPop") ?? Make("LampPop", 0.5f, 131, (t, r) =>
         White(r) * Mathf.Exp(-t * 260f) + Sin(1900f, t) * Mathf.Exp(-t * 60f) * 0.25f + Sin(100f, t) * Mathf.Exp(-t * 14f) * 0.3f, 0.8f);
 

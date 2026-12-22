@@ -58,6 +58,7 @@ public abstract class ExperimentController : MonoBehaviour
     bool subjectMotion;
 
     ContainmentInterference interference;
+    ControlFaults faults;
     SubjectProfile profile;
     // This frame's continuous stimuli (Sense), and agitation from one-offs (Jolt) not yet applied.
     readonly float[] levels = new float[SubjectCatalog.StimulusCount];
@@ -78,6 +79,13 @@ public abstract class ExperimentController : MonoBehaviour
     public TerminalScreen Screen => screen;
     public CctvFeedCamera FeedCamera => feedCamera;
     public ContainmentInterference Interference => interference;
+    /// <summary>The desk's controls failing under the subject.</summary>
+    public ControlFaults Faults => faults;
+    /// <summary>
+    /// The controls the subject can spoil, a row of keys together: never what stops the experiment,
+    /// makes the chamber safe or answers an interference.
+    /// </summary>
+    public virtual System.Collections.Generic.IEnumerable<PanelControl[]> Fallible { get { yield break; } }
     public string CamId => camId;
     public string ChamberName => chamberName;
     public string SubjectId => subjectId;
@@ -122,6 +130,8 @@ public abstract class ExperimentController : MonoBehaviour
     protected virtual void Awake()
     {
         interference = GetComponent<ContainmentInterference>();
+        faults = gameObject.AddComponent<ControlFaults>();
+        faults.Configure(this);
         PlaceSubject(Loadout.For(protocol));
     }
 
@@ -434,10 +444,10 @@ public abstract class ExperimentController : MonoBehaviour
         return $"{TerminalScreen.Meter(t, 6, color)} {values.Battery:0}/{values.MaxBattery:0}";
     }
 
-    /// <summary>Adds research data, if the session is running and recording.</summary>
+    /// <summary>Adds research data, if the session is running and recording: less while controls are out.</summary>
     protected void Collect(float amount)
     {
-        if (phase == Phase.Running && recording) data += amount * dataMultiplier;
+        if (phase == Phase.Running && recording) data += amount * dataMultiplier * faults.DataScale;
     }
 
     /// <summary>
@@ -490,12 +500,12 @@ public abstract class ExperimentController : MonoBehaviour
         sb.AppendLine($"<color={dim}>STATUS</color><pos=44%>{StatusWord()}{lockdown}");
         sb.AppendLine($"<color={dim}>SESSION</color><pos=44%>{session}");
         sb.AppendLine($"<color={dim}>ELAPSED</color><pos=44%>{FormatTime(elapsed)}");
-        sb.AppendLine($"<color={dim}>DATA</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>NOT REC</color>" : "")}");
+        sb.AppendLine($"<color={dim}>DATA</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>NOT REC</color>" : "")}{(faults.Count > 0 ? $" <color={TerminalScreen.Red}>x{faults.DataScale:0.0} FAULT</color>" : "")}");
         sb.AppendLine($"<color={dim}>POWER</color><pos=44%>{PowerValue()}");
         sb.Append($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
         screen.SetStatus(sb.ToString());
 
-        string objective = (interference != null ? interference.Objective() : null) ?? phase switch
+        string objective = (interference != null ? interference.Objective() : null) ?? (phase == Phase.Breach || phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
         {
             Phase.Breach => $"<color={TerminalScreen.Red}>LOCKDOWN. Controls refused until {subjectId} is recontained.</color>",
             Phase.Lost => $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>",

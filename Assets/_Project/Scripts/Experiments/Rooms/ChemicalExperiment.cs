@@ -115,6 +115,12 @@ public class ChemicalExperiment : ExperimentController
         toxicScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.ChemToxicity));
     }
 
+    public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
+    {
+        new PanelControl[] { modeDial }, new PanelControl[] { dispersionSlider }, new PanelControl[] { flowSlider },
+        new PanelControl[] { strip[0] }, new PanelControl[] { strip[2] }, new PanelControl[] { strip[5] }, agentSelector.Zones,
+    };
+
     protected override string StandbyHint => "Choose an agent and mode, press START, then INJECT.";
     protected override string RunningHint => "INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.";
     protected override string ReadoutTitle => "CHEMICAL INJECTION SYSTEM";
@@ -131,6 +137,14 @@ public class ChemicalExperiment : ExperimentController
         modeDial.Changed += i => screen.Log($"Injection mode: {Modes[i]}.");
         dispersionSlider.Changed += i => screen.Log($"Dispersion: {DispersionSteps[i]}.");
         flowSlider.Changed += i => screen.Log($"Flow: {FlowSteps[i]}.");
+        // What is on is lit; what would work now is half lit.
+        strip[0].LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
+        strip[1].LitBy(() => Running ? GlowSignal.On : phase == Phase.Standby ? 0.36f : GlowSignal.Idle);
+        strip[2].LitBy(() => injecting ? GlowSignal.On : Running ? 0.4f : GlowSignal.Idle);
+        strip[3].LitBy(() => ventilating ? GlowSignal.On : GlowSignal.Idle);
+        strip[4].LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
+        strip[5].LitBy(() => recording ? GlowSignal.On : GlowSignal.Idle);
+        purgeButton.LitBy(() => Purging ? (Mathf.Repeat(Time.time * 3f, 1f) < 0.55f ? 1.2f : 0.2f) : toxicity > 0.7f ? GlowSignal.On : Running ? 0.4f : GlowSignal.Idle);
         strip[0].Pressed += SampleAir;
         strip[1].Pressed += StartSession;
         strip[2].Pressed += ToggleInjection;

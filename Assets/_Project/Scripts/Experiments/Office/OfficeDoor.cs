@@ -4,19 +4,16 @@ using UnityEngine;
 /// <summary>
 /// One of the control room's two doors: a steel shutter that drops when its button is pressed and is
 /// held down by a hydraulic charge that runs out, so it can't be kept shut. While it is down nothing
-/// gets in, and whatever is outside beats on it. It takes a while to recharge. The lamp over the
-/// button shows it: green open and charged, red down, amber recharging.
+/// gets in, and whatever is outside beats on it. It takes a while to recharge. The button's own light
+/// shows it, its ring filled to the charge: green open and charged, red down, amber recharging.
 /// </summary>
 public class OfficeDoor : MonoBehaviour
 {
-    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
     [SerializeField] string doorName = "DOOR";
     [SerializeField] Transform shutter;
     [Tooltip("How far the shutter rises when open (metres).")]
     [SerializeField] float travel = 2.1f;
     [SerializeField] PushButton button;
-    [SerializeField] Light lamp;
     [Tooltip("The point of the doorway, on the hall's side.")]
     [SerializeField] Vector3 threshold;
     [Tooltip("Seconds the charge holds the shutter down, and seconds to charge it again from empty.")]
@@ -30,8 +27,6 @@ public class OfficeDoor : MonoBehaviour
     bool rising;
     float shake, shakePhase, dent;
     Vector3 rest;
-    Renderer lampBead;
-    MaterialPropertyBlock block;
     AudioSource motor;
 
     public string DoorName => doorName;
@@ -50,16 +45,11 @@ public class OfficeDoor : MonoBehaviour
         doorName = label; shutter = panel; travel = rise; threshold = outside;
     }
 
-    public void ConfigureButton(PushButton press, Light light)
-    {
-        button = press; lamp = light;
-    }
+    public void ConfigureButton(PushButton press) => button = press;
 
     void Awake()
     {
-        block = new MaterialPropertyBlock();
         if (shutter != null) rest = shutter.localPosition;
-        if (lamp != null) lampBead = lamp.GetComponentInChildren<Renderer>();
         var go = new GameObject("Audio_Shutter");
         go.transform.SetParent(transform, false);
         go.transform.position = threshold + Vector3.up * 1.4f;
@@ -71,7 +61,9 @@ public class OfficeDoor : MonoBehaviour
 
     void Start()
     {
-        if (button != null) button.Pressed += Toggle;
+        if (button == null) return;
+        button.Pressed += Toggle;
+        button.LitBy(ButtonLight);
     }
 
     void OnDestroy()
@@ -151,18 +143,14 @@ public class OfficeDoor : MonoBehaviour
         else if (!running && motor.volume <= 0f && motor.isPlaying) motor.Stop();
         shake = Mathf.MoveTowards(shake * Mathf.Exp(-5f * dt), 0f, dt * 0.05f);
         Pose();
+    }
 
-        if (lamp == null) return;
-        var colour = down ? new Color(1f, 0.1f, 0.05f) : charge < 0.25f ? new Color(1f, 0.55f, 0.08f) : new Color(0.25f, 1f, 0.35f);
+    GlowSignal ButtonLight()
+    {
+        var colour = down ? new Color(1f, 0.1f, 0.05f) : charge < 0.25f ? new Color(1f, 0.5f, 0.06f) : new Color(0.2f, 1f, 0.3f);
         // Down, it blinks faster as the charge runs out.
         bool lit = !down || charge > 0.4f || Time.time * (charge > 0.18f ? 3f : 7f) % 1f < 0.55f;
-        lamp.color = colour;
-        lamp.intensity = lit ? 0.2f : 0.02f;
-        if (lampBead != null)
-        {
-            block.SetColor(BaseColorId, colour * (lit ? 2.4f : 0.2f));
-            lampBead.SetPropertyBlock(block);
-        }
+        return new GlowSignal(!lit ? 0.1f : down ? 1.1f : 0.7f, charge < 1f ? charge : -1f, colour);
     }
 
     void Pose()

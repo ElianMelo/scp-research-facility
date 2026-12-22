@@ -129,6 +129,12 @@ public class ThermalExperiment : ExperimentController
         driftScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.ThermalDrift));
     }
 
+    public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
+    {
+        new PanelControl[] { coldButton }, new PanelControl[] { hotButton }, new PanelControl[] { powerKnob }, new PanelControl[] { humiditySlider },
+        new PanelControl[] { pressureSlider }, new PanelControl[] { recordToggle }, new PanelControl[] { lightsToggle }, profileStrip.Zones,
+    };
+
     float Band => Current.Band * bandScale;
 
     protected override string StandbyHint => "Select a profile, then push the lever forward to start.";
@@ -157,6 +163,8 @@ public class ThermalExperiment : ExperimentController
             if (i == 1) Emergency();
             else screen.Log("Emergency vent closed.");
         };
+        // The vent asks for a hand once the subject is about to break out.
+        ventToggle.LitBy(() => ventToggle.Index > 0 ? 1.15f : Running && agitation > 0.8f ? GlowSignal.Ready : GlowSignal.Idle);
         recording = recordToggle.Index == 1;
         base.Start();
     }

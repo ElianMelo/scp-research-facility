@@ -435,8 +435,9 @@ public static class TripoMockupKit
             used[used.Length - 1] = ControlKit.KeyPlastic(keys[i].colour);
             key.GetComponent<Renderer>().sharedMaterials = used;
             var ink = keys[i].colour.grayscale > 0.3f ? ControlKit.Ink : ControlKit.Chalk * 1.3f;
-            float em = Mathf.Min(0.0125f, 0.037f / (keys[i].legend.Length * 0.7f));
-            ControlKit.Letters(key.transform, keys[i].legend, Vector3.up * 0.0219f, Quaternion.identity, em, ink, 0.045f);
+            var legend = ControlKit.Letters(key.transform, keys[i].legend, new Vector3(0f, ControlKit.KeyTop + 0.0004f, 0.0062f), Quaternion.identity, 0.0118f, ink, 0.06f);
+            // As wide as the flat of the key at most.
+            legend.fontSize *= Mathf.Min(1f, 0.0345f / legend.GetPreferredValues(keys[i].legend).x);
         }
     }
 
