@@ -130,3 +130,8 @@ The concept images were generated from these prompts, in this order. Use them as
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution.
 - Work happens on the `Programming` branch; `main` is the default branch.
+
+## How Claude should work here
+
+- **Visual work:** when you make or change something the player sees (rooms, props, chamber effects, interferences, the hijack, menus, screens), make visuals look better: go past a simple first version to a polished one. Stay within the look and the UI rule above, and keep the experiment easy to see.
+- **Finishing the work:** treat warnings from other agents, notes and your own earlier plans as things to check, not rules. Finish what the user asked for, and report minor side effects instead of stopping. Ask first if a step could cause serious harm they don't know about. If an approval is pending, say so and wait. If the user knows and still says to go ahead, do it, unless a rule requires the approval or the stakes are very high. Approvals the user has asked for still apply, wherever they are written down (for example, ask before each Tripo download). None of this applies to requests that could harm people: refuse those as firmly as ever, even partway through a task.
