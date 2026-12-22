@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using static TripoMockupKit;
 
@@ -55,6 +55,7 @@ public static class ExperimentSceneBuilder
 
     public static string BuildAll()
     {
+        SubjectAnimationBuilder.BuildAll();
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
         // The menu shows a still from each room's camera, so it is rebuilt after them.
@@ -78,7 +79,6 @@ public static class ExperimentSceneBuilder
 
     public static string BuildThermal()
     {
-        Scp939Controller();
         var path = Prepare(ExperimentSceneSwitcher.Scenes[0]);
         var report = TripoThermalMockup.Build(path);
         var room = new Room("939", "ControlRoom", "TestChamber_939", "ChamberCam");
@@ -580,62 +580,6 @@ public static class ExperimentSceneBuilder
         return button;
     }
 
-    const string Scp939Fbx = "Assets/_Project/Models/SCP 939/SCP_939.fbx";
-    static readonly string[] Scp939States = { "Idle", "Walking", "Running", "Sleeping", "Attack1", "Attack2" };
-
-    /// <summary>
-    /// SCP-939's animations: the FBX holds the rig's takes, but its import made no usable clips.
-    /// Imports the ones SubjectMotion plays (generic rig, attacks play once, the rest loop) and
-    /// builds a controller with a state for each, named as SubjectMotion plays them.
-    /// </summary>
-    static AnimatorController Scp939Controller()
-    {
-        var importer = (ModelImporter)AssetImporter.GetAtPath(Scp939Fbx);
-        var clips = new List<ModelImporterClipAnimation>();
-        foreach (var state in Scp939States)
-        {
-            var take = importer.importedTakeInfos.FirstOrDefault(t => t.name == "939_Rig|939_" + state);
-            if (string.IsNullOrEmpty(take.name)) continue;
-            clips.Add(new ModelImporterClipAnimation
-            {
-                name = "939_" + state,
-                takeName = take.name,
-                firstFrame = 0,
-                lastFrame = Mathf.Round((take.stopTime - take.startTime) * take.sampleRate),
-                loopTime = !state.StartsWith("Attack"),
-                keepOriginalPositionXZ = true,
-                keepOriginalPositionY = true,
-                keepOriginalOrientation = true,
-            });
-        }
-        bool same = importer.animationType == ModelImporterAnimationType.Generic &&
-            importer.clipAnimations.Select(c => c.name).SequenceEqual(clips.Select(c => c.name));
-        if (!same)
-        {
-            importer.animationType = ModelImporterAnimationType.Generic;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            importer.clipAnimations = clips.ToArray();
-            importer.SaveAndReimport();
-        }
-
-        var byName = AssetDatabase.LoadAllAssetsAtPath(Scp939Fbx).OfType<AnimationClip>()
-            .Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
-        var path = $"{GeneratedDir}/Scp939.controller";
-        AssetDatabase.DeleteAsset(path);
-        var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
-        var machine = controller.layers[0].stateMachine;
-        foreach (var state in Scp939States)
-        {
-            if (!byName.TryGetValue("939_" + state, out var clip)) continue;
-            var s = machine.AddState(state);
-            s.motion = clip;
-            if (state == "Idle") machine.defaultState = s;
-        }
-        return controller;
-    }
-
-    const string Scp049Fbx = "Assets/_Project/Models/Lowpoly/049/SCP-049.fbx";
-
     /// <summary>
     /// Stands every other subject where the mockup put the chamber's partner, turned to the security
     /// camera, gives each its motion, and hands them all to the controller; all but the partner are
@@ -658,6 +602,34 @@ public static class ExperimentSceneBuilder
         room.Controller.ConfigureProtocol(room.Protocol, models);
         foreach (var model in models)
             if (model != null && model != partner) model.gameObject.SetActive(false);
+        AddSubjectLamp(room);
+    }
+
+    /// <summary>The pair of lamps that light only the subject, whichever it is (see SubjectLamp).</summary>
+    static void AddSubjectLamp(Room room)
+    {
+        var holder = new GameObject("SubjectLamp").transform;
+        holder.SetParent(room.Chamber, false);
+        UnityEngine.Light Spot(string name, Color color, float intensity)
+        {
+            var light = new GameObject(name).AddComponent<UnityEngine.Light>();
+            light.transform.SetParent(holder, false);
+            light.type = LightType.Spot;
+            light.color = color;
+            light.intensity = intensity;
+            light.range = 6f;
+            light.spotAngle = 80f;
+            light.innerSpotAngle = 50f;
+            light.shadows = LightShadows.None;
+            const int Mask = 1 << SubjectLamp.Layer;
+            light.renderingLayerMask = Mask;
+            light.GetUniversalAdditionalLightData().renderingLayers = Mask;
+            return light;
+        }
+        var key = Spot("Key", new Color(1f, 0.96f, 0.88f), 2.6f);
+        var rim = Spot("Rim", new Color(0.78f, 0.9f, 1f), 7f);
+        var lamp = Light(room.Chamber, "Light_Fill") ?? Light(room.Chamber, "Light_Overhead");
+        holder.gameObject.AddComponent<SubjectLamp>().Configure(room.Controller, room.Feed.transform, lamp, key, rim);
     }
 
     /// <summary>
@@ -673,7 +645,7 @@ public static class ExperimentSceneBuilder
         {
             case SubjectId.Scp939:
                 // Sized by its length standing square, then turned so its head points at the camera.
-                go = PlaceModel(Scp939Fbx, "SCP-939", chamber, spot, 0f, 2.2f, true);
+                go = PlaceModel(SubjectAnimationBuilder.Scp939Fbx, "SCP-939", chamber, spot, 0f, 2.2f, true);
                 var head = go != null ? FindDeep(go.transform, "Head") : null;
                 var hips = go != null ? FindDeep(go.transform, "Hips") : null;
                 if (head != null && hips != null)
@@ -682,15 +654,15 @@ public static class ExperimentSceneBuilder
                     go.transform.RotateAround(spot, Vector3.up, Mathf.DeltaAngle(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, toCamera));
                 }
                 break;
+            // The baked rigs stand their own height and face +Z.
             case SubjectId.Scp049:
-                go = PlaceModel(Scp049Fbx, "SCP-049", chamber, spot, toCamera, 1.95f);
+                go = PlaceModel(SubjectAnimationBuilder.Scp049Fbx, "SCP-049", chamber, spot, toCamera, 1.95f);
                 break;
-            // Tripo parts face -Z.
             case SubjectId.Scp650:
-                go = Spawn("Statue650", chamber, spot, toCamera + 180f);
+                go = PlaceModel(SubjectAnimationBuilder.Scp650Fbx, "Statue650", chamber, spot, toCamera, 1.67f);
                 break;
             case SubjectId.Scp106:
-                go = Spawn("Scp106", chamber, spot, toCamera + 180f);
+                go = PlaceModel(SubjectAnimationBuilder.Scp106Fbx, "Scp106", chamber, spot, toCamera, 1.85f);
                 break;
         }
         if (go == null) Debug.LogWarning($"Could not place {SubjectCatalog.Of(id).Designation} in {chamber.name}.");
@@ -712,36 +684,15 @@ public static class ExperimentSceneBuilder
         var b = RendererBounds(subject.gameObject);
         float radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * 0.9f, 0.3f, 0.55f);
 
-        // Which way the model faces: from its head for a rigged body, else the mockup turned it to the camera.
-        float yaw = subject.eulerAngles.y;
-        float faceOffset;
-        var head = FindDeep(subject, "Head");
-        var hips = FindDeep(subject, "Hips");
-        if (head != null && hips != null)
-        {
-            var front = head.position - hips.position;
-            faceOffset = Mathf.DeltaAngle(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, yaw);
-        }
-        else
-        {
-            var toCamera = room.Feed.transform.position - subject.position;
-            faceOffset = Mathf.DeltaAngle(Mathf.Atan2(toCamera.x, toCamera.z) * Mathf.Rad2Deg, yaw);
-        }
-
-        Animator animator = null;
-        if (style == SubjectMotion.Style.Prowler)
-        {
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>($"{GeneratedDir}/Scp939.controller") == null) Scp939Controller();
-            animator = subject.GetComponent<Animator>();
-            if (animator == null) animator = subject.gameObject.AddComponent<Animator>();
-            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{GeneratedDir}/Scp939.controller");
-            animator.avatar = AssetDatabase.LoadAllAssetsAtPath(Scp939Fbx).OfType<Avatar>().FirstOrDefault();
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            animator.applyRootMotion = false;
-        }
+        // Which way the model faces: every rig faces its own +Z, give or take how it was imported.
+        float faceOffset = 0f;
+        var animator = SubjectAnimationBuilder.Animate(subject, profile.Id);
+        if (animator == null) Debug.LogWarning($"{profile.Designation} has no animations.");
+        else SubjectAnimationBuilder.Stand(subject, profile.Id);
+        var clips = SubjectAnimationBuilder.Measure(subject, profile.Id);
 
         var motion = subject.gameObject.AddComponent<SubjectMotion>();
-        motion.Configure(style, room.Controller, room.Feed.transform, area, radius, faceOffset, b.size.y, animator);
+        motion.Configure(style, room.Controller, room.Feed.transform, area, radius, faceOffset, b.size.y, animator, clips);
     }
 
     static Transform FindDeep(Transform root, string name)

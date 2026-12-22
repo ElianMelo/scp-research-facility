@@ -236,6 +236,9 @@ public static class TripoMockupKit
         return go;
     }
 
+    /// <summary>The yaw that turns a model facing +Z from one point towards another.</summary>
+    internal static float Heading(Vector3 from, Vector3 to) => Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg;
+
     /// <summary>
     /// A low-res security camera feed: a CCTV camera model at cctvPos aimed at lookTarget, and a
     /// camera next to it rendering into a 320x240 point-filtered texture for a CRT to show.

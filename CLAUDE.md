@@ -93,6 +93,17 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 - **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto the strip of back wall the seat sees beside the monitor, as if it stood behind you; the back wall melts (`WallMelt`); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
 
+## Subject animation
+
+- **Prefer mocap or realistic clips** (the user's preference), and keep each subject's manner its own. 650 is never seen to move.
+- **Reactions, not loops.** All of it is in the subject's profile in `SubjectCatalog`: agitation picks one of four manners (`Carries`), one-off events play an answer (`Answers`), and lasting conditions play while they last (`Endures`). Stimuli also change its pace (`Hurries`) and draw it in or drive it away (`Drawn`), and it has acts of its own for each of its interferences (`During`).
+- **Layers:** Animator clips, with walks matched to the ground speed so the feet hold, then `SubjectRig` on top (head, gaze, breathing, shivering, 939's neck and jaw). The hijack and the shadow behind the seat use the same clips.
+- **Generated:** `Editor/SubjectAnimationBuilder.cs` holds each subject's table of clips and makes the import settings, avatars and controllers. Build All runs it first; on its own it is Tools → Experiments → Build Subject Animations.
+- **Mocap:** 049 and 106 walk and stand with 100STYLE takes, baked to `Models/Mocap/Mocap_100STYLE.fbx` by `Tools/Blender/bake_mocap.py`. The raw takes are not in the repo. Keep a walk's speed near its clip's measured stride, or it plays in fast or slow motion.
+- **Rigs:** 049, 106 and 650 use `SCP_<id>_Rigged.fbx`, baked from their `.blend` files by `Tools/Blender/bake_subjects.py`.
+- **Being seen:** `SubjectLamp` lights only the subject (rendering layer "Light Layer 5"), and 650 stays within 4 m of the camera where it can.
+- **Licences:** the repo is public. Asset Store clips stay in `Assets/_Licensed/`, which git ignores; without them 049 falls back to its own takes. Credit every source in `Models/ANIMATION_CREDITS.md`.
+
 ## Progression
 
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early (Esc → pause → End run early). The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.

@@ -136,8 +136,8 @@ public class ChemicalChamberVfx : ChamberVfx
         Tint(fumes, Color.Lerp(new Color(0.55f, 0.55f, 0.5f, 1f), tint, 0.4f));
 
         // Through the floor: a pool of ooze spreads where it went down or comes up.
-        var feet = SubjectFeet();
-        bool sunk = feet.y < floorY - 0.08f;
+        var feet = SubjectMotion != null ? SubjectMotion.FloorSpot : SubjectFeet();
+        bool sunk = SubjectMotion != null && SubjectMotion.InFloor;
         if (sunk && (!wasSunk || Time.time >= nextOoze))
         {
             nextOoze = Time.time + 0.5f;

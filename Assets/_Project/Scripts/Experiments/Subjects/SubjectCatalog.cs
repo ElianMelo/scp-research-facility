@@ -50,6 +50,38 @@ public sealed class ProtocolInfo
 }
 
 /// <summary>
+/// How a subject carries itself at one level of agitation (SubjectMotion): the clips it stands and
+/// walks in, how fast, and what it does with itself when nothing provokes it.
+/// </summary>
+public sealed class Manner
+{
+    /// <summary>Animator states it stands in (one picked each time it stops) and the one it walks in.</summary>
+    public string[] Stands;
+    public string Walks;
+    /// <summary>Metres a second, and degrees a second it turns by.</summary>
+    public float Speed, Turn;
+    /// <summary>What it does now and then while it stands, and about how many seconds apart.</summary>
+    public string[] Habits;
+    public float HabitEvery;
+}
+
+/// <summary>What a subject does with its body when the experiment does something to it.</summary>
+public sealed class Reaction
+{
+    public Stimulus Stimulus;
+    /// <summary>The level (or the size of the one-off) from which it shows.</summary>
+    public float From;
+    /// <summary>It lasts as long as the stimulus does; otherwise it answers a one-off.</summary>
+    public bool Held;
+    /// <summary>Animator states, one picked each time.</summary>
+    public string[] Plays;
+    /// <summary>The higher wins when several happen at once.</summary>
+    public int Priority;
+    /// <summary>Seconds before it answers (it listens to a phrase before it replies).</summary>
+    public float Delay;
+}
+
+/// <summary>
 /// One subject: its file, its three interferences, how it reacts to every stimulus any chamber can
 /// put it through, and its tastes in the protocols that look for a particular response (the phrase
 /// it answers, the wavelength it absorbs, what it does in each agent). Everything here comes from
@@ -101,6 +133,61 @@ public sealed class SubjectProfile
     // Chemical: what it does in each agent (RadiologicalExperiment.Emissions order for the emitters,
     // ChemicalExperiment.AgentNames for these).
     public string[] AgentResponses;
+
+    // How it moves (SubjectMotion): by agitation, calm to hostile, and by what is done to it.
+    public readonly Manner[] Manners = new Manner[4];
+    public readonly List<Reaction> Reactions = new List<Reaction>();
+    /// <summary>How much each stimulus hurries it (or, below zero, slows it) at a full level.</summary>
+    public readonly float[] Pace = new float[SubjectCatalog.StimulusCount];
+    /// <summary>How much each stimulus draws it to the camera, or drives it away from it.</summary>
+    public readonly float[] Draw = new float[SubjectCatalog.StimulusCount];
+    /// <summary>What it does in the chamber while one of its interferences lasts.</summary>
+    public readonly Dictionary<Anomaly, string[]> Meanwhile = new Dictionary<Anomaly, string[]>();
+    /// <summary>How hard the cold shakes it.</summary>
+    public float Shivers;
+    /// <summary>How brightly its own lamps have to light it to be made out on the feed (SubjectLamp): 650 is black.</summary>
+    public float Lamp = 1f;
+
+    static string[] States(string list) => string.IsNullOrEmpty(list) ? new string[0] : list.Split(',');
+
+    /// <summary>How it carries itself at one level of agitation (0 calm, 1 alert, 2 agitated, 3 hostile).</summary>
+    public SubjectProfile Carries(int level, string stands, string walks, float speed, float turn, string habits, float every)
+    {
+        Manners[level] = new Manner { Stands = States(stands), Walks = walks, Speed = speed, Turn = turn, Habits = States(habits), HabitEvery = every };
+        return this;
+    }
+
+    /// <summary>What it does when a one-off hits it.</summary>
+    public SubjectProfile Answers(Stimulus stimulus, string plays, int priority, float delay = 0f, float from = 0.5f)
+    {
+        Reactions.Add(new Reaction { Stimulus = stimulus, From = from, Plays = States(plays), Priority = priority, Delay = delay });
+        return this;
+    }
+
+    /// <summary>What it does for as long as a stimulus stays above a level.</summary>
+    public SubjectProfile Endures(Stimulus stimulus, float from, string plays)
+    {
+        Reactions.Add(new Reaction { Stimulus = stimulus, From = from, Held = true, Plays = States(plays) });
+        return this;
+    }
+
+    public SubjectProfile Hurries(Stimulus stimulus, float weight)
+    {
+        Pace[(int)stimulus] = weight;
+        return this;
+    }
+
+    public SubjectProfile Drawn(Stimulus stimulus, float weight)
+    {
+        Draw[(int)stimulus] = weight;
+        return this;
+    }
+
+    public SubjectProfile During(Anomaly anomaly, string plays)
+    {
+        Meanwhile[anomaly] = States(plays);
+        return this;
+    }
 
     public SubjectProfile Feels(Stimulus stimulus, float weight)
     {
@@ -185,7 +272,7 @@ public static class SubjectCatalog
         var s = new SubjectProfile
         {
             Id = SubjectId.Scp939, Code = "939", Designation = "SCP-939", Nickname = "With Many Voices", ObjectClass = "KETER",
-            Clearance = "", Partner = Protocol.Thermal, Motion = SubjectMotion.Style.Prowler,
+            Clearance = "", Partner = Protocol.Thermal, Motion = SubjectMotion.Style.Prowler, Shivers = 0.6f,
             File = "Pack predators with no eyes. They lure prey with the voices of people they have taken. Their breath carries an amnestic. Kept cold, saturated and under negative pressure.",
             Interferences = new[] { Anomaly.ManyVoices, Anomaly.AmnesticBreath, Anomaly.PackHunt },
             AgitatedLine = "{0} vocalizing. Signs of agitation.",
@@ -246,7 +333,24 @@ public static class SubjectCatalog
             .Provokes(Anomaly.PackHunt, Stimulus.Strain, 0.01f).Provokes(Anomaly.PackHunt, Stimulus.Glare, -0.015f)
             .Provokes(Anomaly.PackHunt, Stimulus.Ionizing, 0.03f).Provokes(Anomaly.PackHunt, Stimulus.Dose, 0.03f)
             .Provokes(Anomaly.PackHunt, Stimulus.Irritant, 0.03f)
-            .Provokes(Anomaly.PackHunt, Stimulus.Fear, 0.2f).Provokes(Anomaly.PackHunt, Stimulus.Shrill, 0.1f);
+            .Provokes(Anomaly.PackHunt, Stimulus.Fear, 0.2f).Provokes(Anomaly.PackHunt, Stimulus.Shrill, 0.1f)
+            // It sleeps, scents and listens; stirred, it calls out in its voices, then it hunts.
+            .Carries(0, "Idle", "Walking", 0.45f, 60f, "Scent,Listen", 7f)
+            .Carries(1, "Idle", "Walking", 0.6f, 85f, "Listen,Call,Scent", 5f)
+            .Carries(2, "Idle", "Walking", 1f, 130f, "Call,Attack3,FlinchHead", 3.5f)
+            .Carries(3, "Idle", "Running", 3f, 230f, "Attack1,Attack2,Attack3", 1.2f)
+            // A flash on the light-sensitive spots of its back staggers it and drives it off.
+            .Answers(Stimulus.Flash, "Stagger", 6).Answers(Stimulus.Shrill, "FlinchHead", 5).Answers(Stimulus.Purge, "FlinchBody,FlinchHead", 4)
+            .Answers(Stimulus.Surge, "FlinchBack", 3, 0f, 0.3f).Answers(Stimulus.Hostile, "Attack3", 4, 0.3f)
+            // It lifts its head to every voice, and answers the ones a lure should.
+            .Answers(Stimulus.Voice, "Listen", 1).Answers(Stimulus.Fear, "Call", 3, 1.1f).Answers(Stimulus.Plea, "Call", 2, 1.1f)
+            .Answers(Stimulus.Contact, "Call", 3, 1.1f, 0.5f)
+            .Endures(Stimulus.Irritant, 0.3f, "Attack3,Crumple,FlinchHead").Endures(Stimulus.Corrosive, 0.35f, "FlinchBody,Crumple,FlinchBack")
+            .Endures(Stimulus.Glare, 0.5f, "FlinchBack,Call").Endures(Stimulus.Heat, 0.5f, "Call,FlinchBack,Scent")
+            .Endures(Stimulus.Vacuum, 0.65f, "Crumple,FlinchBody").Endures(Stimulus.Ionizing, 0.6f, "FlinchHead,Listen")
+            .Hurries(Stimulus.Dark, 0.35f).Hurries(Stimulus.Heat, 0.25f).Hurries(Stimulus.Fluid, -0.5f).Hurries(Stimulus.Damp, -0.1f)
+            .Drawn(Stimulus.Glare, -0.9f).Drawn(Stimulus.Flash, -1f).Drawn(Stimulus.Fear, 0.8f).Drawn(Stimulus.Plea, 0.4f).Drawn(Stimulus.Dark, 0.3f)
+            .During(Anomaly.ManyVoices, "Call,Listen").During(Anomaly.AmnesticBreath, "Scent,Call").During(Anomaly.PackHunt, "Attack3,Listen");
     }
 
     // ---------------------------------------------------------------- SCP-049
@@ -261,7 +365,7 @@ public static class SubjectCatalog
         var s = new SubjectProfile
         {
             Id = SubjectId.Scp049, Code = "049", Designation = "SCP-049", Nickname = "The Plague Doctor", ObjectClass = "EUCLID",
-            Clearance = "k_049", Partner = Protocol.Phonetic, Motion = SubjectMotion.Style.Walker,
+            Clearance = "k_049", Partner = Protocol.Phonetic, Motion = SubjectMotion.Style.Walker, Shivers = 0.5f,
             File = "Humanoid in a plague doctor's robes and mask. Polite and conversational; believes it cures a \"Pestilence\" only it perceives. Its touch is lethal.",
             Interferences = new[] { Anomaly.Diagnosis, Anomaly.Examination, Anomaly.TheCured },
             AgitatedLine = "{0} pacing the chamber, muttering in French.",
@@ -320,7 +424,27 @@ public static class SubjectCatalog
             .Provokes(Anomaly.TheCured, Stimulus.Shrill, 0.2f).Provokes(Anomaly.TheCured, Stimulus.Cold, 0.03f)
             .Provokes(Anomaly.TheCured, Stimulus.Ionizing, 0.03f).Provokes(Anomaly.TheCured, Stimulus.Corrosive, 0.03f)
             .Provokes(Anomaly.TheCured, Stimulus.Irritant, 0.03f).Provokes(Anomaly.TheCured, Stimulus.Flash, 0.15f)
-            .Provokes(Anomaly.TheCured, Stimulus.Purge, 0.1f);
+            .Provokes(Anomaly.TheCured, Stimulus.Purge, 0.1f)
+            // A doctor on his rounds: hands folded, unhurried, courteous; hands behind his back once something
+            // interests him; stiff when he is crossed; and in the end coming with his hands out to cure you.
+            .Carries(0, "StandFolded,Idle", "Stroll", 0.5f, 45f, "TouchBeak,Examine", 9f)
+            .Carries(1, "StandBehind,StandFolded", "Pace", 0.8f, 60f, "Talk2,Ask1,TouchBeak", 7f)
+            .Carries(2, "StandStiff,StandBehind", "Stalk", 0.85f, 90f, "Talk3,Refuse,Ask2,Offended", 4f)
+            .Carries(3, "StandStiff", "Reach", 0.7f, 130f, "Rebuke,Offended,Beckon", 1.6f)
+            // It hears a phrase out, then answers it.
+            .Answers(Stimulus.Voice, "Talk1,Talk2,Talk3", 1, 1f).Answers(Stimulus.Question, "Ask1,Ask2", 2, 1f)
+            .Answers(Stimulus.Plea, "Beckon", 3, 0.9f).Answers(Stimulus.Fear, "Beckon", 2, 0.9f)
+            .Answers(Stimulus.Hostile, "Rebuke,Offended", 5, 0.6f).Answers(Stimulus.Contact, "Bow", 4, 1.2f, 0.9f)
+            .Answers(Stimulus.Shrill, "Recoil", 6).Answers(Stimulus.Flash, "Recoil", 7).Answers(Stimulus.Purge, "Recoil", 6)
+            // It covers its mask against foul air, returns an examination, and asks after a fever.
+            .Endures(Stimulus.Corrosive, 0.3f, "Recoil,Refuse").Endures(Stimulus.Irritant, 0.3f, "Recoil,Refuse")
+            .Endures(Stimulus.Toxic, 0.75f, "Ail,Refuse").Endures(Stimulus.Glare, 0.35f, "Examine,TouchBeak")
+            .Endures(Stimulus.Fluid, 0.3f, "Examine,Talk2").Endures(Stimulus.Dose, 0.5f, "Beckon,Talk3")
+            .Endures(Stimulus.Heat, 0.45f, "Ask1,TouchBeak,Talk1").Endures(Stimulus.Silence, 0.4f, "Ask2,TouchBeak")
+            .Hurries(Stimulus.Cold, -0.3f).Hurries(Stimulus.Hostile, 0.3f)
+            .Drawn(Stimulus.Corrosive, -0.9f).Drawn(Stimulus.Irritant, -0.9f).Drawn(Stimulus.Flash, -0.6f).Drawn(Stimulus.Purge, -0.5f)
+            .Drawn(Stimulus.Contact, 0.9f).Drawn(Stimulus.Plea, 0.6f).Drawn(Stimulus.Voice, 0.25f)
+            .During(Anomaly.Diagnosis, "Ask1,Talk1,Ask2,Talk3").During(Anomaly.Examination, "Examine,TouchBeak").During(Anomaly.TheCured, "Beckon");
     }
 
     // ---------------------------------------------------------------- SCP-650
@@ -335,7 +459,7 @@ public static class SubjectCatalog
         var s = new SubjectProfile
         {
             Id = SubjectId.Scp650, Code = "650", Designation = "SCP-650", Nickname = "Startling Statue", ObjectClass = "EUCLID",
-            Clearance = "k_650", Partner = Protocol.Radiological, Motion = SubjectMotion.Style.Statue,
+            Clearance = "k_650", Partner = Protocol.Radiological, Motion = SubjectMotion.Style.Statue, Lamp = 2.6f,
             File = "Black humanoid statue that relocates behind observers when unwatched. Absorbs radiant energy at unknown frequencies. Keep the camera on it.",
             Interferences = new[] { Anomaly.LostSight, Anomaly.BehindYou, Anomaly.RadiantBleed },
             AgitatedLine = "{0}: mass fluctuation detected.",
@@ -387,7 +511,17 @@ public static class SubjectCatalog
             // The energy it soaked up comes back to the control room.
             .Provokes(Anomaly.RadiantBleed, Stimulus.Dose, 0.06f).Provokes(Anomaly.RadiantBleed, Stimulus.Ionizing, 0.045f)
             .Provokes(Anomaly.RadiantBleed, Stimulus.Heat, 0.04f).Provokes(Anomaly.RadiantBleed, Stimulus.Surge, 0.2f)
-            .Provokes(Anomaly.RadiantBleed, Stimulus.Flash, 0.15f);
+            .Provokes(Anomaly.RadiantBleed, Stimulus.Flash, 0.15f)
+            // Never seen to move: it is found in another pose, somewhere else. The stirrier, the nearer to a lunge.
+            .Carries(0, "Pose10,Pose14,Pose11", null, 0f, 0f, null, 15f)
+            .Carries(1, "Pose12,Pose05,Pose14,Pose06", null, 0f, 0f, null, 8f)
+            .Carries(2, "Pose01,Pose03,Pose07,Pose08", null, 0f, 0f, null, 4.5f)
+            .Carries(3, "Pose13,Pose08,Pose09,Pose02,Pose04", null, 0f, 0f, null, 2.5f)
+            // Whatever takes it out of sight for a moment, it uses. Oil and glycerol: only its pose has changed.
+            .Answers(Stimulus.Flash, "", 5).Answers(Stimulus.Purge, "", 3).Answers(Stimulus.Contact, "", 4, 0.5f, 0.9f)
+            .Endures(Stimulus.Fluid, 0.3f, "")
+            .Hurries(Stimulus.Dark, 1.6f).Hurries(Stimulus.Fog, 1.4f).Hurries(Stimulus.Glare, 0.6f).Hurries(Stimulus.Absorbed, 0.5f).Hurries(Stimulus.Cold, -0.3f)
+            .Drawn(Stimulus.Absorbed, 0.6f).Drawn(Stimulus.Contact, 0.8f).Drawn(Stimulus.Flash, 0.5f);
     }
 
     // ---------------------------------------------------------------- SCP-106
@@ -402,7 +536,7 @@ public static class SubjectCatalog
         var s = new SubjectProfile
         {
             Id = SubjectId.Scp106, Code = "106", Designation = "SCP-106", Nickname = "The Old Man", ObjectClass = "KETER",
-            Clearance = "k_106", Partner = Protocol.Chemical, Motion = SubjectMotion.Style.Phaser,
+            Clearance = "k_106", Partner = Protocol.Chemical, Motion = SubjectMotion.Style.Phaser, Lamp = 1.3f,
             File = "Elderly humanoid that corrodes all matter it touches and passes through solid walls. Sudden bright light drives it into its pocket dimension. Lead slows it.",
             Interferences = new[] { Anomaly.Corrosion, Anomaly.InTheWalls, Anomaly.PocketDimension },
             AgitatedLine = "{0} is pressing against the chamber walls.",
@@ -460,7 +594,24 @@ public static class SubjectCatalog
             // Fluids confuse it and a flash drives it home: either way it pulls the room into its pocket dimension.
             .Provokes(Anomaly.PocketDimension, Stimulus.Fluid, 0.07f).Provokes(Anomaly.PocketDimension, Stimulus.Glare, 0.02f)
             .Provokes(Anomaly.PocketDimension, Stimulus.Cold, 0.015f).Provokes(Anomaly.PocketDimension, Stimulus.Vacuum, 0.02f)
-            .Provokes(Anomaly.PocketDimension, Stimulus.Silence, 0.02f).Provokes(Anomaly.PocketDimension, Stimulus.Flash, 0.4f);
+            .Provokes(Anomaly.PocketDimension, Stimulus.Silence, 0.02f).Provokes(Anomaly.PocketDimension, Stimulus.Flash, 0.4f)
+            // It totters like the old man it looks while it is calm; stirred, it drags a leg, goes through the
+            // floor and comes out of the walls; and at the last it comes with its arms out.
+            .Carries(0, "StandOld,IdleOld", "Totter", 0.25f, 40f, "LookLeft,LookRight,LookUp", 8f)
+            .Carries(1, "StandDrag,StandOld", "Drag", 0.45f, 70f, "LookUp,LookLeft,LookRight", 6f)
+            .Carries(2, "StandDrag,Idle", "Drag", 0.58f, 110f, "Attack,LookUp", 4f)
+            .Carries(3, "StandGrasp,Idle", "Grasp", 0.65f, 170f, "Attack,Spit", 1.2f)
+            // Sudden light drives it down into its pocket dimension (it comes back up later).
+            .Answers(Stimulus.Flash, "ShockDespawn", 9).Answers(Stimulus.Purge, "FloorDespawn", 4)
+            .Answers(Stimulus.Hostile, "Attack", 3, 0.4f).Answers(Stimulus.Shrill, "Attack", 3)
+            .Answers(Stimulus.Voice, "LookUp", 1, 0.2f).Answers(Stimulus.Contact, "LookUp", 2, 0.4f)
+            // Corrosives answered in kind; pesticide enrages it; fluids leave it confused, looking about.
+            .Endures(Stimulus.Irritant, 0.3f, "Attack").Endures(Stimulus.Corrosive, 0.35f, "Spit,SpitLong")
+            .Endures(Stimulus.Fluid, 0.3f, "LookLeft,LookRight,LookDown")
+            .Hurries(Stimulus.Cold, -0.6f).Hurries(Stimulus.Fluid, -0.45f).Hurries(Stimulus.Heat, 0.3f).Hurries(Stimulus.Damp, 0.15f)
+            .Hurries(Stimulus.Dark, 0.5f).Hurries(Stimulus.Irritant, 0.4f)
+            .Drawn(Stimulus.Fear, 1f).Drawn(Stimulus.Plea, 0.9f).Drawn(Stimulus.Voice, 0.2f).Drawn(Stimulus.Dark, 0.3f).Drawn(Stimulus.Glare, -0.7f)
+            .During(Anomaly.Corrosion, "Spit,SpitLong").During(Anomaly.PocketDimension, "LookUp,Attack");
     }
 }
 

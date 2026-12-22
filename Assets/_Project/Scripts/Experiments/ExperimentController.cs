@@ -95,6 +95,8 @@ public abstract class ExperimentController : MonoBehaviour
 
     /// <summary>Session events, for the chamber effects (ChamberVfx).</summary>
     public event System.Action SessionStarted, SessionStopped, Breached, LockdownLifted;
+    /// <summary>Something was just done to the subject, and how much of it: SubjectMotion answers with its body.</summary>
+    public event System.Action<Stimulus, float> Jolted;
     /// <summary>Archived data was credited: the raw data and the knowledge it became after bonuses.</summary>
     public event System.Action<int, int> Credited;
 
@@ -586,6 +588,7 @@ public abstract class ExperimentController : MonoBehaviour
         if (phase != Phase.Running || amount <= 0f) return;
         var p = Profile;
         pendingAgitation += p.Agitation[(int)stimulus] * amount * scale;
+        Jolted?.Invoke(stimulus, amount);
         if (interference == null) return;
         foreach (var (anomaly, s, weight) in p.Provocations)
             if (s == stimulus && weight > 0f) interference.Provoke(anomaly, weight * amount * scale);
@@ -596,6 +599,9 @@ public abstract class ExperimentController : MonoBehaviour
 
     /// <summary>The level a stimulus was sensed at this frame (for a room's readout or effects).</summary>
     protected float Sensed(Stimulus stimulus) => levels[(int)stimulus];
+
+    /// <summary>What the subject is going through now, 0 to 1 (nothing unless a session runs): SubjectMotion moves it by this.</summary>
+    public float LevelOf(Stimulus stimulus) => phase == Phase.Running ? levels[(int)stimulus] : 0f;
 
     /// <summary>The subject reacts to what it is going through: agitation per second from every stimulus sensed.</summary>
     void React(float dt)

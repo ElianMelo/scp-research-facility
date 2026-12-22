@@ -714,6 +714,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             dropLevel = 0f;
             shadowSpot = RandomWallSpot();
             shadowGrowth = Mathf.Min(1f, shadowGrowth + 0.2f);
+            PoseShadow();
             impactSource.transform.position = BehindOperator();
             impactSource.PlayOneShot(AnomalyAudio.Static(), 0.12f);
         }
@@ -783,7 +784,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             if (show)
             {
                 shadowSpot = RandomWallSpot();
-                if (casterAnimator != null) casterAnimator.CrossFadeInFixedTime("Walking", 0.1f);
+                PoseShadow();
             }
         }
         if (!show) return;
@@ -832,6 +833,33 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             }
         }
     }
+
+    /// <summary>
+    /// What the shadow is doing: 049 bends over the desk to examine it, 106 creeps along the inside of
+    /// the wall, 650 stands in another of its poses, and the rest walk.
+    /// </summary>
+    void PoseShadow()
+    {
+        if (casterAnimator == null) return;
+        var style = subjectMotion != null ? subjectMotion.MotionStyle : SubjectMotion.Style.Walker;
+        if (style == SubjectMotion.Style.Statue)
+        {
+            casterAnimator.speed = 0f;
+            casterAnimator.Play(ShadowPoses[Random.Range(0, ShadowPoses.Length)], 0, 0f);
+            return;
+        }
+        string state = showing switch
+        {
+            Anomaly.Examination => "Beckon",
+            Anomaly.InTheWalls => "Creep",
+            Anomaly.Corrosion => "Drag",
+            _ => "Walking",
+        };
+        casterAnimator.speed = showing == Anomaly.Examination ? 0.45f : 0.8f;
+        casterAnimator.CrossFadeInFixedTime(state, 0.1f);
+    }
+
+    static readonly string[] ShadowPoses = { "Pose01", "Pose02", "Pose03", "Pose06", "Pose07", "Pose08", "Pose13" };
 
     void Crawl(float dt, float speed)
     {

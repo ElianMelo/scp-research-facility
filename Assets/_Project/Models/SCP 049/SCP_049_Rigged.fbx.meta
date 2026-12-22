@@ -1,0 +1,2080 @@
+fileFormatVersion: 2
+guid: c12bda08439d4be4eb3dfee49092849c
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SCP049_clothes
+    second: {fileID: 2100000, guid: b2bb0c59e154c614c80ee39f3ccbaa24, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SCP049_headTex
+    second: {fileID: 2100000, guid: 14721efade0356b4b82cf21d1567cc32, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.2
+    animationPositionError: 0.2
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Idle
+      takeName: Idle
+      internalID: -3100369314251171874
+      firstFrame: 0
+      lastFrame: 79
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Walking
+      takeName: Walking
+      internalID: -1610863427237328480
+      firstFrame: 0
+      lastFrame: 39
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Examine
+      takeName: Examine
+      internalID: -876112250895391828
+      firstFrame: 0
+      lastFrame: 188
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Beckon
+      takeName: Beckon
+      internalID: 5924809859672836024
+      firstFrame: 0
+      lastFrame: 104
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: BackTurned
+      takeName: BackTurned
+      internalID: -1335882116002077444
+      firstFrame: 0
+      lastFrame: 237
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Reveal
+      takeName: Reveal
+      internalID: -5342847284040625734
+      firstFrame: 0
+      lastFrame: 232
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: TouchBeak
+      takeName: TouchBeak
+      internalID: 5327911646012414097
+      firstFrame: 0
+      lastFrame: 398
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Body
+        weight: 0
+      - path: Rig
+        weight: 0
+      - path: Rig/Hips
+        weight: 0
+      - path: Rig/Hips/Spine1
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.L/Pupil.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Eye.R/Pupil.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Neck/Head/Jaw
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlB.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/ShawlF.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/ShawlShoulder.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/ArmRotation.L
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Index1.L/Index2.L/Index3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Middle1.L/Middle2.L/Middle3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Pinky1.L/Pinky2.L/Pinky3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Ring1.L/Ring2.L/Ring3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L/Thumb1.L/Thumb2.L/Thumb3.L
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/ShawlShoulder.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/ArmRotation.R
+        weight: 1
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Index1.R/Index2.R/Index3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Middle1.R/Middle2.R/Middle3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Pinky1.R/Pinky2.R/Pinky3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Ring1.R/Ring2.R/Ring3.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R
+        weight: 0
+      - path: Rig/Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R/Thumb1.R/Thumb2.R/Thumb3.R
+        weight: 0
+      - path: Rig/Hips/Thigh.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeB.L
+        weight: 1
+      - path: Rig/Hips/Thigh.L/Shin.L/RobeF.L
+        weight: 1
+      - path: Rig/Hips/Thigh.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeB.R
+        weight: 1
+      - path: Rig/Hips/Thigh.R/Shin.R/RobeF.R
+        weight: 1
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - boneName: Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine1
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine2
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shoulder.L
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shoulder.R
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpArm.L
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpArm.R
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: DownArm.L
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: DownArm.R
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hand.L
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hand.R
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thigh.L
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thigh.R
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shin.L
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shin.R
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Foot.L
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Foot.R
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Toe.L
+      humanName: LeftToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Toe.R
+      humanName: RightToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb1.L
+      humanName: Left Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb1.R
+      humanName: Right Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb2.L
+      humanName: Left Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb2.R
+      humanName: Right Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb3.L
+      humanName: Left Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb3.R
+      humanName: Right Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index1.L
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index1.R
+      humanName: Right Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index2.L
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index2.R
+      humanName: Right Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index3.L
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index3.R
+      humanName: Right Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle1.L
+      humanName: Left Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle1.R
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle2.L
+      humanName: Left Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle2.R
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle3.L
+      humanName: Left Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle3.R
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring1.L
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring1.R
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring2.L
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring2.R
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring3.L
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring3.R
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky1.L
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky1.R
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky2.L
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky2.R
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky3.L
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Pinky3.R
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: SCP_049_Rigged
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Body
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Rig
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: 
+      position: {x: -0.00000032468233, y: -0.02749778, z: -0.9874726}
+      rotation: {x: -0.000000086933376, y: -0.70710415, z: 0.7071059, w: -0.0022639846}
+      scale: {x: 1.0000051, y: 0.99999964, z: 0.99999994}
+    - name: Spine1
+      parentName: 
+      position: {x: -8.731149e-11, y: 0.1473812, z: -0.0000000012594228}
+      rotation: {x: -0.000001940027, y: 0.0016009136, z: -0.0019396226, w: 0.99999684}
+      scale: {x: 1.000005, y: 0.9999995, z: 0.99999994}
+    - name: Spine2
+      parentName: 
+      position: {x: 1.7919843e-10, y: 0.23221101, z: -0.000000007555276}
+      rotation: {x: -0.02658093, y: -0.000009154173, z: 0.0003385782, w: 0.9996466}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: Neck
+      parentName: 
+      position: {x: -9.676948e-11, y: 0.2797346, z: 0.0000000093714405}
+      rotation: {x: -0.031198103, y: 4.8719757e-11, z: 0.000000007391067, w: 0.9995132}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Head
+      parentName: 
+      position: {x: -4.651024e-11, y: 0.10265283, z: 0.000000024855508}
+      rotation: {x: 0.057755075, y: 0.00000011925609, z: -0.000000006864514, w: 0.9983308}
+      scale: {x: 1.0000051, y: 0.9999996, z: 1}
+    - name: Eye.L
+      parentName: 
+      position: {x: 0.027058495, y: 0.07303251, z: -0.07540047}
+      rotation: {x: 0.00033843552, y: 0.7071078, z: -0.7071057, w: 0.0003384365}
+      scale: {x: 1.0000001, y: 0.9999998, z: 1}
+    - name: Pupil.L
+      parentName: 
+      position: {x: 0.00027608871, y: 0.012753663, z: -0.00035381786}
+      rotation: {x: 0.000000020815655, y: -0.00000004371164, z: -7.327804e-14, w: 1}
+      scale: {x: 0.9999998, y: 0.9999998, z: 0.99999994}
+    - name: Eye.R
+      parentName: 
+      position: {x: -0.027058493, y: 0.07303275, z: -0.07540047}
+      rotation: {x: 0.00033903358, y: 0.70710754, z: -0.7071059, w: 0.0003390344}
+      scale: {x: 1.0000001, y: 0.9999998, z: 1}
+    - name: Pupil.R
+      parentName: 
+      position: {x: -0.00027609608, y: 0.0127536645, z: -0.00035374457}
+      rotation: {x: -0.00000029142052, y: -0.000000043711648, z: 5.8147077e-11, w: 1}
+      scale: {x: 0.9999998, y: 0.9999998, z: 0.99999994}
+    - name: Jaw
+      parentName: 
+      position: {x: -2.1011859e-11, y: 0.009620791, z: -0.027180444}
+      rotation: {x: -0.8073092, y: -3.5313712e-13, z: -4.9773467e-13, w: 0.59012866}
+      scale: {x: 1, y: 0.99999994, z: 1.0000001}
+    - name: ShawlB.L
+      parentName: 
+      position: {x: 0.123631105, y: 0.17021687, z: 0.11884226}
+      rotation: {x: 0.9710609, y: 0.12282561, z: -0.116462834, w: 0.16849667}
+      scale: {x: 0.99999964, y: 1, z: 0.9999996}
+    - name: ShawlB.R
+      parentName: 
+      position: {x: -0.12363102, y: 0.17021687, z: 0.11884232}
+      rotation: {x: 0.9710609, y: -0.12282554, z: 0.11646266, w: 0.16849664}
+      scale: {x: 0.9999997, y: 0.99999994, z: 0.9999998}
+    - name: ShawlF.L
+      parentName: 
+      position: {x: 0.17646524, y: 0.050660156, z: -0.13468689}
+      rotation: {x: 0.9519167, y: 0.11202686, z: 0.23377109, w: -0.16326594}
+      scale: {x: 0.99999964, y: 1.0000001, z: 0.9999998}
+    - name: ShawlF.R
+      parentName: 
+      position: {x: -0.17646529, y: 0.05066017, z: -0.13468678}
+      rotation: {x: 0.9519165, y: -0.11202693, z: -0.2337715, w: -0.16326597}
+      scale: {x: 1.0000002, y: 1.0000001, z: 1.0000001}
+    - name: Shoulder.L
+      parentName: 
+      position: {x: 0.032183, y: 0.24316217, z: -0.07072959}
+      rotation: {x: 0.7254771, y: 0.3729709, z: -0.3536503, w: 0.45771953}
+      scale: {x: 1, y: 1.0000001, z: 0.9999999}
+    - name: ShawlShoulder.L
+      parentName: 
+      position: {x: 0.0000000037252903, y: 0.1678518, z: 0.00000020395964}
+      rotation: {x: 0.26612586, y: -0.23846465, z: -0.11367341, w: 0.92703295}
+      scale: {x: 1.0000054, y: 1.0000046, z: 0.99999326}
+    - name: UpArm.L
+      parentName: 
+      position: {x: 0.000000006519258, y: 0.1678518, z: 0.00000020465814}
+      rotation: {x: -0.12594338, y: -0.15077746, z: -0.22733863, w: 0.9537933}
+      scale: {x: 1.0000075, y: 1.0000063, z: 0.9999927}
+    - name: DownArm.L
+      parentName: 
+      position: {x: -0.000000037252903, y: 0.3145596, z: -0.00000003579771}
+      rotation: {x: -0.0000023171303, y: 0.0027435122, z: -0.0000009071081, w: 0.9999963}
+      scale: {x: 0.9999984, y: 1.0000013, z: 0.99999905}
+    - name: ArmRotation.L
+      parentName: 
+      position: {x: 0.0000000055879354, y: 0.13442157, z: -0.00000009336509}
+      rotation: {x: -0.000000032949025, y: 0.71237767, z: 0.00000000874274, w: 0.7017963}
+      scale: {x: 0.9999996, y: 1.0000002, z: 1.0000005}
+    - name: Hand.L
+      parentName: 
+      position: {x: 0.0000000037252903, y: 0.26884305, z: -0.00000015940168}
+      rotation: {x: -0.011439716, y: 0.0074422257, z: -0.020559985, w: 0.9996954}
+      scale: {x: 0.99999213, y: 0.9999926, z: 1.0000052}
+    - name: Index1.L
+      parentName: 
+      position: {x: 0.02438522, y: 0.06755252, z: -0.001233699}
+      rotation: {x: 0.07507251, y: 0.70635384, z: -0.05523554, w: 0.7016961}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Index2.L
+      parentName: 
+      position: {x: -0.000000004307367, y: 0.043606475, z: 0.000000033993274}
+      rotation: {x: -0.013837472, y: 0.004228343, z: -0.005350906, w: 0.999881}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: Index3.L
+      parentName: 
+      position: {x: -0.000000073159754, y: 0.030739196, z: -0.0000000023283064}
+      rotation: {x: 0.002518244, y: -0.013270097, z: -0.019716194, w: 0.99971443}
+      scale: {x: 0.99999976, y: 1, z: 1}
+    - name: Middle1.L
+      parentName: 
+      position: {x: -0.002807986, y: 0.0679463, z: 0.0015348814}
+      rotation: {x: -0.022575922, y: 0.7013232, z: 0.012583116, w: 0.71237475}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000002}
+    - name: Middle2.L
+      parentName: 
+      position: {x: -0.00000019976869, y: 0.049067535, z: 0.000000026077032}
+      rotation: {x: -0.001888322, y: 0.005279731, z: -0.010862476, w: 0.9999253}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.9999998}
+    - name: Middle3.L
+      parentName: 
+      position: {x: -0.000000336011, y: 0.02907649, z: -0.000000014901161}
+      rotation: {x: 0.001578874, y: -0.0001771453, z: -0.04296657, w: 0.9990753}
+      scale: {x: 1.0000002, y: 0.9999999, z: 1.0000002}
+    - name: Pinky1.L
+      parentName: 
+      position: {x: -0.04799982, y: 0.06182046, z: 0.0029530665}
+      rotation: {x: -0.16616064, y: 0.6446209, z: 0.2408046, w: 0.7063057}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: Pinky2.L
+      parentName: 
+      position: {x: 0.00000024260953, y: 0.029433195, z: 0.00000014901161}
+      rotation: {x: -0.004086502, y: 0.019364059, z: 0.0063240617, w: 0.9997842}
+      scale: {x: 1, y: 0.9999998, z: 0.9999998}
+    - name: Pinky3.L
+      parentName: 
+      position: {x: -0.00000017206185, y: 0.01945234, z: 0.000000007450581}
+      rotation: {x: -0.04674371, y: 0.07977207, z: -0.025404494, w: 0.99539244}
+      scale: {x: 0.9999998, y: 0.99999994, z: 1}
+    - name: Ring1.L
+      parentName: 
+      position: {x: -0.024325565, y: 0.07259497, z: 0.0002078019}
+      rotation: {x: -0.09428711, y: 0.67145693, z: 0.17865156, w: 0.7129791}
+      scale: {x: 1.0000001, y: 1.0000002, z: 1.0000001}
+    - name: Ring2.L
+      parentName: 
+      position: {x: -0.00000009057112, y: 0.038660776, z: 0}
+      rotation: {x: -0.009913397, y: 0.022987448, z: -0.04255907, w: 0.9987803}
+      scale: {x: 1, y: 1.0000001, z: 0.9999999}
+    - name: Ring3.L
+      parentName: 
+      position: {x: 0.00000020710286, y: 0.028034367, z: -0.00000008195639}
+      rotation: {x: -0.0021048244, y: 0.01233316, z: -0.03614068, w: 0.9992684}
+      scale: {x: 1, y: 0.9999996, z: 0.9999998}
+    - name: Thumb1.L
+      parentName: 
+      position: {x: 0.022939555, y: 0.01622909, z: 0.03172108}
+      rotation: {x: 0.5187227, y: 0.5214232, z: -0.2934228, w: 0.6106944}
+      scale: {x: 1, y: 1.0000002, z: 1.0000004}
+    - name: Thumb2.L
+      parentName: 
+      position: {x: 0.00000004353933, y: 0.026569955, z: -0.0000000896398}
+      rotation: {x: -0.1754598, y: 0.0983123, z: 0.020762542, w: 0.97934544}
+      scale: {x: 1.0000002, y: 1, z: 0.9999999}
+    - name: Thumb3.L
+      parentName: 
+      position: {x: -0.00000012200326, y: 0.046827935, z: -0.000000070780516}
+      rotation: {x: -0.14160678, y: 0.015277983, z: -0.0026703381, w: 0.98980147}
+      scale: {x: 1.0000001, y: 1, z: 1.0000001}
+    - name: Shoulder.R
+      parentName: 
+      position: {x: -0.03218304, y: 0.24316217, z: -0.07072957}
+      rotation: {x: 0.725477, y: -0.37297088, z: 0.3536502, w: 0.45771983}
+      scale: {x: 0.99999994, y: 0.9999999, z: 1}
+    - name: ShawlShoulder.R
+      parentName: 
+      position: {x: 0.000000038184226, y: 0.16785166, z: 0.00000052223913}
+      rotation: {x: 0.26533687, y: 0.23934361, z: 0.110218644, w: 0.92744964}
+      scale: {x: 1.0000055, y: 1.0000012, z: 0.99998987}
+    - name: UpArm.R
+      parentName: 
+      position: {x: 0.000000027939677, y: 0.16785164, z: 0.00000052549876}
+      rotation: {x: -0.12629665, y: 0.15226083, z: 0.22714247, w: 0.95355767}
+      scale: {x: 1.0000072, y: 1.0000057, z: 0.99999267}
+    - name: DownArm.R
+      parentName: 
+      position: {x: 0.000000039115548, y: 0.31456, z: -0.00000020448351}
+      rotation: {x: -0.0000025928014, y: -0.0027435862, z: 0.0000010356305, w: 0.9999963}
+      scale: {x: 0.99999845, y: 1.0000007, z: 0.9999993}
+    - name: ArmRotation.R
+      parentName: 
+      position: {x: 0.0000000018626451, y: 0.1344216, z: -0.00000003608875}
+      rotation: {x: -0.00000012954669, y: -0.009311821, z: 0.000000014436137, w: 0.99995667}
+      scale: {x: 0.9999992, y: 1.0000004, z: 1.0000013}
+    - name: Hand.R
+      parentName: 
+      position: {x: 0.000000009313226, y: 0.26884308, z: 0.000000068423105}
+      rotation: {x: -0.0114671895, y: -0.00874544, z: 0.020544136, w: 0.999685}
+      scale: {x: 0.9999924, y: 0.99999386, z: 1.0000052}
+    - name: Index1.R
+      parentName: 
+      position: {x: -0.024385214, y: 0.06755237, z: -0.0012335529}
+      rotation: {x: 0.075072445, y: -0.7063537, z: 0.055235606, w: 0.7016962}
+      scale: {x: 1, y: 0.9999997, z: 0.9999998}
+    - name: Index2.R
+      parentName: 
+      position: {x: 0.000000059226295, y: 0.043606583, z: 0.000000007916242}
+      rotation: {x: -0.013837541, y: -0.004228342, z: 0.0053508603, w: 0.999881}
+      scale: {x: 1.0000002, y: 1.0000002, z: 1.0000001}
+    - name: Index3.R
+      parentName: 
+      position: {x: -0.00000006776099, y: 0.03073946, z: -0.00000001094304}
+      rotation: {x: 0.0025182492, y: 0.013270102, z: 0.019716233, w: 0.99971443}
+      scale: {x: 1.0000002, y: 1.0000001, z: 1.0000002}
+    - name: Middle1.R
+      parentName: 
+      position: {x: 0.002807991, y: 0.067946464, z: 0.0015349796}
+      rotation: {x: -0.022575997, y: -0.70132303, z: -0.012583041, w: 0.7123749}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000002}
+    - name: Middle2.R
+      parentName: 
+      position: {x: 0.000000006548362, y: 0.049067598, z: 0.000000024214387}
+      rotation: {x: -0.0018883239, y: -0.005279734, z: 0.010862484, w: 0.9999253}
+      scale: {x: 0.9999997, y: 1, z: 0.99999976}
+    - name: Middle3.R
+      parentName: 
+      position: {x: 0.00000023464963, y: 0.029076418, z: 0}
+      rotation: {x: 0.0015788816, y: 0.00017714263, z: 0.042966608, w: 0.9990753}
+      scale: {x: 1.0000001, y: 0.9999999, z: 0.9999999}
+    - name: Pinky1.R
+      parentName: 
+      position: {x: 0.047999833, y: 0.061820567, z: 0.0029532472}
+      rotation: {x: -0.1661608, y: -0.6446208, z: -0.2408046, w: 0.70630574}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: Pinky2.R
+      parentName: 
+      position: {x: 0.00000014528632, y: 0.029433105, z: -0.000000007450581}
+      rotation: {x: -0.0040864497, y: -0.019364083, z: -0.006323979, w: 0.9997842}
+      scale: {x: 1.0000001, y: 0.9999997, z: 1}
+    - name: Pinky3.R
+      parentName: 
+      position: {x: -0.00000004848698, y: 0.019452445, z: 0.000000044703484}
+      rotation: {x: -0.04674366, y: -0.07977206, z: 0.025404522, w: 0.99539244}
+      scale: {x: 0.99999994, y: 1.0000002, z: 1}
+    - name: Ring1.R
+      parentName: 
+      position: {x: 0.024325583, y: 0.072594814, z: 0.00020790019}
+      rotation: {x: -0.094287224, y: -0.67145693, z: -0.17865168, w: 0.712979}
+      scale: {x: 1, y: 0.9999997, z: 1}
+    - name: Ring2.R
+      parentName: 
+      position: {x: -0.00000017811544, y: 0.03866078, z: 0}
+      rotation: {x: -0.009913504, y: -0.022987463, z: 0.04255903, w: 0.9987803}
+      scale: {x: 1, y: 1, z: 0.99999976}
+    - name: Ring3.R
+      parentName: 
+      position: {x: -0.000000097905286, y: 0.028034434, z: 0.000000059604645}
+      rotation: {x: -0.002104813, y: -0.012333197, z: 0.03614069, w: 0.9992684}
+      scale: {x: 0.99999976, y: 0.99999976, z: 0.9999998}
+    - name: Thumb1.R
+      parentName: 
+      position: {x: -0.02293955, y: 0.016229177, z: 0.031721096}
+      rotation: {x: 0.51872283, y: -0.521423, z: 0.2934227, w: 0.6106945}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: Thumb2.R
+      parentName: 
+      position: {x: 0.000000059138983, y: 0.026570056, z: -0.00000015227124}
+      rotation: {x: -0.1754598, y: -0.09831239, z: -0.02076244, w: 0.97934544}
+      scale: {x: 0.99999976, y: 0.9999997, z: 0.9999997}
+    - name: Thumb3.R
+      parentName: 
+      position: {x: 9.313226e-10, y: 0.046827886, z: -0.000000044703484}
+      rotation: {x: -0.1416068, y: -0.015277882, z: 0.0026703482, w: 0.9898015}
+      scale: {x: 1, y: 0.9999998, z: 0.99999994}
+    - name: Thigh.L
+      parentName: 
+      position: {x: 0.10351051, y: -0.008600341, z: -0.013008575}
+      rotation: {x: 0.99972194, y: -0.0016007982, z: -0.02352956, w: -0.00003388524}
+      scale: {x: 0.99998605, y: 0.99999964, z: 0.9999693}
+    - name: Shin.L
+      parentName: 
+      position: {x: 0.000000024912879, y: 0.3997475, z: -0.000000011641532}
+      rotation: {x: -0.000001963253, y: -0.0011396962, z: -0.0000008114146, w: 0.99999934}
+      scale: {x: 0.9999996, y: 1.0000001, z: 1.0000001}
+    - name: Foot.L
+      parentName: 
+      position: {x: -0.0000004638132, y: 0.45825058, z: -0.0000002779998}
+      rotation: {x: 0.42207786, y: 0.053626735, z: 0.0020705329, w: 0.90496975}
+      scale: {x: 1.0000165, y: 1.0000111, z: 1.0000132}
+    - name: Toe.L
+      parentName: 
+      position: {x: -0.00000003648529, y: 0.18630019, z: -0.00000002408342}
+      rotation: {x: 0.013113899, y: 0.92968386, z: 0.36661962, w: -0.033257164}
+      scale: {x: 0.99999994, y: 0.9999999, z: 1.0000001}
+    - name: RobeB.L
+      parentName: 
+      position: {x: -0.0083083175, y: 0.22190702, z: -0.18962303}
+      rotation: {x: -0.024649113, y: -0.020740222, z: 0.02947811, w: 0.9990462}
+      scale: {x: 0.9999998, y: 1.0000001, z: 1}
+    - name: RobeF.L
+      parentName: 
+      position: {x: -0.023714922, y: 0.23598185, z: 0.13129409}
+      rotation: {x: 0.03094839, y: -0.047697697, z: -0.0017873276, w: 0.99838066}
+      scale: {x: 0.9999998, y: 1, z: 0.9999999}
+    - name: Thigh.R
+      parentName: 
+      position: {x: -0.10427379, y: -0.00793515, z: -0.012343285}
+      rotation: {x: 0.9997887, y: -0.0016003707, z: 0.020494858, w: 0.000036597252}
+      scale: {x: 1.0000166, y: 1.0000004, z: 1.0000286}
+    - name: Shin.R
+      parentName: 
+      position: {x: 0.000000025087502, y: 0.39974743, z: 0.000000007450581}
+      rotation: {x: 0.0000020131517, y: 0.0011401097, z: 0.0000009986105, w: 0.9999994}
+      scale: {x: 0.9999998, y: 1.0000004, z: 0.9999989}
+    - name: Foot.R
+      parentName: 
+      position: {x: 0.0000010459917, y: 0.45825082, z: 0.00000020908192}
+      rotation: {x: 0.42240977, y: -0.05367128, z: -0.0017452516, w: 0.9048129}
+      scale: {x: 0.999972, y: 0.9999895, z: 0.99998885}
+    - name: Toe.R
+      parentName: 
+      position: {x: 0.000000043959517, y: 0.18630022, z: 0.000000026257112}
+      rotation: {x: -0.013113823, y: 0.92968386, z: 0.3666196, w: 0.033256765}
+      scale: {x: 1, y: 0.99999976, z: 1}
+    - name: RobeB.R
+      parentName: 
+      position: {x: 0.0083082, y: 0.22190638, z: -0.1896196}
+      rotation: {x: -0.024649436, y: 0.020740114, z: -0.029477818, w: 0.9990462}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: RobeF.R
+      parentName: 
+      position: {x: 0.023714654, y: 0.23598258, z: 0.1312909}
+      rotation: {x: 0.030947752, y: 0.0476977, z: 0.0017872998, w: 0.99838066}
+      scale: {x: 1.0000001, y: 0.99999994, z: 1.0000001}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 0
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 0
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: SubjectAnimationBuilder 5
+  assetBundleName: 
+  assetBundleVariant: 

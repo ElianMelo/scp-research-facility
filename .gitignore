@@ -77,3 +77,7 @@ crashlytics-build.properties
 # End of https://www.toptal.com/developers/gitignore/api/unity
 # Agent scratch scripts and screenshots
 /AgentScripts/
+
+# Clips whose licence forbids sharing the files (Unity Asset Store EULA). The game builds without them.
+/[Aa]ssets/_Licensed/
+/[Aa]ssets/_Licensed.meta

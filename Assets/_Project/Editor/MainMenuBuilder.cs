@@ -169,12 +169,14 @@ public static class MainMenuBuilder
             var cam = feed != null ? feed.GetComponent<Camera>() : null;
             if (cam == null || experiment == null) { Debug.LogWarning("No security camera or experiment in " + path); continue; }
             var models = experiment.SubjectModels;
+            var lamp = Object.FindFirstObjectByType<SubjectLamp>();
             foreach (var subject in SubjectCatalog.Subjects)
             {
                 int i = (int)subject.Id;
                 if (i >= models.Count || models[i] == null) continue;
                 for (int k = 0; k < models.Count; k++)
                     if (models[k] != null) models[k].gameObject.SetActive(k == i);
+                if (lamp != null) lamp.Pose(models[i], subject);
                 stills[(int)protocol.Id * SubjectCatalog.SubjectCount + i] = CapturePreview(cam, $"{protocol.Id}_{subject.Code}");
             }
         }

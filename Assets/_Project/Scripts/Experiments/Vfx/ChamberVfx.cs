@@ -51,6 +51,7 @@ public abstract class ChamberVfx : MonoBehaviour
         if (experiment != null && experiment.Subject != null)
         {
             subjectRenderers = experiment.Subject.GetComponentsInChildren<Renderer>();
+            SubjectMotion = experiment.Subject.GetComponent<SubjectMotion>();
             if (shellMaterial != null) shell = SurfaceShell.Build(experiment.Subject, shellMaterial);
         }
         foreach (var r in shell) r.enabled = false;
@@ -121,6 +122,9 @@ public abstract class ChamberVfx : MonoBehaviour
         foreach (var r in subjectRenderers) if (r != null && r.enabled) b.Encapsulate(r.bounds);
         return b.center;
     }
+
+    /// <summary>How the subject is moving, or null.</summary>
+    protected SubjectMotion SubjectMotion { get; private set; }
 
     protected Vector3 SubjectFeet() => experiment != null && experiment.Subject != null ? experiment.Subject.position : transform.position;
 

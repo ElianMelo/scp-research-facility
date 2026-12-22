@@ -13,7 +13,6 @@ using static TripoMockupKit;
 /// </summary>
 public static class TripoPhoneticMockup
 {
-    const string Scp049Path = "Assets/_Project/Models/Lowpoly/049/SCP-049.fbx";
     static readonly Vector3 ChamberOrigin = new Vector3(0, 0, 40);
 
     // The phrases the operator can play to SCP-049, one per tape cartridge on the desk.
@@ -234,7 +233,7 @@ public static class TripoPhoneticMockup
         if (grate != null) grate.transform.rotation = Quaternion.Euler(90, 0, 0); // front (-Z) faces up
 
         // SCP-049, standing beside the chair, turned towards the security camera.
-        PlaceModel(Scp049Path, "SCP-049", root, o + new Vector3(0.75f, 0, -0.55f), 140f, 1.95f);
+        PlaceModel(SubjectAnimationBuilder.Scp049Fbx, "SCP-049", root, o + new Vector3(0.75f, 0, -0.55f), 140f, 1.95f);
 
         foreach (var z in new[] { -1.4f, 1.2f })
         {

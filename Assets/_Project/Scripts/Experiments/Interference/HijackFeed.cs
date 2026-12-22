@@ -719,7 +719,7 @@ public class HijackFeed : MonoBehaviour
                 // Its outline, a held breath, and then it is on the lens.
                 if (u < 0.3f) { look = Look.Outline; near = 1f; level = 0.55f; break; }
                 if (u < 0.36f) { level = 0f; Step(v, 1, false); break; }
-                if (v.step < 2) { v.step = 2; v.broken = 0.8f; Play(AnomalyAudio.Shriek(), 1f); }
+                if (v.step < 2) { v.step = 2; v.broken = 0.8f; v.figure.Reach(); Play(AnomalyAudio.Shriek(), 1f); }
                 float k = Mathf.Clamp01((u - 0.36f) / 0.3f);
                 near = Mathf.Lerp(0.5f, 0.27f, 1f - (1f - k) * (1f - k));
                 // The statue does not move: it is simply there.
@@ -773,6 +773,7 @@ public class HijackFeed : MonoBehaviour
         }
         // It is turned first, then its head: the lens follows where the head was, then where it is.
         var facing = Quaternion.Euler(0f, body, 0f) * Vector3.forward;
+        f.Rear = 0f;
         f.Face(f.Root.position + facing * 5f);
         var lens = f.HeadPoint() + out3 * dist;
         f.Stare(lens, weight, jaw, facing);
@@ -816,8 +817,11 @@ public class HijackFeed : MonoBehaviour
             spot += toLens * (Style == SubjectMotion.Style.Prowler ? 0.12f : 0.55f);
         }
         if (!still && u >= 0.83f) { v.level = 0.9f; v.wall = 0.5f; Step(v, 2, true); }
-        // 939 goes on all fours: it has climbed up behind the seat, its head where the operator's was.
-        if (Style == SubjectMotion.Style.Prowler) spot += Vector3.up * 0.5f;
+        // 939 goes on all fours, and is longer than the room behind the seat: it has reared up there on its
+        // hind legs, its head where the operator's was.
+        bool rears = Style == SubjectMotion.Style.Prowler;
+        f.Rear = rears ? 48f : 0f;
+        if (rears) spot += Vector3.up * 0.35f;
         f.Place(spot);
         f.Stare(Vector3.Lerp(seatEye + Vector3.down * 0.15f, roomLens, turn), 1f, turn);
         var focus = Vector3.Lerp(f.HeadPoint(), seatEye, u >= 0.78f && !still ? 0f : 0.2f);

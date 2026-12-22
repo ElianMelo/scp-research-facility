@@ -1,24 +1,43 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Moves an SCP around its chamber according to its mood, the experiment's agitation:
-/// calm (below 0.2) it rests and drifts about, alert it stops and watches the camera,
-/// agitated it paces, hostile (above 0.8, and in a breach) it rushes the camera and lunges.
-/// Each subject moves in its own way (see Style). Free spots and clear paths come from the
-/// chamber's colliders, so it never walks through equipment.
+/// Moves an SCP around its chamber and plays its animations. How it carries itself comes from its
+/// profile (SubjectCatalog): for each level of agitation, how it stands, walks and turns and what it
+/// does with itself; for each stimulus the room puts it through, what its body does about it, whether
+/// it hurries or slows it, and whether it is drawn to the camera or driven off. So the motion always
+/// answers the experiment:
+///   one-offs   (a phrase, a flash, a purge) are answered once, a phrase after it has been heard out;
+///   conditions (heat, foul air, glare) are answered again and again for as long as they last;
+///   otherwise  it does what it does at its present level of agitation.
+/// The steps match the ground: a walk plays at the rate its stride needs for the speed, and it steps
+/// round when it turns on the spot. On top of the clips it breathes, shivers, shakes when it is
+/// agitated and follows the camera with its head (SubjectRig).
+/// Free spots and clear paths come from the chamber's colliders, so it never walks through equipment.
 /// </summary>
 public class SubjectMotion : MonoBehaviour
 {
     public enum Style
     {
-        /// <summary>SCP-939: an animated pack predator. Sleeps, prowls, runs, attacks.</summary>
+        /// <summary>SCP-939: a pack predator on all fours. Sleeps, prowls, runs, attacks.</summary>
         Prowler,
-        /// <summary>SCP-049: a figure in robes. Walks with a sway, studies the camera, lurches.</summary>
+        /// <summary>SCP-049: a doctor in robes. Paces, gestures, studies the camera.</summary>
         Walker,
-        /// <summary>SCP-650: a statue. Never seen moving: between frames it is somewhere else, nearer.</summary>
+        /// <summary>SCP-650: a statue. Never seen moving: between frames it is somewhere else, in another pose.</summary>
         Statue,
-        /// <summary>SCP-106: sinks into the floor and rises somewhere else.</summary>
+        /// <summary>SCP-106: shuffles; sinks into the floor and comes back out of it, or out of a wall.</summary>
         Phaser,
+    }
+
+    /// <summary>One animator state, as the scene builder measured its clip.</summary>
+    [System.Serializable]
+    public struct ClipInfo
+    {
+        public string State;
+        public float Length;
+        public bool Loops;
+        /// <summary>Metres a second its planted feet pass under it: the speed it walks at when played at its own rate.</summary>
+        public float Stride;
     }
 
     [SerializeField] Style style;
@@ -33,26 +52,58 @@ public class SubjectMotion : MonoBehaviour
     [SerializeField] float yawOffset;
     [SerializeField] float height = 2f;
     [SerializeField] Animator animator;
+    [SerializeField] ClipInfo[] clips = new ClipInfo[0];
 
     const float Calm = 0.2f, Alert = 0.5f, Agitated = 0.8f;
+    /// <summary>Seconds an act may last: some takes run far longer than anyone would stand there.</summary>
+    const float LongestAct = 6.5f;
 
     Collider[] own;
     Camera view;
+    SubjectProfile profile;
+    SubjectRig rig;
+    readonly Dictionary<string, ClipInfo> states = new Dictionary<string, ClipInfo>();
     float groundY;
+    Vector3 basePosition;
+    float yaw;           // the transform's heading
+    Quaternion tilt;     // the rest rotation without its heading (an imported model's own axes)
+    bool started;
+
+    // Mood and what the experiment is doing to it.
+    int level;           // 0 calm, 1 alert, 2 agitated, 3 hostile
+    float pace = 1f;     // hurried above 1, slowed below
+    float pull;          // towards the camera above 0, away from it below; one-offs fade
+    float cold;
+    Reaction held;
+    float heardAt = -99f;
+
+    // Going somewhere.
     Vector3 target;
     bool moving;
+    float speed, turning;
     float wait = 2f;
     float idleTime;
-    float stepPhase;
-    float lunge;
-    float sink;          // Phaser: 0 standing, 1 under the floor
-    int sinkDir;         // +1 sinking, -1 rising
-    string playing;
-    Vector3 basePosition;
-    float yaw;           // the transform's heading; leans and sways are applied on top
-    Quaternion tilt;     // the rest rotation without its heading (an imported model's own axes)
+    bool squaring;       // turning on the spot to face the camera
 
-    bool started;
+    // Doing something.
+    string playing, stand;
+    string acting;
+    int actPriority, actLevel;
+    bool stirred;
+    float actUntil, nextHabit = 3f;
+    string lastHabit;
+    Reaction pending;
+    float pendingAt;
+
+    // SCP-106 going through the floor.
+    enum Passage { Here, Sinking, Under, Rising }
+    Passage passage;
+    float passageEnds, underFor;
+
+    // On top of the clips.
+    float gaze, tremble, breath, jaw, seed;
+    Vector3 gazeAt, wander;
+    float nextWander;
 
     public Style MotionStyle => style;
     public float YawOffset => yawOffset;
@@ -64,27 +115,56 @@ public class SubjectMotion : MonoBehaviour
     public Vector3 AreaCentre => areaCentre;
     /// <summary>Its rest rotation without the heading: an imported model's own axes.</summary>
     public Quaternion RestTilt => started ? tilt : Quaternion.Inverse(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)) * transform.rotation;
+    /// <summary>The animator state it is in, and its level of agitation (0 to 3).</summary>
+    public string Playing => playing;
+    public int Level => level;
+    /// <summary>Whether its body is passing through the floor, and where (SCP-106 leaves ooze there).</summary>
+    public bool InFloor { get; private set; }
+    public Vector3 FloorSpot => rig != null && rig.Hips != null ? new Vector3(rig.Hips.position.x, groundY, rig.Hips.position.z) : new Vector3(basePosition.x, groundY, basePosition.z);
 
-    public void Configure(Style s, ExperimentController e, Transform watcher, Bounds area, float r, float faceOffset, float h, Animator a)
+    public void Configure(Style s, ExperimentController e, Transform watcher, Bounds area, float r, float faceOffset, float h, Animator a, ClipInfo[] measured)
     {
         style = s; experiment = e; observer = watcher;
         areaCentre = area.center; areaHalfSize = new Vector2(area.extents.x, area.extents.z);
-        radius = r; yawOffset = faceOffset; height = h; animator = a;
+        radius = r; yawOffset = faceOffset; height = h; animator = a; clips = measured;
     }
 
     void Start()
     {
         own = GetComponentsInChildren<Collider>();
         view = observer != null ? observer.GetComponent<Camera>() : null;
+        profile = experiment != null ? experiment.Profile : null;
+        foreach (var c in clips) states[c.State] = c;
         groundY = transform.position.y;
         basePosition = transform.position;
         yaw = transform.eulerAngles.y;
         tilt = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * transform.rotation;
         target = basePosition;
+        seed = Random.value * 50f;
+        rig = SubjectRig.Of(transform, Facing);
+        gazeAt = wander = transform.position + Facing * 3f + Vector3.up * height * 0.8f;
         if (animator != null) animator.applyRootMotion = false;
-        Play("Idle");
+        if (experiment != null) experiment.Jolted += OnJolt;
+        stand = Pick(Manner.Stands);
+        if (style == Style.Statue) Freeze(stand);
+        else Play(stand, 0f);
+        if (style == Style.Statue) wait = Manner.HabitEvery * 0.6f;
         started = true;
     }
+
+    void OnDestroy()
+    {
+        if (experiment != null) experiment.Jolted -= OnJolt;
+    }
+
+    static readonly Manner Nothing = new Manner { Stands = new[] { "Idle" }, Walks = "Walking", Speed = 0.4f, Turn = 60f, Habits = new string[0], HabitEvery = 10f };
+
+    Manner Manner => profile != null && profile.Manners[level] != null ? profile.Manners[level] : Nothing;
+
+    /// <summary>The way the model faces.</summary>
+    Vector3 Facing => Quaternion.Euler(0f, yaw - yawOffset, 0f) * Vector3.forward;
+
+    float Mood => experiment != null ? experiment.Mood : 0f;
 
     /// <summary>
     /// Between two frames it is somewhere nearer the camera, turned to face it (SCP-650 while the
@@ -96,160 +176,253 @@ public class SubjectMotion : MonoBehaviour
         var now = basePosition - observer.position; now.y = 0f;
         var next = spot - observer.position; next.y = 0f;
         if (next.magnitude > now.magnitude && !TryPick(1f, out spot, false)) return false;
-        basePosition = spot;
-        transform.position = spot;
-        Face(observer.position, 9999f);
-        Turn(Quaternion.identity);
+        Appear(spot, observer.position, 0f);
         wait = Mathf.Max(wait, 2f);
         return true;
     }
 
-    float Mood => experiment != null ? experiment.Mood : 0f;
+    void Appear(Vector3 spot, Vector3? face, float astray)
+    {
+        basePosition = spot;
+        if (face.HasValue)
+        {
+            var d = face.Value - spot;
+            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset + Random.Range(-astray, astray);
+        }
+        moving = false;
+        speed = turning = 0f;
+        if (style == Style.Statue) Freeze(Another(Manner.Stands, playing));
+        Stay();
+    }
 
     void Update()
     {
-        float mood = Mood;
-        switch (style)
-        {
-            case Style.Statue: UpdateStatue(mood); break;
-            case Style.Phaser: UpdatePhaser(mood); break;
-            default: UpdateWalker(mood); break;
-        }
+        float mood = Mood, dt = Time.deltaTime;
+        Feel(mood, dt);
+        InFloor = false;
+        if (style == Style.Statue) { UpdateStatue(mood, dt); return; }
+        if (passage != Passage.Here) UpdatePassage(mood);
+        else UpdateBody(mood, dt);
+        Stay();
     }
 
-    // ---------------------------------------------------------------- walking subjects
-
-    float Speed(float mood) => style == Style.Prowler
-        ? (mood < Calm ? 0.45f : mood < Alert ? 0.6f : mood < Agitated ? 1.0f : 2.6f)
-        : (mood < Calm ? 0.3f : mood < Alert ? 0.4f : mood < Agitated ? 0.7f : 1.2f);
-
-    float TurnRate(float mood) => Mathf.Lerp(70f, 320f, mood);
-
-    void UpdateWalker(float mood)
+    /// <summary>Reads its mood and what the experiment is putting it through.</summary>
+    void Feel(float mood, float dt)
     {
-        var pos = basePosition;
-        if (lunge > 0f)
+        // A little sticky, so it doesn't flicker between two manners at a threshold.
+        int now = mood < Calm ? 0 : mood < Alert ? 1 : mood < Agitated ? 2 : 3;
+        if (now > level || now < level && mood < (level == 1 ? Calm : level == 2 ? Alert : Agitated) - 0.03f)
         {
-            lunge -= Time.deltaTime;
-            Face(observer.position, 400f);
-            Animate(mood, 0f);
-            Apply(pos, mood, 0f);
-            return;
+            level = now;
+            stand = Pick(Manner.Stands);
+            nextHabit = Mathf.Min(nextHabit, Manner.HabitEvery * 0.5f);
         }
-
-        if (moving)
+        float hurry = 1f, draw = 0f;
+        var enduring = held;
+        held = null;
+        cold = 0f;
+        if (experiment != null && profile != null)
         {
-            var to = target - pos; to.y = 0f;
-            float facing = Face(target, TurnRate(mood));
-            if (to.magnitude < 0.05f)
+            for (int i = 0; i < profile.Pace.Length; i++)
             {
-                moving = false;
-                wait = Wait(mood);
-                idleTime = 0f;
-                if (mood >= Agitated && Near(observer.position, 2.6f)) Lunge();
+                if (profile.Pace[i] == 0f && profile.Draw[i] == 0f) continue;
+                float l = Mathf.Clamp01(experiment.LevelOf((Stimulus)i));
+                hurry += profile.Pace[i] * l;
+                draw += profile.Draw[i] * l;
             }
-            else
+            cold = Mathf.Clamp01(experiment.LevelOf(Stimulus.Cold)) * profile.Shivers;
+            // The worst of what it is going through.
+            float worst = 0f;
+            foreach (var r in profile.Reactions)
             {
-                // Turn first, then step off: a body doesn't slide sideways.
-                float speed = facing < 35f ? Speed(mood) : 0f;
-                pos += to.normalized * Mathf.Min(speed * Time.deltaTime, to.magnitude);
-                basePosition = pos;
-                Animate(mood, speed);
-                Apply(pos, mood, speed);
-                return;
+                if (!r.Held) continue;
+                float over = experiment.LevelOf(r.Stimulus) - r.From;
+                if (over < 0f || over + 0.01f <= worst) continue;
+                worst = over + 0.01f;
+                held = r;
             }
         }
-
-        idleTime += Time.deltaTime;
-        wait = Mathf.Min(wait, MaxWait(mood));
-        // Alert and above, it turns to the camera while it stands; calm, it looks where it likes.
-        if (mood >= Calm && observer != null) Face(observer.position, TurnRate(mood) * 0.5f);
-        wait -= Time.deltaTime * (Experiment() ? 1f : 0.5f);
-        if (wait <= 0f)
+        // It shows soon after it starts, then again and again.
+        if (held != null && held != enduring && style != Style.Statue)
         {
-            if (TryPick(mood, out target)) moving = true;
-            else wait = 0.5f;
+            nextHabit = Mathf.Min(nextHabit, Random.Range(0.3f, 0.9f));
+            // What it was idly doing is dropped for it.
+            if (enduring == null && acting != null && actPriority == 0 && System.Array.IndexOf(held.Plays, acting) < 0)
+            {
+                actUntil = Mathf.Min(actUntil, Time.time + 0.4f);
+                stirred = true;
+            }
         }
-        Animate(mood, 0f);
-        Apply(pos, mood, 0f);
+        pace = Mathf.MoveTowards(pace, Mathf.Clamp(hurry, 0.3f, 1.8f), dt * 0.8f);
+        pull = Mathf.MoveTowards(pull, Mathf.Clamp(draw, -1f, 1f), dt * 0.12f);
+    }
+
+    /// <summary>The experiment just did something to it: the strongest of the answers it has is played.</summary>
+    void OnJolt(Stimulus stimulus, float amount)
+    {
+        if (!started || profile == null) return;
+        pull = Mathf.Clamp(pull + profile.Draw[(int)stimulus] * amount, -1f, 1f);
+        if (stimulus == Stimulus.Voice || stimulus == Stimulus.Shrill || stimulus == Stimulus.Hostile) heardAt = Time.time;
+        foreach (var r in profile.Reactions)
+        {
+            if (r.Held || r.Stimulus != stimulus || amount < r.From) continue;
+            if (style == Style.Statue)
+            {
+                // Nobody saw it move. It has.
+                wait = Mathf.Min(wait, r.Delay);
+                continue;
+            }
+            // Under the floor nothing reaches it. Climbing out, it answers once it is up.
+            if (passage == Passage.Sinking || passage == Passage.Under) continue;
+            if (acting != null && actPriority >= r.Priority) continue;
+            if (pending != null && pending.Priority >= r.Priority) continue;
+            pending = r;
+            pendingAt = Time.time + r.Delay * Random.Range(0.85f, 1.2f);
+        }
     }
 
     bool Experiment() => experiment != null && experiment.Mood > 0.01f;
 
-    /// <summary>The longest Wait for a mood: a wait picked while calm is cut short when it stirs.</summary>
-    static float MaxWait(float mood) => mood < Calm ? 10f : mood < Alert ? 5f : mood < Agitated ? 1.4f : 0.4f;
+    // ---------------------------------------------------------------- walking subjects
 
-    float Wait(float mood) =>
-        mood < Calm ? Random.Range(4f, 10f) :
-        mood < Alert ? Random.Range(2f, 5f) :
-        mood < Agitated ? Random.Range(0.3f, 1.4f) :
-        Random.Range(0f, 0.4f);
-
-    void Lunge()
+    void UpdateBody(float mood, float dt)
     {
-        lunge = style == Style.Prowler ? 2.2f : 0.9f;
-        if (style == Style.Prowler) Play(Random.value < 0.5f ? "Attack1" : "Attack2", 0.1f);
-    }
-
-    /// <summary>Sets the transform from the walk, with the Walker's step bob, sway and twitches.</summary>
-    void Apply(Vector3 pos, float mood, float speed)
-    {
-        if (style != Style.Walker)
+        var manner = Manner;
+        if (pending != null && Time.time >= pendingAt)
         {
-            transform.position = new Vector3(pos.x, groundY, pos.z);
-            Turn(Quaternion.identity);
+            var r = pending;
+            pending = null;
+            Perform(Pick(r.Plays), r.Priority);
             return;
         }
-        stepPhase += Time.deltaTime * speed * 9f;
-        float bob = speed > 0f ? Mathf.Abs(Mathf.Sin(stepPhase)) * 0.035f : 0f;
-        float t = Time.time;
-        float breathe = Mathf.Sin(t * 1.3f) * 0.006f;
-        transform.position = new Vector3(pos.x, groundY + bob + breathe, pos.z);
-
-        // Sway with the steps, a forward lean when hurrying, jerks when agitated, a lurch to lunge.
-        float roll = speed > 0f ? Mathf.Sin(stepPhase) * 2.5f : Mathf.Sin(t * 0.7f) * 0.8f;
-        float pitch = speed * 4f + (lunge > 0f ? Mathf.Sin((0.9f - lunge) / 0.9f * Mathf.PI) * 18f : 0f);
-        if (mood >= Alert)
+        if (acting != null)
         {
-            float j = (mood - Alert) / (1f - Alert);
-            roll += (Mathf.PerlinNoise(t * 14f, 3.1f) - 0.5f) * 14f * j;
-            pitch += (Mathf.PerlinNoise(t * 11f, 8.4f) - 0.5f) * 10f * j;
+            speed = 0f;
+            // What it was idly doing is dropped when it is stirred.
+            if (actPriority == 0 && level > actLevel) actUntil = Mathf.Min(actUntil, Time.time + 0.4f);
+            if (Time.time < actUntil) return;
+            acting = null;
+            actPriority = 0;
+            nextHabit = stirred && held != null ? Random.Range(0.1f, 0.5f) : HabitWait();
+            stirred = false;
+            // Driven off or drawn in, it goes at once.
+            if (Mathf.Abs(pull) > 0.4f) wait = 0f;
         }
-        Turn(Quaternion.AngleAxis(pitch, ModelForwardLocal(Vector3.right)) * Quaternion.AngleAxis(roll, ModelForwardLocal(Vector3.forward)));
+        if (pending != null)
+        {
+            // It stops, turns to the voice and hears it out.
+            moving = false;
+            Halt(dt);
+            Square(manner, dt, 8f);
+            return;
+        }
+
+        // What it does about its condition, or with itself, when it is due.
+        nextHabit = Mathf.Min(nextHabit, LongestHabitWait()) - dt;
+        if (nextHabit <= 0f && (!moving || held != null))
+        {
+            var state = Another(Habits(), lastHabit);
+            nextHabit = HabitWait();
+            if (state != null && (Experiment() || Random.value < 0.6f))
+            {
+                lastHabit = state;
+                Perform(state, 0);
+                return;
+            }
+        }
+
+        if (moving)
+        {
+            Walk(manner, dt);
+            return;
+        }
+
+        idleTime += dt;
+        wait = Mathf.Min(wait, LongestWait()) - dt * (Experiment() ? 1f : 0.5f);
+        if (wait <= 0f)
+        {
+            // SCP-106, once it is stirred, mostly leaves through the floor.
+            if (style == Style.Phaser && level > 0 && Random.value < 0.6f) { Sink("FloorDespawn", mood); return; }
+            if (TryPick(mood, out target)) { moving = true; idleTime = 0f; }
+            else wait = 0.5f;
+        }
+        Halt(dt);
+        // Alert and above, it turns to the camera while it stands; calm, it looks where it likes.
+        if (level > 0 && Square(manner, dt, 28f)) return;
+        // Left alone for a while, 939 lies down to sleep.
+        bool asleep = style == Style.Prowler && level == 0 && held == null && idleTime > 6f && states.ContainsKey("Sleeping");
+        if (asleep && playing != "Sleeping") { wait = Random.Range(12f, 25f); nextHabit = wait; }
+        Play(asleep ? "Sleeping" : stand, asleep || playing == "Sleeping" ? 1.1f : 0.35f);
+        Rate(Mathf.Lerp(0.9f, 1.35f, mood) * Mathf.Clamp(pace, 0.5f, 1.3f) * Stutter());
     }
 
-    /// <summary>Sets the rotation: the heading, then extra (in the heading's frame), then the model's own tilt.</summary>
-    void Turn(Quaternion extra) => transform.rotation = Quaternion.Euler(0f, yaw, 0f) * extra * tilt;
+    void Halt(float dt) => speed = Mathf.MoveTowards(speed, 0f, dt * 3f);
 
-    /// <summary>A direction in the model's own frame (its face forward) in the transform's frame.</summary>
-    Vector3 ModelForwardLocal(Vector3 v) => Quaternion.Euler(0f, -yawOffset, 0f) * v;
-
-    void Animate(float mood, float speed)
+    /// <summary>One step of its walk: it turns as it goes, gathers speed and slows before it stops.</summary>
+    void Walk(Manner manner, float dt)
     {
-        if (animator == null) return;
-        if (lunge > 0f) return;
-        if (speed > 1.6f) { Play("Running"); animator.speed = Mathf.Clamp(speed / 2.6f, 0.8f, 1.3f); return; }
-        if (speed > 0f) { Play("Walking"); animator.speed = Mathf.Clamp(speed / 0.6f, 0.7f, 1.8f); return; }
-        animator.speed = mood >= Agitated ? 1.4f : 1f;
-        // Calm and left alone for a while, it lies down to sleep.
-        Play(mood < Calm && idleTime > 6f ? "Sleeping" : "Idle", 0.4f);
+        var to = target - basePosition;
+        to.y = 0f;
+        float distance = to.magnitude;
+        if (distance < 0.05f)
+        {
+            moving = false;
+            stand = Pick(manner.Stands);
+            wait = Wait();
+            idleTime = 0f;
+            // Hostile and at the camera: it goes for it.
+            if (level == 3 && observer != null && Near(observer.position, 3f)) nextHabit = 0f;
+            return;
+        }
+        float off = Face(target, manner.Turn, dt);
+        // It steps off once it is nearly round: a body doesn't slide sideways.
+        float want = manner.Speed * pace * Mathf.InverseLerp(65f, 20f, off);
+        float gather = style == Style.Prowler ? 3.2f : 1.1f + 1.5f * manner.Speed;
+        want = Mathf.Min(want, Mathf.Sqrt(2f * gather * distance) + 0.05f);
+        speed = Mathf.MoveTowards(speed, want, gather * dt);
+        float stutter = Stutter();
+        basePosition += to / distance * Mathf.Min(speed * stutter * dt, distance);
+        Stride(manner.Walks, stutter);
     }
 
-    void Play(string state, float fade = 0.25f)
+    /// <summary>
+    /// Turns on the spot to face the camera, stepping round, once it is slack degrees off. Returns
+    /// whether it is turning.
+    /// </summary>
+    bool Square(Manner manner, float dt, float slack)
     {
-        if (animator == null || playing == state) return;
-        playing = state;
-        animator.CrossFadeInFixedTime(state, fade);
-    }
-
-    /// <summary>Turns towards a point at most rate degrees a second. Returns the angle still to turn.</summary>
-    float Face(Vector3 point, float rate)
-    {
-        var d = point - transform.position; d.y = 0f;
-        if (d.sqrMagnitude < 1e-4f) return 0f;
+        if (observer == null) return false;
+        var d = observer.position - basePosition;
         float want = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset;
-        yaw = Mathf.MoveTowardsAngle(yaw, want, rate * Time.deltaTime);
-        return Mathf.Abs(Mathf.DeltaAngle(yaw, want));
+        float off = Mathf.Abs(Mathf.DeltaAngle(yaw, want));
+        if (off > slack) squaring = true;
+        if (!squaring) return false;
+        if (Face(observer.position, manner.Turn, dt) < 3f) { squaring = false; turning = 0f; return false; }
+        Stride(style == Style.Prowler ? "Walking" : manner.Walks, 1f);
+        return true;
+    }
+
+    /// <summary>Plays a walk at the rate that keeps its feet on the ground, going forwards or round.</summary>
+    void Stride(string state, float stutter)
+    {
+        Play(state, 0.3f);
+        float reach = style == Style.Prowler ? 0.5f : 0.22f;
+        float ground = Mathf.Max(speed, Mathf.Abs(turning) * Mathf.Deg2Rad * reach);
+        float stride = states.TryGetValue(state, out var c) && c.Stride > 0.05f ? c.Stride : 0.6f;
+        Rate(Mathf.Clamp(ground / stride, 0.35f, 2.2f) * stutter);
+    }
+
+    /// <summary>Turns towards a point, easing in and out of the turn. Returns the angle still to go.</summary>
+    float Face(Vector3 point, float rate, float dt)
+    {
+        var d = point - basePosition;
+        d.y = 0f;
+        if (d.sqrMagnitude < 1e-4f) return 0f;
+        float off = Mathf.DeltaAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset);
+        float want = Mathf.Sign(off) * Mathf.Min(rate * Mathf.Clamp(pace, 0.5f, 1.4f), Mathf.Abs(off) * 5f + 4f);
+        turning = Mathf.MoveTowards(turning, want, rate * 4f * dt);
+        yaw = Mathf.MoveTowardsAngle(yaw, yaw + off, Mathf.Abs(turning) * dt);
+        return Mathf.Abs(Mathf.DeltaAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset));
     }
 
     bool Near(Vector3 point, float distance)
@@ -258,34 +431,320 @@ public class SubjectMotion : MonoBehaviour
         return d.magnitude < distance;
     }
 
+    /// <summary>The longest wait for its level: one picked while calm is cut short when it stirs.</summary>
+    float LongestWait() => (level == 0 ? 25f : level == 1 ? 5f : level == 2 ? 1.6f : 0.5f) / Mathf.Clamp(pace, 0.6f, 1.6f);
+
+    float Wait() => level switch
+    {
+        0 => Random.Range(4f, 10f),
+        1 => Random.Range(2f, 5f),
+        2 => Random.Range(0.4f, 1.6f),
+        _ => Random.Range(0f, 0.5f),
+    };
+
+    // ---------------------------------------------------------------- acts
+
+    /// <summary>What it is given to do now: about its condition, for its interference, or of its own accord.</summary>
+    string[] Habits()
+    {
+        if (held != null && held.Plays.Length > 0) return held.Plays;
+        return Meanwhile ?? Manner.Habits;
+    }
+
+    /// <summary>What it does in the chamber while it is reaching into the control room, or null.</summary>
+    string[] Meanwhile
+    {
+        get
+        {
+            var interference = experiment != null ? experiment.Interference : null;
+            return interference != null && profile != null && profile.Meanwhile.TryGetValue(interference.Active, out var acts) ? acts : null;
+        }
+    }
+
+    /// <summary>Seconds between the things it does: often while something is done to it, or it is up to something.</summary>
+    float HabitPause() => held != null ? Mathf.Lerp(2.6f, 0.8f, Mood) : Meanwhile != null ? Mathf.Min(3f, Manner.HabitEvery) : Manner.HabitEvery;
+
+    float LongestHabitWait() => HabitPause() * 1.4f;
+
+    float HabitWait() => HabitPause() * Random.Range(0.6f, 1.4f);
+
+    /// <summary>Plays an act through once (a looping one for a couple of seconds), standing where it is.</summary>
+    void Perform(string state, int priority)
+    {
+        if (state == null || !states.TryGetValue(state, out var clip)) return;
+        if (state.EndsWith("Despawn")) { Sink(state, Mood); return; }
+        moving = false;
+        squaring = false;
+        speed = turning = 0f;
+        acting = state;
+        actPriority = priority;
+        actLevel = level;
+        float rate = Mathf.Lerp(1f, 1.3f, Mood) * Mathf.Clamp(pace, 0.6f, 1.2f);
+        const float Fade = 0.22f;
+        // A still pose is held for a moment; a short loop goes round a few times.
+        float length = clip.Loops ? Random.Range(1.5f, 2.6f) : clip.Length / rate - Fade;
+        actUntil = Time.time + Mathf.Clamp(length, 0.3f, LongestAct);
+        playing = state;
+        if (animator != null)
+        {
+            animator.CrossFadeInFixedTime(state, Fade, 0, 0f);
+            Rate(rate);
+        }
+    }
+
+    string Pick(string[] list) => list == null || list.Length == 0 ? null : list[Random.Range(0, list.Length)];
+
+    /// <summary>One of the list that is not the last one, if there is another.</summary>
+    string Another(string[] list, string last)
+    {
+        var s = Pick(list);
+        for (int i = 0; i < 4 && s == last && list != null && list.Length > 1; i++) s = Pick(list);
+        return s;
+    }
+
+    void Play(string state, float fade)
+    {
+        if (animator == null || state == null || playing == state || !states.ContainsKey(state)) return;
+        playing = state;
+        if (fade <= 0f) animator.Play(state, 0, 0f);
+        // Out of step with itself, so a stance doesn't always start on the same breath.
+        else animator.CrossFadeInFixedTime(state, fade, 0, state == stand ? Random.value * states[state].Length : 0f);
+    }
+
+    void Rate(float rate) { if (animator != null) animator.speed = rate; }
+
+    /// <summary>SCP-106 moves in fits and starts once it is stirred: it hangs, then is a step further on.</summary>
+    float Stutter()
+    {
+        if (style != Style.Phaser || level == 0) return 1f;
+        float n = Mathf.PerlinNoise(seed, Time.time * 2.6f);
+        return n < 0.3f ? 0.25f : n > 0.68f ? 1.4f : 1f;
+    }
+
+    /// <summary>Puts the transform where it stands, facing its heading.</summary>
+    void Stay() => transform.SetPositionAndRotation(new Vector3(basePosition.x, groundY, basePosition.z), Quaternion.Euler(0f, yaw, 0f) * tilt);
+
+    // ---------------------------------------------------------------- on top of the clips
+
+    static readonly HashSet<string> HeadBusy = new HashSet<string>
+    {
+        "Examine", "Bow", "Recoil", "Ail", "LookLeft", "LookRight", "LookUp", "LookDown", "Crumple", "Stagger", "Spit", "SpitLong", "Sleeping", "Operate",
+    };
+
+    void LateUpdate()
+    {
+        if (rig == null || !started || style == Style.Statue) return;
+        float dt = Time.deltaTime, mood = Mood;
+        bool here = passage == Passage.Here;
+        bool attentive = level > 0 || pending != null || Time.time - heardAt < 4f;
+
+        // Its head: on the camera once it is alert or spoken to, else wherever it likes.
+        if (Time.time >= nextWander)
+        {
+            nextWander = Time.time + Random.Range(1.8f, 5f);
+            var side = Vector3.Cross(Vector3.up, Facing);
+            wander = transform.position + Facing * 3f + side * Random.Range(-2.4f, 2.4f) + Vector3.up * height * Random.Range(0.35f, 1f);
+        }
+        float want = !here ? 0f : attentive ? 1f : moving ? 0.3f : 0.6f;
+        if (HeadBusy.Contains(playing)) want *= 0.1f;
+        else if (acting != null) want *= 0.75f;
+        if (style == Style.Prowler) want *= 0.7f;
+        gaze = Mathf.MoveTowards(gaze, want, dt * 2.2f);
+        gazeAt = Vector3.Lerp(gazeAt, attentive && observer != null ? observer.position : wander, 1f - Mathf.Exp(-dt * (3f + 6f * mood)));
+        float limit = style == Style.Prowler ? 65f : style == Style.Phaser ? 80f : 62f;
+        // 049 puts its head on one side to listen, and to look a patient over.
+        float roll = 0f;
+        if (style == Style.Walker && attentive) roll = (pending != null ? 15f : 8f) * Mathf.Sin(Time.time * 0.35f + seed);
+        if (style == Style.Phaser && attentive) roll = 22f * (Mathf.PerlinNoise(Time.time * 0.6f, seed) - 0.5f);
+        rig.Look(gazeAt, Mathf.SmoothStep(0f, 1f, gaze), limit, roll);
+
+        // Its breath, faster the more it is stirred.
+        breath += dt * Mathf.Lerp(0.24f, 0.7f, mood) * Mathf.PI * 2f;
+        rig.Breathe(Mathf.Sin(breath) * Mathf.Lerp(0.7f, 2f, mood));
+
+        // Shivering in the cold; shaking with rage.
+        float rage = Mathf.Max(0f, mood - 0.45f) * (style == Style.Phaser ? 7f : style == Style.Prowler ? 4.5f : 3f);
+        tremble = Mathf.MoveTowards(tremble, here ? Mathf.Max(cold * 5f, rage) : 0f, dt * 6f);
+        rig.Tremble(tremble, cold * 5f > rage ? 15f : 8f, seed);
+
+        // 939's stolen voices: its jaw works round words that are not its own.
+        float open = playing == "Call" ? 9f + 20f * Mathf.Abs(Mathf.Sin(Time.time * 7.3f)) * Mathf.PerlinNoise(Time.time * 3.1f, seed) : 0f;
+        jaw = Mathf.MoveTowards(jaw, open, dt * 160f);
+        rig.Open(jaw);
+    }
+
+    // ---------------------------------------------------------------- SCP-650
+
+    void UpdateStatue(float mood, float dt)
+    {
+        // It is never seen to move. Between camera frames it is suddenly elsewhere, in another pose and
+        // turned to the camera, and the angrier it gets the more often it moves and the nearer it comes.
+        float every = Manner.HabitEvery / Mathf.Max(0.4f, pace);
+        if (held != null)
+        {
+            // Wet with oil or glycerol it stays where it is, but its pose is not the one it had.
+            nextHabit -= dt;
+            if (nextHabit <= 0f) { nextHabit = Random.Range(3f, 6f); Freeze(Another(Manner.Stands, playing)); }
+        }
+        wait = Mathf.Min(wait, every * 1.3f) - dt;
+        if (wait > 0f) return;
+        wait = every * Random.Range(0.7f, 1.3f);
+        if (!Experiment() && level == 0) return;
+        if (!TryPick(mood, out var spot, false)) return;
+        if (level > 0 && observer != null) Appear(spot, observer.position, 12f * (1f - mood));
+        else { yaw = Random.Range(0f, 360f); Appear(spot, null, 0f); }
+    }
+
+    /// <summary>Stands it in a pose at once, and stops it there.</summary>
+    void Freeze(string pose)
+    {
+        if (animator == null || pose == null || !states.ContainsKey(pose)) return;
+        playing = pose;
+        animator.speed = 0f;
+        animator.Play(pose, 0, 0f);
+        animator.Update(0f);
+    }
+
+    // ---------------------------------------------------------------- SCP-106
+
+    /// <summary>It goes down through the floor: walking down into it, or driven into it by the light.</summary>
+    void Sink(string state, float mood)
+    {
+        if (!states.TryGetValue(state, out var clip)) return;
+        bool driven = state == "ShockDespawn";
+        moving = false;
+        acting = null;
+        pending = null;
+        speed = turning = 0f;
+        passage = Passage.Sinking;
+        float rate = driven ? 1.25f : Mathf.Lerp(0.95f, 1.7f, mood) * Mathf.Clamp(pace, 0.6f, 1.3f);
+        passageEnds = Time.time + clip.Length / rate - 0.03f;
+        underFor = driven ? Random.Range(3f, 5.5f) : Mathf.Lerp(1.8f, 0.3f, mood) * Random.Range(0.7f, 1.3f);
+        playing = state;
+        animator.CrossFadeInFixedTime(state, 0.2f, 0, 0f);
+        Rate(rate);
+    }
+
+    void UpdatePassage(float mood)
+    {
+        InFloor = passage != Passage.Under && playing != "WallEmerge" && rig != null && rig.Hips != null
+            && Mathf.Abs(rig.Hips.position.y - groundY - 0.1f) < 0.45f * height * 0.5f;
+        if (Time.time < passageEnds) return;
+        switch (passage)
+        {
+            case Passage.Sinking:
+                passage = Passage.Under;
+                passageEnds = Time.time + underFor;
+                break;
+            case Passage.Under:
+                Rise(mood);
+                break;
+            case Passage.Rising:
+                passage = Passage.Here;
+                stand = Pick(Manner.Stands);
+                wait = Wait() + (level < 2 ? 3f : 1f);
+                nextHabit = level == 3 ? 0.2f : HabitWait();
+                Play(stand, 0.4f);
+                break;
+        }
+    }
+
+    /// <summary>It comes back somewhere else: climbing out of the floor, or stepping out of a wall.</summary>
+    void Rise(float mood)
+    {
+        string state;
+        if (level > 0 && Random.value < 0.4f && TryWall(out var spot, out var inward))
+        {
+            state = "WallEmerge";
+            basePosition = spot;
+            yaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg + yawOffset;
+        }
+        else
+        {
+            if (TryPick(mood, out spot, false)) basePosition = spot;
+            if (observer != null)
+            {
+                var d = observer.position - basePosition;
+                yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset;
+            }
+            state = level >= 2 && states.ContainsKey("FloorEmerge") ? "FloorEmerge" : "FloorEmergeSlow";
+        }
+        if (!states.TryGetValue(state, out var clip)) { passage = Passage.Here; Play(stand, 0f); return; }
+        passage = Passage.Rising;
+        float rate = Mathf.Lerp(0.85f, 1.5f, mood) * Mathf.Clamp(pace, 0.6f, 1.3f);
+        passageEnds = Time.time + clip.Length / rate - 0.15f;
+        playing = state;
+        animator.Play(state, 0, 0f);
+        Rate(rate);
+    }
+
+    /// <summary>A free spot in the camera's view with a wall close behind it, and the way out of that wall.</summary>
+    bool TryWall(out Vector3 spot, out Vector3 inward)
+    {
+        for (int i = 0; i < 16; i++)
+        {
+            int side = Random.Range(0, 4);
+            inward = side switch { 0 => Vector3.right, 1 => Vector3.left, 2 => Vector3.forward, _ => Vector3.back };
+            var p = areaCentre - Vector3.Scale(inward, new Vector3(areaHalfSize.x, 0f, areaHalfSize.y));
+            p += Vector3.Cross(Vector3.up, inward) * Random.Range(-1f, 1f) * (side < 2 ? areaHalfSize.y : areaHalfSize.x) * 0.85f;
+            p.y = groundY;
+            // Not out of the wall the camera is on: it would be seen from behind.
+            if (observer != null && Vector3.Dot(observer.position - p, inward) < 1.2f) continue;
+            if (!InView(p) || !Free(p) || Hidden(p)) continue;
+            spot = p;
+            return true;
+        }
+        spot = basePosition;
+        inward = Vector3.forward;
+        return false;
+    }
+
     // ---------------------------------------------------------------- picking spots
 
     /// <summary>
     /// A free spot it can walk to in a straight line. The angrier it is, the more it heads for
-    /// the camera's side of the chamber.
+    /// the camera's side of the chamber; what the experiment does to it draws it there or drives it away.
     /// </summary>
     bool TryPick(float mood, out Vector3 spot, bool needPath = true)
     {
         var from = basePosition;
-        for (int i = 0; i < 24; i++)
+        for (int i = 0; i < 40; i++)
         {
             var p = areaCentre + new Vector3(Random.Range(-areaHalfSize.x, areaHalfSize.x), 0f, Random.Range(-areaHalfSize.y, areaHalfSize.y));
-            if (mood >= Alert && observer != null)
+            if (observer != null)
             {
                 var o = new Vector3(observer.position.x, p.y, observer.position.z);
-                p = Vector3.Lerp(p, o, Mathf.InverseLerp(Alert, 1f, mood) * Random.Range(0.3f, 0.8f));
-                p = Clamp(p);
+                float near = Mathf.InverseLerp(Alert, 1f, mood) * Random.Range(0.3f, 0.8f) + Mathf.Max(0f, pull) * Random.Range(0.2f, 0.6f);
+                // Driven off, it makes for the far side of the chamber instead.
+                if (pull < -0.3f)
+                {
+                    var away = areaCentre - o;
+                    away.y = 0f;
+                    o = areaCentre + away.normalized * areaHalfSize.magnitude;
+                    near = -pull * Random.Range(0.4f, 0.8f);
+                }
+                p = Clamp(Vector3.Lerp(p, o, Mathf.Clamp01(near)));
             }
             p.y = groundY;
             var step = p - from; step.y = 0f;
             if (style != Style.Statue && style != Style.Phaser && step.magnitude < 0.6f) continue;
             if (!InView(p) || !Free(p)) continue;
+            // Behind equipment is not where the operator can watch it, unless there is nowhere else.
+            if (i < 32 && (Hidden(p) || TooFar(p))) continue;
             if (needPath && !Clear(from, p)) continue;
             spot = p;
             return true;
         }
         spot = from;
         return false;
+    }
+
+    /// <summary>SCP-650 is thin, black and still: across the room it is lost among the equipment on the feed.</summary>
+    bool TooFar(Vector3 p)
+    {
+        if (style != Style.Statue || observer == null) return false;
+        var d = observer.position - p; d.y = 0f;
+        return d.magnitude > 4f;
     }
 
     /// <summary>
@@ -303,6 +762,20 @@ public class SubjectMotion : MonoBehaviour
             if (v.z <= 0f || v.x < 0.1f || v.x > 0.9f || v.y < 0.04f || v.y > 0.96f) return false;
         }
         return true;
+    }
+
+    /// <summary>Whether something stands between the camera and its chest, or its hips.</summary>
+    bool Hidden(Vector3 p)
+    {
+        if (view == null) return false;
+        var eye = view.transform.position;
+        foreach (var h in new[] { 0.45f, 0.75f })
+        {
+            var to = p + Vector3.up * height * h - eye;
+            foreach (var hit in Physics.RaycastAll(eye, to.normalized, to.magnitude - radius, ~0, QueryTriggerInteraction.Ignore))
+                if (!Own(hit.collider) && hit.distance > 0.3f) return true;
+        }
+        return false;
     }
 
     Vector3 Clamp(Vector3 p) => new Vector3(
@@ -333,85 +806,5 @@ public class SubjectMotion : MonoBehaviour
         foreach (var h in Physics.SphereCastAll(start, radius * 0.8f, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore))
             if (!Own(h.collider) && h.distance > 0f) return false;
         return true;
-    }
-
-    // ---------------------------------------------------------------- SCP-650
-
-    void UpdateStatue(float mood)
-    {
-        // It is never seen to move. Between camera frames it is suddenly elsewhere, turned to the
-        // camera, and the angrier it gets the more often it moves and the nearer it comes.
-        wait = Mathf.Min(wait, mood < Calm ? 35f : mood < Alert ? 18f : mood < Agitated ? 9f : 3.5f) - Time.deltaTime;
-        if (wait > 0f) return;
-        wait = mood < Calm ? Random.Range(20f, 35f) : mood < Alert ? Random.Range(10f, 18f) : mood < Agitated ? Random.Range(5f, 9f) : Random.Range(1.5f, 3.5f);
-        if (!Experiment() && mood < Calm) return;
-        if (!TryPick(mood, out var spot, false)) return;
-        basePosition = spot;
-        transform.position = spot;
-        if (mood >= Calm && observer != null)
-        {
-            var d = observer.position - spot;
-            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset + Random.Range(-12f, 12f) * (1f - mood);
-        }
-        else yaw = Random.Range(0f, 360f);
-        Turn(Quaternion.identity);
-    }
-
-    // ---------------------------------------------------------------- SCP-106
-
-    void UpdatePhaser(float mood)
-    {
-        float t = Time.time;
-        if (sinkDir != 0)
-        {
-            // Sinks slowly into the floor, rises faster the angrier it is.
-            float rate = sinkDir > 0 ? Mathf.Lerp(0.45f, 1.2f, mood) : Mathf.Lerp(0.35f, 1.5f, mood);
-            sink = Mathf.Clamp01(sink + sinkDir * rate * Time.deltaTime);
-            if (sinkDir > 0 && sink >= 1f)
-            {
-                // Under the floor: come up somewhere else, facing the camera.
-                if (TryPick(mood, out var spot, false)) basePosition = spot;
-                transform.position = basePosition;
-                if (observer != null) Face(observer.position, 9999f);
-                sinkDir = -1;
-            }
-            else if (sinkDir < 0 && sink <= 0f)
-            {
-                sinkDir = 0;
-                wait = Wait(mood) + (mood < Alert ? 4f : 1f);
-            }
-        }
-        else
-        {
-            if (mood >= Calm && observer != null) Face(observer.position, TurnRate(mood) * 0.3f);
-            if (!moving) wait = Mathf.Min(wait, MaxWait(mood) + (mood < Alert ? 4f : 1f));
-            wait -= Time.deltaTime * (Experiment() ? 1f : 0.4f);
-            if (wait <= 0f)
-            {
-                // Calm, it shuffles a short way; stirred up, it goes through the floor.
-                if (mood < Calm && TryPick(mood, out var spot))
-                {
-                    target = spot;
-                    moving = true;
-                    wait = 999f;
-                }
-                else sinkDir = 1;
-            }
-        }
-
-        if (moving)
-        {
-            var to = target - basePosition; to.y = 0f;
-            float facing = Face(target, 60f);
-            if (to.magnitude < 0.05f) { moving = false; wait = Wait(mood); }
-            else if (facing < 30f) basePosition += to.normalized * Mathf.Min(0.18f * Time.deltaTime, to.magnitude);
-        }
-
-        // A slow sway, and a tremor when agitated.
-        float sway = Mathf.Sin(t * 0.6f) * 1.5f;
-        float tremor = mood >= Alert ? (Mathf.PerlinNoise(t * 16f, 2.2f) - 0.5f) * 6f * mood : 0f;
-        Turn(Quaternion.AngleAxis(sway + tremor, ModelForwardLocal(Vector3.forward)));
-        float down = sink * sink * (height + 0.1f);
-        transform.position = new Vector3(basePosition.x, groundY - down, basePosition.z);
     }
 }

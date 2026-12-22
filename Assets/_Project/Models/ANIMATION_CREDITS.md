@@ -1,0 +1,43 @@
+# Animation credits
+
+Where the motion of the four subjects comes from, who made it and what its licence asks for. Add a row here whenever a clip from a new source goes in.
+
+| Source | Used for | Licence |
+|---|---|---|
+| "The 100STYLE Dataset", Ian Mason | Motion capture: the walks and stances of SCP-049 and SCP-106 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| SCP Unity asset pack | Rigs and hand-made animation of SCP-939, SCP-049 and SCP-106 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| "Human Animations", Kevin Iglesias | SCP-049's conversation and some of its reactions | Unity Asset Store EULA |
+| Not confirmed (see below) | Model, rig and 14 poses of SCP-650 | Not confirmed |
+
+## The 100STYLE Dataset
+
+- Source: https://zenodo.org/records/8127870
+- Files: `Mocap/Mocap_100STYLE.fbx`. The takes used are listed in `Mocap/README_100STYLE.txt`.
+- Changes: cut into loops, travel and turning removed, seams blended, two of the styles with the head raised, resampled to 30 fps, reduced to a Unity humanoid (`Tools/Blender/bake_mocap.py`).
+- The licence asks for credit, a link to the licence and a note of the changes.
+
+## SCP Unity asset pack
+
+Credits as given in the pack's own `README_SCP_Unity_Assets_LICENSE.txt`:
+
+- **SCP-939:** Apocryphos (model), Shadowscale (textures), Shakles (rig and animation)
+- **SCP-049:** Aruspice (model, textures), Shakles (rig, animation), PixelPuffin (concept art)
+- **SCP-106:** the pack lists three versions and our files don't say which one this is, so credit all of them: Aruspice (model, textures), Apocryphos (model, rig, animation), Shadowscale (textures), Shakles (rig, animation), PixelPuffin (concept art)
+
+`SCP_049_Rigged.fbx` and `SCP_106_Rigged.fbx` are adapted from the pack's `.blend` files (`Tools/Blender/bake_subjects.py`). They stay under CC BY-SA 3.0, and so does anything else made from these models.
+
+## Human Animations
+
+The clips may ship inside the game but may not be shared as files. This repository is public, so they are in `Assets/_Licensed/KevinIglesias/`, which git ignores. Without them SCP-049 uses its own takes.
+
+Clips used: Talk01, Talk02, Talk03, Question01, Question02, Reverence01, HeadShake01, Angry01, Angry02, Fear01, Pain01, SkinningTable01_R - Loop.
+
+## SCP-650: to confirm
+
+SCP-650 came into the project together with the SCP Unity asset pack, but the pack's credits don't list it. Confirm its author and licence before a release. `SCP_650_Rigged.fbx` is adapted from its `.blend` file.
+
+## For the game's credits screen
+
+> Motion capture: "The 100STYLE Dataset" by Ian Mason, CC BY 4.0, adapted.
+> SCP-939, SCP-049 and SCP-106 models, rigs and animation: Apocryphos, Aruspice, Shadowscale, Shakles and PixelPuffin (SCP Unity), CC BY-SA 3.0, adapted.
+> Additional animation: Human Animations by Kevin Iglesias.

@@ -155,9 +155,10 @@ public static class TripoRadiologicalMockup
         foreach (var z in new[] { -0.45f, 1.45f })
             LayDown("HazardStrip", root, o + new Vector3(0, 0, z), 90f);
 
-        // SCP-650 stand-in on its plinth in the middle, turned towards the security camera.
+        // SCP-650 before the drain, near enough the security camera to be made out, turned towards it.
         var cctvPos = o + new Vector3(hx - 0.45f, size.y - 0.7f, -hz + 0.35f);
-        SpawnFacing("Statue650", root, statuePos, cctvPos);
+        var stand = o + new Vector3(0.5f, 0, -0.7f);
+        PlaceModel(SubjectAnimationBuilder.Scp650Fbx, "Statue650", root, stand, Heading(stand, cctvPos), 1.67f);
 
         // Emitters in an arc around it, each aimed at the statue: gamma irradiator arm, infrared
         // panel, ultraviolet flood, laser on its tripod, the purple UV tube against the wall.

@@ -158,7 +158,7 @@ public static class TripoChemicalMockup
         // SCP-106 in the middle on a corroded patch, turned towards the security camera, under the
         // nozzle ring that sprays the gases; the extraction hood draws them off at the back.
         LayDown("OozeTile", root, centre + new Vector3(0, 0, 0.15f), 20f, 0.04f);
-        SpawnFacing("Scp106", root, centre, cctvPos);
+        PlaceModel(SubjectAnimationBuilder.Scp106Fbx, "Scp106", root, centre, Heading(centre, cctvPos), 1.85f);
         var ring = Spawn("NozzleRing", root, Vector3.zero);
         if (ring != null) ring.transform.position = centre + Vector3.up * (size.y - Height(ring));
         var hood = Spawn("ExtractionHood", root, Vector3.zero);
@@ -213,12 +213,5 @@ public static class TripoChemicalMockup
         AddLight(root, "Light_Beacon", LightType.Point, o + new Vector3(-hx + 0.35f, 2.7f, -1.9f), new Color(1f, 0.45f, 0.1f), 0.9f, 3f);
 
         return SecurityFeed(root, "Chamber106Feed", cctvPos, centre + Vector3.up * 1.0f);
-    }
-
-    /// <summary>Spawns a part on the floor at position, its front (-Z) turned towards target.</summary>
-    static GameObject SpawnFacing(string role, Transform root, Vector3 position, Vector3 target)
-    {
-        var d = target - position;
-        return Spawn(role, root, position, Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg);
     }
 }
