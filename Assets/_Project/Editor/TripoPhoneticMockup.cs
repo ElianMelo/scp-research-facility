@@ -56,18 +56,25 @@ public static class TripoPhoneticMockup
         desk.transform.position += new Vector3(0, 0, backZ - 0.25f - BoundsOf(desk).max.z);
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
+        ControlKit.PaintDesk(desk, "Phonetic", new Color(0.25f, 0.31f, 0.33f));
+        ControlKit.Instruments(desk, "PHONETIC PROTOCOL", "CONTROL DESK 2", PhoneticExperiment.Instruments);
 
         // The monitor fills the desk's hutch; the instruments are on the walls and cabinets round it.
         var crt = PlaceMonitor(root, deskSurface, feed);
 
         // Desktop, on two rows curving round the seat, each part turned to face it:
-        //   back row:  equalizer (tone, centre) | push-to-talk
+        //   back row:  equalizer (tone) | transmit and end session
         //   front row: the phrase cartridges (centred) | the talkback mic on the right
         // The carrier's frequency dial is on the front of the generator to the left of the desk, out
         // of easy reach: the operator has to turn away from the window to tune it.
         var area = deskSurface.GetComponent<Renderer>().bounds;
-        DeskInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f));
-        DeskAt(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.25f, BackRow(area, 0.25f), true);
+        DeskInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, -0.13f, BackRow(area, 0.13f) - 0.02f);
+        Tag("INFLECTION", root, deskSurface, -0.105f, BackRow(area, 0.13f) - 0.155f);
+        // Transmit first: ExperimentSceneBuilder takes them in this order.
+        Tint(TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.09f), V(area, BackRow(area, 0.09f) - 0.05f), FacingYaw(area, 0.09f, BackRow(area, 0.09f))), "Mock_ButtonTransmit", new Color(0.62f, 0.27f, 0.02f));
+        TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.25f), V(area, BackRow(area, 0.25f) - 0.05f), FacingYaw(area, 0.25f, BackRow(area, 0.25f)));
+        Tag("TRANSMIT", root, deskSurface, 0.082f, BackRow(area, 0.09f) - 0.125f);
+        Tag("END SESSION", root, deskSurface, 0.232f, BackRow(area, 0.25f) - 0.125f);
         DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.45f, FrontRow(area, 0.45f) + 0.08f, false, -20f);
         for (int i = 0; i < Phrases.Length; i++)
         {
@@ -80,7 +87,9 @@ public static class TripoPhoneticMockup
         // generator on the left, both clear of the view into the ward.
         var cabinet = kit.SideCabinet(1.36f, 0.98f, 34f);
         kit.OnTop("CartDeck", cabinet, 0.12f, 0.05f, -8f);
-        var leftCabinet = kit.SideCabinet(-1.36f, 0.98f, -34f);
+        var leftCabinet = kit.SideCabinet(-1.36f, 0.98f, -34f, drawers: false);
+        kit.OnTop("PencilHolder", cabinet, -0.22f, -0.2f, 0f);
+        kit.OnTop("Notebook", leftCabinet, 0.19f, -0.17f, 24f);
         var spot = kit.OnTop("Mug", leftCabinet, -0.15f, 0.1f, 0f);
         if (spot != null)
         {
@@ -95,7 +104,7 @@ public static class TripoPhoneticMockup
             Physics.SyncTransforms();
             var plate = Spawn("FreqDial", root, Vector3.zero);
             var facing = leftCabinet.transform.rotation * Vector3.back;
-            var face = BoundsOf(leftCabinet).center + facing * (Depth(leftCabinet) * 0.5f);
+            var face = leftCabinet.transform.position + facing * ControlKit.SideCabinetFront;
             face.y = 0.72f;
             OfficeKit.OnWall(plate, face, leftCabinet.transform.eulerAngles.y, 0f);
             OnFace(Spawn("Knob", root, Vector3.zero), plate, 0.5f, 0.5f);
@@ -155,10 +164,11 @@ public static class TripoPhoneticMockup
         var label = new GameObject("Label").AddComponent<TextMeshPro>();
         label.transform.SetParent(root, true);
         label.transform.SetPositionAndRotation(
-            cart.transform.position + panel * Vector3.up * (thickness / 2 + 0.002f),
+            cart.transform.position + panel * new Vector3(0f, thickness / 2 + 0.0008f, 0.034f),
             panel * Quaternion.Euler(90, 0, 0));
         label.text = phrase;
-        label.fontSize = 0.12f;
+        label.fontSize = 0.115f;
+        label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.enableWordWrapping = false;
         label.color = new Color(0.08f, 0.07f, 0.06f);

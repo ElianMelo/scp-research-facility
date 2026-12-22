@@ -1,7 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// The sounds of the control room and the halls round it, synthesized like the rest (AnomalyAudio):
+/// The sounds of the control room and the halls round it: recorded where the SoundBank has them,
+/// synthesized where not (AnomalyAudio):
 /// the room's tone and the draught in the halls, old lamps popping and striking, the shutters, steps,
 /// knocks, pipes, metal under strain, breathing, a heartbeat, a music box somewhere it shouldn't be.
 /// </summary>
@@ -26,6 +27,7 @@ public static class OfficeAudio
     /// <summary>The control room itself: ventilation behind the wall, a transformer, the CRT's whistle.</summary>
     public static AudioClip RoomTone()
     {
+        if (SoundBank.Take("RoomTone") is AudioClip recorded) return recorded;
         float lp = 0f, lp2 = 0f;
         return Make("RoomTone", 9f, 101, (t, r) =>
         {
@@ -39,6 +41,7 @@ public static class OfficeAudio
     /// <summary>Air moving in the empty halls: a hollow, wandering moan.</summary>
     public static AudioClip HallWind()
     {
+        if (SoundBank.Take("HallWind") is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator(); var b = new AnomalyAudio.Resonator(); var c = new AnomalyAudio.Resonator();
         int n = 0;
         return Make("HallWind", 14f, 103, (t, r) =>
@@ -71,6 +74,7 @@ public static class OfficeAudio
     /// <summary>The shutter's motor winding it up.</summary>
     public static AudioClip ShutterMotor()
     {
+        if (SoundBank.Take("ShutterMotor") is AudioClip recorded) return recorded;
         float lp = 0f;
         return Make("ShutterMotor", 1.6f, 109, (t, r) =>
         {
@@ -83,6 +87,7 @@ public static class OfficeAudio
     /// <summary>Slow breathing, close: out, a rattle, in.</summary>
     public static AudioClip Breathing()
     {
+        if (SoundBank.Take("Breathing") is AudioClip recorded) return recorded;
         var f = new AnomalyAudio.Resonator(); var g = new AnomalyAudio.Resonator();
         int n = 0;
         return Make("Breathing", 6.4f, 113, (t, r) =>
@@ -99,7 +104,7 @@ public static class OfficeAudio
     }
 
     /// <summary>Two beats: the operator's own heart, once it is near.</summary>
-    public static AudioClip Heartbeat() => Make("Heartbeat", 0.7f, 127, (t, r) =>
+    public static AudioClip Heartbeat() => SoundBank.Any("Heartbeat") ?? Make("Heartbeat", 0.7f, 127, (t, r) =>
     {
         float Beat(float at, float k) => t < at ? 0f : Mathf.Sin(2f * Mathf.PI * (44f + 26f * Mathf.Exp(-(t - at) * 40f)) * (t - at)) * Mathf.Exp(-(t - at) * 17f) * k;
         return Beat(0.01f, 1f) + Beat(0.24f, 0.7f);
@@ -107,23 +112,24 @@ public static class OfficeAudio
 
     // ---------------------------------------------------------------- lamps, doors, hands
 
-    public static AudioClip LampPop() => Make("LampPop", 0.5f, 131, (t, r) =>
+    public static AudioClip LampPop() => SoundBank.Any("LampPop") ?? Make("LampPop", 0.5f, 131, (t, r) =>
         White(r) * Mathf.Exp(-t * 260f) + Sin(1900f, t) * Mathf.Exp(-t * 60f) * 0.25f + Sin(100f, t) * Mathf.Exp(-t * 14f) * 0.3f, 0.8f);
 
     /// <summary>A tube striking: starter clicks and a buzz that catches.</summary>
-    public static AudioClip LampStrike() => Make("LampStrike", 1.2f, 137, (t, r) =>
+    public static AudioClip LampStrike() => SoundBank.Any("LampStrike") ?? Make("LampStrike", 1.2f, 137, (t, r) =>
     {
         float s = 0f;
         foreach (var at in new[] { 0.02f, 0.21f, 0.33f, 0.62f }) if (t > at) s += White(r) * Mathf.Exp(-(t - at) * 320f) + Sin(2600f, t - at) * Mathf.Exp(-(t - at) * 90f) * 0.3f;
         return s + Mathf.Sign(Sin(100f, t)) * 0.07f * Mathf.Clamp01((t - 0.6f) * 4f) * Mathf.Clamp01((1.2f - t) * 3f);
     }, 0.7f);
 
-    public static AudioClip Latch() => Make("Latch", 0.35f, 139, (t, r) =>
+    public static AudioClip Latch() => SoundBank.Any("Latch") ?? Make("Latch", 0.35f, 139, (t, r) =>
         White(r) * Mathf.Exp(-t * 150f) * 0.7f + Sin(210f, t) * Mathf.Exp(-t * 30f) + (t > 0.09f ? White(r) * Mathf.Exp(-(t - 0.09f) * 200f) * 0.5f : 0f), 0.8f);
 
     /// <summary>A steel shutter hitting the floor: a boom, and its slats ringing after.</summary>
     public static AudioClip ShutterSlam()
     {
+        if (SoundBank.Take("ShutterSlam") is AudioClip recorded) return recorded;
         float lp = 0f;
         return Make("ShutterSlam", 1.8f, 149, (t, r) =>
         {
@@ -138,13 +144,14 @@ public static class OfficeAudio
     }
 
     /// <summary>The flashlight's switch.</summary>
-    public static AudioClip Switch() => Make("Switch", 0.09f, 151, (t, r) => White(r) * Mathf.Exp(-t * 420f) + Sin(1300f, t) * Mathf.Exp(-t * 160f) * 0.5f, 0.6f);
+    public static AudioClip Switch() => SoundBank.Any("Switch") ?? Make("Switch", 0.09f, 151, (t, r) => White(r) * Mathf.Exp(-t * 420f) + Sin(1300f, t) * Mathf.Exp(-t * 160f) * 0.5f, 0.6f);
 
     // ---------------------------------------------------------------- what is out there
 
     /// <summary>A step on wet concrete. Kinds: 0 a boot, 1 a claw, 2 a bare foot dragged through slime.</summary>
     public static AudioClip Step(int kind, int seed)
     {
+        if (SoundBank.Take(kind == 1 ? "StepClaw" : kind == 2 ? "StepWet" : "StepBoot", seed) is AudioClip recorded) return recorded;
         float lp = 0f;
         return Make($"Step{kind}_{seed}", kind == 2 ? 0.75f : 0.4f, 157 + seed * 7 + kind * 31, (t, r) =>
         {
@@ -168,7 +175,7 @@ public static class OfficeAudio
     }
 
     /// <summary>Knuckles on glass or steel: three, unhurried.</summary>
-    public static AudioClip Knock(int seed) => Make("Knock" + seed, 1.7f, 167 + seed, (t, r) =>
+    public static AudioClip Knock(int seed) => SoundBank.Take("Knock", seed) ?? Make("Knock" + seed, 1.7f, 167 + seed, (t, r) =>
     {
         float s = 0f;
         for (int k = 0; k < 3; k++)
@@ -184,6 +191,7 @@ public static class OfficeAudio
     /// <summary>Steel under strain, a long way off.</summary>
     public static AudioClip Groan(int seed)
     {
+        if (SoundBank.Take("Groan", seed) is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator(); var b = new AnomalyAudio.Resonator();
         float ph = 0f;
         int n = 0;
@@ -201,7 +209,7 @@ public static class OfficeAudio
     }
 
     /// <summary>A pipe struck somewhere down the line, two or three times.</summary>
-    public static AudioClip Pipe(int seed) => Make("Pipe" + seed, 2.4f, 179 + seed, (t, r) =>
+    public static AudioClip Pipe(int seed) => SoundBank.Take("Pipe", seed) ?? Make("Pipe" + seed, 2.4f, 179 + seed, (t, r) =>
     {
         float s = 0f;
         int hits = 1 + seed % 3;
@@ -215,12 +223,13 @@ public static class OfficeAudio
         return s;
     }, 0.7f);
 
-    public static AudioClip Drip(int seed) => Make("Drip" + seed, 0.45f, 181 + seed, (t, r) =>
+    public static AudioClip Drip(int seed) => SoundBank.Take("Drip", seed) ?? Make("Drip" + seed, 0.45f, 181 + seed, (t, r) =>
         Mathf.Sin(2f * Mathf.PI * (820f + seed * 140f) * t * (1f + 2.2f * t)) * Mathf.Exp(-t * 26f) + (t > 0.06f ? Sin(1500f + seed * 90f, t) * Mathf.Exp(-(t - 0.06f) * 60f) * 0.35f : 0f), 0.6f);
 
     /// <summary>Something heavy shifted a little on the floor, where nobody is.</summary>
     public static AudioClip Scrape(int seed)
     {
+        if (SoundBank.Take("Scrape", seed) is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator();
         a.Tune(640f + seed * 130f, 6f);
         return Make("Scrape" + seed, 0.9f, 191 + seed, (t, r) =>
@@ -259,6 +268,7 @@ public static class OfficeAudio
     /// <summary>It is suddenly there: a struck, bowed cluster, over quickly.</summary>
     public static AudioClip Sting(int seed)
     {
+        if (SoundBank.Take("Sting", seed) is AudioClip recorded) return recorded;
         float ph1 = 0f, ph2 = 0f, ph3 = 0f;
         return Make("Sting" + seed, 1.7f, 197 + seed, (t, r) =>
         {

@@ -9,6 +9,8 @@ using UnityEngine;
 ///   Office_Metal     painted steel, chipped to rust (alpha: smoothness), with a normal map
 ///   Office_Concrete  stained concrete with cracks and standing water, the wet parts smooth
 ///   Office_Ceiling   ceiling panels, water-stained
+///   Office_Enamel    the desks' hammered enamel, scratched, chipped to bare steel along its use (alpha: smoothness)
+///   Office_Wear      fine scratches, grease and dust over a control, near white to be tinted (alpha: smoothness)
 ///   Office_Glass     R film of grime, G runs down the pane, B scratches, A dust
 ///   Office_Prints    R a hand pressed on the pane (its fingers too long), G claw marks
 /// </summary>
@@ -31,6 +33,8 @@ public static class OfficeTextureBuilder
         Surface("Office_Metal", n, 1.6f, Metal);
         Surface("Office_Concrete", n, 1.2f, Concrete);
         Surface("Office_Ceiling", n, 1.4f, CeilingPanel);
+        Surface("Office_Enamel", 1024, 0.9f, Enamel);
+        Surface("Office_Wear", 1024, 0.5f, Wear);
         Write("Office_Glass", Fill(n, (u, v) => new Color(
             Smooth(0.35f, 0.85f, Fbm(u, v, 3, 5, 3)),
             Runs(u, v),
@@ -57,6 +61,63 @@ public static class OfficeTextureBuilder
         c *= 1f - 0.35f * Runs(u, v);
         c.a = Mathf.Lerp(0.5f, 0.16f, Mathf.Max(chips, Runs(u, v) * 0.5f));
         return (c, (1f - chips) * 0.16f + fine * 0.05f);
+    }
+
+    static (Color, float) Enamel(float u, float v)
+    {
+        float broad = Fbm(u, v, 3, 5, 111), fine = Fbm(u, v, 48, 3, 131), pits = Fbm(u, v, 90, 2, 137);
+        float scratch = Scratches(u, v, 0, 80, 0.0011f), scuff = Scratches(u, v, 200, 60, 0.0022f) * Smooth(0.4f, 0.65f, fine);
+        // Bare metal where it is knocked and rubbed; round each chip the primer shows.
+        float knock = broad * 0.3f + Fbm(u, v, 26, 5, 151) * 0.8f;
+        float chip = Smooth(0.805f, 0.815f, knock), primer = Smooth(0.785f, 0.795f, knock) - chip;
+        var c = Color.Lerp(new Color(0.6f, 0.6f, 0.58f), new Color(0.72f, 0.72f, 0.69f), Fbm(u, v, 5, 4, 141));
+        // A mug stood here, more than once.
+        float ring = Mathf.Max(MugRing(u, v, 0.27f, 0.62f, 0.052f, 3), MugRing(u, v, 0.31f, 0.58f, 0.052f, 5) * 0.7f);
+        float grime = Smooth(0.36f, 0.9f, Fbm(u, v, 5, 7, 161) * 0.75f + fine * 0.25f);
+        c *= Mathf.Lerp(1.04f, 0.66f, grime);
+        c = Color.Lerp(c, new Color(0.23f, 0.15f, 0.08f), ring * 0.5f);
+        c = Color.Lerp(c, new Color(0.42f, 0.24f, 0.16f), primer * 0.85f);
+        c = Color.Lerp(c, Color.Lerp(new Color(0.34f, 0.33f, 0.31f), new Color(0.4f, 0.24f, 0.13f), fine), chip);
+        c = Color.Lerp(c, new Color(0.86f, 0.85f, 0.8f), Mathf.Max(scratch * 0.5f, scuff * 0.28f) * (1f - chip));
+        c.a = Mathf.Clamp01(Mathf.Lerp(0.62f, 0.3f, grime) - ring * 0.15f - scuff * 0.2f + scratch * 0.12f - chip * 0.12f + (fine - 0.5f) * 0.12f);
+        return (c, (1f - chip) * 0.22f + pits * 0.07f - scratch * 0.06f);
+    }
+
+    static (Color, float) Wear(float u, float v)
+    {
+        float fine = Fbm(u, v, 40, 4, 211);
+        float scratch = Scratches(u, v, 500, 130, 0.0009f);
+        float grease = Smooth(0.38f, 0.85f, Fbm(u, v, 7, 6, 221) * 0.7f + fine * 0.3f), dust = Smooth(0.5f, 0.8f, Fbm(u, v, 9, 5, 231));
+        float value = Mathf.Lerp(0.84f, 0.98f, fine) * Mathf.Lerp(1f, 0.74f, grease);
+        var c = new Color(value, value * 0.985f, value * 0.95f);
+        c = Color.Lerp(c, new Color(1f, 0.97f, 0.9f), scratch * 0.4f);
+        c.a = Mathf.Clamp01(0.86f - dust * 0.34f + grease * 0.1f - scratch * 0.25f + (fine - 0.5f) * 0.14f);
+        return (c, fine * 0.06f - scratch * 0.12f);
+    }
+
+    /// <summary>Straight scratches of every length and direction, thinning out to their ends; tileable.</summary>
+    static float Scratches(float u, float v, int seed, int count, float width)
+    {
+        float most = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            float x = Hash(i, 1, seed + 7), y = Hash(i, 2, seed + 7), a = Hash(i, 3, seed + 7) * Mathf.PI;
+            float half = Mathf.Lerp(0.015f, 0.13f, Mathf.Pow(Hash(i, 4, seed + 7), 2.5f)), deep = Mathf.Lerp(0.25f, 1f, Hash(i, 5, seed + 7));
+            float dx = u - x, dy = v - y;
+            dx -= Mathf.Round(dx); dy -= Mathf.Round(dy);
+            float along = dx * Mathf.Cos(a) + dy * Mathf.Sin(a);
+            if (along > half || along < -half) continue;
+            float across = Mathf.Abs(dy * Mathf.Cos(a) - dx * Mathf.Sin(a) + along * along * 0.25f);
+            if (across > width) continue;
+            most = Mathf.Max(most, (1f - across / width) * (1f - Mathf.Abs(along) / half) * deep);
+        }
+        return Mathf.Clamp01(most * 1.6f);
+    }
+
+    static float MugRing(float u, float v, float x, float y, float radius, int seed)
+    {
+        float d = Mathf.Sqrt((u - x) * (u - x) + (v - y) * (v - y));
+        return Mathf.Clamp01(1f - Mathf.Abs(d - radius) / 0.004f) * Smooth(0.35f, 0.65f, Fbm(u, v, 6, 3, seed + 171));
     }
 
     static (Color, float) Concrete(float u, float v)

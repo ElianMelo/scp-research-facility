@@ -18,7 +18,7 @@ public static class TripoMockupKit
         ["ButtonHousing"] = ("M08", 1), ["ButtonCap"] = ("A1", 2), ["CagedLamp"] = ("A1", 3), ["Knob"] = ("M09", 1),
         ["LeverBase"] = ("M04", 1), ["LeverHandle"] = ("M05", 1), ["TogglePlate"] = ("M06", 1), ["ToggleStick"] = ("M07", 1),
         ["Gauge"] = ("A3", 1), ["Thermometer"] = ("A3", 2), ["Readout"] = ("A3", 3),
-        ["Desk"] = ("B", 1), ["Crt"] = ("M17", 1), ["Cabinet"] = ("B", 3),
+        ["Crt"] = ("M17", 1), ["Cabinet"] = ("B", 3),
         ["MachineA"] = ("C", 1), ["MachineB"] = ("C", 3), ["PipeValve"] = ("C", 4),
         ["Pedestal"] = ("C2", 1), ["TubeUnit"] = ("C2", 2),
         ["DoorAssembly"] = ("D1", 1),
@@ -85,7 +85,7 @@ public static class TripoMockupKit
     // Tripo normalises each kit to 1 m, so sizes inside a kit are not to scale.
     internal static readonly Dictionary<string, (char axis, float metres)> Sizes = new Dictionary<string, (char axis, float metres)>
     {
-        ["Desk"] = ('h', 1.1f), ["Crt"] = ('w', 0.55f), ["Cabinet"] = ('h', 0.95f),
+        ["Crt"] = ('w', 0.55f), ["Cabinet"] = ('h', 0.95f),
         ["ButtonHousing"] = ('w', 0.11f), ["ButtonCap"] = ('w', 0.085f), ["CagedLamp"] = ('w', 0.14f), ["Knob"] = ('w', 0.08f),
         ["LeverBase"] = ('w', 0.20f), ["LeverHandle"] = ('h', 0.26f), ["TogglePlate"] = ('w', 0.085f), ["ToggleStick"] = ('h', 0.09f),
         ["Gauge"] = ('w', 0.26f), ["Thermometer"] = ('h', 0.75f), ["Readout"] = ('w', 0.24f),
@@ -148,15 +148,11 @@ public static class TripoMockupKit
         ["Scp106"] = ('h', 1.85f),
     };
 
-    // Parts Tripo modelled turned inside their kit: extra yaw so their front faces -Z.
-    internal static readonly Dictionary<string, float> RoleYaw = new Dictionary<string, float>
+    // Parts Tripo painted a bright lime, toned down to stand with the rest of the desk.
+    static readonly Dictionary<string, Color> Toned = new Dictionary<string, Color>
     {
-        // Modelled at an angle in its kit, facing away. Desktop at 0.73 m, hutch along the back at 1.08 m.
-        ["Desk"] = 72f,
+        ["Equalizer"] = new Color(0.4f, 0.4f, 0.42f), ["RotaryDial"] = new Color(0.45f, 0.45f, 0.45f), ["FreqDial"] = new Color(0.5f, 0.5f, 0.5f),
     };
-
-    internal static Quaternion YawFix(GameObject go) =>
-        Quaternion.Euler(0, RoleYaw.TryGetValue(go.name, out var y) ? y : 0f, 0);
 
     internal static Dictionary<string, List<GameObject>> kits;
     internal static List<string> log;
@@ -164,14 +160,32 @@ public static class TripoMockupKit
     /// <summary>Loads the split kits and clears the log; call at the start of a build.</summary>
     internal static void Begin()
     {
+        ControlKit.Ensure();
+        PropKit.Ensure();
         kits = TripoReviewScenes.LoadKits();
         log = new List<string>();
     }
 
     // ---------------------------------------------------------------- helpers
 
+    /// <summary>A part by its role: ours or a store pack's from the ControlKit, at its real size; otherwise the Tripo part.</summary>
     internal static GameObject Spawn(string role, Transform parent, Vector3 position, float yaw = 0f)
     {
+        var made = ControlKit.Prefab(role);
+        if (made != null)
+        {
+            var part = (GameObject)PrefabUtility.InstantiatePrefab(made, parent);
+            part.name = role;
+            part.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            return part;
+        }
+        if (ControlKit.Fallback.TryGetValue(role, out var other) || PropKit.Stands(role, out other))
+        {
+            if (other == null) return null;
+            var part = Spawn(other, parent, position, yaw);
+            if (part != null) part.name = role;
+            return part;
+        }
         var r = Roles[role];
         var kit = kits.FirstOrDefault(k => k.Key.Split('_').ElementAtOrDefault(1) == r.kit);
         if (kit.Value == null || r.part > kit.Value.Count)
@@ -190,7 +204,8 @@ public static class TripoMockupKit
             if (dim > 0) scale = s.metres / dim;
         }
         go.transform.localScale = Vector3.one * scale;
-        go.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0) * YawFix(go));
+        go.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+        if (Toned.TryGetValue(role, out var tone)) Tint(go, "Mock_" + role, tone);
         return go;
     }
 
@@ -281,8 +296,11 @@ public static class TripoMockupKit
         return mc;
     }
 
-    /// <summary>The operator's eye over the floor: centred on the desk, 0.42 m in front of it (see OperatorCamera).</summary>
-    internal static Vector3 SeatEye(Bounds desk) => new Vector3(desk.center.x, 0f, desk.min.z - 0.42f);
+    /// <summary>The line on the floor the desk's rows and the operator's seat are measured from, 0.29 m in front of the desk's edge.</summary>
+    internal static float DeskLine(Bounds desk) => desk.max.z - 1.485f;
+
+    /// <summary>The operator's eye over the floor: centred on the desk, 0.7 m in front of its edge (see OperatorCamera).</summary>
+    internal static Vector3 SeatEye(Bounds desk) => new Vector3(desk.center.x, 0f, DeskLine(desk) - 0.42f);
 
     /// <summary>The yaw that turns a part standing at world (x, z) square on to the operator's seat.</summary>
     internal static float FacingYaw(Bounds desk, float x, float z)
@@ -292,10 +310,10 @@ public static class TripoMockupKit
     }
 
     // The desk's two rows of controls, curving round the seat: x is metres from the desk's centre,
-    // the result is the world z of the row there. The desktop runs from 0.39 m behind the desk's
-    // front edge to the hutch at 0.89 m, and from -0.56 to 0.56 m across between the uprights.
-    internal static float FrontRow(Bounds desk, float x) => desk.min.z + 0.46f - 0.15f * x * x;
-    internal static float BackRow(Bounds desk, float x) => desk.min.z + 0.76f - 0.25f * x * x;
+    // the result is the world z of the row there. The sloping deck runs from z 0.38 at the forearm
+    // rest to the hutch at 0.88, and its middle plate from -0.6 to 0.6 m across.
+    internal static float FrontRow(Bounds desk, float x) => DeskLine(desk) + 0.46f - 0.15f * x * x;
+    internal static float BackRow(Bounds desk, float x) => DeskLine(desk) + 0.76f - 0.25f * x * x;
 
     /// <summary>Drops item on the desk x metres from its centre at world z, turned to face the seat.</summary>
     internal static GameObject DeskAt(GameObject item, MeshCollider desk, float x, float z, bool align, float extraYaw = 0f)
@@ -333,7 +351,7 @@ public static class TripoMockupKit
             Object.DestroyImmediate(item);
             return false;
         }
-        var rot = Quaternion.Euler(0, yaw, 0) * YawFix(item);
+        var rot = Quaternion.Euler(0, yaw, 0);
         if (alignToNormal) rot = Quaternion.FromToRotation(Vector3.up, SlopeNormal(surface, origin, hit.normal)) * rot;
         item.transform.SetPositionAndRotation(hit.point, rot);
         return true;
@@ -399,6 +417,41 @@ public static class TripoMockupKit
         top.transform.SetPositionAndRotation(point - rot * Vector3.up * sink, rot);
     }
 
+    /// <summary>
+    /// A block of lit keys in its frame on the desk, x metres from its centre at world z. The frame is
+    /// named block and its keys block_0, block_1... from the far left, for ExperimentSceneBuilder.Keys.
+    /// </summary>
+    internal static void PlaceKeys(string block, Transform root, MeshCollider desk, int cols, int rows, float x, float z, params (string legend, Color colour)[] keys)
+    {
+        var frame = DeskAt(Spawn($"KeyFrame{cols}x{rows}", root, Vector3.zero), desk, x, z, true);
+        if (frame == null) return;
+        frame.name = block;
+        for (int i = 0; i < keys.Length; i++)
+        {
+            var key = Spawn("Key", root, Vector3.zero);
+            key.name = $"{block}_{i}";
+            key.transform.SetPositionAndRotation(frame.transform.TransformPoint(ControlKit.KeyAt(cols, rows, i)), frame.transform.rotation);
+            var used = key.GetComponent<Renderer>().sharedMaterials;
+            used[used.Length - 1] = ControlKit.KeyPlastic(keys[i].colour);
+            key.GetComponent<Renderer>().sharedMaterials = used;
+            var ink = keys[i].colour.grayscale > 0.3f ? ControlKit.Ink : ControlKit.Chalk * 1.3f;
+            float em = Mathf.Min(0.0125f, 0.037f / (keys[i].legend.Length * 0.7f));
+            ControlKit.Letters(key.transform, keys[i].legend, Vector3.up * 0.0219f, Quaternion.identity, em, ink, 0.045f);
+        }
+    }
+
+    /// <summary>A strip of embossed tape on the desk naming the control beside it, x metres from its centre at world z.</summary>
+    internal static void Tag(string text, Transform root, MeshCollider desk, float x, float z, float extraYaw = 0f)
+    {
+        // "Label": what PanelControl removes along with a control that is not fitted.
+        var tag = Spawn("Label", root, Vector3.zero);
+        var letters = ControlKit.Letters(tag.transform, text, Vector3.up * 0.0012f, Quaternion.identity, 0.0125f, ControlKit.Chalk, 0.2f);
+        var tape = tag.transform.Find("Tape");
+        tape.localScale = new Vector3((letters.GetPreferredValues(text).x + 0.014f) / 0.06f, 1f, 1f);
+        // The deck's bolted plates lie over the surface that controls are set down on.
+        if (DeskAt(tag, desk, x, z, true, extraYaw) != null) tag.transform.position += tag.transform.up * 0.0016f;
+    }
+
     /// <summary>A dial plate set into the desk with a pointer knob in its middle. Returns the plate.</summary>
     internal static GameObject PlaceDial(string role, Transform root, MeshCollider surface, float u, float v, float yaw = 0f)
     {
@@ -436,8 +489,8 @@ public static class TripoMockupKit
     internal const float GlassBelowHutch = -0.03f;
 
     /// <summary>
-    /// Puts the experiment monitor in the middle of the desk, its front just proud of the hutch's
-    /// front edge and its glass low over the controls, and shows the feed on it.
+    /// Puts the experiment monitor in the middle of the desk, its front just behind the hutch's face
+    /// and its glass low over the controls, and shows the feed on it.
     /// </summary>
     internal static GameObject PlaceMonitor(Transform root, MeshCollider deskSurface, RenderTexture feed)
     {
@@ -446,7 +499,7 @@ public static class TripoMockupKit
         // The desk has just been moved into place: its collider must follow before it is measured.
         Physics.SyncTransforms();
         var db = deskSurface.bounds;
-        crt.transform.localScale *= db.size.x / Width(crt);
+        crt.transform.localScale *= (db.size.x - 0.012f) / Width(crt);
         var scale = crt.transform.localScale;
         if (Depth(crt) > MonitorDepth) crt.transform.localScale = new Vector3(scale.x, scale.y, scale.z * MonitorDepth / Depth(crt));
         // The regenerated casing is a bright lime; darken it to the desk's worn olive.
@@ -459,7 +512,7 @@ public static class TripoMockupKit
         for (float z = db.min.z; z < db.max.z; z += 0.005f)
             if (deskSurface.Raycast(new Ray(new Vector3(b.center.x, db.max.y + 1f, z), Vector3.down), out var hit, 3f) && hit.point.y > b.min.y - 0.02f)
             {
-                crt.transform.position += new Vector3(0, 0, z - 0.02f - b.min.z);
+                crt.transform.position += new Vector3(0, 0, z + 0.012f - b.min.z);
                 break;
             }
         // Lower it until the glass (see AddScreen) starts just under the hutch top.
@@ -497,8 +550,8 @@ public static class TripoMockupKit
         var cam = new GameObject("OperatorCam").AddComponent<Camera>();
         cam.tag = "MainCamera";
         cam.transform.SetParent(root, false);
-        var eye = new Vector3(desk.center.x, 1.40f, desk.min.z - 0.42f);
-        var low = new Vector3(desk.center.x, 0.78f, desk.min.z + 0.40f);
+        var eye = SeatEye(desk) + Vector3.up * 1.40f;
+        var low = new Vector3(desk.center.x, 0.78f, DeskLine(desk) + 0.40f);
         var screen = root.Find("Screen_Feed");
         var high = screen != null
             ? screen.GetComponent<Renderer>().bounds.max + new Vector3(0, 0.05f, 0)

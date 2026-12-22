@@ -1,0 +1,74 @@
+# Asset credits
+
+Where the control rooms' controls, props and recorded sounds come from, and what each licence allows. Animation has its own list in `Models/ANIMATION_CREDITS.md`. Add a row here whenever something from a new source goes in.
+
+| Source | Used for | Licence | In the repo? |
+|---|---|---|---|
+| Free Asset Store packs (below) | Levers, buttons, sliders, the hall breaker, props | Standard Unity Asset Store EULA | No: `Assets/_Licensed/`, which git ignores |
+| "Pro Sound Collection", Gamemaster Audio | Control, door, machine and ambience recordings | Unity Asset Store EULA (paid, one of the owner's packs) | No: `Assets/_Licensed/` |
+| CC0 packs from OpenGameArt (below) | The same sounds, for a copy of the project without the pack above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes: `Resources/Sounds/` |
+
+The desks, side cabinets, gauges, keys, knobs, cartridges and name plates are modelled by the project itself (`Editor/ControlKit.cs`).
+
+## Asset Store packs
+
+They may ship inside the game, but the files may not be shared, and neither may anything made from them (`Assets/_Licensed/AssetStore/Built/`). This repository is public, so each copy of the project fetches them itself:
+
+1. Add the packs to your account, then download them (don't import) in Unity: Window > Package Manager > My Assets.
+2. Run `python -I Tools/AssetStore/unpack_packs.py`.
+3. Run Tools > Experiments > Build All.
+
+Without the packs, step 3 on its own builds the rooms from the project's own models.
+
+| Pack | Publisher | Used for |
+|---|---|---|
+| [Stylized Control Panel](https://assetstore.unity.com/packages/package/309054) | Anni | Levers, push buttons, sliders, knobs |
+| [Electrical shield](https://assetstore.unity.com/packages/package/118266) | Factory props | The hall lights' breaker |
+| [Industry Props](https://assetstore.unity.com/packages/package/217923) | Pretorius Lab | Drums, jerry cans, wall phones, hose reel, steel cabinets |
+| [Control Panels Pack](https://assetstore.unity.com/packages/package/122253) | Abandoned World | Equipment racks |
+| [Sci-Fi Old Rusty Props PBR](https://assetstore.unity.com/packages/package/200267) | KMProd | Crates, tanks, switch boxes, power unit |
+| [Morgue Room PBR](https://assetstore.unity.com/packages/package/65817) | Rokay3D | Autopsy table, sinks, trolleys, organ scale, jars, notebooks, bin |
+| [PBR - Hospital Horror Pack. Free](https://assetstore.unity.com/packages/package/80117) | DNKDEV | Ward beds and door |
+| [Cold Nine FREE](https://assetstore.unity.com/packages/package/422962) | RetroStyle Games | Surgical chair |
+| [Surveillance Camera](https://assetstore.unity.com/packages/package/264577) | AK STUDIO ART | Cameras in the halls |
+
+Fetched as well, but not used yet: [Megapoly.Art Vintage Control Room](https://assetstore.unity.com/packages/package/190538) (Megapoly Art), [Retro Electro Free](https://assetstore.unity.com/packages/package/138631) (Ex Lumina Corp), [Keypad FREE](https://assetstore.unity.com/packages/package/262151) (Navarone), [Pipes FREE Collection](https://assetstore.unity.com/packages/package/215079) (DEXSOFT), [Old Office Props Free](https://assetstore.unity.com/packages/package/53735) (Jake Sullivan).
+
+## CC0 sounds
+
+CC0 asks for no credit; the authors are named anyway. All are on opengameart.org. The clips were cut, layered and filtered by `Tools/Blender/cut_sounds.py`, whose recipes say which recording each one came from; the first column is the folder name it expects the pack in.
+
+| Folder | Pack | Author |
+|---|---|---|
+| `boiler` | [Steam boiler sound loop](https://opengameart.org/content/steam-boiler-sound-loop) | bart |
+| `breaker` | [SFX - Circuit breaker](https://opengameart.org/content/sfx-circuit-breaker) | CleytonKauffman |
+| `breaking` | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck |
+| `breathing` | [horror breathing](https://opengameart.org/content/horror-breathing) | primbal |
+| `buzz` | [Electric Buzz](https://opengameart.org/content/electric-buzz) | themightyglider |
+| `clicks10` | [10 Clicks and Switches](https://opengameart.org/content/10-clicks-and-switches) | StarNinjas |
+| `clicks87` | [87 Clickety Clips](https://opengameart.org/content/87-clickety-clips) | OwlishMedia |
+| `creak` | [Tree Creaking](https://opengameart.org/content/tree-creaking) | AntumDeluge |
+| `creature1` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
+| `creature2` | [80 CC0 creture SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
+| `darkamb` | [Dark Ambiences](https://opengameart.org/content/dark-ambiences) | Ogrebane |
+| `elevator` | [old elevator door](https://opengameart.org/content/old-elevator-door) | sinny |
+| `gasleak` | [Compressed Gas Leak SFX](https://opengameart.org/content/compressed-gas-leak-sfx) | 0new4y |
+| `generator` | [Generator (loop)](https://opengameart.org/content/generator-loop) | YCbCr |
+| `ghostly` | [4 Atmospheric ghostly loops](https://opengameart.org/content/4-atmospheric-ghostly-loops) | qubodup |
+| `heart2` | [Heartbeat (single sound)](https://opengameart.org/content/heartbeat-single-sound) | qubodup |
+| `horrorhit` | [Horror Hit Soundpack 1](https://opengameart.org/content/horror-hit-soundpack-1) | psychhead_ |
+| `mech` | [Mechanical Sounds](https://opengameart.org/content/mechanical-sounds) | BMacZero |
+| `metalint` | [Metal Interactions](https://opengameart.org/content/metal-interactions) | qubodup |
+| `metalsteps` | [Metal footsteps on concrete](https://opengameart.org/content/metal-footsteps-on-concrete) | Thimras |
+| `metalwood` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck |
+| `rd100a` | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck |
+| `rd100b` | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) | rubberduck |
+| `scrapes` | [Scrapes](https://opengameart.org/content/scrapes) | AntumDeluge |
+| `slime` | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck |
+| `snarl1`, `snarl2`, `snarl3` | [Monster snarls](https://opengameart.org/content/monster-snarls) | Darsycho |
+| `spark1`, `spark2` | [Electricity Sound Effects](https://opengameart.org/content/electricity-sound-effects-0) | BMacZero |
+| `tapeclose`, `tapeopen` | [Tape Recorder Opening and Closing](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) | Spring Spring |
+| `whoosh` | [wind whoosh loop](https://opengameart.org/content/wind-whoosh-loop) | SketchMan3 |
+| `winch` | [Chain winch sounds](https://opengameart.org/content/chain-winch-sounds) | bart |
+| `workshop` | [68 Workshop Sounds](https://opengameart.org/content/68-workshop-sounds) | bart |
+| `yd` | [Platformer Sounds](https://opengameart.org/content/platformer-sounds-terminal-interaction-door-shots-bang-and-footsteps) | yd |

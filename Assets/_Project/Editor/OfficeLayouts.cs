@@ -90,7 +90,13 @@ internal static class OfficeLayouts
         kit.Hang("SignNoEntry", passageRight, 2.9f, 1.55f, HallLayer);
         var rightWall = new Line(Mirror(mouth), Mirror(Outer(-6f)));
         kit.Hang("Shelving", rightWall, 1.35f, 0f, HallLayer);
-        kit.Hang("Crates", rightWall, 7.4f, 0f, HallLayer);
+        kit.Hang("FreightCrate", rightWall, 5.85f, 0f, HallLayer);
+        kit.Hang("HoseReel", rightWall, 4.75f, 1.2f, HallLayer);
+        kit.Hang("SecurityCamera", rightWall, 0.55f, 2.15f, HallLayer);
+        kit.Hang("SecurityCamera", leftWall, 3.75f, 2.2f, HallLayer);
+        kit.Hang("OilDrum", leftWall, 5.2f, 0f, HallLayer);
+        kit.Hang("JerryCan", leftWall, 5.68f, 0f, HallLayer, 0.04f);
+        kit.Hang("OilDrum", passageRight, 2.2f, 0f, HallLayer);
         kit.Hang("FuseBox", rightWall, 2.6f, 1.3f, HallLayer);
         kit.Shifts(kit.Hang("TrayCart", rightWall, 3.7f, 0f, HallLayer, 0.05f), V3(-d * 0.7f), 20f);
         kit.Hang("LouverVent", new Line(Outer(3.04f), V2(0f, 6.05f)), 1.2f, 1.7f, HallLayer);
@@ -98,15 +104,16 @@ internal static class OfficeLayouts
         // The room's own things.
         kit.Countermeasures(rear, 1.2f, 1.36f);
         kit.Breaker(rear, 3.5f, 1.42f);
-        kit.Hang("BulletinBoard", rear, 2.4f, 1.4f, RoomLayer);
+        kit.Hang("BulletinBoard", rear, 2.3f, 1.4f, RoomLayer);
         kit.Hang("WallClock", rear, 2.4f, 2.12f, RoomLayer);
         kit.Hang("FilingCabinet", backLeft, 0.62f, 0f, RoomLayer);
         kit.Hang("Thermometer", backLeft, 1.12f, 1.1f, RoomLayer);
         kit.Hang("WaterCooler", backRight, 0.6f, 0f, RoomLayer);
         kit.Hang("Calendar", backRight, 1.05f, 1.45f, RoomLayer);
+        kit.Hang("WallPhone", rear, 3.0f, 1.12f, RoomLayer);
         kit.Hang("Extinguisher", rear, 0.5f, 0.35f, RoomLayer);
         kit.Shifts(kit.Stand("Chair", new Vector3(-1.45f, 0f, -1.55f), 40f, RoomLayer), new Vector3(0.38f, 0f, 0.22f), -75f);
-        kit.Shifts(kit.Stand("TrashBin", new Vector3(1.75f, 0f, -1.72f), 20f, RoomLayer), new Vector3(-0.25f, 0f, 0.3f), 60f);
+        kit.Shifts(kit.Stand("RedBin", new Vector3(1.75f, 0f, -1.72f), 20f, RoomLayer), new Vector3(-0.25f, 0f, 0.3f), 60f);
         SetLayers(RunAlong("AirDuct", kit.root, new Vector3(-2.7f, 2.36f, -1.45f), new Vector3(2.7f, 2.36f, -1.45f)), RoomLayer);
         kit.Hang("Conduit", rear, 2.3f, 2.4f, RoomLayer);
 
@@ -180,18 +187,20 @@ internal static class OfficeLayouts
         var cloth = kit.Cloth("Curtain", new Color(0.4f, 0.46f, 0.44f));
         foreach (var x in new[] { -2.6f, 0.2f, 3.0f, 5.8f })
         {
-            kit.Stand("ExamTable", new Vector3(x, 0f, 8.6f), 90f, HallLayer);
+            kit.Stand(x > 5f ? "AutopsyTable" : x is > 0f and < 1f ? "BareBed" : "WardBed", new Vector3(x, 0f, 8.6f), 90f, HallLayer);
             kit.Curtain(V2(x + 1.35f, 7f), V2(x + 1.35f, 10.6f), 0.35f, 2.2f, cloth);
         }
         kit.Curtain(V2(3.4f, 7f), V2(4.3f, 7f), 0.35f, 2.2f, cloth);
         kit.Stand("ExamLamp", new Vector3(3.8f, 0f, 7.6f), 200f, HallLayer);
         kit.Stand("ExamLamp", new Vector3(-3.1f, 0f, 7.4f), 160f, HallLayer);
-        kit.Shifts(kit.Stand("RestraintChair", new Vector3(6.6f, 0f, 5.4f), 25f, HallLayer), new Vector3(-0.6f, 0f, -0.3f), 35f);
-        kit.Shifts(kit.Stand("TrayCart", new Vector3(-2.2f, 0f, 5.6f), 40f, HallLayer), new Vector3(-0.7f, 0f, 0.2f), 80f);
+        kit.Shifts(kit.Stand("SurgicalChair", new Vector3(6.6f, 0f, 5.4f), 25f, HallLayer), new Vector3(-0.6f, 0f, -0.3f), 35f);
+        kit.Shifts(kit.Stand("InstrumentTrolley", new Vector3(-2.2f, 0f, 5.6f), 40f, HallLayer), new Vector3(-0.7f, 0f, 0.2f), 80f);
         kit.Stand("MicStand", new Vector3(-4.0f, 0f, 6.1f), 0f, HallLayer);
         var wardBack = new Line(V2(-9.5f, 11f), V2(9.5f, 11f));
         kit.Hang("MedicalStation", wardBack, 9.0f, 0f, HallLayer);
         kit.Hang("TallCabinet", wardBack, 11.7f, 0f, HallLayer);
+        kit.Hang("MorgueSink", wardBack, 14.4f, 0f, HallLayer);
+        kit.Stand("OrganScale", new Vector3(4.75f, 0f, 7.5f), 60f, HallLayer);
         // The corridors.
         var westOuter = new Line(V2(-4.9f, -6f), V2(-4.9f, 1.9f));
         kit.Hang("MedicalStation", westOuter, 3.6f, 0f, HallLayer);
@@ -201,7 +210,9 @@ internal static class OfficeLayouts
         kit.Hang("TallCabinet", eastOuter, 1.0f, 0f, HallLayer);
         kit.Hang("BulletinBoard", eastOuter, 2.6f, 1.35f, HallLayer);
         var rightEnd = new Line(V2(9f, 4.1f), V2(9f, 1.9f));
-        kit.Hang("DoorLeaf", rightEnd, 1.1f, 0f, HallLayer);
+        kit.Hang("WardDoor", rightEnd, 1.1f, 0f, HallLayer);
+        kit.Hang("SecurityCamera", westOuter, 7.45f, 2.15f, HallLayer);
+        kit.Hang("BareBed", eastOuter, 5.0f, 0f, HallLayer);
         kit.Hang("SignExit", rightEnd, 1.1f, 2.25f, HallLayer);
         kit.Glow("Hall_Exit", new Vector3(8.6f, 2.2f, 3f), new Color(1f, 0.15f, 0.08f), 0.9f, 2.8f, HallLayer);
 
@@ -210,12 +221,15 @@ internal static class OfficeLayouts
         kit.Hang("PatchBay", rear, 2.55f, 1.2f, RoomLayer);
         kit.Hang("SpectrumAnalyzer", rear, 2.95f, 1.62f, RoomLayer);
         kit.Hang("WallClock", rear, 2.4f, 2.1f, RoomLayer);
-        kit.Hang("EquipmentRack", westRear, 0.55f, 0f, RoomLayer);
+        kit.Hang("RackC", westRear, 0.56f, 0f, RoomLayer);
         kit.Hang("CableTray", rear, 1.2f, 2.3f, RoomLayer);
         kit.Hang("TapeRack", rear, 0.55f, 0f, RoomLayer);
         kit.Hang("CableTray", east, 1.3f, 2.3f, RoomLayer);
         kit.Shifts(kit.Stand("Chair", new Vector3(1.1f, 0f, -1.7f), -20f, RoomLayer), new Vector3(-0.45f, 0f, 0.3f), 70f);
-        kit.Shifts(kit.Stand("MicStand", new Vector3(-1.95f, 0f, -1.75f), 30f, RoomLayer), new Vector3(0.5f, 0f, 0.15f), 120f);
+        kit.Shifts(kit.Stand("MicStand", new Vector3(2.25f, 0f, 0.2f), -120f, RoomLayer), new Vector3(-0.4f, 0f, -0.15f), 120f);
+        kit.Stand("InstrumentTrolley", new Vector3(-1.55f, 0f, -1.7f), 0f, RoomLayer);
+        kit.Stand("BrainJar", new Vector3(-1.72f, 0.905f, -1.68f), 30f, RoomLayer);
+        kit.Shifts(kit.Stand("SpecimenJar", new Vector3(-1.38f, 0.905f, -1.75f), 0f, RoomLayer), new Vector3(-0.08f, 0f, 0.14f), 50f);
         kit.Hang("Headphones", rear, 3.35f, 1.35f, RoomLayer);
         kit.Stand("MonitorSpeaker", new Vector3(2.42f, 0f, 0.95f), 55f, RoomLayer);
 
@@ -296,11 +310,21 @@ internal static class OfficeLayouts
         var corridorEast = new Line(V2(1.1f, R), V2(1.1f, -7f));
         kit.Hang("Extinguisher", corridorEast, 1.3f, 0.5f, HallLayer);
         kit.Hang("PipeRun", corridorEast, 2.7f, 1.35f, HallLayer);
+        kit.Hang("WallPhone", corridorEast, 0.65f, 1.15f, HallLayer);
+        kit.Hang("SecurityCamera", corridorEast, 3.85f, 2.15f, HallLayer);
+        kit.Hang("SwitchBoxes", corridorWest, 2.45f, 0.75f, HallLayer);
+        kit.Hang("OilDrum", corridorWest, 0.45f, 0f, HallLayer);
         kit.Shifts(kit.Stand("WasteDrum", new Vector3(-0.72f, 0f, -9.9f), 10f, HallLayer), new Vector3(0.7f, 0f, 0.9f), 90f);
         kit.Stand("WasteDrum", new Vector3(-0.7f, 0f, -10.9f), 70f, HallLayer);
         kit.Hang("DeconShower", new Line(V2(6f, -7f), V2(6f, -9f)), 1f, 0f, HallLayer);
         var westOuter = new Line(V2(-4.1f, -9f), V2(-4.1f, 2.274f));
         kit.Hang("LeadCabinet", westOuter, 6.9f, 0f, HallLayer);
+        kit.Hang("RackA", westOuter, 8.15f, 0f, HallLayer);
+        kit.Hang("RackD", westOuter, 10.45f, 0f, HallLayer);
+        kit.Stand("FreightCrate", new Vector3(3.1f, 0f, 6.15f), 12f, HallLayer);
+        kit.Stand("PowerUnit", new Vector3(3.05f, 1.05f, 6.2f), -10f, HallLayer);
+        kit.Stand("SmallCrates", new Vector3(1.6f, 0f, 6.4f), -6f, HallLayer);
+        kit.Stand("MeshCrate", new Vector3(5.85f, 0f, 6.2f), 30f, HallLayer);
         kit.Hang("SignRadiation", westOuter, 9.6f, 1.5f, HallLayer);
         kit.Hang("LeadBricks", new Line(V2(4.1f, 2.274f), V2(4.1f, 0.6f)), 1.0f, 0f, HallLayer);
         kit.Hang("HazmatSuit", new Line(V2(5.87f, 4.2f), V2(4.1f, 2.274f)), 1.3f, 0.2f, HallLayer);
@@ -409,12 +433,18 @@ internal static class OfficeLayouts
         kit.Stand("GasCylinder", new Vector3(-3.65f, 0f, -3.45f), 60f, HallLayer);
         kit.Shifts(kit.Stand("ChemDrum", new Vector3(3.55f, 0f, 1.7f), 20f, HallLayer), new Vector3(-0.35f, 0f, 1.2f), 90f);
         kit.Stand("PressureVessel", new Vector3(3.4f, 0f, 4.55f), 180f, HallLayer);
+        kit.Stand("OilDrum", new Vector3(3.5f, 0f, 2.4f), 70f, HallLayer);
+        kit.Stand("JerryCan", new Vector3(3.62f, 0f, 1.12f), -65f, HallLayer);
+        kit.Stand("OxygenTank", new Vector3(-3.5f, 0f, 1.5f), 0f, HallLayer);
+        kit.Stand("OilDrum", new Vector3(-3.55f, 0f, -1.9f), 40f, HallLayer);
         kit.Stand("OozeBarrel", new Vector3(-3.55f, 0f, 0.7f), 100f, HallLayer);
         kit.Stand("ChemDrum", V3(Way(9.6f) + V2(0.42f, 0.38f)), 0f, HallLayer);
 
         kit.Countermeasures(rear, 1.15f, 1.36f);
         kit.Breaker(rear, 3.4f, 1.42f);
         kit.Hang("HazmatSuit", rear, 2.55f, 0.12f, RoomLayer);
+        kit.Shifts(kit.Stand("JerryCan", new Vector3(1.22f, 0f, -1.75f), 8f, RoomLayer), new Vector3(-0.1f, 0f, 0.2f), 50f);
+        kit.Stand("JerryCan", new Vector3(0.84f, 0f, -1.77f), -14f, RoomLayer);
         kit.Hang("GasRegulator", rear, 1.85f, 1.2f, RoomLayer);
         kit.Hang("SignBiohazard", rear, 1.85f, 1.62f, RoomLayer);
         kit.Hang("MaskRack", west, 0.65f, 1.0f, RoomLayer);

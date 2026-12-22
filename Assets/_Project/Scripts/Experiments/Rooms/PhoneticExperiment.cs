@@ -28,6 +28,21 @@ public class PhoneticExperiment : ExperimentController
     [SerializeField] AudioSource speaker;
     [SerializeField] Light examLamp;
 
+    public static readonly Instrument[] Instruments =
+    {
+        new Instrument("OUTPUT dB", "-40", "+3", 0.8f), new Instrument("CARRIER Hz", "110", "3.5k"),
+        new Instrument("RESPONSE", "0", "10"), new Instrument("ACTIVITY", "0", "10", 0.7f),
+    };
+
+    public override float Reading(int instrument) => instrument switch
+    {
+        // It follows the syllables of what is playing.
+        0 => Transmitting ? 0.35f + 0.55f * Mathf.PerlinNoise(Time.time * 7f, 3f) : 0.04f,
+        1 => frequencyDial.Normalized,
+        2 => response,
+        _ => Mood,
+    };
+
     // Read by the chamber effects (PhoneticChamberVfx).
     public const float TransmitSeconds = 1.6f;
     public bool Transmitting => transmitLeft > 0f;

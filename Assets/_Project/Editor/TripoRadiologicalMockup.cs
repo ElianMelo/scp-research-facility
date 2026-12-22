@@ -6,7 +6,7 @@ using static TripoMockupKit;
 
 /// <summary>
 /// Mockup of the SCP-650 radiological experiment, built from the split Tripo kits: an operator desk
-/// with a wavelength selector, key switch, joystick for the manipulator arm and a guarded switch,
+/// with a tuning dial, key switch, a stick for the beam's intensity and a guarded button,
 /// radiation counters on the hutch, and a shielded concrete chamber where IR, UV, laser and gamma
 /// emitters are aimed at the statue, filmed by a low-res security camera whose feed is on the CRT.
 /// For checking the assets in context, not gameplay. Roles and helpers are in TripoMockupKit.
@@ -53,23 +53,34 @@ public static class TripoRadiologicalMockup
         desk.transform.position += new Vector3(0, 0, backZ - 0.25f - BoundsOf(desk).max.z);
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
+        ControlKit.PaintDesk(desk, "Radiological", new Color(0.36f, 0.34f, 0.28f));
+        ControlKit.Instruments(desk, "RADIOLOGICAL", "CONTROL DESK 3", RadiologicalExperiment.Instruments);
 
         // The monitor fills the desk's hutch; the counters stand on the cabinets beside it.
         var crt = PlaceMonitor(root, deskSurface, feed);
 
-        // Desktop: wavelength selector (IR to UV), key switch arming the sources, joystick for the
-        // manipulator arm, guarded switch for the gamma source, the emitter selector buttons.
+        // Desktop: wavelength selector (IR to UV), key switch arming the sources, stick for the
+        // beam's intensity, guarded switch for the gamma source, the emitter selector buttons.
         // On two rows curving round the seat, each part turned to face it:
-        //   back row:  wavelength panel | key switch | joystick (centre) | charger
+        //   back row:  tuning dial and spectrum | key switch | intensity stick (centre)
         // The guarded gamma burst switch hangs overhead in its own box, so it is never hit by mistake.
-        //   front row: mug | emission strip (centre)
+        //   front row: mug | emission keys (centre) | dosimeters
         var area = deskSurface.GetComponent<Renderer>().bounds;
-        DeskAt(Spawn("WavelengthPanel", root, Vector3.zero), deskSurface, -0.37f, BackRow(area, -0.37f), true);
-        DeskInto(Spawn("KeySwitch", root, Vector3.zero), deskSurface, -0.145f, BackRow(area, -0.145f) - 0.06f);
-        DeskAt(Spawn("Joystick", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f) - 0.07f, true);
-        DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
-        DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.36f, BackRow(area, 0.36f) - 0.05f, true);
-        DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.42f, FrontRow(area, -0.42f) + 0.04f, false);
+        // The tuner: a dial, and a glass strip of the spectrum past it that its pointer runs along.
+        PlaceDial("TuningPlate", root, deskSurface, U(area, -0.39f), V(area, BackRow(area, -0.39f) - 0.075f), FacingYaw(area, -0.39f, BackRow(area, -0.39f)));
+        DeskAt(Spawn("SpectrumStrip", root, Vector3.zero), deskSurface, -0.44f, BackRow(area, -0.44f) + 0.055f, true);
+        Tag("TUNING", root, deskSurface, -0.352f, BackRow(area, -0.39f) - 0.163f);
+        var barrel = DeskInto(Spawn("KeyBarrel", root, Vector3.zero), deskSurface, -0.15f, BackRow(area, -0.15f) - 0.06f);
+        OnFace(Spawn("SourceKey", root, Vector3.zero), barrel, 0.5f, 0.5f);
+        Tag("EMITTERS", root, deskSurface, -0.137f, BackRow(area, -0.15f) - 0.13f);
+        var mount = DeskAt(Spawn("StickBase", root, Vector3.zero), deskSurface, 0.02f, BackRow(area, 0f) - 0.05f, true);
+        StackOn(Spawn("Stick", root, Vector3.zero), mount, 0.8f);
+        Tag("INTENSITY", root, deskSurface, 0.018f, BackRow(area, 0f) - 0.138f);
+        PlaceKeys("EmissionKeys", root, deskSurface, 6, 1, 0f, FrontRow(area, 0f),
+            ("UV", new Color(0.2f, 0.07f, 0.45f)), ("X-RAY", new Color(0.1f, 0.4f, 0.45f)), ("GAMMA", new Color(0.12f, 0.36f, 0.06f)),
+            ("INFRA", new Color(0.4f, 0.025f, 0.02f)), ("MICRO", new Color(0.6f, 0.3f, 0.03f)), ("VISIBLE", new Color(0.55f, 0.52f, 0.42f)));
+        DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.41f, FrontRow(area, 0.41f) + 0.06f, true);
+        DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.61f, FrontRow(area, -0.61f) + 0.1f, false);
 
         // Side cabinets under the slits, their middles kept clear for the view down the halls: the chart
         // recorder and the warning beacon on the right, the Geiger meter on the left. The fan is on
@@ -79,9 +90,10 @@ public static class TripoRadiologicalMockup
         kit.OnTop("RadBeacon", cabinet, -0.25f, -0.18f, 0f);
         var leftCabinet = kit.SideCabinet(-1.36f, 0.84f, -41f);
         kit.OnTop("GeigerMeter", leftCabinet, -0.17f, 0.04f, 14f);
+        kit.OnTop("Notebook", leftCabinet, 0.17f, -0.17f, -18f);
         kit.Fan(new Vector3(1.68f, kit.fileTop, -1.92f), 200f);
 
-        // The gamma burst: a guarded switch on the underside of a box hung over the desk.
+        // The gamma burst: a big red button behind a ring guard, on a box hung over the desk.
         var hood = new Vector3(0.5f, 2.12f, 0.36f);
         float turn = FacingYaw(db, hood.x, hood.z);
         var tilt = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-52f, 0f, 0f);
@@ -90,14 +102,14 @@ public static class TripoRadiologicalMockup
         kit.Shell.Box(kit.stripe, hood + tilt * new Vector3(0f, -0.125f, -0.061f), new Vector3(0.24f, 0.03f, 0.004f), tilt);
         foreach (var side in new[] { -0.09f, 0.09f })
             kit.Shell.Bar(kit.pipe, hood + tilt * new Vector3(side, 0.05f, 0.03f), new Vector3((hood + tilt * new Vector3(side, 0.05f, 0.03f)).x, ceiling, (hood + tilt * new Vector3(side, 0.05f, 0.03f)).z), 0.016f, 8);
-        var burst = Spawn("GuardedSwitch", root, Vector3.zero);
-        if (burst != null)
-        {
-            // It stands on the box's sloping face, its foot towards the operator's lap.
-            burst.transform.localScale *= 1.25f;
-            burst.transform.rotation = tilt * Quaternion.Euler(-90f, 0f, 0f) * YawFix(burst);
-            burst.transform.position = hood + tilt * new Vector3(0f, 0f, -0.06f);
-        }
+        // On the box's sloping face, inside a wire guard.
+        var plate = Spawn("MushroomHousing", root, Vector3.zero);
+        plate.name = "BurstHousing";
+        plate.transform.SetPositionAndRotation(hood + tilt * (Vector3.forward * -0.06f - plate.GetComponent<MeshFilter>().sharedMesh.bounds.center + Vector3.back * Depth(plate) * 0.5f), tilt);
+        var burst = Spawn("MushroomCap", root, Vector3.zero);
+        burst.name = "BurstCap";
+        OnFace(burst, plate, 0.5f, 0.5f, 0.012f);
+        Spawn("BurstGuard", root, Vector3.zero).transform.SetPositionAndRotation(hood + tilt * new Vector3(0f, 0f, -0.06f), tilt * Quaternion.Euler(-90f, 0f, 0f));
 
         // One tired tube over the desk: the corners of the room are left to the dark and to what comes
         // in through the glass.
@@ -217,8 +229,8 @@ public static class TripoRadiologicalMockup
     /// </summary>
     static void OpticsBench(Transform root, Vector3 wallPoint, float yaw)
     {
-        var a = Spawn("Cabinet", root, Vector3.zero);
-        var b = Spawn("Cabinet", root, Vector3.zero);
+        var a = Spawn("SideCabinet", root, Vector3.zero);
+        var b = Spawn("SideCabinet", root, Vector3.zero);
         if (a == null || b == null) return;
         var along = Quaternion.Euler(0, yaw, 0) * Vector3.right * (Width(a) / 2);
         WallMount(a, wallPoint - along, yaw);

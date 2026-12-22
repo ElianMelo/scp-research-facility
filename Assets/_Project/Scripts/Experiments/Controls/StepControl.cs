@@ -40,6 +40,9 @@ public class StepControl : PanelControl
     [SerializeField] Vector3 offsetLast;
 
     [SerializeField] DragStyle dragStyle = DragStyle.Along;
+    [Tooltip("Where the hand takes hold, in the moving part's own space, when that is not its top.")]
+    [SerializeField] Vector3 grip;
+    [SerializeField] bool hasGrip;
 
     [Header("Lamp")]
     [SerializeField] Light lamp;
@@ -70,7 +73,14 @@ public class StepControl : PanelControl
     public override bool Gripped => true;
 
     // The moving part itself, so the hand rides along with every drag and settling tween.
-    public override Vector3 HandPoint => TopOf(moving != null ? moving : transform);
+    public override Vector3 HandPoint
+    {
+        get
+        {
+            var part = moving != null ? moving : transform;
+            return hasGrip ? part.TransformPoint(grip) : TopOf(part);
+        }
+    }
 
     void Awake()
     {
@@ -113,6 +123,13 @@ public class StepControl : PanelControl
 
     public void ConfigureDrag(DragStyle style) => dragStyle = style;
 
+    /// <summary>Where the hand takes hold (the handle of a lever that hangs down), in the moving part's own space.</summary>
+    public void ConfigureGrip(Vector3 local)
+    {
+        grip = local;
+        hasGrip = true;
+    }
+
     public void ConfigureLamp(Light light, float intensity)
     {
         lamp = light;
@@ -136,7 +153,7 @@ public class StepControl : PanelControl
         }
         screenCentre = cam.WorldToScreenPoint(moving.position);
         lastAngle = AngleAround(pointer);
-        Click(1.15f);
+        Touch(ControlTouch.Down, Normalized);
     }
 
     public override void Hold(Camera cam, Vector2 pointer)
@@ -173,7 +190,7 @@ public class StepControl : PanelControl
         {
             index = detent;
             if (lamp != null) lamp.intensity = index > 0 ? lampIntensity : 0f;
-            Click(0.9f + 0.25f * Normalized);
+            Clack();
             Changed?.Invoke(index);
         }
     }
@@ -181,8 +198,11 @@ public class StepControl : PanelControl
     public override void Release()
     {
         Apply(false);
-        Click(0.75f);
+        Touch(ControlTouch.Up, Normalized);
     }
+
+    /// <summary>Through a detent, or up against the stop at the end of its travel.</summary>
+    void Clack() => Touch(index == 0 || index == steps.Length - 1 ? ControlTouch.Stop : ControlTouch.Step, Normalized);
 
     float AngleAround(Vector2 pointer) => Mathf.Atan2(pointer.y - screenCentre.y, pointer.x - screenCentre.x) * Mathf.Rad2Deg;
 
@@ -197,7 +217,7 @@ public class StepControl : PanelControl
     {
         Pose(t, out var rot, out var pos);
         var mf = moving.GetComponent<MeshFilter>();
-        var top = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center + Vector3.up * mf.sharedMesh.bounds.extents.y : Vector3.zero;
+        var top = hasGrip ? grip : mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center + Vector3.up * mf.sharedMesh.bounds.extents.y : Vector3.zero;
         var local = pos + rot * Vector3.Scale(moving.localScale, top);
         return moving.parent != null ? moving.parent.TransformPoint(local) : local;
     }
@@ -208,7 +228,11 @@ public class StepControl : PanelControl
         int next = index + direction;
         if (wrap) next = (next % steps.Length + steps.Length) % steps.Length;
         else next = Mathf.Clamp(next, 0, steps.Length - 1);
-        SetIndex(next, true);
+        if (next == index) return;
+        index = next;
+        Clack();
+        Apply(false);
+        Changed?.Invoke(index);
     }
 
     public void SetIndex(int value, bool notify)

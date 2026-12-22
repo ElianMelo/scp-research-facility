@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The sounds of interference, synthesized (the project has no recorded audio): voices made by
+/// The sounds of interference. Those with a recording in the SoundBank play it; the rest, and any
+/// whose recording is missing, are synthesized: voices made by
 /// formant synthesis, a glottal pulse train shaped by three vowel resonances gliding from syllable
 /// to syllable, pushed through a bad intercom; thuds and bangs; loops for rumble, drone, hum and
 /// sizzling corrosion; Geiger ticks; the countermeasure's charging whine.
@@ -87,6 +88,9 @@ public static class AnomalyAudio
     };
 
     // ---------------------------------------------------------------- voices
+
+    /// <summary>SCP-939 with its voices dropped: a snarl, or without a recording a stolen voice pitched into one.</summary>
+    public static AudioClip Snarl(int seed) => SoundBank.Take("Snarl", seed) ?? Voice(seed, VoiceStyle.Mimic);
 
     /// <summary>A phrase of murmured speech in a style: words you can almost make out.</summary>
     public static AudioClip Voice(int seed, VoiceStyle style) => Cached($"voice{style}{seed}", () => MakeVoice(seed, style));
@@ -184,7 +188,7 @@ public static class AnomalyAudio
     // ---------------------------------------------------------------- impacts
 
     /// <summary>Something heavy hitting the wall or floor: a low boom with a gritty edge and rattle.</summary>
-    public static AudioClip Thud(int seed) => Cached("thud" + seed, () =>
+    public static AudioClip Thud(int seed) => SoundBank.Take("Thud", seed) ?? Cached("thud" + seed, () =>
     {
         var rng = new System.Random(seed + 11);
         var d = new float[(int)(Rate * 1.1f)];
@@ -205,7 +209,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>A fist or body against a steel door: a thud with the door's metal ringing.</summary>
-    public static AudioClip Bang(int seed) => Cached("bang" + seed, () =>
+    public static AudioClip Bang(int seed) => SoundBank.Take("Bang", seed) ?? Cached("bang" + seed, () =>
     {
         var thud = new float[Thud(seed).samples];
         Thud(seed).GetData(thud, 0);
@@ -226,7 +230,7 @@ public static class AnomalyAudio
     // ---------------------------------------------------------------- loops
 
     /// <summary>Low brown-noise rumble, as of something heavy moving in the structure.</summary>
-    public static AudioClip Rumble() => Cached("rumble", () =>
+    public static AudioClip Rumble() => SoundBank.Any("Rumble") ?? Cached("rumble", () =>
     {
         var rng = new System.Random(3);
         var d = new float[(int)(Rate * 4.5f)];
@@ -243,7 +247,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>A sub-bass drone with slow beating: dread.</summary>
-    public static AudioClip Drone() => Cached("drone", () =>
+    public static AudioClip Drone() => SoundBank.Any("Drone") ?? Cached("drone", () =>
     {
         var d = new float[(int)(Rate * 6.5f)];
         float[] f = { 41.2f, 41.9f, 61.7f, 82.6f, 123.1f };
@@ -284,7 +288,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>An open line: band-limited hiss with a slow flutter (an intercom channel, air in a duct).</summary>
-    public static AudioClip Hiss() => Cached("hiss", () =>
+    public static AudioClip Hiss() => SoundBank.Any("Hiss") ?? Cached("hiss", () =>
     {
         var rng = new System.Random(29);
         var d = new float[(int)(Rate * 4f)];
@@ -302,7 +306,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>Electrical hum: mains and its buzzing harmonics, for saturated electronics.</summary>
-    public static AudioClip Hum() => Cached("hum", () =>
+    public static AudioClip Hum() => SoundBank.Any("Hum") ?? Cached("hum", () =>
     {
         var d = new float[(int)(Rate * 2.5f)];
         for (int i = 0; i < d.Length; i++)
@@ -331,7 +335,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>A burst of radio static.</summary>
-    public static AudioClip Static() => Cached("static", () =>
+    public static AudioClip Static() => SoundBank.Any("Static") ?? Cached("static", () =>
     {
         var rng = new System.Random(13);
         var d = new float[(int)(Rate * 0.7f)];
@@ -366,7 +370,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>Audio feedback: a speaker howling.</summary>
-    public static AudioClip Screech() => Cached("screech", () =>
+    public static AudioClip Screech() => SoundBank.Any("Screech") ?? Cached("screech", () =>
     {
         var d = new float[(int)(Rate * 1.8f)];
         float ph = 0f;
@@ -383,7 +387,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>A countermeasure firing: a heavy relay, then air rushing out.</summary>
-    public static AudioClip Clunk() => Cached("clunk", () =>
+    public static AudioClip Clunk() => SoundBank.Any("Clunk") ?? Cached("clunk", () =>
     {
         var rng = new System.Random(17);
         var d = new float[(int)(Rate * 1.4f)];
@@ -414,7 +418,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>The moment containment is lost: a dissonant cluster that hits, swells and is cut.</summary>
-    public static AudioClip Stinger() => Cached("stinger", () =>
+    public static AudioClip Stinger() => SoundBank.Any("Stinger") ?? Cached("stinger", () =>
     {
         var rng = new System.Random(23);
         var d = new float[(int)(Rate * 3.2f)];
@@ -482,7 +486,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>The dark given weight: a very low hit that opens slowly, for a shape coming out of the black.</summary>
-    public static AudioClip Dread() => Cached("dread", () =>
+    public static AudioClip Dread() => SoundBank.Any("Dread") ?? Cached("dread", () =>
     {
         var rng = new System.Random(43);
         var d = new float[(int)(Rate * 2.8f)];

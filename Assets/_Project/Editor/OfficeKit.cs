@@ -644,11 +644,11 @@ internal sealed class OfficeKit
     internal Material Cloth(string name, Color colour) => Lit(name, "Office_Concrete", colour, 0f, 0.1f, 0.6f);
 
     /// <summary>A side cabinet beside the desk, under a window, its front to the seat.</summary>
-    internal GameObject SideCabinet(float x, float z, float yaw)
+    internal GameObject SideCabinet(float x, float z, float yaw, bool drawers = true)
     {
-        var cabinet = Spawn("Cabinet", control, Vector3.zero);
-        if (cabinet == null) return null;
-        cabinet.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, yaw, 0f) * YawFix(cabinet));
+        var cabinet = Spawn(drawers ? "SideCabinet" : "SideCabinetPlain", control, Vector3.zero);
+        ControlKit.PaintLikeDesk(cabinet, style.id);
+        cabinet.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, yaw, 0f));
         Surface(cabinet);
         return cabinet;
     }
@@ -872,7 +872,7 @@ internal sealed class OfficeKit
     {
         if (item == null) return;
         var turn = Quaternion.Euler(0f, yaw, 0f);
-        item.transform.rotation = turn * Quaternion.Euler(-90, 0, 0) * YawFix(item) * Quaternion.Euler(90, 0, 0);
+        item.transform.rotation = turn * Quaternion.Euler(-90, 0, 0) * Quaternion.Euler(90, 0, 0);
         var mb = item.GetComponent<MeshFilter>().sharedMesh.bounds;
         var frontCentre = item.transform.TransformPoint(new Vector3(mb.center.x, mb.center.y, mb.min.z)) - item.transform.position;
         float depth = Depth(item);
@@ -898,30 +898,49 @@ internal sealed class OfficeKit
         var knob = Spawn("Knob", control, Vector3.zero);
         knob.name = "CmKnob";
         OnFace(knob, dial, 0.5f, 0.5f);
-        var housing = Spawn("ButtonHousing", control, Vector3.zero);
+        var housing = Spawn("MushroomHousing", control, Vector3.zero);
         housing.name = "CmHousing";
-        OnWall(housing, w.At(x + 0.15f, y, plate), w.yaw, 0.03f);
-        var cap = Spawn("ButtonCap", control, Vector3.zero);
+        // The Tripo housing that stands in for it has a deep body to sink into the wall.
+        OnWall(housing, w.At(x + 0.15f, y, plate), w.yaw, ControlKit.Prefab("MushroomHousing") != null ? 0f : 0.03f);
+        var cap = Spawn("MushroomCap", control, Vector3.zero);
         cap.name = "CmCap";
         OnFace(cap, housing, 0.5f, 0.5f, 0.012f);
+        Written(w, "COUNTERMEASURES", x, y + 0.183f, plate, 0.026f, ControlKit.Chalk);
+        Written(w, "HOLD TO ENGAGE", x + 0.15f, y - 0.092f, plate, 0.0125f, ControlKit.Chalk);
         Glow("Light_CmPanel", w.At(x, y + 0.2f, 0.24f), new Color(1f, 0.66f, 0.42f), 0.05f, 0.8f, RoomLayer);
         // A run of conduit up to the ceiling.
         shell.Bar(pipe, w.At(x + 0.2f, y + 0.24f, 0.04f), w.At(x + 0.2f, RoomHeight, 0.04f), 0.02f, 8);
         shell.Bar(pipe, w.At(x - 0.2f, y + 0.24f, 0.04f), w.At(x - 0.2f, RoomHeight, 0.04f), 0.014f, 8);
     }
 
-    /// <summary>The hall lights' knife switch, on the wall (BreakerBlade is the control).</summary>
+    /// <summary>Stencilled lettering, em metres high, on something proud metres out of a wall of the room.</summary>
+    void Written(in Line w, string text, float x, float y, float proud, float em, Color colour)
+    {
+        var letters = ControlKit.Letters(control, text, Vector3.zero, Quaternion.identity, em, colour, 0.5f);
+        letters.name = "Stencil";
+        letters.transform.SetPositionAndRotation(w.At(x, y, proud + 0.0015f), Quaternion.Euler(0f, w.yaw, 0f));
+        SetLayers(letters.gameObject, RoomLayer);
+    }
+
+    /// <summary>The hall lights' breaker, on the wall: a fuse box with its door gone (BreakerBlade, its lever, is the control).</summary>
     internal void Breaker(in Line w, float x, float y)
     {
-        var knife = Spawn("KnifeBase", control, Vector3.zero);
-        knife.name = "BreakerBase";
-        WallMount(knife, w.At(x, y - 0.22f), w.yaw);
-        var blade = Spawn("KnifeBlade", control, Vector3.zero);
+        var box = Spawn("BreakerBox", control, Vector3.zero);
+        box.name = "BreakerBase";
+        float half = Height(box) * 0.5f;
+        WallMount(box, w.At(x, y - half), w.yaw);
+        var blade = Spawn("BreakerLever", control, Vector3.zero);
         blade.name = "BreakerBlade";
-        WallMount(blade, w.At(x, y - 0.17f, Depth(knife)), w.yaw);
-        shell.Bar(pipe, w.At(x - 0.09f, y + 0.2f, 0.04f), w.At(x - 0.09f, RoomHeight, 0.04f), 0.02f, 8);
-        Slat(shell, stripe, w, x - 0.16f, x + 0.16f, y + 0.27f, y + 0.31f, 0.02f, 0f);
-        Glow("Light_Breaker", w.At(x, y + 0.36f, 0.22f), new Color(0.6f, 1f, 0.7f), 0.022f, 0.7f, RoomLayer);
+        // The store pack's box has a pin to hang its lever on; the Tripo knife switch stands in front of its plate.
+        var hinge = box.transform.Find("Hinge");
+        if (hinge != null) blade.transform.SetPositionAndRotation(hinge.position, hinge.rotation);
+        else WallMount(blade, w.At(x, y - 0.17f, Depth(box)), w.yaw);
+        shell.Bar(pipe, w.At(x - 0.09f, y + half - 0.02f, 0.04f), w.At(x - 0.09f, RoomHeight, 0.04f), 0.02f, 8);
+        shell.Bar(pipe, w.At(x - 0.03f, y + half - 0.02f, 0.04f), w.At(x - 0.03f, RoomHeight, 0.04f), 0.013f, 8);
+        Slat(shell, stripe, w, x - 0.2f, x + 0.2f, y + half + 0.04f, y + half + 0.08f, 0.02f, 0f);
+        Slat(shell, frame, w, x - 0.15f, x + 0.15f, y - half - 0.085f, y - half - 0.03f, 0.012f, 0f);
+        Written(w, "HALL LIGHTS", x, y - half - 0.0575f, 0.012f, 0.03f, ControlKit.Chalk);
+        Glow("Light_Breaker", w.At(x, y + half + 0.05f, 0.3f), new Color(0.6f, 1f, 0.7f), 0.045f, 1f, RoomLayer);
     }
 
     /// <summary>

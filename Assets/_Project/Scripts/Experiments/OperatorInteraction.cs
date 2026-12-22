@@ -185,11 +185,18 @@ public class OperatorInteraction : MonoBehaviour
         baseFov = cam.fieldOfView;
         restRotation = transform.localRotation;
         restPosition = transform.localPosition;
-        audioSource = gameObject.AddComponent<AudioSource>();
+        // The sounds of the controls come from where the hand is.
+        audioSource = new GameObject("Audio_Hands").AddComponent<AudioSource>();
+        audioSource.transform.SetParent(transform.parent, false);
         audioSource.playOnAwake = false;
-        audioSource.volume = 0.5f;
+        audioSource.volume = 0.7f;
+        audioSource.spatialBlend = 0.75f;
+        audioSource.spread = 40f;
+        audioSource.minDistance = 0.8f;
+        audioSource.maxDistance = 8f;
+        audioSource.dopplerLevel = 0f;
         clickClip = MakeClick();
-        PanelControl.Feedback = PlayClick;
+        PanelControl.Feedback = PlayTouch;
         if (hoverLabel != null) hoverLabel.text = "";
         posePosition = restPosition;
         poseRotation = restRotation;
@@ -303,7 +310,6 @@ public class OperatorInteraction : MonoBehaviour
                     if (hovered != null && hovered.AcceptsScroll && Vector3.Distance(transform.position, hovered.HandPoint) <= armsReach + 0.15f)
                     {
                         hovered.Interact(direction);
-                        PlayClick(direction > 0 ? 1f : 0.85f);
                     }
                     else if (scrollZoom)
                         zoom = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, direction), 1f, Mathf.Max(1f, maxZoom));
@@ -417,13 +423,22 @@ public class OperatorInteraction : MonoBehaviour
     void OnDisable()
     {
         if (grabbed != null) { grabbed.Release(); grabbed = null; }
-        if (PanelControl.Feedback == (System.Action<float>)PlayClick) PanelControl.Feedback = null;
+        if (PanelControl.Feedback == (System.Action<PanelControl, ControlTouch, float>)PlayTouch) PanelControl.Feedback = null;
     }
 
-    void PlayClick(float pitch)
+    void PlayTouch(PanelControl control, ControlTouch touch, float along)
     {
-        audioSource.pitch = pitch;
-        audioSource.PlayOneShot(clickClip);
+        var (clip, volume) = ControlSounds.For(control.Voice, touch);
+        if (clip == null)
+        {
+            // Nothing recorded for it: a plain click, unless this touch is meant to be silent.
+            if (volume <= 0f) return;
+            clip = clickClip;
+        }
+        audioSource.transform.position = control.HandPoint;
+        // No two alike, and a little higher the further along it is.
+        audioSource.pitch = (0.94f + 0.12f * along) * Random.Range(0.97f, 1.03f);
+        audioSource.PlayOneShot(clip, volume);
     }
 
     /// <summary>In front of the monitor's screen, square on, close enough for it to fill the view.</summary>

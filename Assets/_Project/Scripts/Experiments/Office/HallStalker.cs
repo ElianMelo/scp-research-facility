@@ -309,7 +309,12 @@ public class HallStalker : MonoBehaviour
                 nextTouch = Time.time + Random.Range(0.8f, 1.5f);
                 blows++;
                 if (Style == SubjectMotion.Style.Walker) OfficeAmbience.At(door.Threshold + Vector3.up * 1.4f, OfficeAudio.Knock((int)blows % 3), 0.8f);
-                else if (Style == SubjectMotion.Style.Prowler) { door.Strike(0.8f); view.Startle(0.3f); }
+                else if (Style == SubjectMotion.Style.Prowler)
+                {
+                    door.Strike(0.8f);
+                    view.Startle(0.3f);
+                    if (blows == 1f) OfficeAmbience.At(door.Threshold + Vector3.up * 1.1f, AnomalyAudio.Snarl(Random.Range(0, 7)), 0.6f, Random.Range(0.85f, 0.95f));
+                }
                 if (blows >= (Style == SubjectMotion.Style.Prowler ? 4 : 2)) Leave();
             }
             return;
@@ -529,7 +534,7 @@ public class HallStalker : MonoBehaviour
     /// <summary>The light is more than it can stand.</summary>
     void Flee()
     {
-        OfficeAmbience.At(figure.HeadPoint(), Style == SubjectMotion.Style.Prowler ? AnomalyAudio.Voice(Random.Range(0, 7), AnomalyAudio.VoiceStyle.Mimic) : OfficeAudio.Groan(3), 0.8f, Style == SubjectMotion.Style.Prowler ? 1.5f : 1.3f);
+        OfficeAmbience.At(figure.HeadPoint(), Style == SubjectMotion.Style.Prowler ? AnomalyAudio.Snarl(Random.Range(0, 7)) : OfficeAudio.Groan(3), 0.8f, Style == SubjectMotion.Style.Prowler ? Random.Range(0.95f, 1.1f) : 1.3f);
         if (spot.lamp >= 0) office.Lamps[spot.lamp].Trip();
         Leave();
         wait = Random.Range(between.x, between.y);

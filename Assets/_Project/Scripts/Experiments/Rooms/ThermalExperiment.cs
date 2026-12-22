@@ -39,6 +39,20 @@ public class ThermalExperiment : ExperimentController
 
     const float Ambient = 22f;
 
+    public static readonly Instrument[] Instruments =
+    {
+        new Instrument("TEMP \u00b0C", "-200", "400", 0.83f), new Instrument("HUMIDITY %", "0", "100"),
+        new Instrument("PRESSURE kPa", "0", "120"), new Instrument("ACTIVITY", "0", "10", 0.7f),
+    };
+
+    public override float Reading(int instrument) => instrument switch
+    {
+        0 => Mathf.InverseLerp(-200f, 400f, temperature),
+        1 => humidity / 100f,
+        2 => pressure / 120f,
+        _ => Mood,
+    };
+
     [Header("Controls")]
     [SerializeField] ZoneSelector profileStrip;
     [SerializeField] PushButton coldButton;

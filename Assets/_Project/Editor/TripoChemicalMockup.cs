@@ -55,23 +55,31 @@ public static class TripoChemicalMockup
         desk.transform.position += new Vector3(0, 0, backZ - 0.25f - BoundsOf(desk).max.z);
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
+        ControlKit.PaintDesk(desk, "Chemical", new Color(0.36f, 0.4f, 0.35f));
+        ControlKit.Instruments(desk, "CHEMICAL PROTOCOL", "CONTROL DESK 4", ChemicalExperiment.Instruments);
 
         // The monitor fills the desk's hutch; the meters stand on the cabinets beside it.
         var crt = PlaceMonitor(root, deskSurface, feed);
 
-        // Desktop: six-way chemical selector, dosing dial, two flow sliders, the release button strip
+        // Desktop: a key for each of the six agents, the dosing dial, two flow sliders, the release keys
         // along the front. The emergency purge is on the wall by the west door, out of reach.
         // On two rows curving round the seat, each part turned to face it:
-        //   back row:  mix selector | dosing dial (centre) | the sliders, running up the desk
-        //   front row: release strip (centre)
+        //   back row:  agent keys | dosing dial (centre) | the sliders, running up the desk
+        //   front row: release keys (centre)
         var area = deskSurface.GetComponent<Renderer>().bounds;
         float cx = area.center.x;
-        DeskAt(Spawn("MixSelector", root, Vector3.zero), deskSurface, -0.34f, BackRow(area, -0.34f) - 0.02f, true);
+        PlaceKeys("AgentKeys", root, deskSurface, 3, 2, -0.34f, BackRow(area, -0.34f) - 0.03f,
+            ("ACID", new Color(0.52f, 0.42f, 0.04f)), ("PEST.", new Color(0.12f, 0.34f, 0.07f)), ("GLYCER.", new Color(0.5f, 0.46f, 0.36f)),
+            ("SODA", new Color(0.2f, 0.4f, 0.48f)), ("SOLVENT", new Color(0.4f, 0.13f, 0.04f)), ("OIL", new Color(0.12f, 0.075f, 0.03f)));
+        Tag("AGENT", root, deskSurface, -0.302f, BackRow(area, -0.34f) - 0.132f);
         PlaceDial("RotaryDial", root, deskSurface, U(area, cx), V(area, BackRow(area, 0f) - 0.07f));
-        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.225f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.225f, area.min.z + 0.61f));
-        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.34f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.34f, area.min.z + 0.61f));
-        // Dead centre: just off it, the strip straddles a raised patch of the desk and tips over.
-        DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
+        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.245f), V(area, DeskLine(area) + 0.61f), 0.5f * FacingYaw(area, cx + 0.245f, DeskLine(area) + 0.61f));
+        TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.372f), V(area, DeskLine(area) + 0.61f), 0.5f * FacingYaw(area, cx + 0.372f, DeskLine(area) + 0.61f));
+        Tag("DISPERSION", root, deskSurface, 0.262f, 0.44f, -0.5f * FacingYaw(area, 0.262f, 0.44f));
+        Tag("FLOW", root, deskSurface, 0.36f, 0.44f, -0.5f * FacingYaw(area, 0.36f, 0.44f));
+        PlaceKeys("ReleaseKeys", root, deskSurface, 6, 1, -0.02f, FrontRow(area, 0f),
+            ("SAMPLE", new Color(0.5f, 0.46f, 0.34f)), ("START", new Color(0.06f, 0.33f, 0.09f)), ("INJECT", new Color(0.62f, 0.27f, 0.03f)),
+            ("VENT", new Color(0.05f, 0.2f, 0.45f)), ("STOP", new Color(0.5f, 0.03f, 0.02f)), ("RECORD", new Color(0.09f, 0.09f, 0.1f)));
 
         // Side cabinets under the glass: the gas chromatograph reading the chamber air and a bottle of
         // acid on the right; the flow meter, a gas mask and the fan on the left.
@@ -88,13 +96,20 @@ public static class TripoChemicalMockup
             kit.Fan(at, -30f);
         }
 
-        // The emergency purge: a guarded plunger on the solid wall on the left, by the door.
+        // The emergency purge: a hooded plunger on the solid wall on the left, by the door.
         var wall = new OfficeKit.Line(new Vector2(-2.2f, -0.65f), new Vector2(-2.2f, 0.65f));
         kit.Shell.Box(kit.frame, wall.At(0.3f, 1.36f, 0.03f), new Vector3(0.28f, 0.36f, 0.06f), wall.rot);
         kit.Shell.Box(kit.stripe, wall.At(0.3f, 1.515f, 0.062f), new Vector3(0.26f, 0.03f, 0.004f), wall.rot);
         kit.Shell.Bar(kit.pipe, wall.At(0.3f, 1.54f, 0.04f), wall.At(0.3f, ceiling, 0.04f), 0.024f, 10);
         var purge = Spawn("PurgeBox", root, Vector3.zero);
-        if (purge != null) purge.transform.SetPositionAndRotation(wall.At(0.3f, 1.36f - Height(purge) * 0.5f, 0.06f + Depth(purge) * 0.5f), wall.rot);
+        // The box's pivot is in the middle of its 8 cm; the hood reaches out of it.
+        purge.transform.SetPositionAndRotation(wall.At(0.3f, 1.25f, 0.06f + 0.04f), wall.rot);
+        var plunger = Spawn("MushroomHousing", root, Vector3.zero);
+        plunger.name = "PurgeHousing";
+        OfficeKit.OnWall(plunger, wall.At(0.3f, 1.374f, 0.14f), wall.yaw, 0f);
+        var head = Spawn("MushroomCap", root, Vector3.zero);
+        head.name = "PurgeCap";
+        OnFace(head, plunger, 0.5f, 0.5f, 0.012f);
 
         // One tired tube over the desk: the corners of the room are left to the dark and to what comes
         // in through the glass.

@@ -1,0 +1,399 @@
+"""
+Cuts the game's recorded sounds out of CC0 packs and writes them to Resources/Sounds.
+
+    blender -b --factory-startup -P Tools/Blender/cut_sounds.py -- <packs folder> <output folder> [only,these,keys]
+
+With the key "pro" it cuts the licensed set instead, from Gamemaster Audio's Pro Sound Collection (an Asset Store
+pack: Tools/AssetStore/unpack_packs.py ProSound takes out the clips used here). Those are not free to share, so
+they go in the ignored Assets/_Licensed, where they take the place of the CC0 ones:
+
+    blender -b --factory-startup -P Tools/Blender/cut_sounds.py -- Assets/_Licensed/ProSound~ Assets/_Licensed/Resources/SoundsLicensed pro
+
+The packs are not in the repo: each comes from OpenGameArt (see Assets/_Project/ASSET_CREDITS.md) and is
+unpacked into its own folder, named as in the recipes below. Blender is used because its audio library
+reads and writes every format here and it carries numpy.
+
+A clip is a list of layers, L(file, ...), mixed and then finished: reverb for things out in the halls,
+a crossfade for loops, fades and a peak level. Several clips under one key are variants of one sound.
+"""
+import os
+import sys
+
+import aud
+import numpy as np
+
+SR = 44100
+args = sys.argv[sys.argv.index("--") + 1:]
+PACKS, OUT = args[0], args[1]
+ONLY = set(args[2].split(",")) if len(args) > 2 else None
+PRO = ONLY is not None and "pro" in ONLY
+if PRO:
+    ONLY = ONLY - {"pro"} or None
+
+_cache = {}
+
+
+def load(path):
+    if path not in _cache:
+        s = aud.Sound(os.path.join(PACKS, path)).rechannel(1).resample(SR, 0)
+        d = np.array(s.data()[:, 0], dtype=np.float64)
+        _cache[path] = d / max(1e-6, np.abs(d).max())
+    return _cache[path]
+
+
+def band(d, hp, lp):
+    """Soft-edged filter in the frequency domain."""
+    if not hp and not lp:
+        return d
+    n = len(d)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    g = np.ones_like(f)
+    if hp:
+        g *= 1 / np.sqrt(1 + (hp / np.maximum(f, 1e-3)) ** 6)
+    if lp:
+        g *= 1 / np.sqrt(1 + (f / lp) ** 6)
+    return np.fft.irfft(np.fft.rfft(d) * g, n)
+
+
+def L(path, at=0.0, start=0.0, length=None, speed=1.0, gain=1.0, hp=0, lp=0, punch=False, fade=0.012, tail=None):
+    """One layer: a stretch of a recording, played at a speed, filtered, placed at a time."""
+    d = load(path)
+    if punch:  # start just before the loudest moment
+        e = np.sqrt(np.convolve(d ** 2, np.ones(441) / 441, "same"))
+        start = max(0.0, e.argmax() / SR - 0.03)
+    a = int(start * SR)
+    b = len(d) if length is None else min(len(d), a + int(length * SR))
+    d = d[a:b]
+    if speed != 1.0:
+        n = int(len(d) / speed)
+        if speed > 1:
+            d = band(d, 0, SR / 2 / speed * 0.9)
+        d = np.interp(np.arange(n) * speed, np.arange(len(d)), d)
+    d = band(d, hp, lp)
+    d = d / max(1e-6, np.abs(d).max()) * gain
+    f = min(int(fade * SR), len(d) // 2)
+    if f and start > 0:
+        d[:f] *= np.linspace(0, 1, f)
+    t = min(int((tail if tail is not None else max(fade, 0.03)) * SR), len(d) // 2)
+    if t:
+        d[-t:] *= np.linspace(1, 0, t) ** 1.5
+    return int(at * SR), d
+
+
+def trim(path, **kw):
+    """A layer with the silence before its first sound cut off."""
+    d = load(path)
+    e = np.abs(d) > 0.06
+    return L(path, start=max(0.0, e.argmax() / SR - 0.004), **kw)
+
+
+def mix(*layers):
+    n = max(at + len(d) for at, d in layers)
+    o = np.zeros(n)
+    for at, d in layers:
+        o[at:at + len(d)] += d
+    return o
+
+
+def hall(d, seconds=1.6, wet=0.35, lp=2600, seed=5):
+    """The concrete halls: an exponentially dying, darkening tail."""
+    r = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    ir = r.standard_normal(n) * np.exp(-t * 6.0 / seconds)
+    ir[: int(0.012 * SR)] = 0
+    for k, at in enumerate((0.013, 0.021, 0.034, 0.047)):
+        ir[int(at * SR)] += 9 * 0.7 ** k
+    ir = band(ir, 90, lp)
+    ir /= np.sqrt((ir ** 2).sum())
+    m = len(d) + n
+    w = np.fft.irfft(np.fft.rfft(d, m) * np.fft.rfft(ir, m), m)
+    o = np.zeros(m)
+    o[: len(d)] = d
+    peak = np.abs(d).max()
+    return o + w / max(1e-6, np.abs(w).max()) * peak * wet
+
+
+def loop(d, fade=0.6):
+    """Seamless: the end is blended into the beginning (equal power) and cut."""
+    n = min(len(d) // 3, int(fade * SR))
+    o = d[: len(d) - n].copy()
+    w = np.linspace(0, np.pi / 2, n)
+    o[:n] = d[:n] * np.sin(w) + d[-n:] * np.cos(w)
+    return o
+
+
+def steady(d, seconds=0.8, amount=0.8):
+    """Evens out the slow swells of a recording meant as a bed."""
+    k = int(seconds * SR)
+    e = np.sqrt(np.convolve(d ** 2, np.ones(k) / k, "same")) + 1e-4
+    return d * (e.mean() / e) ** amount
+
+
+def drive(d, k=1.8):
+    return np.tanh(d / max(1e-6, np.abs(d).max()) * k)
+
+
+def bed(path, seconds=None, speed=1.0, gain=1.0, hp=0, lp=0, start=0.0):
+    """A recording as a plain array, looped on itself until it is long enough."""
+    d = L(path, start=start, speed=speed, hp=hp, lp=lp, fade=0, tail=0)[1]
+    d = steady(d)
+    d = loop(d, 0.4)
+    if seconds:
+        while len(d) < seconds * SR:
+            d = np.concatenate([d, d])
+        d = d[: int(seconds * SR)]
+    return d / max(1e-6, np.abs(d).max()) * gain
+
+
+def sum_beds(*beds):
+    n = min(len(b) for b in beds)
+    return sum(b[:n] for b in beds)
+
+
+# ---------------------------------------------------------------- the packs
+
+A, B, MW, BR, SL = "rd100a/x/", "rd100b/x/sfx100v2_", "metalwood/x/", "breaking/x/bfh1_", "slime/x/"
+C87, C10, MI, WS, WN = "clicks87/x/", "clicks10/x/", "metalint/x/", "workshop/x/", "winch/x/"
+HH, C1, C2, ST = "horrorhit/x/", "creature1/x/", "creature2/x/", "metalsteps/x/"
+
+
+def find(name):
+    """A pack may nest its files in folders of its own."""
+    if "/" not in name:  # a clip of the licensed pack
+        return name + ".wav"
+    pack, _, leaf = name.partition("/x/")
+    base = os.path.join(PACKS, pack)
+    if os.path.exists(os.path.join(PACKS, name)):
+        return name
+    for dp, _, fs in os.walk(base):
+        for f in fs:
+            if f == leaf and not f.startswith("._"):
+                return os.path.relpath(os.path.join(dp, f), PACKS)
+    raise FileNotFoundError(name)
+
+
+_load = load
+load = lambda p: _load(find(p))  # noqa: E731
+
+DRAG = WS + "workshop - dragging metal.wav"
+
+
+def knock(path, gap, speed, seed):
+    r = np.random.default_rng(seed)
+    return mix(*[trim(path, at=k * gap + r.uniform(0, 0.02), speed=speed * r.uniform(0.96, 1.04), gain=(1, 0.86, 0.94)[k]) for k in range(3)])
+
+
+def pipe(path, times, speed, seed):
+    r = np.random.default_rng(seed)
+    return hall(mix(*[trim(path, at=t, speed=speed * r.uniform(0.985, 1.015), gain=1 - 0.22 * k) for k, t in enumerate(times)]), 2.2, 0.5, 3200, seed)
+
+
+def claws(seed):
+    r = np.random.default_rng(seed)
+    pads = [trim(ST + f"metal_steps_{r.integers(1, 26):02d}.wav", at=0.013 * k + r.uniform(0, 0.006), speed=r.uniform(1.3, 1.9), gain=r.uniform(0.5, 1)) for k in range(4)]
+    return mix(trim(B + "footstep_wood_01.ogg", speed=0.8, gain=0.55, lp=300), *pads)
+
+
+# key: (clips, peak, loop?)
+RECIPES = {
+    # ---- the operator's hands
+    "Press": (lambda: [
+        mix(trim(MI + "metal_button_press1.wav"), trim(A + "switch_01.ogg", gain=0.6)),
+        mix(trim(MI + "metal_button_press2.wav"), trim(A + "switch_01.ogg", gain=0.5, speed=1.1)),
+        mix(trim(MI + "metal_button_press1.wav", speed=0.9), trim(A + "switch_02.ogg", gain=0.7)),
+    ], 0.8),
+    "Release": (lambda: [
+        trim(C10 + "click.4.ogg", speed=0.85), trim(C10 + "click.7.ogg", speed=0.9), trim(A + "switch_02.ogg", speed=1.15),
+    ], 0.5),
+    "Tap": (lambda: [
+        trim(A + "switch_01.ogg", speed=1.25), trim(A + "switch_02.ogg", speed=1.2), trim(C10 + "click.1.ogg", speed=0.9),
+    ], 0.6),
+    "Toggle": (lambda: [
+        mix(trim("breaker/x/switch on.wav"), trim(A + "switch_01.ogg", gain=0.5)),
+        mix(trim("breaker/x/switch off.wav"), trim(A + "switch_02.ogg", gain=0.5)),
+    ], 0.8),
+    "Knob": (lambda: [
+        trim(C10 + "click.5.ogg"), trim(C10 + "click.4.ogg", speed=1.1), trim(C10 + "click.1.ogg", speed=0.95), trim(C10 + "click.5.ogg", speed=1.08),
+    ], 0.55),
+    "Slide": (lambda: [
+        mix(trim(C10 + "click.4.ogg", gain=0.7), trim("scrapes/x/scrape-1.wav", length=0.1, gain=0.35, tail=0.06)),
+        mix(trim(C10 + "click.5.ogg", gain=0.7, speed=0.9), trim("scrapes/x/scrape-2.wav", length=0.1, gain=0.35, tail=0.06)),
+    ], 0.5),
+    "Lever": (lambda: [
+        mix(trim("mech/lightclunk1.wav"), trim(A + "switch_01.ogg", at=0.02, gain=0.5, speed=0.8)),
+        mix(trim("mech/lightclunk2.wav"), trim("breaker/x/switch on.wav", at=0.06, gain=0.55, speed=0.8)),
+        mix(trim("mech/clank1.wav", gain=0.8), trim("mech/lightclunk1.wav", gain=0.6, speed=0.85)),
+    ], 0.8),
+    "LeverStop": (lambda: [
+        mix(trim(B + "door_01.ogg", speed=1.15), trim("mech/clank1.wav", gain=0.6)),
+        mix(trim(MW + "metal_slam_01.ogg", speed=1.35), trim("breaker/x/switch off.wav", gain=0.6, speed=0.8)),
+    ], 0.85),
+    "Key": (lambda: [
+        trim(A + "key_open_01.ogg"), trim(MW + "lock_open_01.ogg", length=0.6), trim(A + "key_open_02.ogg"),
+    ], 0.55),
+    "Wheel": (lambda: [
+        trim("mech/squeakyclick1.wav", speed=0.75), trim("mech/squeakyclick2.wav", speed=0.7), trim("mech/squeakyclick1.wav", speed=0.62),
+    ], 0.6),
+    "Cartridge": (lambda: [
+        trim("tapeclose/tape_recorder_closing.wav"), trim("tapeopen/tape_recorder_opening.wav"),
+    ], 0.65),
+    "Breaker": (lambda: [
+        hall(mix(trim("breaker/x/switch on.wav", speed=0.6), trim(B + "door_01.ogg", gain=0.9), trim("mech/clank1.wav", at=0.01, gain=0.7, speed=0.8),
+                 trim("spark2/spark.wav", at=0.02, gain=0.4)), 0.9, 0.25),
+    ], 0.95),
+    "Relay": (lambda: [
+        trim("breaker/x/switch on.wav", speed=1.2), trim("breaker/x/switch off.wav", speed=1.1),
+    ], 0.5),
+
+    # ---- the control room
+    "RoomTone": (lambda: [loop(sum_beds(bed("boiler/generator_loop.wav", 20, lp=700, gain=0.8), bed(B + "loop_machine_01.ogg", 20, lp=900, gain=0.45),
+                                        bed("buzz/buzz_0.ogg", 20, lp=2400, hp=90, gain=0.05)), 1.0)], 0.5),
+    "HallWind": (lambda: [loop(sum_beds(bed("whoosh/wind_woosh_loop.ogg", 24, speed=0.62, gain=0.9), bed("ghostly/x/atmoseerie03.mp3.flac", 24, gain=0.4, lp=1500)), 1.5)], 0.6),
+    "ShutterMotor": (lambda: [loop(sum_beds(bed(WN + "winch - Marker #7.wav", 3.2, speed=0.9, gain=1.0), bed("generator/loop_generator_1.mp3", 3.2, speed=1.7, gain=0.5)), 0.2)], 0.7),
+    "ShutterSlam": (lambda: [
+        hall(mix(trim(MW + "metal_slam_01.ogg", speed=0.72), trim(A + "slam_06.ogg", gain=0.8, speed=0.8), trim(BR + "metal_falling_01.ogg", at=0.03, gain=0.45, speed=0.8),
+                 trim(MW + "metal_sheet_03.ogg", at=0.05, gain=0.5, speed=0.7)), 1.5, 0.4),
+    ], 0.97),
+    "Latch": (lambda: [mix(trim(MW + "metal_close_01.ogg"), trim(B + "door_05.ogg", at=0.04, gain=0.5))], 0.75),
+    "Switch": (lambda: [trim(C10 + "click.5.ogg", speed=0.9), trim(C10 + "click.7.ogg")], 0.6),
+    "LampPop": (lambda: [mix(trim("spark2/spark.wav"), trim(BR + "glass_hit_02.ogg", at=0.01, gain=0.35, speed=0.9), trim(A + "switch_01.ogg", gain=0.5))], 0.8),
+    "LampStrike": (lambda: [mix(trim("spark1/continuousspark.wav", gain=0.7), trim(C10 + "click.1.ogg", at=0.19, gain=0.7), trim(C10 + "click.4.ogg", at=0.31, gain=0.6),
+                                L("buzz/buzz_0.ogg", at=0.42, length=0.75, gain=0.3, lp=3500, tail=0.4), trim("spark2/spark.wav", at=0.42, gain=0.4))], 0.65),
+    "Heartbeat": (lambda: [trim("heart2/heartbeat.mp3_.flac", length=0.9, lp=260)], 0.95),
+    "Breathing": (lambda: [loop(L("breathing/x/horrorbreathing.wav", hp=140, lp=5200, fade=0, tail=0)[1], 0.25)], 0.7),
+
+    # ---- the halls
+    "StepBoot": (lambda: [
+        hall(trim(B + "footstep_01.ogg", speed=0.82)[1], 0.8, 0.22, seed=1), hall(trim(B + "footstep_02.ogg", speed=0.8)[1], 0.8, 0.22, seed=2),
+        hall(trim(B + "footstep_01.ogg", speed=0.74)[1], 0.8, 0.22, seed=3), hall(trim(B + "footstep_02.ogg", speed=0.72)[1], 0.8, 0.22, seed=4),
+    ], 0.8),
+    "StepClaw": (lambda: [hall(claws(k), 0.7, 0.18, seed=k) for k in range(5)], 0.8),
+    "StepWet": (lambda: [
+        hall(mix(trim(B + "footstep_wet_01.ogg", speed=0.8), trim(SL + "slime_09.ogg", at=0.08, gain=0.5, speed=0.8)), 0.8, 0.2, seed=1),
+        hall(mix(trim(B + "footstep_wet_02.ogg", speed=0.78), trim(SL + "slime_15.ogg", at=0.1, gain=0.45, speed=0.75)), 0.8, 0.2, seed=2),
+        hall(mix(trim(B + "footstep_wet_03.ogg", speed=0.8), trim(SL + "slime_06.ogg", at=0.09, gain=0.5, speed=0.8)), 0.8, 0.2, seed=3),
+        hall(mix(trim(B + "footstep_wet_02.ogg", speed=0.7), trim(SL + "slime_13.ogg", at=0.08, gain=0.4, speed=0.7)), 0.8, 0.2, seed=4),
+    ], 0.8),
+    "Knock": (lambda: [
+        hall(knock(BR + "hit_08.ogg", 0.40, 0.95, 1), 0.9, 0.2), hall(knock(BR + "wood_hit_03.ogg", 0.46, 1.0, 2), 0.9, 0.2), hall(knock(BR + "hit_08.ogg", 0.52, 0.86, 3), 0.9, 0.2),
+    ], 0.8),
+    "Groan": (lambda: [
+        hall(L(DRAG, start=2.6, length=2.4, speed=0.42, lp=1400, fade=0.5, tail=1.5)[1], 2.4, 0.6, 1800, 1),
+        hall(L("creak/tree_creak.flac", start=1.2, length=2.6, speed=0.45, lp=1600, fade=0.4, tail=1.2)[1], 2.4, 0.6, 1800, 2),
+        hall(L("elevator/old_elevator_door.mp3", speed=0.55, lp=1500, fade=0.5, tail=1.4)[1], 2.4, 0.5, 1800, 3),
+        hall(L(A + "door_02.ogg", speed=0.36, lp=1500, fade=0.4, tail=1.4)[1], 2.4, 0.55, 1800, 4),
+        hall(L(DRAG, start=7.0, length=2.2, speed=0.36, lp=1200, fade=0.5, tail=1.5)[1], 2.4, 0.6, 1800, 5),
+    ], 0.75),
+    "Pipe": (lambda: [
+        pipe(A + "metal_05.ogg", (0,), 0.8, 1), pipe(A + "metal_10.ogg", (0, 0.34), 0.9, 2), pipe(A + "metal_09.ogg", (0, 0.42, 0.79), 0.8, 3),
+        pipe(A + "metal_07.ogg", (0,), 0.75, 4), pipe(A + "gong_02.ogg", (0, 0.31), 0.7, 5), pipe(A + "metal_04.ogg", (0, 0.45, 0.92), 0.85, 6),
+    ], 0.7),
+    "Drip": (lambda: [
+        hall(trim(A + "plop_01.ogg", gain=1)[1], 1.2, 0.45, seed=1), hall(trim(A + "plop_02.ogg", gain=1)[1], 1.2, 0.45, seed=2),
+        hall(trim(A + "plop_01.ogg", speed=1.25)[1], 1.2, 0.45, seed=3), hall(trim(SL + "bubble_01.ogg", length=0.35)[1], 1.2, 0.45, seed=4),
+    ], 0.55),
+    "Scrape": (lambda: [
+        L("scrapes/x/scrape-1.wav", speed=0.8)[1], L("scrapes/x/scrape-2.wav", speed=0.75)[1], L(WS + "workshop - scrape3.wav", speed=0.6, lp=4500)[1],
+    ], 0.7),
+    "Thud": (lambda: [
+        hall(trim(A + "slam_02.ogg", speed=0.8)[1], 1.0, 0.25, seed=1), hall(trim(MW + "misc_06.ogg", speed=0.75)[1], 1.0, 0.25, seed=2),
+        hall(trim(B + "door_03.ogg", speed=0.75)[1], 1.0, 0.25, seed=3), hall(mix(trim(BR + "hit_07.ogg", speed=0.85), trim(A + "slam_04.ogg", gain=0.6, speed=0.8)), 1.0, 0.25, seed=4),
+        hall(mix(trim(A + "metal_09.ogg", speed=0.65), trim("yd/x/landing.ogg", gain=0.8)), 1.0, 0.25, seed=5),
+    ], 0.9),
+    "Bang": (lambda: [
+        hall(mix(trim(A + "slam_06.ogg", speed=0.85), trim(MW + "metal_sheet_05.ogg", gain=0.5, speed=0.7)), 1.3, 0.35, seed=1),
+        hall(mix(trim(MW + "metal_slam_01.ogg", speed=0.85), trim(MW + "metal_sheet_06.ogg", at=0.02, gain=0.4, speed=0.75)), 1.3, 0.35, seed=2),
+        hall(mix(trim(A + "metal_08.ogg", speed=0.8), trim(B + "metal_hit_01.ogg", gain=0.6, speed=0.75)), 1.3, 0.35, seed=3),
+        hall(mix(trim(BR + "metal_hit_05.ogg", speed=0.7), trim(A + "slam_07.ogg", gain=0.8, speed=0.8), trim(BR + "metal_falling_02.ogg", at=0.06, gain=0.3, speed=0.8)), 1.3, 0.35, seed=4),
+    ], 0.95),
+    "Screech": (lambda: [
+        L("scrapes/x/scrape-6.wav", speed=1.25, hp=900)[1], L("scrapes/x/scrape-3.wav", speed=1.15, hp=900)[1], L(WS + "workshop - scrape4.wav", speed=1.2, length=1.8, hp=900)[1],
+    ], 0.5),
+
+    # ---- interferences
+    "Rumble": (lambda: [loop(sum_beds(bed("ghostly/x/atmoseerie02.mp3.flac", 18, gain=0.9), bed("boiler/generator_loop.wav", 18, speed=0.7, lp=300, gain=0.6)), 1.5)], 0.8),
+    "Drone": (lambda: [loop(sum_beds(bed("ghostly/x/atmoseerie01.mp3.flac", 18, gain=0.9), bed("ghostly/x/atmoseerie04.mp3.flac", 18, gain=0.45)), 1.5)], 0.8),
+    "Hiss": (lambda: [loop(sum_beds(bed("gasleak/x/Compressed Gas Leak.ogg", 7, lp=4200, gain=0.8), bed("gasleak/x/Compressed Gas Leak.ogg", 7, speed=0.6, lp=2200, gain=0.5)), 0.8)], 0.5),
+    "Hum": (lambda: [loop(sum_beds(bed("buzz/buzz_0.ogg", 5, lp=2600, gain=0.7), bed("generator/loop_generator_1.mp3", 5, gain=0.7)), 0.5)], 0.6),
+    "Clunk": (lambda: [mix(trim(MW + "metal_close_01.ogg", speed=0.8), trim(B + "door_01.ogg", gain=0.8), trim("breaker/x/switch on.wav", gain=0.5, speed=0.7))], 0.85),
+    "Snarl": (lambda: [
+        hall(L("snarl1/monster-snarls_0.ogg", start=9.0, length=2.2, speed=0.9, fade=0.08, tail=0.4)[1], 1.2, 0.3, seed=1),
+        hall(L("snarl2/monster-snarls-2_0.ogg", start=2.4, length=1.9, speed=0.88, fade=0.08, tail=0.4)[1], 1.2, 0.3, seed=2),
+        hall(L("snarl3/monsters-snarls-3_0.ogg", start=2.4, length=2.0, speed=0.88, fade=0.08, tail=0.4)[1], 1.2, 0.3, seed=3),
+    ], 0.8),
+
+    # ---- frights
+    "Sting": (lambda: [
+        mix(L(HH + "High 16.wav", punch=True, length=2.4, tail=1.2), L(HH + "Very Bassy 1.wav", punch=True, length=2.2, gain=0.8, tail=1.0)),
+        mix(L(HH + "Mid 5.wav", punch=True, length=2.4, tail=1.4, gain=0.9), L(HH + "Mid 8.wav", punch=True, length=2.0, gain=0.6, tail=1.0)),
+    ], 0.9),
+    "Stinger": (lambda: [
+        drive(mix(L(HH + "High 13.wav", punch=True, length=2.2, tail=1.0, gain=0.8), L(HH + "Mid 15.wav", punch=True, length=2.4, tail=1.2), L(HH + "Bassy 4.wav", punch=True, length=2.4, tail=1.2, gain=0.8)), 1.5),
+        drive(mix(L(HH + "High 20.wav", punch=True, length=2.4, tail=1.2), L(HH + "Mid 3.wav", punch=True, length=2.4, tail=1.2), L(HH + "Very Bassy 4.wav", punch=True, length=2.4, tail=1.2, gain=0.8)), 1.5),
+    ], 0.92),
+    "Dread": (lambda: [
+        mix(L("darkamb/x/ambience-5.wav", tail=1.2), L(HH + "Bassy 5.wav", gain=0.7, length=4.0, tail=1.5)),
+        mix(L("darkamb/x/ambience-1.wav", tail=1.2), L(HH + "Mid 7.wav", gain=0.7, length=4.0, tail=1.5)),
+    ], 0.9),
+}
+
+
+def variants(name, *numbers, **kw):
+    return [trim(f"{name}_{n:02d}", **kw) for n in numbers]
+
+
+SHIP, HATCH, CRANK, PUSH = "metal_low_creaking_ship_structure", "metal_door_hatch_close_slam", "lever_turn_push_crank_handle", "switch_button_push"
+
+PRO_RECIPES = {
+    "Press": (lambda: variants(PUSH + "_on_off", 1, 2, 3, 17), 0.85),
+    "Release": (lambda: variants(PUSH + "_on_off", 18, 15, 12), 0.5),
+    "Tap": (lambda: variants(PUSH + "_small", 1, 5, 6, 7) + variants(PUSH + "_on_off", 19), 0.65),
+    "Toggle": (lambda: variants(PUSH + "_on_off", 7, 8, 10, 13), 0.85),
+    "Knob": (lambda: variants("movie_camera_vintage_lever", 5, 9, 4, 6, lp=7000), 0.6),
+    "Slide": (lambda: variants("lever_small_winding", 5, 1, 4, lp=7000, speed=0.9) + variants(CRANK + "_small", 14), 0.5),
+    "Lever": (lambda: variants(CRANK + "_med", 2, 5) + variants(CRANK + "_small", 3, 12), 0.8),
+    "LeverStop": (lambda: [
+        mix(trim(CRANK + "_med_01"), trim("metal_hit_small_09", at=0.02, gain=0.35, speed=0.8)),
+        mix(trim(CRANK + "_med_02", speed=0.85), trim(CRANK + "_med_01", at=0.03, gain=0.7, speed=1.1)),
+    ], 0.9),
+    "Key": (lambda: variants("door_lock_turn", 1, 2) + variants("door_lock_open", 2), 0.65),
+    "Wheel": (lambda: variants("metal_small_gear_lever_winding", 1, 2, 4, 10, speed=0.85), 0.65),
+    "Cartridge": (lambda: [
+        mix(trim("small_object_close_lid_01"), trim("door_lock_close_02", at=0.09, gain=0.5, lp=5000)),
+        mix(trim("small_object_close_lid_01", speed=0.9), trim("movie_camera_vintage_lever_14", at=0.11, gain=0.6, lp=6000)),
+    ], 0.7),
+    "Breaker": (lambda: [
+        hall(mix(trim(CRANK + "_med_01", speed=0.8), trim(HATCH + "_04", at=0.02, gain=0.75, speed=0.85),
+                 L("hum_electric_neon_light_01", at=0.12, length=1.1, gain=0.35, tail=0.7)), 1.0, 0.25),
+    ], 0.95),
+    "Latch": (lambda: variants("door_lock_slide", 1, 3, speed=0.8), 0.75),
+    "Switch": (lambda: variants(PUSH + "_on_off", 12, 24), 0.55),
+    "LampStrike": (lambda: [L("light_fluorescent_hum_flicker_01", tail=0.5), L("light_fluorescent_hum_flicker_03", tail=0.3), L("light_fluorescent_hum_flicker_06", tail=0.3)], 0.6),
+    "ShutterSlam": (lambda: [
+        hall(mix(trim(HATCH + "_05", speed=0.72), trim(HATCH + "_04", gain=0.7, speed=0.8), trim("cinematic_deep_boom_impact_01", gain=0.6)), 1.6, 0.4),
+    ], 0.97),
+    "RoomTone": (lambda: [loop(sum_beds(bed("background_room_interior_hum_loop_03", 28, gain=0.9), bed("background_steam_boiler_room_machine_loop_01", 28, lp=1200, gain=0.3),
+                                        bed("hum_electric_light_neon_loop_01", 28, lp=5000, gain=0.05)), 1.2)], 0.5),
+    "HallWind": (lambda: [loop(sum_beds(bed("wind_cold_howling_haunted_loop_01", 40, gain=0.9), bed(SHIP + "_loop", 40, speed=0.8, gain=0.22)), 1.5)], 0.6),
+    "Hum": (lambda: [loop(bed("hum_electric_neon_light_loop_01", 6), 0.4)], 0.6),
+    "Static": (lambda: [L(f"radio_tv_electronic_static_{n:02d}", hp=250, tail=0.05) for n in (1, 2, 4, 8, 11)], 0.6),
+    "Groan": (lambda: [hall(L(f"{SHIP}_{n:02d}", fade=0.1, tail=0.6)[1], 2.2, 0.4, 1800, n) for n in (1, 3, 5, 9, 11, 12)], 0.8),
+    "Scrape": (lambda: [L(f"metal_scrape_deep_grind_squeak_{n:02d}", speed=0.85, tail=0.2) for n in (2, 3, 6)], 0.7),
+    "Screech": (lambda: [L("metal_scrape_deep_grind_squeak_04", speed=1.2, hp=800, tail=0.2), L("door_hatch_squeak_open_02", speed=0.9, hp=800, tail=0.1)], 0.5),
+    "Bang": (lambda: [hall(trim(f"{HATCH}_{n:02d}", speed=0.85)[1], 1.3, 0.35, seed=n) for n in (1, 3, 4, 5)], 0.95),
+    "Drip": (lambda: [hall(trim(f"water_drop_drip_single_{n:02d}", speed=0.85)[1], 1.3, 0.5, seed=n) for n in (9, 15, 16, 20, 24)], 0.55),
+    "Snarl": (lambda: [hall(L(f"voice_monster_roar_growl_groan_distant_{n:02d}", length=3.6, tail=0.8)[1], 1.2, 0.2, seed=n) for n in (1, 2, 3)], 0.85),
+}
+
+os.makedirs(OUT, exist_ok=True)
+for key, (make, peak) in (PRO_RECIPES if PRO else RECIPES).items():
+    if ONLY and key not in ONLY:
+        continue
+    for i, clip in enumerate(make()):
+        d = clip[1] if isinstance(clip, tuple) else clip
+        d = d - d.mean()
+        d = d / max(1e-6, np.abs(d).max()) * peak
+        path = os.path.abspath(os.path.join(OUT, f"{key}_{i}.ogg"))
+        aud.Sound.buffer(d.astype(np.float32).reshape(-1, 1), SR).write(path, SR, 1, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 112000)
+        print(f"{key}_{i}  {len(d) / SR:.2f}s  rms {np.sqrt((d ** 2).mean()):.3f}")

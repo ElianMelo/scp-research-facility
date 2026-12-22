@@ -14,13 +14,19 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     [SerializeField] protected string label = "CONTROL";
     [Tooltip("Renderers brightened while the operator points at this control. Defaults to this object's renderer.")]
     [SerializeField] Renderer[] highlight;
+    [Tooltip("What it sounds like in the hand.")]
+    [SerializeField] ControlVoice voice;
 
     MaterialPropertyBlock block;
 
-    /// <summary>Played on each detent, press and release (pitch); set by OperatorInteraction.</summary>
-    public static Action<float> Feedback;
+    /// <summary>Told of every touch: which control, what the hand did with it, and how far along its travel it is (0 to 1). Set by OperatorInteraction.</summary>
+    public static Action<PanelControl, ControlTouch, float> Feedback;
 
-    protected static void Click(float pitch = 1f) => Feedback?.Invoke(pitch);
+    protected void Touch(ControlTouch touch, float along = 0.5f) => Feedback?.Invoke(this, touch, along);
+
+    public ControlVoice Voice => voice;
+
+    public void ConfigureVoice(ControlVoice sound) => voice = sound;
 
     /// <summary>The hand movement this control takes, shown beside its name: PRESS, DRAG, TURN.</summary>
     public virtual string Gesture => "PRESS";
@@ -89,13 +95,17 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         foreach (var r in highlight)
         {
             if (r == null) continue;
-            if (!hovering) { r.SetPropertyBlock(null); continue; }
-            var mat = r.sharedMaterial;
-            var baseColor = mat != null && mat.HasProperty(BaseColorId) ? mat.GetColor(BaseColorId) : Color.white;
-            var tint = baseColor * 1.7f + new Color(0.05f, 0.12f, 0.05f, 0f);
-            tint.a = baseColor.a;
-            block.SetColor(BaseColorId, tint);
-            r.SetPropertyBlock(block);
+            // Each of its materials keeps its own colour, brightened.
+            var used = r.sharedMaterials;
+            for (int i = 0; i < used.Length; i++)
+            {
+                if (!hovering) { r.SetPropertyBlock(null, i); continue; }
+                var baseColor = used[i] != null && used[i].HasProperty(BaseColorId) ? used[i].GetColor(BaseColorId) : Color.white;
+                var tint = baseColor * 1.7f + new Color(0.03f, 0.07f, 0.03f, 0f);
+                tint.a = baseColor.a;
+                block.SetColor(BaseColorId, tint);
+                r.SetPropertyBlock(block, i);
+            }
         }
     }
 
@@ -104,7 +114,22 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     // ---------------------------------------------------------------- installation
 
     /// <summary>What a control is mounted on or labelled with, removed and fitted with it.</summary>
-    static readonly string[] MountNames = { "TogglePlate", "SliderTrack", "FreqDial", "RotaryDial", "ButtonHousing", "Label", "VentBody" };
+    static readonly string[] MountNames = { "TogglePlate", "SliderTrack", "DialPlate", "FreqDial", "RotaryDial", "ButtonHousing", "KeyBarrel", "VentBody" };
+
+    [Tooltip("What the control is mounted on, when that is not to be looked for beside it.")]
+    [SerializeField] Transform[] mounts;
+    [SerializeField] bool knowsMounts;
+    [Tooltip("The tag on the desk with its name, gone from it along with the control.")]
+    [SerializeField] Transform nameTag;
+
+    public void ConfigureTag(Transform tag) => nameTag = tag;
+
+    /// <summary>Names what is removed and fitted along with this control (nothing, for a key that leaves its frame), instead of looking for it by MountNames.</summary>
+    public void ConfigureMounts(params Transform[] parts)
+    {
+        mounts = parts;
+        knowsMounts = true;
+    }
 
     /// <summary>
     /// Not fitted to the desk yet: the research grid hasn't authorized it. The control, its mount and
@@ -162,10 +187,16 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         if (!on && isActiveAndEnabled && Time.timeSinceLevelLoad > 0.5f) fitting = StartCoroutine(Fit());
     }
 
-    /// <summary>The control's mount and label: of each kind, the nearest one beside it.</summary>
+    /// <summary>The control's name tag and its mount: of each kind of mount, the nearest one beside it.</summary>
     System.Collections.Generic.List<Transform> FindMounts()
     {
         var found = new System.Collections.Generic.List<Transform>();
+        if (nameTag != null) found.Add(nameTag);
+        if (knowsMounts)
+        {
+            if (mounts != null) foreach (var m in mounts) if (m != null) found.Add(m);
+            return found;
+        }
         var parent = transform.parent;
         if (parent == null) return found;
         foreach (var kind in MountNames)
@@ -187,7 +218,6 @@ public abstract class PanelControl : MonoBehaviour, IClickable
 
     System.Collections.IEnumerator Fit()
     {
-        Click(1.25f);
         const float duration = 0.45f;
         for (float t = 0f; t < duration; t += Time.deltaTime)
         {
@@ -198,7 +228,7 @@ public abstract class PanelControl : MonoBehaviour, IClickable
             yield return null;
         }
         RestoreScale();
-        Click(0.8f);
+        Touch(ControlTouch.Fitted);
         fitting = null;
     }
 

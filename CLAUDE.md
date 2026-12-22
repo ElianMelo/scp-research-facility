@@ -63,7 +63,7 @@ Between interferences the subject comes visiting (`HallStalker`): far off by the
 
 - During an interference it stands where that interference puts it, stage by stage (`HallStalker.Direct`), and its marks are on the glass: breath, handprints, rot.
 - 650 and 106 leave the chamber to do it, so the camera shows it empty. 939 and 049 are still on the camera while they are at the window: *it may not be them.*
-- **The room is alive** (`OfficeAmbience`): steps past the window, knocks, pipes, a shutter shivering, a music box somewhere down the hall, a dead loudspeaker. Loose things have moved when they are looked at again. The desk fan slows down when something is near. All sounds are made in code (`OfficeAudio`).
+- **The room is alive** (`OfficeAmbience`): steps past the window, knocks, pipes, a shutter shivering, a music box somewhere down the hall, a dead loudspeaker. Loose things have moved when they are looked at again. The desk fan slows down when something is near.
 - **It must stay fair:** the subject is always visible somewhere before it is at a door, and the terminal sometimes logs MOTION with the hall's name.
 
 ## Experiments
@@ -131,7 +131,13 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
-- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; the walls and windows round the desk melt from the corners in (`WallMelt`), leaving the middle of the glass clear; haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; the walls and windows round the desk melt from the corners in (`WallMelt`), leaving the middle of the glass clear; haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+
+## Sound
+
+- **Recordings first, code as the fallback.** `SoundBank.Take(key, n)` finds a recording in `_Licensed/Resources/SoundsLicensed` (Asset Store, not in the repo), then in `Resources/Sounds` (CC0, in the repo). `OfficeAudio` and `AnomalyAudio` synthesize what neither has.
+- **Every control has a voice** (`ControlVoice`): what it sounds like when it is pressed, moved a step, stopped at an end and let go. It is heard from where the hand is. Set it when adding a control.
+- The clips are cut and mixed from their packs by `Tools/Blender/cut_sounds.py`. Change a recipe there instead of editing a clip.
 
 ## Subject animation
 
@@ -167,7 +173,11 @@ The concept images were generated from these prompts, in this order. Use them as
 
 ## 3D assets
 
-- Rooms, props and control hardware are generated on the Tripo Studio website (not an API). The SCP character models are already in the project.
+- **Controls and desks are the project's own clean models** (`ControlKit`, modelled in code with `ShapeBuilder`), with the moving parts taken from free Asset Store packs. The Tripo controls were too lumpy to touch and are now only the fallback.
+- **Free packs fill gaps** (props through `PropKit`). Asset Store files, and anything made from them, stay in `Assets/_Licensed/`; `StorePacks` and `Tools/AssetStore/unpack_packs.py` put them there. Every use needs a fallback, because a clone doesn't have them: after cloning, run Build All.
+- Credit every source in `Assets/_Project/ASSET_CREDITS.md` (animation in `Models/ANIMATION_CREDITS.md`).
+
+- Rooms and many props were generated on the Tripo Studio website (not an API). The SCP character models are already in the project.
 - Anything the player sees up close or touches: one object per generation, clean hard-surface geometry, and no text, numbers or logos painted on.
 
 ## How the project is built
@@ -176,12 +186,14 @@ The concept images were generated from these prompts, in this order. Use them as
   - desks and chambers: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
+  - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution. The control room is seen at full resolution.
 - Rendering layers keep the light apart: the room is on "Light Layer 0" (Default), the halls on 1, and walls, glass, doors and the subject in the halls on both; 5 is the subject's lamp in the chamber, 6 the glow on its face in the halls, 7 the hijack.
+- The four needle gauges on each desk (`NeedleGauge`) show the room's `Instruments` through its `Reading(i)`.
 - A control is found by the collider on the control's own object, so give each one a collider there, not only on a child.
 - Work happens on the `Programming` branch; `main` is the default branch.
 

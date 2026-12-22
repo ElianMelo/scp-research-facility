@@ -56,7 +56,7 @@ public class PushButton : PanelControl
             cap.DOKill();
             cap.DOLocalMove(capRest + pressOffset, 0.05f).SetEase(Ease.OutQuad);
         }
-        Click(1f);
+        Touch(ControlTouch.Down);
         Pressed?.Invoke();
     }
 
@@ -69,7 +69,7 @@ public class PushButton : PanelControl
             cap.DOKill();
             cap.DOLocalMove(capRest, 0.09f).SetEase(Ease.OutBack);
         }
-        Click(0.8f);
+        Touch(ControlTouch.Up);
     }
 
     public override void Interact(int direction)
@@ -82,6 +82,7 @@ public class PushButton : PanelControl
             cap.localPosition = capRest;
             cap.DOLocalMove(capRest + pressOffset, 0.06f).SetLoops(2, LoopType.Yoyo);
         }
+        Touch(ControlTouch.Down);
         Pressed?.Invoke();
     }
 }

@@ -71,6 +71,20 @@ public class ChemicalExperiment : ExperimentController
     }
 
     // Read by the chamber effects (ChemicalChamberVfx).
+    public static readonly Instrument[] Instruments =
+    {
+        new Instrument("DENSITY %", "0", "100"), new Instrument("TOXICITY %", "0", "100", 0.65f),
+        new Instrument("FLOW", "0", "MAX"), new Instrument("ACTIVITY", "0", "10", 0.7f),
+    };
+
+    public override float Reading(int instrument) => instrument switch
+    {
+        0 => density,
+        1 => toxicity,
+        2 => injecting ? Flow : 0f,
+        _ => Mood,
+    };
+
     public float Density => density;
     public float Toxicity => toxicity;
     public bool Injecting => injecting;

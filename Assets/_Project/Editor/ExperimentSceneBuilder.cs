@@ -57,6 +57,9 @@ public static class ExperimentSceneBuilder
     public static string BuildAll()
     {
         SubjectAnimationBuilder.BuildAll();
+        // The desks' controls and the store packs' props, so that every room gets the latest.
+        ControlKit.Build();
+        PropKit.Build();
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
         // The menu shows a still from each room's camera, so it is rebuilt after them.
@@ -84,8 +87,7 @@ public static class ExperimentSceneBuilder
         var report = TripoThermalMockup.Build(path);
         var room = new Room("939", "ControlRoom", "TestChamber_939", "ChamberCam");
 
-        var strip = Find(room.Control, "ButtonStrip");
-        var profiles = Selector(strip, "PROFILE", ThermalExperiment.ProfileNames, Columns(strip, ThermalExperiment.ProfileNames));
+        var profiles = KeySelector(room.Control, "ProfileKeys", "PROFILE", ThermalExperiment.ProfileNames);
         var caps = FindAll(room.Control, "ButtonCap");
         var cold = Button(caps[0], "COLD INJECTION", true);
         var hot = Button(caps[1], "HEAT INJECTION", true);
@@ -118,16 +120,18 @@ public static class ExperimentSceneBuilder
             .OrderBy(t => t.position.x).Select(t => Button(t, "PHRASE", false, new Vector3(0, -0.004f, 0))).ToArray();
         var phraseRoot = new GameObject("PhraseSelector").transform;
         phraseRoot.SetParent(room.Control, false);
-        var phrases = Selector(phraseRoot.gameObject, "PHRASE", PhoneticExperiment.Phrases.Select(p => $"\"{p}\"").ToArray(), cartridges, Vector3.up * 0.03f);
+        foreach (var cartridge in cartridges) cartridge.ConfigureVoice(ControlVoice.Cartridge);
+        var phrases = Selector(phraseRoot.gameObject, "PHRASE", PhoneticExperiment.Phrases.Select(p => $"\"{p}\"").ToArray(), cartridges, new Vector3(0f, 0.011f, 0.025f));
 
         var eq = Find(room.Control, "Equalizer");
         var emotions = Selector(eq, "INFLECTION", PhoneticExperiment.Emotions, Columns(eq, PhoneticExperiment.Emotions));
         var frequency = Knob(Find(room.Control, "Knob"), "CARRIER FREQUENCY", PhoneticExperiment.Frequencies, 2, -135f, 135f);
-        var ptt = Find(room.Control, "PttBox");
-        var pttZones = Zones(ptt, new[] { "TRANSMIT", "END SESSION" }, 1, 2);
+        var caps = FindAll(room.Control, "ButtonCap");
+        var transmit = Button(caps[0], "TRANSMIT", true);
+        var end = Button(caps[1], "END SESSION", true);
 
         var experiment = room.Experiment<PhoneticExperiment>(Protocol.Phonetic, Find(room.Chamber, "SCP-049"));
-        experiment.ConfigureControls(phrases, emotions, frequency, pttZones[0], pttZones[1]);
+        experiment.ConfigureControls(phrases, emotions, frequency, transmit, end);
 
         // It stands on the floor with the office's things, not on the desk.
         var speakerHost = room.Control.GetComponentsInChildren<Transform>().First(t => t.name == "MonitorSpeaker").gameObject;
@@ -146,13 +150,21 @@ public static class ExperimentSceneBuilder
         var report = TripoRadiologicalMockup.Build(path);
         var room = new Room("650", "ControlRoom", "TestChamber_650", "Chamber650Cam");
 
-        var strip = Find(room.Control, "ButtonStrip");
-        var emissions = Selector(strip, "EMISSION", RadiologicalExperiment.Emissions, Columns(strip, RadiologicalExperiment.Emissions));
+        var emissions = KeySelector(room.Control, "EmissionKeys", "EMISSION", RadiologicalExperiment.Emissions);
         var tuningSteps = Enumerable.Range(0, RadiologicalExperiment.TuningSteps).Select(i => $"{i * 100 / (RadiologicalExperiment.TuningSteps - 1)} %").ToArray();
-        var tuning = Fixed(Find(room.Control, "WavelengthPanel"), "TUNING", tuningSteps, RadiologicalExperiment.TuningSteps / 2, false, null, StepControl.DragStyle.Horizontal);
-        var intensity = Fixed(Find(room.Control, "Joystick"), "INTENSITY", RadiologicalExperiment.Intensities, 0, false, null, StepControl.DragStyle.Vertical);
-        var key = Fixed(Find(room.Control, "KeySwitch"), "EMITTERS", RadiologicalExperiment.KeyPositions, 0, false, new Color(1f, 0.15f, 0.1f), StepControl.DragStyle.Turn);
-        var burst = Button(Find(room.Control, "GuardedSwitch").transform, "BURST", false);
+        var tuning = Knob(Find(room.Control, "Knob"), "TUNING", tuningSteps, RadiologicalExperiment.TuningSteps / 2, -120f, 120f);
+        var spectrum = Find(room.Control, "SpectrumStrip").transform;
+        spectrum.Find("Pointer").gameObject.AddComponent<StepPointer>().Configure(tuning, ControlKit.SpectrumAt(0f), ControlKit.SpectrumAt(1f));
+        tuning.ConfigureMounts(Find(room.Control, "TuningPlate").transform, spectrum);
+        var intensity = Flip(Find(room.Control, "Stick").transform, "INTENSITY", RadiologicalExperiment.Intensities, 0, 24f, null);
+        intensity.ConfigureMounts(Find(room.Control, "StickBase").transform);
+        // From SAFE on the left of its plate to ARM on the right; a lamp under it warns that it is armed.
+        var turnKey = Find(room.Control, "SourceKey");
+        var key = Knob(turnKey, "EMITTERS", RadiologicalExperiment.KeyPositions, 0, -40f, 40f);
+        key.ConfigureVoice(ControlVoice.Lock);
+        key.ConfigureLamp(Lamp(room.Control, "SourceKey_Lamp", turnKey.transform.position + turnKey.transform.up * 0.03f, new Color(1f, 0.15f, 0.1f)), 0.15f);
+        var burst = Button(Find(room.Control, "BurstCap").transform, "BURST", true);
+        burst.ConfigureMounts(Find(room.Control, "BurstHousing").transform, Find(room.Control, "BurstGuard").transform);
 
         var experiment = room.Experiment<RadiologicalExperiment>(Protocol.Radiological, Find(room.Chamber, "Statue650"));
         experiment.ConfigureControls(emissions, tuning, intensity, key, burst);
@@ -167,15 +179,14 @@ public static class ExperimentSceneBuilder
         var report = TripoChemicalMockup.Build(path);
         var room = new Room("106", "ControlRoom", "TestChamber_106", "Chamber106Cam");
 
-        var selectorPart = Find(room.Control, "MixSelector");
-        MouldMissingColumn(selectorPart, ChemicalExperiment.AgentNames.Length);
-        var agents = Selector(selectorPart, "AGENT", ChemicalExperiment.AgentNames, Columns(selectorPart, ChemicalExperiment.AgentNames));
+        var agents = KeySelector(room.Control, "AgentKeys", "AGENT", ChemicalExperiment.AgentNames);
         var mode = Knob(Find(room.Control, "Knob"), "INJECTION MODE", ChemicalExperiment.Modes, 0, -60f, 60f);
         var sliders = Sliders(room.Control);
         var dispersion = Slider(sliders[0], "DISPERSION", ChemicalExperiment.DispersionSteps, 2);
         var flow = Slider(sliders[1], "FLOW", ChemicalExperiment.FlowSteps, 2);
-        var strip = Zones(Find(room.Control, "ButtonStrip"), ChemicalExperiment.StripButtons, ChemicalExperiment.StripButtons.Length, 1);
-        var purge = Button(Find(room.Control, "PurgeBox").transform, "PURGE CHAMBER", false);
+        var strip = Keys(room.Control, "ReleaseKeys", ChemicalExperiment.StripButtons);
+        var purge = Button(Find(room.Control, "PurgeCap").transform, "PURGE CHAMBER", true);
+        purge.ConfigureMounts(Find(room.Control, "PurgeHousing").transform, Find(room.Control, "PurgeBox").transform);
 
         var experiment = room.Experiment<ChemicalExperiment>(Protocol.Chemical, Find(room.Chamber, "Scp106"));
         experiment.ConfigureControls(agents, mode, dispersion, flow, strip, purge);
@@ -243,6 +254,8 @@ public static class ExperimentSceneBuilder
         room.Terminal = BuildTerminal(room);
         room.Controller.ConfigureScene(room.Terminal, room.Subject, room.FeedClock);
         AddSubjects(room);
+        AddGauges(room);
+        PairTags(room.Control);
 
         var op = room.Operator;
         op.cullingMask &= ~(1 << UiLayer);
@@ -346,9 +359,18 @@ public static class ExperimentSceneBuilder
         {
             var knife = blade.AddComponent<StepControl>();
             knife.Configure("HALL LIGHTS", new[] { "TRIPPED", "ON" }, 1, false);
-            // Hinged at its foot: out of its contacts and towards the operator when it has tripped.
-            knife.ConfigureMotion(blade.transform, Vector3.right, -62f, 0f, Vector3.zero, Vector3.zero);
+            var hinge = Find(room.Control, "BreakerBase").transform.Find("Hinge");
+            if (hinge != null)
+            {
+                // It hangs down when it has tripped, and is thrown out and up to ON.
+                knife.ConfigureMotion(blade.transform, Vector3.right, 0f, ControlKit.BreakerSwing, Vector3.zero, Vector3.zero);
+                var reach = blade.GetComponent<MeshFilter>().sharedMesh.bounds;
+                knife.ConfigureGrip(new Vector3(reach.center.x, reach.min.y + 0.03f, reach.min.z + 0.03f));
+            }
+            // The Tripo knife switch is hinged at its foot: out of its contacts and towards the operator when it has tripped.
+            else knife.ConfigureMotion(blade.transform, Vector3.right, -62f, 0f, Vector3.zero, Vector3.zero);
             knife.ConfigureDrag(StepControl.DragStyle.Vertical);
+            knife.ConfigureVoice(ControlVoice.Breaker);
             office.ConfigureBreaker(knife);
         }
         office.Chamber.Configure(room.Controller, room.Feed.targetTexture);
@@ -649,6 +671,7 @@ public static class ExperimentSceneBuilder
         var button = part.gameObject.AddComponent<PushButton>();
         var press = offset ?? (sinks ? -part.up * 0.008f : Vector3.zero);
         button.Configure(label, sinks || offset.HasValue ? part : null, press);
+        button.ConfigureVoice(ControlVoice.Button);
         return button;
     }
 
@@ -774,12 +797,27 @@ public static class ExperimentSceneBuilder
         return null;
     }
 
+    /// <summary>The strip of tape beside a control (TripoMockupKit.Tag).</summary>
+    static void PairTags(Transform controlRoom)
+    {
+        var controls = controlRoom.GetComponentsInChildren<PanelControl>(true).Where(c => c.transform.parent == controlRoom && c.Voice != ControlVoice.Key).ToArray();
+        foreach (Transform tag in controlRoom)
+        {
+            if (tag.name != "Label") continue;
+            // A strip's tag stays: its keys leave the strip one by one.
+            var own = controls.Where(c => Mathf.Abs(c.transform.position.x - tag.position.x) < 0.06f && Vector3.Distance(c.transform.position, tag.position) < 0.3f)
+                .OrderBy(c => Vector3.Distance(c.transform.position, tag.position)).FirstOrDefault();
+            if (own != null) own.ConfigureTag(tag);
+        }
+    }
+
     /// <summary>A knob turning about its own axis through its detents.</summary>
     static StepControl Knob(GameObject knob, string label, string[] steps, int start, float from, float to)
     {
         var control = knob.AddComponent<StepControl>();
         control.Configure(label, steps, start, false);
         control.ConfigureMotion(knob.transform, Vector3.up, from, to, Vector3.zero, Vector3.zero);
+        control.ConfigureVoice(ControlVoice.Knob);
         control.ConfigureDrag(StepControl.DragStyle.Turn);
         return control;
     }
@@ -860,6 +898,7 @@ public static class ExperimentSceneBuilder
         control.Configure(label, steps, 0, false);
         // About the axis towards the operator, so it follows the hand; anticlockwise opens it, as a valve does.
         control.ConfigureMotion(hub, Vector3.back, 0f, -turn, Vector3.zero, Vector3.zero);
+        control.ConfigureVoice(ControlVoice.Wheel);
         control.ConfigureDrag(StepControl.DragStyle.Turn);
         control.SetHighlightRenderers(wheel.GetComponentsInChildren<Renderer>());
         return control;
@@ -878,26 +917,9 @@ public static class ExperimentSceneBuilder
         var away = seat != null ? Vector3.ProjectOnPlane(stick.position - seat.transform.position, Vector3.up).normalized : Vector3.forward;
         var axis = Quaternion.Inverse(stick.rotation) * Vector3.Cross(Vector3.up, away);
         control.ConfigureMotion(stick, axis, -angle, angle, Vector3.zero, Vector3.zero);
+        control.ConfigureVoice(stick.name == "ToggleStick" ? ControlVoice.Toggle : ControlVoice.Lever);
         if (lampColor.HasValue)
             control.ConfigureLamp(Lamp(stick.parent, stick.name + "_Lamp", stick.position + Vector3.up * 0.05f + Vector3.back * 0.03f, lampColor.Value), 0.12f);
-        return control;
-    }
-
-    /// <summary>
-    /// A control whose part doesn't move (a panel, a joystick housing): its state shows on the
-    /// terminal. style says how the hand drags it.
-    /// </summary>
-    static StepControl Fixed(GameObject part, string label, string[] steps, int start, bool wrap, Color? lampColor, StepControl.DragStyle style)
-    {
-        var control = part.AddComponent<StepControl>();
-        control.Configure(label, steps, start, wrap);
-        control.ConfigureMotion(part.transform, Vector3.up, 0f, 0f, Vector3.zero, Vector3.zero);
-        control.ConfigureDrag(style);
-        if (lampColor.HasValue)
-        {
-            var b = BoundsOf(part);
-            control.ConfigureLamp(Lamp(part.transform.parent, part.name + "_Lamp", b.center + Vector3.up * (b.extents.y + 0.03f), lampColor.Value), 0.15f);
-        }
         return control;
     }
 
@@ -914,69 +936,8 @@ public static class ExperimentSceneBuilder
         // Offsets are in the knob's parent's space (the control room, unrotated at the origin).
         var along = s.knob.parent.InverseTransformDirection(s.track.forward) * length;
         control.ConfigureMotion(s.knob, Vector3.up, 0f, 0f, -along * 0.5f, along * 0.2f);
+        control.ConfigureVoice(ControlVoice.Slider);
         return control;
-    }
-
-    /// <summary>
-    /// A part moulded with one column fewer than it needs (the mixer has five agent columns for six
-    /// agents): copies the last column's raised geometry one column further along, inside the part,
-    /// into a mesh of its own in the Generated folder.
-    /// </summary>
-    static void MouldMissingColumn(GameObject part, int count)
-    {
-        var filter = part.GetComponent<MeshFilter>();
-        var source = filter.sharedMesh;
-        var profile = DeskPartProfile.Of(source);
-        if (profile == null || profile.Columns.Count != count - 1 || count < 3) return;
-        var cols = profile.Columns;
-        Vector2 last = cols[cols.Count - 1], prev = cols[cols.Count - 2];
-        float centre = (last.x + last.y) / 2f, spacing = centre - (prev.x + prev.y) / 2f, half = (last.y - last.x) / 2f;
-        var b = source.bounds;
-        float shift = Mathf.Min(centre + spacing, b.max.x - half - b.size.x * 0.02f) - centre;
-
-        var vertices = new List<Vector3>(); source.GetVertices(vertices);
-        var normals = new List<Vector3>(); source.GetNormals(normals);
-        var tangents = new List<Vector4>(); source.GetTangents(tangents);
-        var uvs = new List<Vector2>(); source.GetUVs(0, uvs);
-        var colors = new List<Color>(); source.GetColors(colors);
-        var triangles = new List<int>(source.triangles);
-        var copied = new Dictionary<int, int>();
-        int original = triangles.Count;
-        float pad = half * 0.4f, sliver = b.size.z * 0.0005f;
-        for (int t = 0; t < original; t += 3)
-        {
-            var m = (vertices[triangles[t]] + vertices[triangles[t + 1]] + vertices[triangles[t + 2]]) / 3f;
-            if (m.x < last.x - pad || m.x > last.y + pad || m.z >= profile.FaceAt(m.y) - sliver) continue;
-            for (int k = 0; k < 3; k++)
-            {
-                int i = triangles[t + k];
-                if (!copied.TryGetValue(i, out int j))
-                {
-                    j = vertices.Count;
-                    copied[i] = j;
-                    vertices.Add(vertices[i] + Vector3.right * shift);
-                    if (normals.Count > 0) normals.Add(normals[i]);
-                    if (tangents.Count > 0) tangents.Add(tangents[i]);
-                    if (uvs.Count > 0) uvs.Add(uvs[i]);
-                    if (colors.Count > 0) colors.Add(colors[i]);
-                }
-                triangles.Add(j);
-            }
-        }
-        if (copied.Count == 0) return;
-
-        var mesh = new Mesh { name = source.name + "_" + count, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-        mesh.SetVertices(vertices);
-        if (normals.Count == vertices.Count) mesh.SetNormals(normals);
-        if (tangents.Count == vertices.Count) mesh.SetTangents(tangents);
-        if (uvs.Count == vertices.Count) mesh.SetUVs(0, uvs);
-        if (colors.Count == vertices.Count) mesh.SetColors(colors);
-        mesh.SetTriangles(triangles, 0);
-        mesh.RecalculateBounds();
-        var path = $"{GeneratedDir}/{part.name}_{count}Columns.asset";
-        AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(mesh, path);
-        filter.sharedMesh = mesh;
     }
 
     /// <summary>Equal columns across a part's width, one per name (left to right as the operator sees it).</summary>
@@ -1011,10 +972,39 @@ public static class ExperimentSceneBuilder
             box.size = new Vector3(size.x * 0.96f, size.y * 0.96f, size.z * 1.02f);
             var button = go.AddComponent<PushButton>();
             button.Configure(names[i], null, Vector3.zero);
+            button.ConfigureVoice(ControlVoice.Key);
             button.SetHighlightRenderers();
             zones[i] = button;
         }
         return zones;
+    }
+
+    /// <summary>Lets the dials in the desk's face (ControlKit.Instruments) read the experiment.</summary>
+    static void AddGauges(Room room)
+    {
+        var desk = Find(room.Control, "Desk").transform;
+        for (int i = 0; desk.Find("PanelGauge_" + i) is Transform gauge && gauge != null; i++)
+            gauge.gameObject.AddComponent<NeedleGauge>().Configure(room.Controller, i, gauge.Find("Needle"));
+    }
+
+    /// <summary>The keys of a block set down by TripoMockupKit.PlaceKeys, one per name; each sinks into its frame.</summary>
+    static PushButton[] Keys(Transform root, string block, string[] names) => names.Select((name, i) =>
+    {
+        var key = Button(Find(root, $"{block}_{i}").transform, name, true);
+        // The frame stays, with an empty well in it, where a key is not fitted.
+        key.ConfigureMounts();
+        key.ConfigureVoice(ControlVoice.Key);
+        return key;
+    }).ToArray();
+
+    /// <summary>A block of keys of which one is selected: its lamp, in the frame under the key, is lit.</summary>
+    static ZoneSelector KeySelector(Transform root, string block, string title, string[] names)
+    {
+        var frame = Find(root, block);
+        var keys = Keys(root, block, names);
+        // From the middle of a key's box to the lamp by it.
+        var offset = new Vector3(0f, 0.004f, ControlKit.KeyLamp) - keys[0].GetComponent<BoxCollider>().center;
+        return Selector(frame, title, names, keys, frame.transform.rotation * offset);
     }
 
     /// <summary>
@@ -1051,7 +1041,7 @@ public static class ExperimentSceneBuilder
         var light = go.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = color;
-        light.range = bead ? 0.07f : 0.12f;
+        light.range = bead ? 0.055f : 0.12f;
         light.intensity = bead ? 0.25f : 0f;
         light.shadows = LightShadows.None;
         return go.transform;

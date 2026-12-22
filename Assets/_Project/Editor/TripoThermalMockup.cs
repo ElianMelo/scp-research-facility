@@ -55,6 +55,8 @@ public static class TripoThermalMockup
         desk.transform.position += new Vector3(0, 0, backZ - 0.25f - BoundsOf(desk).max.z);
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
+        ControlKit.PaintDesk(desk, "Thermal", new Color(0.3f, 0.335f, 0.255f));
+        ControlKit.Instruments(desk, "THERMAL PROTOCOL", "CONTROL DESK 1", ThermalExperiment.Instruments);
 
         // A cabinet under the window on either side of the desk.
         var cabinet = kit.SideCabinet(1.33f, 0.655f, 52f);
@@ -79,19 +81,27 @@ public static class TripoThermalMockup
         GameObject OnDesk(GameObject item, float x, float z, bool align, float extraYaw = 0f) =>
             DropOnto(item, deskSurface, U(area, x), V(area, z), align, FacingYaw(area, x, z) + extraYaw) ? item : null;
 
-        LayInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, U(area, 0f), V(area, Front(0f)));
+        PlaceKeys("ProfileKeys", root, deskSurface, 6, 1, 0f, Front(0f),
+            ("CRYO", new Color(0.05f, 0.2f, 0.52f)), ("COLD", new Color(0.2f, 0.42f, 0.5f)), ("NEUTRAL", new Color(0.5f, 0.46f, 0.34f)),
+            ("HOT", new Color(0.62f, 0.27f, 0.03f)), ("INCIN.", new Color(0.5f, 0.045f, 0.02f)), ("VACUUM", new Color(0.09f, 0.09f, 0.1f)));
         var cold = PlaceButton(root, deskSurface, U(area, -0.45f), V(area, Back(-0.45f)), FacingYaw(area, -0.45f, Back(-0.45f)));
         PlaceButton(root, deskSurface, U(area, -0.30f), V(area, Back(-0.30f)), FacingYaw(area, -0.30f, Back(-0.30f)));
-        Tint(cold, "Mock_ButtonCold", new Color(0.3f, 0.55f, 1f));
-        OnDesk(Spawn("Knob", root, Vector3.zero), -0.14f, Back(-0.14f), true);
+        Tint(cold, "Mock_ButtonCold", new Color(0.03f, 0.13f, 0.48f));
+        Tag("COLD", root, deskSurface, -0.435f, Back(-0.45f) - 0.07f);
+        Tag("HEAT", root, deskSurface, -0.285f, Back(-0.30f) - 0.072f);
+        PlaceDial("DialPlate", root, deskSurface, U(area, -0.147f), V(area, Back(-0.14f)), FacingYaw(area, -0.147f, Back(-0.14f)));
+        Tag("POWER", root, deskSurface, -0.128f, Back(-0.14f) - 0.09f);
         // Turned only part way to the seat: they are long, and fully turned they'd fan into the strip.
         PlaceSlider(root, deskSurface, U(area, 0.27f), V(area, 0.63f), 0.5f * FacingYaw(area, 0.27f, 0.63f));
         PlaceSlider(root, deskSurface, U(area, 0.42f), V(area, 0.63f), 0.5f * FacingYaw(area, 0.42f, 0.63f));
+        Tag("HUMIDITY", root, deskSurface, 0.245f, 0.448f, -0.5f * FacingYaw(area, 0.245f, 0.448f));
+        Tag("PRESSURE", root, deskSurface, 0.378f, 0.448f, -0.5f * FacingYaw(area, 0.378f, 0.448f));
 
         // Lever: the base's slot runs towards the operator, so the handle throws fore and aft.
-        var leverBase = OnDesk(Spawn("LeverBase", root, Vector3.zero), 0.02f, Back(0f) - 0.02f, true, 90f);
+        var leverBase = OnDesk(Spawn("LeverBase", root, Vector3.zero), 0.05f, Back(0f) - 0.02f, true, 90f);
         if (leverBase != null)
             StackOn(Spawn("LeverHandle", root, Vector3.zero), leverBase, 0.8f);
+        Tag("EXPERIMENT", root, deskSurface, 0.043f, Back(0f) - 0.128f);
 
         for (int i = 0; i < 2; i++)
         {
@@ -99,6 +109,7 @@ public static class TripoThermalMockup
             var plate = Spawn("TogglePlate", root, Vector3.zero);
             if (LayInto(plate, deskSurface, U(area, x), V(area, Front(x) + 0.02f), 0f, FacingYaw(area, x, Front(x))))
                 OnFace(Spawn("ToggleStick", root, Vector3.zero), plate, 0.5f, 0.45f, 0.004f);
+            Tag(i == 0 ? "RECORD" : "LIGHTS", root, deskSurface, x - 0.022f, Front(x) + 0.083f);
         }
 
         kit.OnTop("CagedLamp", cabinet, -0.2f, 0.2f, 0f);

@@ -57,6 +57,20 @@ public class RadiologicalExperiment : ExperimentController
     static readonly float[] EmissionValue = { 1.0f, 1.6f, 2.2f, 0.8f, 1.0f, 0.6f };
     float doseScale = 1f;
     bool reportedNear;
+    public static readonly Instrument[] Instruments =
+    {
+        new Instrument("DOSE mSv", "0", "20", 0.6f), new Instrument("ABSORBED %", "0", "100", 0.85f),
+        new Instrument("BURST CHARGE", "0", "FULL"), new Instrument("ACTIVITY", "0", "10", 0.7f),
+    };
+
+    public override float Reading(int instrument) => instrument switch
+    {
+        0 => dose / 20f,
+        1 => absorption,
+        2 => BurstReadiness,
+        _ => Mood,
+    };
+
     public Color BeamColor => EmissionColor(emissionStrip.Selected, tuningDial.Index);
     /// <summary>BURST pressed (the discharge follows BurstWindup later): the fraction the subject absorbs.</summary>
     public event System.Action<float> BurstFired;

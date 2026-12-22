@@ -558,6 +558,8 @@ public abstract class ExperimentController : MonoBehaviour
     /// <summary>What to do while the session runs, shown under the readout.</summary>
     protected abstract string RunningHint { get; }
     protected abstract string ReadoutTitle { get; }
+    /// <summary>What a dial of the desk shows, from 0 to 1 along its scale (each room lists its dials in Instruments).</summary>
+    public virtual float Reading(int instrument) => 0f;
     /// <summary>The experiment's readout panel (rich text, several lines).</summary>
     protected abstract string Readout();
     /// <summary>Advances the experiment while it runs.</summary>
