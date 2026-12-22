@@ -45,23 +45,36 @@ PACKS = {
     "Hospital": (80117, "PBR - Hospital Horror Pack Free", "Dnk_Dev/HospitalHorrorPack", r"/Scenes?/|Wall|Floor|Ceiling|Module|Column"),
     "ColdNine": (422962, "Cold Nine FREE Morgue Starter Kit with Surgical Chair and Autopsy Tools",
                  "RetroStyleGames/MorgueHorrorPack", r"/HDRP/|/BRP/|/Scenes?/|tile"),
+    "Cured": (336744, "FREE Zombie Male AAB", "ZombieMale_AAB", r"/HDRP/|/Scenes?/|/Shaders/|Terrain|BodyParts|MaskMap|/Prefabs/|/Materials/Zombie"),
+    "ZombieAnimations": (259680, "Zombie Monster Animations FREE", "Kevin Iglesias/Zombie Animations", r"/Materials/|/Prefabs/"),
+    "IdleMocap": (28345, "Idle MoCap", "Idle MoCap", r"/Materials/|/DemoScene/|\.prefab$"),
 }
 
+# Packs seen from close to: SCP-049-2 stands against the glass.
+FINE = {"Cured": 2048}
 
-# The clips of Gamemaster Audio's Pro Sound Collection (a paid pack) that Tools/Blender/cut_sounds.py works from.
-# They go to a folder Unity does not import; without them the game plays the CC0 recordings in Resources/Sounds.
-SOUNDS = (r"/(switch_button_push|lever_turn_push_crank_handle|lever_small_winding|metal_small_gear_lever_winding|door_lock_(slide|open|close|turn)"
+
+# The clips that Tools/Blender/cut_sounds.py works from, of Gamemaster Audio's Pro Sound Collection (a paid pack) and
+# of SoundBits' two free ones (64088, 31837). They go to folders Unity does not import; without them the game plays
+# the CC0 recordings in Resources/Sounds, or makes the sound in code.
+PRO_SOUND = (r"/(switch_button_push|lever_turn_push_crank_handle|lever_small_winding|metal_small_gear_lever_winding|door_lock_(slide|open|close|turn)"
           r"|metal_door_hatch_close_slam|door_hatch_squeak|metal_low_creaking_ship_structure|metal_scrape_deep_grind_squeak|light_fluorescent_hum_flicker"
           r"|movie_camera_vintage_lever|small_object_close_lid|hum_electric|background_(room_interior_hum|steam_boiler)|wind_cold_howling_haunted"
           r"|voice_monster_roar_growl_groan_distant|cinematic_deep_boom_impact|radio_tv_electronic_static|water_drop_drip_single|metal_hit_small)_[^/]*\.wav$")
+SOUNDS = {
+    "ProSound": ("Pro Sound Collection", PRO_SOUND),
+    "Screams": ("Mangled Screams Free", r"_(mangled_scream|voxpat)_[^/]*\.wav$"),
+    "SoundBits": ("SoundBits Free Sound FX Collection", r"/(scsh_|ss2-[hm]_|sotd_2013-10-(22|30|31)|cs-d_glass|jmg_|jg_|ucns_|oc_door|ji-e2_|dark_scifi_drone|cht2_cinematic_hit)[^/]*\.wav$"),
+}
 
 
-def unpack_sounds(project):
-    package = find_package("Pro Sound Collection")
+def unpack_sounds(name, project):
+    file_name, wanted = SOUNDS[name]
+    package = find_package(file_name)
     if package is None:
-        print("ProSound: not downloaded; the CC0 recordings are used instead")
+        print(f"{name}: not downloaded; the game does without it")
         return
-    target = os.path.join(project, "Assets", "_Licensed", "ProSound~")
+    target = os.path.join(project, "Assets", "_Licensed", name + "~")
     os.makedirs(target, exist_ok=True)
     paths, waiting, count = {}, {}, 0
     with tarfile.open(package, "r:gz") as tar:
@@ -76,11 +89,11 @@ def unpack_sounds(project):
                 waiting[parts[0]] = data
             if parts[0] in paths and parts[0] in waiting:
                 clip, path = waiting.pop(parts[0]), paths[parts[0]]
-                if re.search(SOUNDS, path):
+                if re.search(wanted, path):
                     with open(safe_path(target, os.path.basename(path)), "wb") as f:
                         f.write(clip)
                     count += 1
-    print(f"ProSound: {count} clips; now run Tools/Blender/cut_sounds.py with the key pro")
+    print(f"{name}: {count} clips; now run Tools/Blender/cut_sounds.py with the key pro")
 
 
 def cache_roots():
@@ -108,16 +121,16 @@ def safe_path(root, relative):
     return path
 
 
-def shrink(data, extension):
-    """Returns the picture as (bytes, extension), no larger than MAX_TEXTURE."""
+def shrink(data, extension, largest=MAX_TEXTURE):
+    """Returns the picture as (bytes, extension), no larger than largest."""
     if Image is None or extension not in (".png", ".tga", ".jpg", ".jpeg", ".tif"):
         return data, extension
     picture = Image.open(io.BytesIO(data))
     if picture.mode not in ("L", "RGB", "RGBA"):
         picture = picture.convert("RGBA" if "A" in picture.getbands() or "transparency" in picture.info else "RGB")
-    if max(picture.size) <= MAX_TEXTURE and extension == ".png":
+    if max(picture.size) <= largest and extension == ".png":
         return data, extension
-    picture.thumbnail((MAX_TEXTURE, MAX_TEXTURE), Image.LANCZOS)
+    picture.thumbnail((largest, largest), Image.LANCZOS)
     out = io.BytesIO()
     picture.save(out, "PNG")
     return out.getvalue(), ".png"
@@ -149,8 +162,9 @@ def unpack(name, project):
         relative = re.sub("^Assets/", "", stem)
         if inner and relative.startswith(inner + "/"):
             relative = relative[len(inner) + 1:]
-        data, extension = shrink(entry["asset"], extension)
-        meta = re.sub(rb"maxTextureSize: (2048|4096|8192)", b"maxTextureSize: %d" % MAX_TEXTURE, entry["asset.meta"])
+        largest = FINE.get(name, MAX_TEXTURE)
+        data, extension = shrink(entry["asset"], extension, largest)
+        meta = re.sub(rb"maxTextureSize: (2048|4096|8192)", b"maxTextureSize: %d" % largest, entry["asset.meta"])
         out = safe_path(target, relative + extension)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "wb") as f:
@@ -163,8 +177,8 @@ def unpack(name, project):
 
 if __name__ == "__main__":
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    for pack in sys.argv[1:] or [*PACKS, "ProSound"]:
-        if pack == "ProSound":
-            unpack_sounds(project_root)
+    for pack in sys.argv[1:] or [*PACKS, *SOUNDS]:
+        if pack in SOUNDS:
+            unpack_sounds(pack, project_root)
         else:
             unpack(pack, project_root)

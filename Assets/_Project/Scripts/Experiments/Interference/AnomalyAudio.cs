@@ -445,9 +445,11 @@ public static class AnomalyAudio
     /// <summary>
     /// Its scream into the lens: a torn throat (saws pushed through moving vowels), a cluster of
     /// howling partials that slides up and shakes, a sub drop underneath, all clipped hard. It hits
-    /// at once and is cut dead.
+    /// at once and is cut dead. The recorded ones are a voice for each subject.
     /// </summary>
-    public static AudioClip Shriek() => Cached("shriek", () =>
+    public static AudioClip Shriek(SubjectId who) => SoundBank.Any("Shriek" + SubjectCatalog.Of(who).Code) ?? Shriek();
+
+    static AudioClip Shriek() => Cached("shriek", () =>
     {
         var rng = new System.Random(41);
         const float length = 1.5f;

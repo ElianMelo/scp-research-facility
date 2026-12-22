@@ -204,6 +204,14 @@ public class OfficeAmbience : MonoBehaviour
                 StartCoroutine(Passing());
                 break;
             case 2:
+                // Once things are bad enough, what comes down the halls is not always the building.
+                var scream = unrest > 0.35f && Random.value < 0.45f ? SoundBank.Any("FarScream") : null;
+                if (scream != null)
+                {
+                    At(HallPoint(), scream, 0.4f, Random.Range(0.92f, 1.03f), 30f);
+                    office.FlickerHalls(0.8f, 0.5f);
+                    break;
+                }
                 At(HallPoint(), OfficeAudio.Groan(Random.Range(0, 4)), Random.Range(0.35f, 0.7f), Random.Range(0.8f, 1.1f), 26f);
                 foreach (var pane in office.Panes) pane.Rattle(0.12f);
                 break;

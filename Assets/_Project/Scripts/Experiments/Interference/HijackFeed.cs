@@ -168,7 +168,7 @@ public class HijackFeed : MonoBehaviour
     public void Warm()
     {
         if (!Prepare()) return;
-        AnomalyAudio.Shriek();
+        AnomalyAudio.Shriek(experiment.Profile.Id);
         AnomalyAudio.Dread();
     }
 
@@ -719,7 +719,7 @@ public class HijackFeed : MonoBehaviour
                 // Its outline, a held breath, and then it is on the lens.
                 if (u < 0.3f) { look = Look.Outline; near = 1f; level = 0.55f; break; }
                 if (u < 0.36f) { level = 0f; Step(v, 1, false); break; }
-                if (v.step < 2) { v.step = 2; v.broken = 0.8f; v.figure.Reach(); Play(AnomalyAudio.Shriek(), 1f); }
+                if (v.step < 2) { v.step = 2; v.broken = 0.8f; v.figure.Reach(); Play(AnomalyAudio.Shriek(experiment.Profile.Id), 1f); }
                 float k = Mathf.Clamp01((u - 0.36f) / 0.3f);
                 near = Mathf.Lerp(0.5f, 0.27f, 1f - (1f - k) * (1f - k));
                 // The statue does not move: it is simply there.

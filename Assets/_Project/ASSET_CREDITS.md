@@ -4,7 +4,7 @@ Where the control rooms' controls, props and recorded sounds come from, and what
 
 | Source | Used for | Licence | In the repo? |
 |---|---|---|---|
-| Free Asset Store packs (below) | Levers, buttons, sliders, the hall breaker, props | Standard Unity Asset Store EULA | No: `Assets/_Licensed/`, which git ignores |
+| Free Asset Store packs (below) | Levers, buttons, sliders, the hall breaker, props, SCP-049-2's body, screams | Standard Unity Asset Store EULA | No: `Assets/_Licensed/`, which git ignores |
 | "Pro Sound Collection", Gamemaster Audio | Control, door, machine and ambience recordings | Unity Asset Store EULA (paid, one of the owner's packs) | No: `Assets/_Licensed/` |
 | CC0 packs from OpenGameArt (below) | The same sounds, for a copy of the project without the pack above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes: `Resources/Sounds/` |
 
@@ -18,7 +18,9 @@ They may ship inside the game, but the files may not be shared, and neither may 
 2. Run `python -I Tools/AssetStore/unpack_packs.py`.
 3. Run Tools > Experiments > Build All.
 
-Without the packs, step 3 on its own builds the rooms from the project's own models.
+Without the packs, step 3 on its own builds the rooms from the project's own models. SCP-049-2 is then heard at the door but not seen.
+
+The recordings are cut into the game's clips by `Tools/Blender/cut_sounds.py` with the key `pro` (its first lines say how).
 
 | Pack | Publisher | Used for |
 |---|---|---|
@@ -31,6 +33,11 @@ Without the packs, step 3 on its own builds the rooms from the project's own mod
 | [PBR - Hospital Horror Pack. Free](https://assetstore.unity.com/packages/package/80117) | DNKDEV | Ward beds and door |
 | [Cold Nine FREE](https://assetstore.unity.com/packages/package/422962) | RetroStyle Games | Surgical chair |
 | [Surveillance Camera](https://assetstore.unity.com/packages/package/264577) | AK STUDIO ART | Cameras in the halls |
+| [FREE Zombie Male AAB](https://assetstore.unity.com/packages/package/336744) | Studio New Punch | SCP-049-2, the cured |
+| [Zombie Monster Animations FREE](https://assetstore.unity.com/packages/package/259680) | Kevin Iglesias | His blow and his flinch (see `Models/ANIMATION_CREDITS.md`) |
+| [Idle MoCap](https://assetstore.unity.com/packages/package/28345) | Morro Motion | Some of SCP-049's manners (see `Models/ANIMATION_CREDITS.md`) |
+| [Mangled Screams](https://assetstore.unity.com/packages/package/64088) | SoundBits | The screams of the hijack, cries, moans |
+| [SoundBits Free Sound FX Collection](https://assetstore.unity.com/packages/package/31837) | SoundBits | The same, and blows on the glass |
 
 Fetched as well, but not used yet: [Megapoly.Art Vintage Control Room](https://assetstore.unity.com/packages/package/190538) (Megapoly Art), [Retro Electro Free](https://assetstore.unity.com/packages/package/138631) (Ex Lumina Corp), [Keypad FREE](https://assetstore.unity.com/packages/package/262151) (Navarone), [Pipes FREE Collection](https://assetstore.unity.com/packages/package/215079) (DEXSOFT), [Old Office Props Free](https://assetstore.unity.com/packages/package/53735) (Jake Sullivan).
 

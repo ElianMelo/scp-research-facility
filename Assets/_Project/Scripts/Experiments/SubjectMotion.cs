@@ -489,12 +489,14 @@ public class SubjectMotion : MonoBehaviour
         float rate = Mathf.Lerp(1f, 1.3f, Mood) * Mathf.Clamp(pace, 0.6f, 1.2f);
         const float Fade = 0.22f;
         // A still pose is held for a moment; a short loop goes round a few times.
-        float length = clip.Loops ? Random.Range(1.5f, 2.6f) : clip.Length / rate - Fade;
+        // A long captured one is a stretch of somebody waiting: joined anywhere, and stayed with for a while.
+        bool stretch = clip.Loops && clip.Length > 6f;
+        float length = stretch ? Random.Range(4f, 6.5f) : clip.Loops ? Random.Range(1.5f, 2.6f) : clip.Length / rate - Fade;
         actUntil = Time.time + Mathf.Clamp(length, 0.3f, LongestAct);
         playing = state;
         if (animator != null)
         {
-            animator.CrossFadeInFixedTime(state, Fade, 0, 0f);
+            animator.CrossFadeInFixedTime(state, stretch ? 0.5f : Fade, 0, stretch ? Random.value * clip.Length : 0f);
             Rate(rate);
         }
     }
@@ -535,7 +537,7 @@ public class SubjectMotion : MonoBehaviour
 
     static readonly HashSet<string> HeadBusy = new HashSet<string>
     {
-        "Examine", "Bow", "Recoil", "Ail", "LookLeft", "LookRight", "LookUp", "LookDown", "Crumple", "Stagger", "Spit", "SpitLong", "Sleeping", "Operate",
+        "Examine", "Bow", "Nod", "Greet", "Cough", "Chill1", "Chill2", "LookAbout", "Recoil", "Ail", "LookLeft", "LookRight", "LookUp", "LookDown", "Crumple", "Stagger", "Spit", "SpitLong", "Sleeping", "Operate",
     };
 
     void LateUpdate()

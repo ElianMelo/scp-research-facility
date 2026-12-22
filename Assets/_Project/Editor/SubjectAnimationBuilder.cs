@@ -27,7 +27,7 @@ public static class SubjectAnimationBuilder
     const string MocapFbx = Models + "Mocap/Mocap_100STYLE.fbx";
 
     /// <summary>Raise it when the way clips are imported changes, so models already imported are done again.</summary>
-    const string Recipe = "SubjectAnimationBuilder 5";
+    const string Recipe = "SubjectAnimationBuilder 6";
 
     public const string Scp939Fbx = Models + "SCP 939/SCP_939.fbx";
     public const string Scp049Fbx = Models + "SCP 049/SCP_049_Rigged.fbx";
@@ -37,15 +37,21 @@ public static class SubjectAnimationBuilder
     /// <summary>One animator state: the subject's own take, or a humanoid clip from elsewhere.</summary>
     sealed class Clip
     {
-        public string State, Take, Licensed, Mocap;
+        public string State, Take, Licensed, Inside, Mocap;
         public bool Loop;
         public bool Mirror;
         public float Speed = 1f;
+        /// <summary>The part of a long clip that is wanted, in seconds, if not all of it.</summary>
+        public float From, To;
     }
 
     static Clip Own(string state, bool loop, string take = null, float speed = 1f) => new Clip { State = state, Take = take ?? state, Loop = loop, Speed = speed };
     static Clip Package(string state, bool loop, string file, string fallback, bool mirror = false, float speed = 1f) =>
         new Clip { State = state, Take = fallback, Licensed = file, Loop = loop, Mirror = mirror, Speed = speed };
+
+    /// <summary>A motion-captured idle of Morro Motion's pack: the file, and the name of the clip in it.</summary>
+    static Clip Fidget(string state, string file, string inside, string fallback, float from = 0f, float to = 0f) =>
+        new Clip { State = state, Take = fallback, Licensed = "../AssetStore/IdleMocap/Animations/" + file, Inside = inside, From = from, To = to };
 
     static Clip Captured(string state, string take, string fallback) => new Clip { State = state, Take = fallback, Mocap = take, Loop = true };
 
@@ -74,7 +80,15 @@ public static class SubjectAnimationBuilder
         Captured("Pace", "ArmsBehindBack", "Walking"), Captured("StandBehind", "ArmsBehindBackStand", "Idle"),
         Captured("Stalk", "Stiff", "Walking"), Captured("StandStiff", "StiffStand", "Idle"),
         Captured("Reach", "InTheDark", "Walking"),
+        // Between its rounds it is only a man waiting: it looks about, nods, greets, suffers the cold and the air.
+        Fidget("LookAbout", "Looking_Around_01_MB_v01", "Looking_Around_Idle_01", "Idle"),
+        Fidget("Greet", "Greeting_Stance_MB_v02", "Greet_Straight", "Beckon"), Fidget("Nod", "Greeting_Stance_MB_v02", "Nod_Straight", "TouchBeak"),
+        Fidget("Chill1", "Cold_Idle_01_MB_v01", "Cold_Idle_01", "Idle"), Fidget("Chill2", "Cold_Idle_02_MBv01", "Cold_Idle_02", "Idle"),
+        Fidget("Cough", "Coughing_Idle_MB_v01", "Coughing_Idle", "TouchBeak", 2.6f, 8.2f),
     };
+
+    /// <summary>The walks and stances SCP-049-2 borrows (CuredBuilder).</summary>
+    static readonly string[] CuredTakes = { "Zombie", "ZombieStand", "LimpLeft", "LimpLeftStand" };
 
     static readonly Clip[] Scp106Clips =
     {
@@ -155,7 +169,7 @@ public static class SubjectAnimationBuilder
             Debug.LogWarning($"No motion capture at {MocapFbx}. Bake it with Tools/Blender/bake_mocap.py.");
             return;
         }
-        var takes = Scp049Clips.Concat(Scp106Clips).Where(c => c.Mocap != null).Select(c => Own(c.Mocap, true)).ToArray();
+        var takes = Scp049Clips.Concat(Scp106Clips).Where(c => c.Mocap != null).Select(c => c.Mocap).Concat(CuredTakes).Distinct().Select(t => Own(t, true)).ToArray();
         Import(MocapFbx, takes, true, new (string, Material)[0], "Rig|");
     }
 
@@ -230,7 +244,7 @@ public static class SubjectAnimationBuilder
     }
 
     /// <summary>The speed of the feet that are on the ground, backwards under the body.</summary>
-    static float Stride(GameObject probe, AnimationClip clip, Transform[] feet)
+    internal static float Stride(GameObject probe, AnimationClip clip, Transform[] feet)
     {
         const int Samples = 48;
         var path = new Vector3[feet.Length, Samples + 1];
@@ -413,8 +427,35 @@ public static class SubjectAnimationBuilder
 
     // ---------------------------------------------------------------- controllers
 
-    static AnimationClip Find(string path, string name) =>
+    /// <summary>One of the motion-captured loops.</summary>
+    internal static AnimationClip Captured(string take) => Find(MocapFbx, take);
+
+    internal static AnimationClip Find(string path, string name) =>
         AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview") && (name == null || c.name == name));
+
+    /// <summary>A clip of a store pack; the part of it that is wanted is cut in the pack's own import settings, which git ignores.</summary>
+    static AnimationClip FromPack(Clip row)
+    {
+        var path = Path.GetFullPath($"{LicensedDir}{row.Licensed}.fbx").Replace('\\', '/').Substring(Path.GetFullPath(".").Length + 1);
+        var whole = Find(path, row.Inside);
+        if (whole == null || row.To <= row.From) return whole;
+        if (!(AssetImporter.GetAtPath(path) is ModelImporter importer)) return whole;
+        var name = $"{row.State}_{Mathf.RoundToInt(row.From * 10f)}_{Mathf.RoundToInt(row.To * 10f)}";
+        var part = Find(path, name);
+        if (part != null) return part;
+        // Two reads of the list give two copies of the clip: one stays as it is, the other becomes the part.
+        var clips = importer.clipAnimations.Where(c => !c.name.StartsWith(row.State + "_")).ToList();
+        var cut = importer.clipAnimations.FirstOrDefault(c => c.name == whole.name);
+        if (cut == null) return whole;
+        cut.lastFrame = Mathf.Min(cut.lastFrame, cut.firstFrame + row.To * whole.frameRate);
+        cut.firstFrame += row.From * whole.frameRate;
+        cut.name = name;
+        cut.loopTime = cut.loopPose = false;
+        clips.Add(cut);
+        importer.clipAnimations = clips.ToArray();
+        importer.SaveAndReimport();
+        return Find(path, name) ?? whole;
+    }
 
     static AnimatorController Controller(SubjectId id)
     {
@@ -425,7 +466,7 @@ public static class SubjectAnimationBuilder
         var machine = controller.layers[0].stateMachine;
         foreach (var row in Clips(id))
         {
-            var clip = row.Licensed != null ? Find($"{LicensedDir}{row.Licensed}.fbx", null) : null;
+            var clip = row.Licensed != null ? FromPack(row) : null;
             if (row.Mocap != null) clip = Find(MocapFbx, row.Mocap);
             if (clip == null) clip = Find(fbx, row.Take);
             if (clip == null) continue;

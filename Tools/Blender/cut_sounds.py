@@ -9,6 +9,9 @@ they go in the ignored Assets/_Licensed, where they take the place of the CC0 on
 
     blender -b --factory-startup -P Tools/Blender/cut_sounds.py -- Assets/_Licensed/ProSound~ Assets/_Licensed/Resources/SoundsLicensed pro
 
+The screams, moans and hurt cries come from SoundBits' free packs, unpacked beside it in Screams~ and SoundBits~
+(keys "Screams" and "SoundBits" of unpack_packs.py). A clip whose pack is missing is left out, and the game makes do.
+
 The packs are not in the repo: each comes from OpenGameArt (see Assets/_Project/ASSET_CREDITS.md) and is
 unpacked into its own folder, named as in the recipes below. Blender is used because its audio library
 reads and writes every format here and it carries numpy.
@@ -160,6 +163,8 @@ HH, C1, C2, ST = "horrorhit/x/", "creature1/x/", "creature2/x/", "metalsteps/x/"
 
 def find(name):
     """A pack may nest its files in folders of its own."""
+    if "~/" in name:  # a clip of one of the licensed packs beside the main one
+        return os.path.join("..", name + ".wav")
     if "/" not in name:  # a clip of the licensed pack
         return name + ".wav"
     pack, _, leaf = name.partition("/x/")
@@ -386,11 +391,69 @@ PRO_RECIPES = {
     "Snarl": (lambda: [hall(L(f"voice_monster_roar_growl_groan_distant_{n:02d}", length=3.6, tail=0.8)[1], 1.2, 0.2, seed=n) for n in (1, 2, 3)], 0.85),
 }
 
+# ---------------------------------------------------------------- voices (SoundBits)
+
+MS, SB = "Screams~/", "SoundBits~/"
+
+
+def lunge(throat, body, speed=1.0, more=()):
+    """The scream into the lens: it hits at once, shakes the room, and is cut dead (HijackFeed)."""
+    d = drive(mix(trim(throat, speed=speed, hp=90), trim(body, gain=0.55, speed=0.9), trim("cinematic_deep_boom_impact_01", gain=0.8),
+                  *[trim(m, gain=g, at=at, speed=s) for m, g, at, s in more]), 2.6)
+    n = int(1.55 * SR)
+    d = np.pad(d, (0, max(0, n - len(d))))[:n]
+    d[-int(0.015 * SR):] *= np.linspace(1, 0, int(0.015 * SR))
+    return d
+
+
+def cry(name, speed=1.0, wet=0.25, seconds=1.4, **kw):
+    return hall(trim(name, speed=speed, tail=0.15, **kw)[1], seconds, wet, 3000, len(name))
+
+
+PRO_RECIPES.update({
+    # Each subject comes at the lens in its own voice: 939 in many at once, 049 with a man's behind the mask, 106
+    # from a rotten throat. 650 has none: what screams is stone on steel.
+    "Shriek939": (lambda: [
+        lunge(MS + "sb_mangled_scream_06", MS + "sb_voxpat_fierce animal", 1.0, [(SB + "ss2-h_female_scream_070", 0.5, 0.02, 0.95), (SB + "ss2-h_male_scream_032", 0.45, 0.05, 0.9)]),
+        lunge(MS + "ms_mangled_scream_04", MS + "sb_voxpat_monster screech", 0.95, [(SB + "sotd_2013-10-30_female_scream", 0.5, 0.0, 0.92), (MS + "sb_voxpat_voices", 0.6, 0.0, 1.0)]),
+    ], 0.98),
+    "Shriek049": (lambda: [
+        lunge(SB + "ss2-h_male_scream_032", MS + "sb_voxpat_demonoid hate", 0.72, [(MS + "ms_mangled_scream_10", 0.6, 0.03, 0.9)]),
+        lunge(MS + "ms_mangled_scream_01", MS + "sb_voxpat_berzerk", 0.85, [(SB + "ss2-h_male_scream_032", 0.5, 0.04, 0.62)]),
+    ], 0.98),
+    "Shriek106": (lambda: [
+        lunge(MS + "sb_voxpat_corroded thorat", MS + "sb_voxpat_from the abyss", 0.95, [(MS + "ms_mangled_scream_08", 0.6, 0.02, 0.8)]),
+        lunge(MS + "ms_mangled_scream_11", MS + "sb_voxpat_devils vomit", 0.78, [(MS + "sb_voxpat_hate breath", 0.6, 0.0, 1.2)]),
+    ], 0.98),
+    "Shriek650": (lambda: [
+        lunge("metal_scrape_deep_grind_squeak_04", "metal_door_hatch_close_slam_05", 1.15, [("metal_scrape_deep_grind_squeak_02", 0.7, 0.0, 1.6)]),
+        lunge("door_hatch_squeak_open_02", "metal_door_hatch_close_slam_04", 1.3, [("metal_scrape_deep_grind_squeak_06", 0.8, 0.02, 1.5)]),
+    ], 0.98),
+    # Driven off by a light in its face.
+    "Hurt939": (lambda: [cry(MS + "sb_mangled_scream_07", 1.0), cry(MS + "ms_mangled_scream_03", 1.1), cry(MS + "sb_voxpat_lucifers pet", 1.05)], 0.85),
+    "Hurt106": (lambda: [cry(SB + "ss2-m_monster_pain_death_201", 0.85), cry(MS + "sb_voxpat_mutant gorilla", 0.8), cry(SB + "sotd_2013-10-22_monster", 0.8)], 0.85),
+    # SCP-049-2, close and dry; and the flat of his hand on the glass.
+    "CuredMoan": (lambda: [cry(SB + "sotd_2013-10-31_zombie_moan", 0.86, 0.2), cry(SB + "scsh_zombie_voice_015", 0.8, 0.2), cry(MS + "sb_voxpat_angry zombie", 0.85, 0.2),
+                           cry(SB + "sotd_2013-10-31_zombie_moan", 0.7, 0.3, lp=2600), cry(MS + "sb_voxpat_whispering fear", 0.7, 0.2), cry(MS + "ms_mangled_scream_06", 0.62, 0.3, lp=2200)], 0.8),
+    "GlassBlow": (lambda: [mix(trim("metal_hit_small_%02d" % n, speed=0.55, lp=900), trim(SB + "jg_splat_splatter_33", at=0.004, gain=0.4, lp=2800, length=0.35),
+                               L(SB + "cs-d_glass_crash_designed_037", start=0.45, length=0.5, at=0.02, gain=0.12, hp=1500, tail=0.4)) for n in (2, 5, 9)], 0.9),
+    # Far down the halls, and only sometimes. Nobody is working there tonight.
+    "FarScream": (lambda: [hall(trim(n, speed=s, lp=1500, tail=0.3)[1], 3.4, 1.3, 1300, i) for i, (n, s) in enumerate(((SB + "ss2-h_female_scream_070", 0.9),
+                           (SB + "ss2-h_male_scream_032", 0.9), (MS + "ms_mangled_scream_12", 0.8), (MS + "sb_mangled_scream_03", 0.85)))], 0.7),
+})
+
 os.makedirs(OUT, exist_ok=True)
 for key, (make, peak) in (PRO_RECIPES if PRO else RECIPES).items():
     if ONLY and key not in ONLY:
         continue
-    for i, clip in enumerate(make()):
+    try:
+        clips = make()
+    except Exception as missing:  # a pack that was not unpacked
+        if not PRO:
+            raise
+        print(f"{key}: left out ({missing})")
+        continue
+    for i, clip in enumerate(clips):
         d = clip[1] if isinstance(clip, tuple) else clip
         d = d - d.mean()
         d = d / max(1e-6, np.abs(d).max()) * peak

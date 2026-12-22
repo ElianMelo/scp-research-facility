@@ -979,6 +979,152 @@ ModelImporter:
       maskType: 0
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: LimpLeft
+      takeName: LimpLeft
+      internalID: 4996651877253702500
+      firstFrame: 0
+      lastFrame: 108
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Hips
+        weight: 0
+      - path: Hips/Spine1
+        weight: 0
+      - path: Hips/Spine1/Spine2
+        weight: 0
+      - path: Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Hips/Thigh.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Hips/Thigh.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: LimpLeftStand
+      takeName: LimpLeftStand
+      internalID: 7411289857933403954
+      firstFrame: 0
+      lastFrame: 181
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Hips
+        weight: 0
+      - path: Hips/Spine1
+        weight: 0
+      - path: Hips/Spine1/Spine2
+        weight: 0
+      - path: Hips/Spine1/Spine2/Neck
+        weight: 0
+      - path: Hips/Spine1/Spine2/Neck/Head
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.L/UpArm.L/DownArm.L/Hand.L
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R
+        weight: 0
+      - path: Hips/Spine1/Spine2/Shoulder.R/UpArm.R/DownArm.R/Hand.R
+        weight: 0
+      - path: Hips/Thigh.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L/Foot.L
+        weight: 0
+      - path: Hips/Thigh.L/Shin.L/Foot.L/Toe.L
+        weight: 0
+      - path: Hips/Thigh.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R/Foot.R
+        weight: 0
+      - path: Hips/Thigh.R/Shin.R/Foot.R/Toe.R
+        weight: 0
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
     isReadable: 0
   meshes:
     lODScreenPercentages: []
@@ -1332,6 +1478,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: SubjectAnimationBuilder 5
+  userData: SubjectAnimationBuilder 6
   assetBundleName: 
   assetBundleVariant: 

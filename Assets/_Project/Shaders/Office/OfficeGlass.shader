@@ -45,6 +45,7 @@ Shader "SCP/Office/Glass"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
 
             #include "../VFX/VfxCore.hlsl"
 
@@ -87,15 +88,20 @@ Shader "SCP/Office/Glass"
             }
 
             /// One print: channel mask at a point on the pane, turned, size metres tall.
-            half Print(float2 p, float4 mark, half2 channel, float size)
+            /// What is wet runs: below its middle the print is drawn out down the pane, in streaks.
+            half Print(float2 p, float4 mark, half2 channel, float size, half wet)
             {
                 if (mark.w <= 0.001) return 0;
                 float2 d = (p - mark.xy) / size;
+                if (abs(d.x) > 0.75 || d.y > 0.75 || d.y < -2.2) return 0;
+                half run = wet * saturate(-d.y * 3.0);
+                half streak = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(p.x * 5.3, p.y * 0.22 + mark.x), 0).r;
+                d.y /= 1.0 + run * 1.5;
                 float s, c;
                 sincos(mark.z, s, c);
                 float2 uv = float2(d.x * c - d.y * s, d.x * s + d.y * c) + 0.5;
                 if (any(uv < 0) || any(uv > 1)) return 0;
-                return dot(SAMPLE_TEXTURE2D_LOD(_PrintTex, sampler_PrintTex, uv, 0).rg, channel) * mark.w;
+                return dot(SAMPLE_TEXTURE2D_LOD(_PrintTex, sampler_PrintTex, uv, 0).rg, channel) * mark.w * lerp(1.0, smoothstep(0.38, 0.62, streak), run);
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -124,13 +130,16 @@ Shader "SCP/Office/Glass"
                     breath *= 0.75 + 0.25 * fine;
                 }
 
-                half prints = max(max(Print(p, _Hand0, half2(1, 0), 0.34), Print(p, _Hand1, half2(1, 0), 0.34)),
-                                  max(Print(p, _Hand2, half2(1, 0), 0.34), Print(p, _Hand3, half2(1, 0), 0.34)));
-                half claws = Print(p, _Claw, half2(0, 1), 0.75);
+                half blood = saturate((_PrintColor.r - _PrintColor.g) * 4.0);
+                half prints = max(max(Print(p, _Hand0, half2(1, 0), 0.34, blood), Print(p, _Hand1, half2(1, 0), 0.34, blood)),
+                                  max(Print(p, _Hand2, half2(1, 0), 0.34, blood), Print(p, _Hand3, half2(1, 0), 0.34, blood)));
+                half claws = Print(p, _Claw, half2(0, 1), 0.75, 0);
+                // Grease is a film; blood and rot are thick enough to hide what is behind them.
+                half thick = lerp(1.0, 0.4, saturate(dot(_PrintColor.rgb, half3(0.4, 0.4, 0.4)) * 1.6));
                 // A hand in the fog wipes it clear and leaves its grease.
                 breath *= 1.0 - prints * 0.7;
 
-                half scatter = saturate(film + creep * 0.55 + breath * 0.62 + prints * 0.4 + claws * 0.6);
+                half scatter = saturate(film + creep * 0.55 + breath * 0.62 + prints * thick + claws * 0.6);
 
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float3 normal = normalize(i.normalWS);
@@ -147,6 +156,10 @@ Shader "SCP/Office/Glass"
                 uint count = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
                     Light l = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
+                #ifdef _LIGHT_LAYERS
+                    // The light on the face of whoever is out there is on his face alone, not in the pane.
+                    if (!IsMatchingLightLayer(l.layerMask, GetMeshRenderingLayer())) l.color = 0;
+                #endif
                     half3 radiance = l.color * l.distanceAttenuation * l.shadowAttenuation;
                     // Lit from either side: light coming through the pane glows in the dirt more than light on its face.
                     half facing = dot(normal, l.direction);
@@ -163,7 +176,7 @@ Shader "SCP/Office/Glass"
 
                 half3 dirt = lerp(half3(0.6, 0.62, 0.54), _EdgeColor.rgb, saturate(creep * 5.0));
                 dirt = lerp(dirt, half3(0.8, 0.86, 0.86), breath);
-                dirt = lerp(dirt, _PrintColor.rgb, saturate(prints + claws));
+                dirt = lerp(dirt, _PrintColor.rgb, saturate(prints * lerp(1.0, 5.0, blood) + claws));
                 // A lamp mirrored in the pane is a glint, not a second lamp.
                 shine /= 1.0 + max(shine.r, max(shine.g, shine.b)) * 6.0;
                 half3 colour = dirt * lit * scatter + shine * (1.1 - scatter) + _Reflect.rgb * fresnel;

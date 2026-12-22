@@ -155,6 +155,7 @@ public class HallStalker : MonoBehaviour
         if (darkened != null && t >= darkUntil) { darkened.Dim = 1f; darkened = null; }
         bool lost = director != null && director.Lost;
         if (lost || RunOver) { if (Out) Vanish(); Settle(0f, dt); return; }
+        float others = CuredVisit.Current != null ? CuredVisit.Current.Nearness : 0f;
 
         if (jumpAt > 0f && t >= jumpAt) Jump();
         Look(dt);
@@ -177,11 +178,11 @@ public class HallStalker : MonoBehaviour
             Weather(Anomaly.None, 0f, dt);
         }
         Touch();
-        Settle(!Out || spot == null ? 0f : spot.place switch
+        Settle(Mathf.Max(others, !Out || spot == null ? 0f : spot.place switch
         {
             Office.Place.Far => 0.12f, Office.Place.Hall => 0.34f, Office.Place.Glass => 0.72f, Office.Place.Door => 0.88f, _ => 1f,
-        }, dt);
-        if (flashlight != null) flashlight.Trouble = Out && Nearness > 0.5f ? 0.45f : 0f;
+        }), dt);
+        if (flashlight != null) flashlight.Trouble = (Out || others > 0f) && Nearness > 0.5f ? 0.45f : 0f;
         if (fx != null) fx.Away = Away;
     }
 
@@ -229,7 +230,7 @@ public class HallStalker : MonoBehaviour
 
     static readonly RaycastHit[] between5 = new RaycastHit[24];
 
-    bool Clear(Vector3 from, Vector3 to)
+    internal static bool Clear(Vector3 from, Vector3 to)
     {
         var d = to - from;
         int n = Physics.RaycastNonAlloc(from, d.normalized, between5, d.magnitude - 0.15f, ~0, QueryTriggerInteraction.Ignore);
@@ -534,7 +535,10 @@ public class HallStalker : MonoBehaviour
     /// <summary>The light is more than it can stand.</summary>
     void Flee()
     {
-        OfficeAmbience.At(figure.HeadPoint(), Style == SubjectMotion.Style.Prowler ? AnomalyAudio.Snarl(Random.Range(0, 7)) : OfficeAudio.Groan(3), 0.8f, Style == SubjectMotion.Style.Prowler ? Random.Range(0.95f, 1.1f) : 1.3f);
+        bool pack = Style == SubjectMotion.Style.Prowler;
+        var cry = SoundBank.Any(pack ? "Hurt939" : "Hurt106");
+        if (cry != null) OfficeAmbience.At(figure.HeadPoint(), cry, 0.85f, Random.Range(0.95f, 1.06f));
+        else OfficeAmbience.At(figure.HeadPoint(), pack ? AnomalyAudio.Snarl(Random.Range(0, 7)) : OfficeAudio.Groan(3), 0.8f, pack ? Random.Range(0.95f, 1.1f) : 1.3f);
         if (spot.lamp >= 0) office.Lamps[spot.lamp].Trip();
         Leave();
         wait = Random.Range(between.x, between.y);
@@ -683,7 +687,7 @@ public class HallStalker : MonoBehaviour
         else Move(next);
     }
 
-    static bool WayClear(Vector3 a, Vector3 b)
+    internal static bool WayClear(Vector3 a, Vector3 b)
     {
         var d = b - a;
         return d.magnitude < 0.05f || !Physics.Raycast(a + Vector3.up * 0.7f, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore);
@@ -704,10 +708,12 @@ public class HallStalker : MonoBehaviour
     /// <summary>Hands on the windows, of whoever is out there with it.</summary>
     void Smear(Anomaly a, float severity)
     {
+        // Where its cured can be seen, the hands on the glass are theirs, when they land.
+        if (a == Anomaly.TheCured && CuredVisit.Current != null && CuredVisit.Current.HasBodies) return;
         if (office.Panes.Length == 0 || Random.value > 0.4f + severity) return;
         var pane = office.Panes[Random.Range(0, office.Panes.Length)];
         var p = pane.Centre + pane.Along * Random.Range(-0.45f, 0.45f) * pane.Size.x + Vector3.up * Random.Range(-0.3f, 0.35f);
-        pane.Press(p, Random.Range(-35f, 35f), a == Anomaly.TheCured ? new Color(0.32f, 0.04f, 0.03f) : new Color(0.7f, 0.72f, 0.68f));
+        pane.Press(p, Random.Range(-35f, 35f), a == Anomaly.TheCured ? new Color(0.55f, 0.035f, 0.025f) : new Color(0.7f, 0.72f, 0.68f));
         OfficeAmbience.At(p, AnomalyAudio.Thud(Random.Range(0, 5)), 0.45f, 1.5f, 9f);
     }
 

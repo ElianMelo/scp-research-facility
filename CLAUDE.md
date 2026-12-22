@@ -133,10 +133,17 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 - **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; the walls and windows round the desk melt from the corners in (`WallMelt`), leaving the middle of the glass clear; haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
 
+### SCP-049-2 in "The Cured"
+
+- **He is seen** (`CuredVisit`, `CuredBody`): a dead doctor in a bloody white coat, with his badge on it. Stage 1 he comes down the hall, stage 2 he stands at the glass and beats on it, leaving red hands, stage 3 he is in a doorway and a second one is at a window. SCP-049 waits far down the hall. A shutter pushes him back out of the doorway; SEAL CONTROL ROOM sends them all away.
+- **Mocap first:** he walks and stands with 100STYLE's Zombie and LimpLeft takes. Only his blow and flinch come from a pack, on the upper body.
+- `Editor/CuredBuilder.cs` builds him into `_Licensed/AssetStore/Built` (Tools → Experiments → Build SCP-049-2, and Build All). Without the packs he is heard and not seen.
+
 ## Sound
 
 - **Recordings first, code as the fallback.** `SoundBank.Take(key, n)` finds a recording in `_Licensed/Resources/SoundsLicensed` (Asset Store, not in the repo), then in `Resources/Sounds` (CC0, in the repo). `OfficeAudio` and `AnomalyAudio` synthesize what neither has.
 - **Every control has a voice** (`ControlVoice`): what it sounds like when it is pressed, moved a step, stopped at an end and let go. It is heard from where the hand is. Set it when adding a control.
+- **Voices of the hijack:** each subject has its own scream (`Shriek<number>`), and 939 and 106 cry out when a light drives them off (`Hurt<number>`). 650 has no voice: its scream is stone on steel.
 - The clips are cut and mixed from their packs by `Tools/Blender/cut_sounds.py`. Change a recipe there instead of editing a clip.
 
 ## Subject animation

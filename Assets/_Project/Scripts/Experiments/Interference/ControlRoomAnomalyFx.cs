@@ -534,6 +534,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.impactRate = Mathf.Lerp(1f / 5f, 1f / 1.2f, s);
                 c.impact = Impact.Door;
                 c.voiceRate = Mathf.Lerp(1f / 6f, 1f / 3f, s);
+                // Seen in the halls, they moan for themselves.
+                if (CuredVisit.Current != null && CuredVisit.Current.Out) c.voiceRate = 0f;
                 c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper;
                 c.voicePitch = 0.55f;
                 c.voiceVolume = 0.55f;
@@ -998,8 +1000,21 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         else if (source.volume <= 0.001f && source.isPlaying) source.Stop();
     }
 
+    /// <summary>A blow that somebody in the halls was seen to strike (CuredVisit) reaches the room.</summary>
+    public void Struck(Vector3 at, float strength, bool door)
+    {
+        foreach (var pane in office.Panes) pane.Rattle(0.5f * strength);
+        impactSource.transform.position = at;
+        impactSource.pitch = Random.Range(0.85f, 1.1f);
+        impactSource.PlayOneShot(door ? AnomalyAudio.Bang(impactSeed++ % 4) : AnomalyAudio.Thud(impactSeed++ % 5), Mathf.Clamp01((door ? 0.55f : 0.35f) + 0.45f * severity));
+        impulse = Mathf.Max(impulse, strength * (door ? 1f : 0.8f));
+        Pulse(Random.Range(0.05f, 0.4f), 0.12f + 0.1f * severity);
+        if (dust != null) dust.Emit(Mathf.RoundToInt(12 + 30 * severity));
+    }
+
     void Hit(Impact kind)
     {
+        if (kind == Impact.Door && CuredVisit.Current != null && CuredVisit.Current.Blow(0.45f + 0.55f * severity)) return;
         var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
         Vector3 at;
         AudioClip clip;

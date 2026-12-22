@@ -4,9 +4,11 @@ Where the motion of the four subjects comes from, who made it and what its licen
 
 | Source | Used for | Licence |
 |---|---|---|
-| "The 100STYLE Dataset", Ian Mason | Motion capture: the walks and stances of SCP-049 and SCP-106 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| "The 100STYLE Dataset", Ian Mason | Motion capture: the walks and stances of SCP-049, SCP-106 and SCP-049-2 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | SCP Unity asset pack | Rigs and hand-made animation of SCP-939, SCP-049 and SCP-106 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | "Human Animations", Kevin Iglesias | SCP-049's conversation and some of its reactions | Unity Asset Store EULA |
+| "Idle MoCap", Morro Motion | Motion capture: SCP-049 looks about, greets, nods, feels the cold and coughs | Unity Asset Store EULA |
+| "Zombie Monster Animations FREE", Kevin Iglesias | SCP-049-2's blow and flinch | Unity Asset Store EULA |
 | Not confirmed (see below) | Model, rig and 14 poses of SCP-650 | Not confirmed |
 
 ## The 100STYLE Dataset
@@ -32,6 +34,18 @@ The clips may ship inside the game but may not be shared as files. This reposito
 
 Clips used: Talk01, Talk02, Talk03, Question01, Question02, Reverence01, HeadShake01, Angry01, Angry02, Fear01, Pain01, SkinningTable01_R - Loop.
 
+## Idle MoCap
+
+https://assetstore.unity.com/packages/package/28345. Kept in `Assets/_Licensed/AssetStore/IdleMocap/`, which git ignores. Without it SCP-049 uses its own takes.
+
+Clips used: Looking_Around_Idle_01, Greet_Straight, Nod_Straight, Cold_Idle_01, Cold_Idle_02, Coughing_Idle (the cough only).
+
+## Zombie Monster Animations FREE
+
+https://assetstore.unity.com/packages/package/259680. Kept in `Assets/_Licensed/AssetStore/ZombieAnimations/`, which git ignores.
+
+Clips used: Attack01 and Damage01, on the upper body only. SCP-049-2 walks and stands with 100STYLE's Zombie and LimpLeft takes. Its body is in a pack too (see `../ASSET_CREDITS.md`).
+
 ## SCP-650: to confirm
 
 SCP-650 came into the project together with the SCP Unity asset pack, but the pack's credits don't list it. Confirm its author and licence before a release. `SCP_650_Rigged.fbx` is adapted from its `.blend` file.
@@ -40,4 +54,4 @@ SCP-650 came into the project together with the SCP Unity asset pack, but the pa
 
 > Motion capture: "The 100STYLE Dataset" by Ian Mason, CC BY 4.0, adapted.
 > SCP-939, SCP-049 and SCP-106 models, rigs and animation: Apocryphos, Aruspice, Shadowscale, Shakles and PixelPuffin (SCP Unity), CC BY-SA 3.0, adapted.
-> Additional animation: Human Animations by Kevin Iglesias.
+> Additional animation: Human Animations and Zombie Monster Animations by Kevin Iglesias, Idle MoCap by Morro Motion.

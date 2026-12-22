@@ -37,6 +37,9 @@ CLIPS = {
     "DragLeftLegStand": ("DragLeftLeg_ID", 6.0, 12.0),
     "Zombie": ("Zombie_FW", 3.0, 8.0),
     "ZombieStand": ("Zombie_ID", 6.0, 12.0),
+    # SCP-049-2: the first of the cured shares the arms-out walk above; the second drags itself along.
+    "LimpLeft": ("LimpLeft_FW", 3.0, 8.0),
+    "LimpLeftStand": ("LimpLeft_ID", 6.0, 12.0),
 }
 
 # game bone: (joint it turns with, joint it sits at, parent). The five joints of the back become two.

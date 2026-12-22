@@ -12,6 +12,6 @@ blended, the bowed heads of the Monk and Old takes raised, the motion resampled 
 (Tools/Blender/bake_mocap.py).
 
 Takes used: Monk_FW, Monk_ID, ArmsBehindBack_FW, ArmsBehindBack_ID, Stiff_FW, Stiff_ID, InTheDark_FW, Old_FW, Old_ID,
-DragLeftLeg_FW, DragLeftLeg_ID, Zombie_FW, Zombie_ID.
+DragLeftLeg_FW, DragLeftLeg_ID, Zombie_FW, Zombie_ID, LimpLeft_FW, LimpLeft_ID.
 
 Credit this in the game's credits too.

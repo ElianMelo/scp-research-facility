@@ -60,6 +60,7 @@ public static class ExperimentSceneBuilder
         // The desks' controls and the store packs' props, so that every room gets the latest.
         ControlKit.Build();
         PropKit.Build();
+        CuredBuilder.Build();
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
         // The menu shows a still from each room's camera, so it is rebuilt after them.
@@ -393,6 +394,8 @@ public static class ExperimentSceneBuilder
 
         var stalker = office.gameObject.AddComponent<HallStalker>();
         stalker.Configure(room.Controller, office, interaction, flashlight, fx);
+        // SCP-049's patients, where there is a body for them.
+        office.gameObject.AddComponent<CuredVisit>().Configure(CuredBuilder.Prefab(), room.Controller, office, interaction, fx);
         office.gameObject.AddComponent<OfficeAmbience>().Configure(room.Controller, office, interaction, stalker);
 
         Look(room);
