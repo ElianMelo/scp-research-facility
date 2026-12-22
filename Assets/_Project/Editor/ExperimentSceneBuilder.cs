@@ -5,6 +5,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using static TripoMockupKit;
@@ -96,7 +97,8 @@ public static class ExperimentSceneBuilder
         var sticks = FindAll(room.Control, "ToggleStick");
         var rec = Flip(sticks[0], "DATA RECORDING", new[] { "OFF", "ON" }, 1, 25f, new Color(1f, 0.2f, 0.15f));
         var lights = Flip(sticks[1], "CHAMBER LIGHTS", new[] { "OFF", "ON" }, 1, 25f, new Color(1f, 0.75f, 0.3f));
-        var vent = Flip(sticks[2], "EMERGENCY VENT", new[] { "CLOSED", "OPEN" }, 0, 25f, new Color(1f, 0.2f, 0.15f));
+        // A hand wheel overhead, hauled round by more than half a turn.
+        var vent = Wheel(Find(room.Control, "VentWheel"), "EMERGENCY VENT", new[] { "CLOSED", "OPEN" }, 200f);
 
         var experiment = room.Experiment<ThermalExperiment>(Protocol.Thermal, Find(room.Chamber, "SCP-939"));
         experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
@@ -127,7 +129,8 @@ public static class ExperimentSceneBuilder
         var experiment = room.Experiment<PhoneticExperiment>(Protocol.Phonetic, Find(room.Chamber, "SCP-049"));
         experiment.ConfigureControls(phrases, emotions, frequency, pttZones[0], pttZones[1]);
 
-        var speakerHost = Find(room.Control, "MonitorSpeaker") ?? room.Control.gameObject;
+        // It stands on the floor with the office's things, not on the desk.
+        var speakerHost = room.Control.GetComponentsInChildren<Transform>().First(t => t.name == "MonitorSpeaker").gameObject;
         var speaker = speakerHost.AddComponent<AudioSource>();
         speaker.playOnAwake = false;
         speaker.spatialBlend = 0.5f;
@@ -248,7 +251,8 @@ public static class ExperimentSceneBuilder
         SetField(interaction, "hoverLabel", BuildHud());
         SetField(interaction, "monitorScreen", room.Control.Find("Screen_Feed"));
         op.gameObject.AddComponent<RunController>();
-        AddInterference(room, interaction);
+        var fx = AddInterference(room, interaction);
+        AddOffice(room, interaction, fx);
 
         // The operator's arms, which reach for the controls as they are worked.
         if (AssetDatabase.LoadAssetAtPath<GameObject>(OperatorArmsBuilder.PrefabPath) == null) OperatorArmsBuilder.Build();
@@ -274,11 +278,11 @@ public static class ExperimentSceneBuilder
     // ---------------------------------------------------------------- interference
 
     /// <summary>
-    /// The subject fighting back (ContainmentInterference): the countermeasure panel on the side
-    /// cabinet (a dial choosing the countermeasure, ENGAGE held to fire it, a warning lamp), and
+    /// The subject fighting back (ContainmentInterference): the countermeasure panel on a wall away
+    /// from the desk (OfficeKit.Countermeasures: a dial choosing the countermeasure, ENGAGE held to fire it, a warning lamp), and
     /// what an interference does to the control room (ControlRoomAnomalyFx, InterferenceRigBuilder).
     /// </summary>
-    static void AddInterference(Room room, OperatorInteraction interaction)
+    static ControlRoomAnomalyFx AddInterference(Room room, OperatorInteraction interaction)
     {
         var experiment = room.Controller;
         // The partner's countermeasures; the room relabels the dial for the subject it loads with.
@@ -294,7 +298,10 @@ public static class ExperimentSceneBuilder
             engage = Button(cap.transform, "ENGAGE COUNTERMEASURE", true);
             var housing = Find(room.Control, "CmHousing");
             var hb = BoundsOf(housing != null ? housing : cap);
-            lamp = WarningLamp(room.Control, "CmLamp", new Vector3(hb.center.x, hb.max.y + 0.035f, hb.min.z - 0.006f));
+            // Over the button, on the panel's face, whichever way that looks.
+            var facing = (housing != null ? housing : cap).transform.rotation * Vector3.back;
+            lamp = WarningLamp(room.Control, "CmLamp", hb.center + Vector3.up * (hb.extents.y + 0.035f) + facing * 0.02f);
+            lamp.range = 1.6f;
         }
 
         var rig = InterferenceRigBuilder.Build(room.Id, room.Control, room.Operator, room.Subject, room.Terminal);
@@ -308,8 +315,74 @@ public static class ExperimentSceneBuilder
             .Where(r => r.name == "CagedLamp" || r.name == "PendantLamp" || r.name == "CeilingLight").ToArray();
         var chamberLights = room.Chamber.Cast<Transform>().Select(t => t.GetComponent<Light>()).Where(l => l != null).ToArray();
         fx.Configure(director, interaction, room.Terminal, roomLights, Light(room.Control, "Light_CrtGlow"), fixtures, chamberLights,
-            rig.Caster, rig.WallZ, rig.ShadowArea, rig.Melt, rig.Haze, rig.Feed, rig.Dust);
+            rig.Caster, room.Control.GetComponentInChildren<Office>(), rig.Melt, rig.Haze, rig.Feed, rig.Dust);
         fx.ConfigureShadowLight(rig.ShadowLight);
+        return fx;
+    }
+
+    // ---------------------------------------------------------------- the office
+
+    /// <summary>
+    /// The live side of the layout (Office, OfficeLayouts): the door buttons, the hall lights'
+    /// breaker, the flashlight, what walks the halls and what is heard in them, and what the
+    /// operator's view knows of the walls.
+    /// </summary>
+    static void AddOffice(Room room, OperatorInteraction interaction, ControlRoomAnomalyFx fx)
+    {
+        var office = room.Control.GetComponentInChildren<Office>();
+        for (int i = 0; i < office.Doors.Length; i++)
+        {
+            var cap = Find(room.Control, "DoorCap" + i);
+            var housing = Find(room.Control, "DoorHousing" + i);
+            if (cap == null || housing == null) continue;
+            var hb = BoundsOf(housing);
+            var lamp = WarningLamp(room.Control, "DoorLamp" + i, hb.center + Vector3.up * (hb.extents.y + 0.045f) + housing.transform.rotation * Vector3.back * 0.02f);
+            lamp.range = 1.1f;
+            office.Doors[i].ConfigureButton(Button(cap.transform, office.Doors[i].DoorName, true), lamp);
+        }
+
+        var blade = Find(room.Control, "BreakerBlade");
+        if (blade != null)
+        {
+            var knife = blade.AddComponent<StepControl>();
+            knife.Configure("HALL LIGHTS", new[] { "TRIPPED", "ON" }, 1, false);
+            // Hinged at its foot: out of its contacts and towards the operator when it has tripped.
+            knife.ConfigureMotion(blade.transform, Vector3.right, -62f, 0f, Vector3.zero, Vector3.zero);
+            knife.ConfigureDrag(StepControl.DragStyle.Vertical);
+            office.ConfigureBreaker(knife);
+        }
+        office.Chamber.Configure(room.Controller, room.Feed.targetTexture);
+
+        // The flashlight lights the room and the halls alike.
+        var torch = new GameObject("Flashlight").AddComponent<Light>();
+        torch.transform.SetParent(interaction.transform.parent, false);
+        torch.type = LightType.Spot;
+        torch.color = new Color(1f, 0.95f, 0.82f);
+        torch.intensity = 34f;
+        torch.range = 15f;
+        torch.spotAngle = 46f;
+        torch.innerSpotAngle = 17f;
+        torch.shadows = LightShadows.Soft;
+        torch.shadowNearPlane = 0.25f;
+        OfficeKit.OnLayers(torch, OfficeKit.Both);
+        OfficeKit.ShadowTier(torch, 2);
+        var flashlight = interaction.gameObject.AddComponent<OperatorFlashlight>();
+        flashlight.Configure(torch, interaction);
+
+        var stalker = office.gameObject.AddComponent<HallStalker>();
+        stalker.Configure(room.Controller, office, interaction, flashlight, fx);
+        office.gameObject.AddComponent<OfficeAmbience>().Configure(room.Controller, office, interaction, stalker);
+
+        Look(room);
+
+        // What hides a control behind it: the walls, the shutters, the desk, the monitor.
+        var solid = office.GetComponentsInChildren<Collider>().ToList();
+        foreach (var name in new[] { "Desk", "Crt" })
+        {
+            var part = Find(room.Control, name);
+            if (part != null) solid.AddRange(part.GetComponents<Collider>());
+        }
+        interaction.ConfigureBlockers(solid.ToArray());
     }
 
     /// <summary>A red glass bead with its light, dull until the interference lights it (its own material).</summary>
@@ -487,11 +560,10 @@ public static class ExperimentSceneBuilder
         help.transform.SetParent(canvasGo.transform, false);
         help.rectTransform.anchorMin = help.rectTransform.anchorMax = help.rectTransform.pivot = Vector2.zero;
         help.rectTransform.anchoredPosition = new Vector2(14, 10);
-        help.rectTransform.sizeDelta = new Vector2(900, 24);
-        help.rectTransform.sizeDelta = new Vector2(1200, 28);
+        help.rectTransform.sizeDelta = new Vector2(1500, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[HOLD LMB] PRESS / GRAB    [MOVE] DRAG OR TURN    [WHEEL] FINE ADJUST    [SPACE] MONITOR    [F1] OVERRIDE    [ESC] PAUSE / END RUN";
+        help.text = "[LMB] GRAB, REACH   [WHEEL] ADJUST   [SPACE] MONITOR   [A/D] TURN   [S] BEHIND   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
         help.raycastTarget = false;
         return label;
     }
@@ -709,6 +781,87 @@ public static class ExperimentSceneBuilder
         control.Configure(label, steps, start, false);
         control.ConfigureMotion(knob.transform, Vector3.up, from, to, Vector3.zero, Vector3.zero);
         control.ConfigureDrag(StepControl.DragStyle.Turn);
+        return control;
+    }
+
+    /// <summary>
+    /// How the operator's eye takes the room in: lamps bloom in the damp air, the edges of the view
+    /// fall into the dark, the blacks sink a little cold, and there is film grain in it. Only the
+    /// operator's camera has it: the CCTV and the hijack have their own pictures.
+    /// </summary>
+    static void Look(Room room)
+    {
+        const string path = "Assets/_Project/Materials/Office/ControlRoomLook.asset";
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+        if (profile == null)
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+        }
+        T Part<T>() where T : VolumeComponent
+        {
+            if (profile.TryGet<T>(out var found)) return found;
+            var part = profile.Add<T>(false);
+            part.name = typeof(T).Name;
+            AssetDatabase.AddObjectToAsset(part, profile);
+            return part;
+        }
+        var bloom = Part<Bloom>();
+        bloom.threshold.Override(1.15f);
+        bloom.intensity.Override(0.38f);
+        bloom.scatter.Override(0.72f);
+        bloom.tint.Override(new Color(0.94f, 1f, 0.95f));
+        var edges = Part<Vignette>();
+        edges.intensity.Override(0.34f);
+        edges.smoothness.Override(0.5f);
+        edges.color.Override(Color.black);
+        var grain = Part<FilmGrain>();
+        grain.type.Override(FilmGrainLookup.Medium3);
+        grain.intensity.Override(0.32f);
+        grain.response.Override(0.75f);
+        var tones = Part<Tonemapping>();
+        tones.mode.Override(TonemappingMode.Neutral);
+        var grade = Part<ColorAdjustments>();
+        grade.postExposure.Override(0.12f);
+        grade.contrast.Override(12f);
+        grade.saturation.Override(-6f);
+        var fringe = Part<ChromaticAberration>();
+        fringe.intensity.Override(0.07f);
+        foreach (var part in profile.components) EditorUtility.SetDirty(part);
+        EditorUtility.SetDirty(profile);
+
+        var volume = new GameObject("ControlRoomLook").AddComponent<Volume>();
+        volume.transform.SetParent(room.Control, false);
+        volume.isGlobal = true;
+        volume.priority = 10f;
+        volume.sharedProfile = profile;
+        var data = room.Operator.GetUniversalAdditionalCameraData();
+        data.renderPostProcessing = true;
+        data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        data.antialiasingQuality = AntialiasingQuality.High;
+        data.dithering = true;
+    }
+
+    /// <summary>A valve's hand wheel, standing up with its face (-Z) to the operator, turned about its middle.</summary>
+    static StepControl Wheel(GameObject wheel, string label, string[] steps, float turn)
+    {
+        // Its pivot is at its foot: it is hung on a hub in its middle, and the hub turns.
+        var middle = BoundsOf(wheel).center;
+        var hub = new GameObject(wheel.name + "Hub").transform;
+        hub.SetParent(wheel.transform.parent, false);
+        hub.SetPositionAndRotation(middle, wheel.transform.rotation);
+        wheel.transform.SetParent(hub, true);
+        // The hand finds a control by the collider on the control itself: a plate over the whole wheel,
+        // which is mostly holes.
+        var span = BoundsOf(wheel).size;
+        float across = Mathf.Max(span.x, span.y);
+        hub.gameObject.AddComponent<BoxCollider>().size = new Vector3(across, across, 0.06f) / hub.lossyScale.x;
+        var control = hub.gameObject.AddComponent<StepControl>();
+        control.Configure(label, steps, 0, false);
+        // About the axis towards the operator, so it follows the hand; anticlockwise opens it, as a valve does.
+        control.ConfigureMotion(hub, Vector3.back, 0f, -turn, Vector3.zero, Vector3.zero);
+        control.ConfigureDrag(StepControl.DragStyle.Turn);
+        control.SetHighlightRenderers(wheel.GetComponentsInChildren<Renderer>());
         return control;
     }
 

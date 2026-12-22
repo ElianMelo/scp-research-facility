@@ -1,0 +1,179 @@
+// The control rooms' windows onto the halls: dirty safety glass. A film of grime, dried runs and
+// scratches scatters whatever light falls on the pane from either side, so a lamp stuttering in the
+// hall or the operator's flashlight shows up on the glass itself, and lamps leave glossy highlights.
+// Things happen to a pane (OfficeGlass sets these per renderer): breath fogs it from outside, hands
+// press on it, claws score it, frost or damp creeps in from its edges.
+// UV0 is metres on the pane (u along it, v up from its lower edge); UV1 is 0..1 over the pane.
+Shader "SCP/Office/Glass"
+{
+    Properties
+    {
+        [NoScaleOffset] _MaskTex ("Film, runs, scratches, dust", 2D) = "gray" {}
+        [NoScaleOffset] _PrintTex ("Hand, claws", 2D) = "black" {}
+        [NoScaleOffset] _NoiseTex ("Noise", 2D) = "gray" {}
+        _Tint ("Glass tint", Color) = (0.55, 0.68, 0.6, 1)
+        _Absorb ("Absorption", Range(0, 1)) = 0.16
+        _Grime ("Grime", Range(0, 2)) = 0.8
+        _Reflect ("Room reflected at grazing angles", Color) = (0.03, 0.05, 0.04, 1)
+        _Gloss ("Gloss", Range(8, 4096)) = 2200
+        _Edge ("Creep from the edges (frost, damp)", Range(0, 1)) = 0.12
+        _EdgeColor ("Edge creep colour", Color) = (0.6, 0.62, 0.55, 1)
+        _Breath ("Breath (u, v, radius, amount)", Vector) = (0, 0, 0.3, 0)
+        _Hand0 ("Hand 0 (u, v, angle, amount)", Vector) = (0, 0, 0, 0)
+        _Hand1 ("Hand 1", Vector) = (0, 0, 0, 0)
+        _Hand2 ("Hand 2", Vector) = (0, 0, 0, 0)
+        _Hand3 ("Hand 3", Vector) = (0, 0, 0, 0)
+        _Claw ("Claw marks (u, v, angle, amount)", Vector) = (0, 0, 0, 0)
+        _PrintColor ("Print colour", Color) = (0.75, 0.78, 0.72, 1)
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent+20" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+
+        Pass
+        {
+            Name "Glass"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend One OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
+
+            #include "../VFX/VfxCore.hlsl"
+
+            TEXTURE2D(_MaskTex);  SAMPLER(sampler_MaskTex);
+            TEXTURE2D(_PrintTex); SAMPLER(sampler_PrintTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Tint, _Reflect, _EdgeColor, _PrintColor;
+                half _Absorb, _Grime, _Gloss, _Edge;
+                float4 _Breath, _Hand0, _Hand1, _Hand2, _Hand3, _Claw;
+            CBUFFER_END
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 metres : TEXCOORD0;
+                float2 unit : TEXCOORD1;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float4 uv : TEXCOORD2;
+                float4 screenPos : TEXCOORD3;
+            };
+
+            Varyings vert(Attributes i)
+            {
+                Varyings o;
+                VertexPositionInputs v = GetVertexPositionInputs(i.positionOS.xyz);
+                o.positionCS = v.positionCS;
+                o.positionWS = v.positionWS;
+                o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+                o.uv = float4(i.metres, i.unit);
+                o.screenPos = ComputeScreenPos(v.positionCS);
+                return o;
+            }
+
+            /// One print: channel mask at a point on the pane, turned, size metres tall.
+            half Print(float2 p, float4 mark, half2 channel, float size)
+            {
+                if (mark.w <= 0.001) return 0;
+                float2 d = (p - mark.xy) / size;
+                float s, c;
+                sincos(mark.z, s, c);
+                float2 uv = float2(d.x * c - d.y * s, d.x * s + d.y * c) + 0.5;
+                if (any(uv < 0) || any(uv > 1)) return 0;
+                return dot(SAMPLE_TEXTURE2D_LOD(_PrintTex, sampler_PrintTex, uv, 0).rg, channel) * mark.w;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float2 p = i.uv.xy;
+                half4 mask = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, p * 0.42);
+                half fine = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, p * 1.7 + 0.31).a;
+                half2 border = min(i.uv.zw, 1.0 - i.uv.zw);
+                half cornered = 1.0 - smoothstep(0.0, 0.32, min(border.x * 1.4, border.y * 1.1));
+
+                // Film: thin in the middle where it was once wiped, thick in the corners.
+                half film = _Grime * (mask.r * 0.05 + mask.g * 0.055 + mask.b * 0.1 + fine * 0.02);
+                film *= 0.3 + cornered * 1.9;
+
+                // Creep from the edges, its front broken by noise.
+                half n = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, p * 0.9).r * 0.6 + SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, p * 3.1).a * 0.4;
+                half reach = min(border.x, border.y) * 2.0;
+                half creep = smoothstep(_Edge * 1.25, _Edge * 1.25 - 0.22, reach + (n - 0.5) * 0.35) * saturate(_Edge * 8.0);
+
+                // Breath: a soft patch, densest where it was exhaled, beading as it clears.
+                half breath = 0;
+                if (_Breath.w > 0.001)
+                {
+                    float d = length((p - _Breath.xy) * float2(1.0, 1.25)) / max(_Breath.z, 0.01);
+                    breath = smoothstep(1.0, 0.15, d + (n - 0.5) * 0.55) * _Breath.w;
+                    breath *= 0.75 + 0.25 * fine;
+                }
+
+                half prints = max(max(Print(p, _Hand0, half2(1, 0), 0.34), Print(p, _Hand1, half2(1, 0), 0.34)),
+                                  max(Print(p, _Hand2, half2(1, 0), 0.34), Print(p, _Hand3, half2(1, 0), 0.34)));
+                half claws = Print(p, _Claw, half2(0, 1), 0.75);
+                // A hand in the fog wipes it clear and leaves its grease.
+                breath *= 1.0 - prints * 0.7;
+
+                half scatter = saturate(film + creep * 0.55 + breath * 0.62 + prints * 0.4 + claws * 0.6);
+
+                float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
+                float3 normal = normalize(i.normalWS);
+                normal *= dot(normal, view) < 0 ? -1 : 1;
+                half fresnel = pow(1.0 - saturate(dot(normal, view)), 4.0);
+                float2 screenUV = i.screenPos.xy / i.screenPos.w;
+
+                half3 lit = SampleSH(normal) * 0.6;
+                half3 shine = 0;
+            #if defined(_ADDITIONAL_LIGHTS)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.positionWS;
+                inputData.normalizedScreenSpaceUV = screenUV;
+                uint count = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(count)
+                    Light l = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
+                    half3 radiance = l.color * l.distanceAttenuation * l.shadowAttenuation;
+                    // Lit from either side: light coming through the pane glows in the dirt more than light on its face.
+                    half facing = dot(normal, l.direction);
+                    half toward = saturate(dot(-l.direction, view));
+                    half through = pow(toward, 40.0) * 1.3 + pow(toward, 5.0) * 0.35;
+                    lit += radiance * (saturate(abs(facing)) * 0.7 + 0.12 + through);
+                    shine += radiance * pow(saturate(dot(normal, normalize(l.direction + view))), _Gloss) * step(0, facing);
+                LIGHT_LOOP_END
+            #endif
+
+                // The dirt glows in the light but never whites out: what is behind it must still be seen.
+                half bright = max(lit.r, max(lit.g, lit.b));
+                lit *= 1.0 / (1.0 + bright * 0.55);
+
+                half3 dirt = lerp(half3(0.6, 0.62, 0.54), _EdgeColor.rgb, saturate(creep * 5.0));
+                dirt = lerp(dirt, half3(0.8, 0.86, 0.86), breath);
+                dirt = lerp(dirt, _PrintColor.rgb, saturate(prints + claws));
+                // A lamp mirrored in the pane is a glint, not a second lamp.
+                shine /= 1.0 + max(shine.r, max(shine.g, shine.b)) * 6.0;
+                half3 colour = dirt * lit * scatter + shine * (1.1 - scatter) + _Reflect.rgb * fresnel;
+                half alpha = saturate(_Absorb + scatter * 0.85 + fresnel * 0.35);
+                // The pane's own tint darkens and greens what is behind it.
+                colour += _Tint.rgb * lit * _Absorb * 0.05;
+                return half4(colour, alpha);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

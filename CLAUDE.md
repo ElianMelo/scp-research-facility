@@ -16,7 +16,8 @@ An incremental game about running experiments on SCP entities.
 - **The camera is Observation Duty:** you watch the test chamber through a low-resolution, static security camera feed.
 - **The control room is Iron Lung:** a physical desk of levers, buttons, sliders, knobs, toggles, gauges and sensors, with CRT monitors.
 - **You are a scientist running the experiment by hand.** Controls should feel weighty and tactile: you grab, push, pull, turn and press them, and the chamber reacts.
-- **Balance the monitor and the desk.** The experiment must be easy to see, so the monitor is large (the user asked twice for it to be bigger), with the controls still in reach.
+- **The room itself is Five Nights at Freddy's**, above all FNaF 3: one person stuck in one lit room, glass on dark halls, and the fear of what is out there (see "The control rooms").
+- **Balance the monitor and the desk.** The experiment must be easy to see, so the monitor is large (the user asked twice for it to be bigger). The controls used all the time are in reach; a few are deliberately not.
 - **Make the interface three-dimensional and immersive.** Avoid flat panels.
 - **Look:** dark, grimy, industrial; green-on-black terminal text.
 
@@ -25,6 +26,45 @@ An incremental game about running experiments on SCP entities.
 - Experiment controls are **world-space 3D objects** on the desk. Never replace them with screen-space widgets.
 - Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the hijack that takes the whole screen when containment is lost.
 - Each manipulation can become a **minigame** worked through the physical controls (asked for the thermal room first).
+
+## The control rooms
+
+Asked for with a sketch (two crossing corridors behind glass, two doors, lights that can fail, the experiment room far ahead) and with FNaF 1, 2 and 3 as references, FNaF 3 first. Every room keeps these principles:
+
+- **One operator, one room.** The seat and the monitor stand in the same place in each; everything else differs.
+- **Glass on the dark.** Beside the monitor are windows on halls that cross outside. The **experiment room is far down one of them**, its frosted window lit by what the experiment is doing (`ChamberWindow`).
+- **Keep the sight lines clear:** nothing on the side cabinets in front of the middle bay of a window, no window bar down the middle of the view.
+- **Two doors**, each with a shutter on a button beside it, never within reach of the desk. A shutter runs on a charge (about 9 s down, 14 s to recharge), so it can't just stay shut.
+- **Lights that fail.** Every hall lamp has its own wear and stutters. If the subject gets in, or during some interferences, the halls go dark until the operator pulls the **breaker** behind the chair.
+
+| Room | Layout | Out of easy reach |
+|---|---|---|
+| Thermal | **The Crossing** (the sketch): two halls meet in a point in front of the desk, glass on each, a door at the end of each; the furnace room is up a passage on the left | Emergency vent: a hand wheel overhead |
+| Phonetic | **The Ward**: a window the width of the room on a corridor and, across it, a dark ward with the test cell in it; curtained walls | Carrier frequency: a dial on the front of the left cabinet |
+| Radiological | **The Bunker**: riveted walls, lead slits for windows, and a door straight behind the chair at the end of a long corridor | Burst: a guarded switch hung over the desk |
+| Chemical | **The Gantry**: a tiled cabin with glass round the front, hung over a pit of tanks and reached by catwalks | Purge: on the wall by the west door |
+
+In every room the countermeasure panel (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk.
+
+### Moving about in the chair
+
+The chair turns all the way round (`OperatorInteraction`): the pointer at the screen's edge, A/D or the arrows, or a right-button drag. S turns to what is behind, W back to the desk, Q/E lean out to a side, C ducks, up and down tip the head, F holds the flashlight (it runs down in about 13 s and has to recharge), Space or the middle button leans in to the monitor. A control farther than an arm's length is reached by **holding the left button** while the operator stretches to it: it takes time and turns the back on something, which is the point.
+
+### Out in the halls
+
+Between interferences the subject comes visiting (`HallStalker`): far off by the experiment room, where the halls cross, at the glass, in a doorway, then **in the room**. Some visits only go past. If it gets in, the halls lose their lights, one frame of it fills the screen, and it is much nearer to an interference (it does not end the run by itself). *Game addition*, following each file:
+
+| SCP | How it comes | What keeps it out |
+|---|---|---|
+| 939 | Walks on all fours, rears up at the glass, fogs and scores it | Light on it (flashlight), or a shutter, which it batters |
+| 049 | Walks up, stands, looks, knocks | A shutter; it is too polite to force a door. Light means nothing to it |
+| 650 | Only moves when it is not looked straight at; ends up behind the chair | Watching it (not for ever: the lamp over it fails in the end), or a shutter |
+| 106 | Hangs from the ceiling, rots the frames; a shutter doesn't stop it | Bright light |
+
+- During an interference it stands where that interference puts it, stage by stage (`HallStalker.Direct`), and its marks are on the glass: breath, handprints, rot.
+- 650 and 106 leave the chamber to do it, so the camera shows it empty. 939 and 049 are still on the camera while they are at the window: *it may not be them.*
+- **The room is alive** (`OfficeAmbience`): steps past the window, knocks, pipes, a shutter shivering, a music box somewhere down the hall, a dead loudspeaker. Loose things have moved when they are looked at again. The desk fan slows down when something is near. All sounds are made in code (`OfficeAudio`).
+- **It must stay fair:** the subject is always visible somewhere before it is at a door, and the terminal sometimes logs MOTION with the hall's name.
 
 ## Experiments
 
@@ -66,7 +106,7 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
 
-- **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (a countermeasure can't fire while it runs, and a run can't restart while an interference lasts) → on the **countermeasure panel** on the side cabinet they turn the dial to a countermeasure and **hold ENGAGE** until it fires → the right one clears it, and the experiment can resume. The wrong one makes the interference worse and prints the file line that points to the answer.
+- **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (a countermeasure can't fire while it runs, and a run can't restart while an interference lasts) → on the **countermeasure panel** on the wall they turn round and turn the dial to a countermeasure and **hold ENGAGE** until it fires → the right one clears it, and the experiment can resume. The wrong one makes the interference worse and prints the file line that points to the answer.
 - **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Stages 2 and 3 each flash one shot of the hijack (below) over the whole screen for a split second. If it is ignored to the end, **containment is lost**: the room convulses for a moment, then the subject **takes the whole screen** (`HijackFeed`). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
 - **The hijack** (asked for with FNaF-style references) covers the **entire screen**, HUD included, at the **screen's own resolution**, not the CCTV's. The subject is alone in **pure black**: an outline lit from behind, or its face lit hard from one side, below or above, staring into the lens from bizarre angles (rolled, upside down, from the floor, far too close; 106 hangs). There are only **one or two cameras at a time**, and it **varies**: four runs of shots, never the same twice in a row, each filled at random from pools of shots (a distant shape that is suddenly close and lit, a lamp that fails and finds it nearer each time, its back and then its face, cuts too short to be sure of). CAM 00, on top of the operator's monitor, shows it as a black shape behind the seat; it turns to the lens, the light goes, and it is leaning over the desk. Between shots the screen is black and silent. It always ends on its face coming at the lens with a scream, then the report over black. 049 and 106 keep two points of light in their eyes; 939 and 650 have no eyes, so they have none, and 650 never moves while it is seen.
   - Each view has its own copy of the subject (`StaringFigure`) on a stage far below the facility, lit only by its own two lamps on rendering layer "Light Layer 7". Use only rendering layers the project defines (0–7): lamps on others light nothing.
@@ -78,20 +118,20 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 |---|---|---|---|---|
 | 939 | Many Voices | A stolen voice on an unassigned intercom channel begs to be let in, then says it is behind you | heat, aggression | SEVER INTERCOM |
 | 939 | Amnestic Breath | Breath in the ducts: hazy, doubled sight, missing log entries, the clock jumping, the walls seem to run red | low pressure, dry air, venting | PURGE DUCTS |
-| 939 | Pack Hunt | Lights fail; it hammers the wall; its shadow prowls the back wall | deep cold, chamber lights off | FLOODLIGHTS |
+| 939 | Pack Hunt | Lights fail; it hammers the wall; its shadow prowls along a wall; it is at one window, then another, then a door | deep cold, chamber lights off | FLOODLIGHTS |
 | 049 | The Diagnosis | It speaks over the audio link, calls you "doctor" and asks whether you feel well | hostile tones, questions, silence | SEVER AUDIO LINK |
 | 049 | The Examination | Its shadow stands over the desk and leans closer | a close vocal match (it takes an interest) | LAVENDER |
 | 049 | The Cured | A dead doctor's badge at the control room door; something beats on it and the frame gives | "Please Help!", fear, high carrier | SEAL CONTROL ROOM |
 | 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back | visible and UV light, bursts | EMERGENCY LIGHTS |
-| 650 | Behind You | Its shape on the wall behind the desk; each time the room lights blink it is nearer. "Do not turn around." | high absorption | OBSERVATION SWEEP |
+| 650 | Behind You | Its shadow on the side wall and the statue itself behind the chair; each time the room lights blink it is nearer. "Do not turn around." | high absorption | OBSERVATION SWEEP |
 | 650 | Radiant Bleed | What it absorbed comes back: the desk glows in the beam's colour, the feed fills with snow, a Geiger counter ticks | dose, ionizing sources | LEAD SHUTTERS |
-| 106 | Corrosion | Black rot spreads down the back wall, the feed decays | acids, caustics, solvent, toxicity | LEAD SEALANT |
+| 106 | Corrosion | Black rot spreads down the walls and windows, the feed decays | acids, caustics, solvent, toxicity | LEAD SEALANT |
 | 106 | In the Walls | Something climbs inside the walls and under the floor; its shadow hangs upside down from the top of the wall | aggravating agents, high toxicity | FLOODLIGHTS |
 | 106 | Pocket Dimension | The room drifts into its space: the clock runs backwards, a brown murk closes in, recordings degrade | glycerol, mineral oil (fluids confuse it) | EM SUPPORTS |
 
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
-- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto the strip of back wall the seat sees beside the monitor, as if it stood behind you; the back wall melts (`WallMelt`); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; the walls and windows round the desk melt from the corners in (`WallMelt`), leaving the middle of the glass clear; haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves. All their sounds are made procedurally in `AnomalyAudio`.
 
 ## Subject animation
 
@@ -133,13 +173,16 @@ The concept images were generated from these prompts, in this order. Use them as
 ## How the project is built
 
 - The four experiment rooms (`Assets/_Project/Scenes/Experiments`) and the main menu are **generated**: Tools → Experiments → Build All. A rebuild overwrites the scenes, so don't hand-edit them. Change the generators instead:
-  - room layouts: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
+  - desks and chambers: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
+  - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure panel is placed by `TripoMockupKit.CountermeasurePanel` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
-- The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution.
+- The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution. The control room is seen at full resolution.
+- Rendering layers keep the light apart: the room is on "Light Layer 0" (Default), the halls on 1, and walls, glass, doors and the subject in the halls on both; 5 is the subject's lamp in the chamber, 6 the glow on its face in the halls, 7 the hijack.
+- A control is found by the collider on the control's own object, so give each one a collider there, not only on a child.
 - Work happens on the `Programming` branch; `main` is the default branch.
 
 ## How Claude should work here

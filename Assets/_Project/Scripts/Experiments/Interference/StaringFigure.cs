@@ -208,6 +208,20 @@ public class StaringFigure
         return true;
     }
 
+    /// <summary>
+    /// Has it do something of its own (walk, listen, reach) instead of how it was found standing.
+    /// False if it has no such clip.
+    /// </summary>
+    public bool Perform(string state, float speed, float fade = 0.25f)
+    {
+        int hash = Animator.StringToHash(state);
+        if (animator == null || !Root.gameObject.activeInHierarchy || !animator.HasState(0, hash)) return false;
+        animator.speed = speed;
+        if (fade > 0f) animator.CrossFadeInFixedTime(hash, fade);
+        else { animator.Play(hash, 0, Random.value); animator.Update(0f); }
+        return true;
+    }
+
     /// <summary>It comes at the lens: arms out, or jaws first. The statue is only suddenly in another pose.</summary>
     public void Reach()
     {

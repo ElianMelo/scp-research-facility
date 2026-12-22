@@ -409,52 +409,6 @@ public static class TripoMockupKit
     }
 
     /// <summary>
-    /// The countermeasure panel on the front of the side cabinet, beside the desk: a selector dial
-    /// and an ENGAGE button the operator works to clear an interference (ContainmentInterference).
-    /// It is the facility's own equipment, fitted in every room from the start. Its parts are named
-    /// apart from the desk's (CmDial, CmKnob, CmHousing, CmCap) so the scene builder's lookups of
-    /// the desk's dials and buttons, by name and placement order, are unchanged.
-    /// </summary>
-    internal static void CountermeasurePanel(Transform root, GameObject cabinet)
-    {
-        if (cabinet == null) return;
-        Physics.SyncTransforms();
-        var cb = BoundsOf(cabinet);
-        float y = Mathf.Lerp(cb.min.y, cb.max.y, 0.84f);
-        var dial = Spawn("RotaryDial", root, Vector3.zero);
-        if (dial != null)
-        {
-            dial.name = "CmDial";
-            OnFrontFace(dial, new Vector3(Mathf.Lerp(cb.min.x, cb.max.x, 0.3f), y, cb.min.z), 0f);
-            var knob = Spawn("Knob", root, Vector3.zero);
-            if (knob != null) { knob.name = "CmKnob"; OnFace(knob, dial, 0.5f, 0.5f); }
-        }
-        var housing = Spawn("ButtonHousing", root, Vector3.zero);
-        if (housing != null)
-        {
-            housing.name = "CmHousing";
-            OnFrontFace(housing, new Vector3(Mathf.Lerp(cb.min.x, cb.max.x, 0.66f), y, cb.min.z), 0.03f);
-            var cap = Spawn("ButtonCap", root, Vector3.zero);
-            if (cap != null) { cap.name = "CmCap"; OnFace(cap, housing, 0.5f, 0.5f, 0.012f); }
-        }
-    }
-
-    /// <summary>
-    /// Mounts a front-facing panel part on an upright face looking towards the operator (-Z), as
-    /// LayInto sets one into the desk: its front faces out, its top points up. point is on the face
-    /// (its centre); proud as in LayInto.
-    /// </summary>
-    internal static void OnFrontFace(GameObject item, Vector3 point, float proud)
-    {
-        item.transform.rotation = Quaternion.Euler(-90, 0, 0) * YawFix(item) * Quaternion.Euler(90, 0, 0);
-        var mb = item.GetComponent<MeshFilter>().sharedMesh.bounds;
-        var frontCentre = item.transform.TransformPoint(new Vector3(mb.center.x, mb.center.y, mb.min.z)) - item.transform.position;
-        float depth = Depth(item);
-        float lift = proud > 0 ? Mathf.Min(proud, depth) : depth;
-        item.transform.position = point - frontCentre + Vector3.back * lift;
-    }
-
-    /// <summary>
     /// Places a part against a wall. wallPoint is on the wall's inner face (its y is the part's
     /// bottom); yaw turns the part's front (-Z) to face into the room: 0 back wall, 90 right, -90 left.
     /// </summary>
@@ -483,8 +437,7 @@ public static class TripoMockupKit
 
     /// <summary>
     /// Puts the experiment monitor in the middle of the desk, its front just proud of the hutch's
-    /// front edge and its glass low over the controls, and shows the feed on it. Stand hutch
-    /// items beside it with BesideMonitor.
+    /// front edge and its glass low over the controls, and shows the feed on it.
     /// </summary>
     internal static GameObject PlaceMonitor(Transform root, MeshCollider deskSurface, RenderTexture feed)
     {
@@ -530,38 +483,6 @@ public static class TripoMockupKit
     }
 
     /// <summary>
-    /// Puts an instrument beside the monitor (side -1 left, +1 right): on the hutch, turned a little
-    /// towards the operator, where the hutch reaches past the monitor; otherwise on the wall behind
-    /// the desk (wallZ), level with the screen and far enough out to be seen past the monitor.
-    /// Shrunk if it would hang off the end of the desk.
-    /// </summary>
-    internal static bool BesideMonitor(GameObject item, MeshCollider deskSurface, GameObject crt, int side, float wallZ)
-    {
-        if (item == null || crt == null) return false;
-        var db = deskSurface.bounds;
-        var cb = BoundsOf(crt);
-        float room = side < 0 ? cb.min.x - db.min.x : db.max.x - cb.max.x;
-        float w = Width(item);
-        // Too little hutch left beside the monitor (a desk-wide one leaves none): the wall it is.
-        if (room - 0.06f >= Mathf.Min(w, 0.12f))
-        {
-            if (w > room - 0.06f) { item.transform.localScale *= (room - 0.06f) / w; w = room - 0.06f; }
-            float x = side < 0 ? cb.min.x - 0.03f - w / 2 : cb.max.x + 0.03f + w / 2;
-            float u = Mathf.InverseLerp(db.min.x, db.max.x, x);
-            var origin = new Vector3(x, db.max.y + 1f, Mathf.Lerp(db.min.z, db.max.z, 0.70f));
-            if (deskSurface.Raycast(new Ray(origin, Vector3.down), out var hit, 10f) && hit.point.y > db.max.y - 0.1f)
-                return DropOnto(item, deskSurface, u, 0.70f, false, -side * 12f);
-        }
-        // On the wall it has to clear the monitor's silhouette as seen from the operator's seat
-        // (OperatorCamera's eye), and sits level with the screen.
-        float eyeZ = db.min.z - 0.42f;
-        float edge = (cb.size.x / 2 + 0.03f) * (wallZ - eyeZ) / (cb.min.z - eyeZ);
-        float wx = cb.center.x + side * (edge + w / 2);
-        WallMount(item, new Vector3(wx, cb.min.y + cb.size.y * 0.55f - Height(item) / 2, wallZ), 0f);
-        return true;
-    }
-
-    /// <summary>
     /// Degrees of the desk's front edge left below the seat view's frame, so the monitor fills
     /// more of it; the operator's head tilts down to them (OperatorInteraction.lookDown).
     /// </summary>
@@ -587,6 +508,8 @@ public static class TripoMockupKit
         cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(-(aLow + aHigh) / 2f, 0, 0));
         cam.fieldOfView = (aHigh - aLow) * 1.04f;
         cam.nearClipPlane = 0.02f;
+        // As far as the halls go; the test chamber stands well beyond.
+        cam.farClipPlane = 30f;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = Color.black;
         return cam;

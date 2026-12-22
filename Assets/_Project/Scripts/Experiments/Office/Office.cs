@@ -1,0 +1,207 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// The control room and the halls round it, as the scene builder laid them out (OfficeLayouts): its
+/// lamps, its two doors, its windows, the experiment room far down the hall, the places something
+/// can stand out there, and where the room's own effects belong (the wall that takes the shadow, the
+/// walls that can be struck). Each experiment has its own layout; everything that haunts the room
+/// (HallStalker, OfficeAmbience, ControlRoomAnomalyFx) reads it from here.
+/// </summary>
+[DefaultExecutionOrder(-600)]
+public class Office : MonoBehaviour
+{
+    public static Office Current { get; private set; }
+
+    public enum Place { Far, Hall, Glass, Door, Behind }
+
+    /// <summary>Somewhere the subject can be found standing.</summary>
+    [Serializable]
+    public class Spot
+    {
+        public Place place;
+        public Vector3 point;
+        [Tooltip("The hall lamp over it, the window and the door it is at; -1 for none.")]
+        public int lamp = -1, pane = -1, door = -1;
+        [Tooltip("It can walk here from the spot before in a straight line; otherwise it is only ever suddenly here.")]
+        public bool walk = true;
+        [Tooltip("The height of a ceiling something can hang from here, or 0.")]
+        public float ceiling;
+    }
+
+    /// <summary>A way in, from the far end of a hall to a door.</summary>
+    [Serializable]
+    public class Route
+    {
+        public string name;
+        public Spot[] spots;
+    }
+
+    /// <summary>Something loose that is never quite where it was: moved while nobody looks.</summary>
+    [Serializable]
+    public class Loose
+    {
+        public Transform thing;
+        public Vector3 shift;
+        public float turn;
+    }
+
+    [SerializeField] string layoutName = "CONTROL ROOM";
+    [SerializeField] HallLamp[] lamps = new HallLamp[0];
+    [SerializeField] OfficeDoor[] doors = new OfficeDoor[0];
+    [SerializeField] OfficeGlass[] panes = new OfficeGlass[0];
+    [SerializeField] ChamberWindow chamber;
+    [SerializeField] Route[] routes = new Route[0];
+    [Tooltip("Right behind the seat, and which way lies the wall behind it.")]
+    [SerializeField] Vector3 behind = new Vector3(0.15f, 0f, -1.5f);
+    [SerializeField] StepControl breaker;
+    [SerializeField] Loose[] loose = new Loose[0];
+    [SerializeField] Transform fan;
+    [Tooltip("Lights in the room that come through the windows, following the hall lamps nearest them.")]
+    [SerializeField] Light[] spills = new Light[0];
+    [SerializeField] int[] spillLamps = new int[0];
+    [Tooltip("What shiny things in here reflect.")]
+    [SerializeField] ReflectionProbe reflections;
+
+    [Header("Where the room's effects belong")]
+    [Tooltip("The wall the subject's shadow falls on: a point at its foot, along it, and out of it into the room.")]
+    [SerializeField] Vector3 wallFoot = new Vector3(0f, 0f, 1.75f);
+    [SerializeField] Vector3 wallAlong = Vector3.right;
+    [SerializeField] Vector3 wallOut = Vector3.back;
+    [Tooltip("The part of it the shadow falls on: along from, to, up from, to (metres).")]
+    [SerializeField] Vector4 wallArea = new Vector4(-1f, 1f, 0.4f, 2.4f);
+    [Tooltip("Places on the room's walls and ceiling that something can hit from the other side.")]
+    [SerializeField] Vector3[] strikes = new Vector3[0];
+    [Tooltip("Where the countermeasure panel is, for the terminal: 'behind your seat'.")]
+    [SerializeField] string panelPlace = "behind you";
+
+    public string LayoutName => layoutName;
+    public HallLamp[] Lamps => lamps;
+    public OfficeDoor[] Doors => doors;
+    public OfficeGlass[] Panes => panes;
+    public ChamberWindow Chamber => chamber;
+    public Route[] Routes => routes;
+    public Vector3 Behind => behind;
+    public StepControl Breaker => breaker;
+    public Loose[] LooseThings => loose;
+    public Transform Fan => fan;
+    public Vector3 WallFoot => wallFoot;
+    public Vector3 WallAlong => wallAlong;
+    public Vector3 WallOut => wallOut;
+    public Vector4 WallArea => wallArea;
+    public Vector3[] Strikes => strikes;
+    public string PanelPlace => panelPlace;
+
+    /// <summary>The hall circuit is out, all of it.</summary>
+    public bool HallsDark { get; private set; }
+    public event Action<bool> HallsChanged;
+
+    float[] spillLevels;
+    float reflectAt;
+
+    public void Configure(string title, HallLamp[] hallLamps, OfficeDoor[] shutters, OfficeGlass[] windows, ChamberWindow room, Route[] ways,
+        Vector3 behindSeat, Loose[] things, Transform deskFan, Light[] throughWindows, int[] followed, ReflectionProbe mirrored)
+    {
+        layoutName = title; lamps = hallLamps; doors = shutters; panes = windows; chamber = room; routes = ways;
+        behind = behindSeat; loose = things; fan = deskFan; spills = throughWindows; spillLamps = followed; reflections = mirrored;
+    }
+
+    public void ConfigureEffects(Vector3 foot, Vector3 along, Vector3 outward, Vector4 area, Vector3[] hits, string panel)
+    {
+        wallFoot = foot; wallAlong = along; wallOut = outward; wallArea = area; strikes = hits; panelPlace = panel;
+    }
+
+    public void ConfigureBreaker(StepControl knife) => breaker = knife;
+
+    void Awake()
+    {
+        Current = this;
+        spillLevels = Array.ConvertAll(spills, l => l != null ? l.intensity : 0f);
+    }
+
+    void OnDestroy()
+    {
+        if (Current == this) Current = null;
+        if (breaker != null) breaker.Changed -= OnBreaker;
+    }
+
+    void Start()
+    {
+        if (breaker != null) breaker.Changed += OnBreaker;
+        reflectAt = Time.time + 0.2f;
+    }
+
+    void OnBreaker(int position)
+    {
+        if (position > 0) RestoreHalls();
+        else TripHalls(false);
+    }
+
+    /// <summary>The hall lamps go out one after another, and the breaker drops.</summary>
+    public void TripHalls(bool dropBreaker = true)
+    {
+        if (HallsDark) return;
+        HallsDark = true;
+        StartCoroutine(TripInTurn());
+        if (dropBreaker && breaker != null)
+        {
+            breaker.SetIndex(0, false);
+            OfficeAmbience.At(breaker.transform.position, OfficeAudio.Latch(), 0.8f);
+        }
+        reflectAt = Time.time + 0.18f * lamps.Length + 0.3f;
+        HallsChanged?.Invoke(true);
+    }
+
+    System.Collections.IEnumerator TripInTurn()
+    {
+        // The far ones first: the dark comes up the hall.
+        var order = (HallLamp[])lamps.Clone();
+        var seat = transform.position;
+        Array.Sort(order, (a, b) => (b.Point - seat).sqrMagnitude.CompareTo((a.Point - seat).sqrMagnitude));
+        foreach (var lamp in order)
+        {
+            if (!HallsDark) yield break;
+            lamp.Trip();
+            yield return new WaitForSeconds(0.16f);
+        }
+    }
+
+    /// <summary>The breaker thrown: the near lamps strike first, then the rest.</summary>
+    public void RestoreHalls()
+    {
+        bool were = HallsDark;
+        HallsDark = false;
+        float delay = 0.1f;
+        foreach (var lamp in lamps)
+        {
+            lamp.Restore(delay);
+            delay += UnityEngine.Random.Range(0.08f, 0.3f);
+        }
+        if (breaker != null && breaker.Index == 0) breaker.SetIndex(1, false);
+        reflectAt = Time.time + delay + 1.5f;
+        if (were) HallsChanged?.Invoke(false);
+    }
+
+    /// <summary>Wear and stutter in every lamp at once.</summary>
+    public void FlickerHalls(float seconds, float strength)
+    {
+        foreach (var lamp in lamps) lamp.Flicker(seconds * UnityEngine.Random.Range(0.6f, 1.2f), strength);
+    }
+
+    void LateUpdate()
+    {
+        if (reflectAt > 0f && Time.time >= reflectAt && reflections != null)
+        {
+            reflectAt = 0f;
+            reflections.RenderProbe();
+        }
+        for (int i = 0; i < spills.Length; i++)
+        {
+            if (spills[i] == null) continue;
+            var lamp = i < spillLamps.Length && spillLamps[i] >= 0 && spillLamps[i] < lamps.Length ? lamps[spillLamps[i]] : null;
+            if (lamp == null) continue;
+            spills[i].intensity = spillLevels[i] * lamp.Level;
+            spills[i].enabled = lamp.Level > 0.01f;
+        }
+    }
+}

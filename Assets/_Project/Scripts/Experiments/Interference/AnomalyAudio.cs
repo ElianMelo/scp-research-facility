@@ -20,23 +20,23 @@ public static class AnomalyAudio
         Whisper,
     }
 
-    const int Rate = 22050;
+    internal const int Rate = 22050;
     static readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
 
-    static AudioClip Cached(string key, System.Func<AudioClip> make)
+    internal static AudioClip Cached(string key, System.Func<AudioClip> make)
     {
         if (!cache.TryGetValue(key, out var clip) || clip == null) cache[key] = clip = make();
         return clip;
     }
 
-    static AudioClip Clip(string name, float[] data)
+    internal static AudioClip Clip(string name, float[] data)
     {
         var clip = AudioClip.Create(name, data.Length, 1, Rate, false);
         clip.SetData(data, 0);
         return clip;
     }
 
-    static void Normalize(float[] d, float peak)
+    internal static void Normalize(float[] d, float peak)
     {
         float max = 1e-5f;
         foreach (var s in d) max = Mathf.Max(max, Mathf.Abs(s));
@@ -45,7 +45,7 @@ public static class AnomalyAudio
     }
 
     /// <summary>Makes a loop seamless: the last <paramref name="fade"/> seconds are blended into the start and cut.</summary>
-    static float[] Loop(float[] d, float fade)
+    internal static float[] Loop(float[] d, float fade)
     {
         int n = Mathf.Min(d.Length / 3, Mathf.RoundToInt(fade * Rate));
         var o = new float[d.Length - n];
@@ -59,7 +59,7 @@ public static class AnomalyAudio
     }
 
     /// <summary>A two-pole band-pass (constant peak gain), retuned as its centre moves.</summary>
-    struct Resonator
+    internal struct Resonator
     {
         float b0, b2, a1, a2, x1, x2, y1, y2;
 

@@ -552,8 +552,8 @@ public class HijackFeed : MonoBehaviour
     {
         if (operatorCam == null) return;
         var op = operatorCam.GetComponent<OperatorInteraction>();
-        seatEye = op != null ? op.SeatPosition : operatorCam.transform.position;
-        var forward = (op != null ? op.SeatRotation : operatorCam.transform.rotation) * Vector3.forward;
+        seatEye = op != null ? op.HomePosition : operatorCam.transform.position;
+        var forward = (op != null ? op.HomeRotation : operatorCam.transform.rotation) * Vector3.forward;
         forward.y = 0f;
         forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
         var right = Vector3.Cross(Vector3.up, forward);

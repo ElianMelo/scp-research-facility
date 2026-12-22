@@ -76,7 +76,12 @@ Shader "SCP/Anomaly/ScreenHaze"
                 if (_Haze > 0.001)
                 {
                     float2 uv = i.uv * float2(1.6, 0.9);
-                    half wisps = PanningNoise(uv, float4(0.9, 0.9, 0.03, 0.012), float4(2.3, 2.3, -0.05, 0.02), 1.7);
+                    // Soft banks of it, rolling through each other, with only a hint of thread in them.
+                    float2 roll = DistortionVector(uv, float4(0.22, 0.22, 0.011, -0.017), 0.9) * 0.16;
+                    half bank = NoiseLayer(uv + roll, float4(0.34, 0.42, 0.021, 0.013), half4(1, 0, 0, 0), 1.7);
+                    half puff = NoiseLayer(uv - roll * 0.7, float4(0.8, 0.95, -0.034, 0.022), half4(0, 1, 0, 0), 3.1);
+                    half thread = NoiseLayer(uv + roll * 1.6, float4(0.7, 0.8, -0.02, 0.03), half4(0, 0, 0, 1), 2.3);
+                    half wisps = smoothstep(0.18, 0.95, bank * 0.62 + puff * 0.38) * (0.88 + thread * 0.22);
                     float2 centred = i.uv * 2.0 - 1.0;
                     half edge = saturate(dot(centred, centred) * 0.85 + 0.12);
                     half ha = saturate(_Haze * (wisps * 1.4 - 0.1) * edge);

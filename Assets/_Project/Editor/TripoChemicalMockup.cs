@@ -45,13 +45,9 @@ public static class TripoChemicalMockup
 
     static void BuildControlRoom(Transform root, RenderTexture feed)
     {
-        var size = new Vector3(4f, 2.6f, 3.5f);
-        Room(root, size,
-            TripoReviewScenes.GetOrCreateMaterial("Mock_ControlFloor", new Color(0.12f, 0.12f, 0.11f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_LabWall", new Color(0.5f, 0.52f, 0.48f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_Ceiling", new Color(0.1f, 0.1f, 0.1f)));
-        DressRoom(root, size, "TileWall", "ConcreteFloor", 4f);
-        float backZ = size.z / 2, rightX = size.x / 2, leftX = -size.x / 2;
+        // The cabin and the pit it hangs over (The Gantry).
+        var kit = OfficeLayouts.Chemical(root, feed);
+        const float backZ = 1.75f, ceiling = OfficeKit.RoomHeight;
 
         var desk = Spawn("Desk", root, Vector3.zero);
         if (desk == null) return;
@@ -60,15 +56,13 @@ public static class TripoChemicalMockup
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
 
-        // Hutch: the pH meter, the CRT with the feed, the flow meter.
+        // The monitor fills the desk's hutch; the meters stand on the cabinets beside it.
         var crt = PlaceMonitor(root, deskSurface, feed);
-        BesideMonitor(Spawn("PhMeter", root, Vector3.zero), deskSurface, crt, -1, backZ);
-        BesideMonitor(Spawn("Rotameter", root, Vector3.zero), deskSurface, crt, 1, backZ);
 
-        // Desktop: six-way chemical selector, dosing dial, two flow sliders, the emergency purge,
-        // the release button strip along the front.
+        // Desktop: six-way chemical selector, dosing dial, two flow sliders, the release button strip
+        // along the front. The emergency purge is on the wall by the west door, out of reach.
         // On two rows curving round the seat, each part turned to face it:
-        //   back row:  mix selector | dosing dial (centre) | the sliders, running up the desk | purge
+        //   back row:  mix selector | dosing dial (centre) | the sliders, running up the desk
         //   front row: release strip (centre)
         var area = deskSurface.GetComponent<Renderer>().bounds;
         float cx = area.center.x;
@@ -76,57 +70,44 @@ public static class TripoChemicalMockup
         PlaceDial("RotaryDial", root, deskSurface, U(area, cx), V(area, BackRow(area, 0f) - 0.07f));
         TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.225f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.225f, area.min.z + 0.61f));
         TripoThermalMockup.PlaceSlider(root, deskSurface, U(area, cx + 0.34f), V(area, area.min.z + 0.61f), 0.5f * FacingYaw(area, cx + 0.34f, area.min.z + 0.61f));
-        DeskAt(Spawn("PurgeBox", root, Vector3.zero), deskSurface, 0.48f, area.min.z + 0.59f, true);
         // Dead centre: just off it, the strip straddles a raised patch of the desk and tips over.
         DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
 
-        // Side cabinet: the gas chromatograph reading the chamber air, a bottle of acid, a gas mask
-        // within reach (the desk has no room left for it).
-        var cabinet = Spawn("Cabinet", root, Vector3.zero);
-        if (cabinet != null)
+        // Side cabinets under the glass: the gas chromatograph reading the chamber air and a bottle of
+        // acid on the right; the flow meter, a gas mask and the fan on the left.
+        var cabinet = kit.SideCabinet(1.36f, 0.84f, 41f);
+        kit.OnTop("Chromatograph", cabinet, 0.05f, 0.05f, -8f);
+        kit.OnTop("AcidBottle", cabinet, -0.25f, -0.18f, 20f);
+        var leftCabinet = kit.SideCabinet(-1.36f, 0.84f, -41f);
+        kit.OnTop("GasMask", leftCabinet, 0.18f, -0.08f, 25f);
+        var spot = kit.OnTop("PhMeter", leftCabinet, -0.14f, 0.06f, 0f);
+        if (spot != null)
         {
-            cabinet.transform.position = new Vector3(db.max.x + Width(cabinet) / 2 + 0.1f, 0, backZ - Depth(cabinet) / 2 - 0.05f);
-            var top = Surface(cabinet);
-            DropOnto(Spawn("Chromatograph", root, Vector3.zero), top, 0.45f, 0.5f, false, -10f);
-            DropOnto(Spawn("AcidBottle", root, Vector3.zero), top, 0.88f, 0.3f, false, 20f);
-            DropOnto(Spawn("GasMask", root, Vector3.zero), top, 0.2f, 0.25f, false, 25f);
-            CountermeasurePanel(root, cabinet);
+            var at = spot.transform.position;
+            Object.DestroyImmediate(spot);
+            kit.Fan(at, -30f);
         }
 
-        // Back wall: regulator and gas detector beside the desk, clock, biohazard sign.
-        WallMount(Spawn("GasRegulator", root, Vector3.zero), new Vector3(-1.3f, 1.15f, backZ), 0f);
-        WallMount(Spawn("GasDetector", root, Vector3.zero), new Vector3(-1.3f, 1.65f, backZ), 0f);
-        WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
-        WallMount(Spawn("SignBiohazard", root, Vector3.zero), new Vector3(1.65f, 1.78f, backZ), 0f);
+        // The emergency purge: a guarded plunger on the solid wall on the left, by the door.
+        var wall = new OfficeKit.Line(new Vector2(-2.2f, -0.65f), new Vector2(-2.2f, 0.65f));
+        kit.Shell.Box(kit.frame, wall.At(0.3f, 1.36f, 0.03f), new Vector3(0.28f, 0.36f, 0.06f), wall.rot);
+        kit.Shell.Box(kit.stripe, wall.At(0.3f, 1.515f, 0.062f), new Vector3(0.26f, 0.03f, 0.004f), wall.rot);
+        kit.Shell.Bar(kit.pipe, wall.At(0.3f, 1.54f, 0.04f), wall.At(0.3f, ceiling, 0.04f), 0.024f, 10);
+        var purge = Spawn("PurgeBox", root, Vector3.zero);
+        if (purge != null) purge.transform.SetPositionAndRotation(wall.At(0.3f, 1.36f - Height(purge) * 0.5f, 0.06f + Depth(purge) * 0.5f), wall.rot);
 
-        // Left wall: flammables cabinet, mask rack, the hazmat suit on its hook, sprayer by it.
-        WallMount(Spawn("FlammableCabinet", root, Vector3.zero), new Vector3(leftX, 0, backZ - 0.45f), -90f);
-        WallMount(Spawn("MaskRack", root, Vector3.zero), new Vector3(leftX, 1.0f, 0.4f), -90f);
-        WallMount(Spawn("HazmatSuit", root, Vector3.zero), new Vector3(leftX, 0.1f, -0.65f), -90f);
-        Spawn("Sprayer", root, new Vector3(leftX + 0.3f, 0, -1.35f), -60f);
-
-        // Right wall: workbench with the bottle rack and ring stand, eye wash by the door side.
-        var bench = Spawn("Workbench", root, Vector3.zero);
-        WallMount(bench, new Vector3(rightX, 0, -0.35f), 90f);
-        if (bench != null)
-        {
-            var top = Surface(bench);
-            DropOnto(Spawn("BottleRack", root, Vector3.zero), top, 0.5f, 0.3f, false, 90f);
-            DropOnto(Spawn("RingStand", root, Vector3.zero), top, 0.5f, 0.75f, false, 90f);
-            DropOnto(Spawn("Gloves", root, Vector3.zero), top, 0.3f, 0.55f, false, 60f);
-        }
-        WallMount(Spawn("EyeWash", root, Vector3.zero), new Vector3(rightX, 0.8f, -1.45f), 90f);
-
-        Spawn("Chair", root, new Vector3(-0.9f, 0, db.min.z - 0.3f), 30f);
-
+        // One tired tube over the desk: the corners of the room are left to the dark and to what comes
+        // in through the glass.
         var ceilingLight = Spawn("FluorescentLight", root, Vector3.zero);
-        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, size.y - Height(ceilingLight), -0.2f);
-        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, size.y - 0.4f, -0.2f), new Color(0.95f, 1f, 0.88f), 1.4f, 5f);
+        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, ceiling - Height(ceilingLight), -0.2f);
+        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, ceiling - 0.4f, -0.15f), new Color(0.9f, 1f, 0.8f), 1.8f, 5f);
         if (crt != null)
         {
             var cb = BoundsOf(crt);
             AddLight(root, "Light_CrtGlow", LightType.Point, new Vector3(cb.center.x, cb.center.y, cb.min.z - 0.35f), new Color(0.6f, 1f, 0.7f), 0.6f, 1.8f);
         }
+
+        kit.Bake();
 
         // Operator's seated view over the controls, and a wide view for reviewing the layout.
         OperatorCamera(root, db);

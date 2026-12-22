@@ -108,6 +108,13 @@ public class SubjectMotion : MonoBehaviour
     public Style MotionStyle => style;
     public float YawOffset => yawOffset;
     public float Height => height;
+    /// <summary>The ground speed a walk's feet hold at, at its natural pace (metres per second); 0 for anything else.</summary>
+    public float StrideOf(string state)
+    {
+        if (clips != null)
+            foreach (var c in clips) if (c.State == state) return c.Stride;
+        return 0f;
+    }
     public Animator Animator => animator;
     /// <summary>The floor it stands on (its height when the room loaded).</summary>
     public float GroundY => started ? groundY : transform.position.y;

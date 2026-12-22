@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The scene side of what a room's subject does to the control room when it fights back
 /// (ContainmentInterference, ControlRoomAnomalyFx): a shadow-only copy of the subject to throw its
-/// shadow on the back wall, the rot that runs down the back wall, the haze over the operator's eyes,
+/// shadow on the wall the layout keeps for it, the rot that runs down the walls round the desk, the haze over the operator's eyes,
 /// the corruption of the camera feed on the terminal and the dust shaken from the ceiling.
 /// Called by ExperimentSceneBuilder, which wires the countermeasure panel and the components.
 /// </summary>
@@ -28,9 +28,6 @@ public static class InterferenceRigBuilder
         public Renderer Melt, Haze;
         public RawImage Feed;
         public ParticleSystem Dust;
-        public float WallZ;
-        /// <summary>The part of the back wall the subject's shadow falls on: x from, x to, y from, y to.</summary>
-        public Vector4 ShadowArea;
     }
 
     public static Rig Build(string id, Transform control, Camera op, Transform subject, TerminalScreen terminal)
@@ -41,28 +38,19 @@ public static class InterferenceRigBuilder
         var root = new GameObject("Interference").transform;
         root.SetParent(control, false);
 
-        // The room box: DressRoom pushed its plain walls back 8 cm behind the panels' faces.
-        float wallZ = Face(control, "Wall_Back", b => b.min.z - 0.08f, 1.75f);
-        float left = Face(control, "Wall_Left", b => b.max.x + 0.08f, -2f);
-        float right = Face(control, "Wall_Right", b => b.min.x - 0.08f, 2f);
-        float ceiling = Face(control, "Ceiling", b => b.min.y, 2.6f);
-        float front = Face(control, "Wall_Front", b => b.max.z + 0.08f, -1.75f);
-
-        var rig = new Rig { Root = root, WallZ = wallZ };
-        // The strip of back wall the seat sees left of the monitor, running a little way behind it
-        // so the shape can slip out of sight there.
-        var crt = control.Find("Crt");
-        var cb = crt != null ? crt.GetComponent<Renderer>().bounds : new Bounds(new Vector3(0f, 1.46f, 1.29f), new Vector3(1.7f, 1.6f, 0.8f));
-        var eye = op.transform.position;
-        float seen = eye.x + (cb.min.x - eye.x) * (wallZ - eye.z) / (cb.min.z - eye.z);
-        rig.ShadowArea = new Vector4(left + 0.05f, seen + 0.3f, 1.05f, ceiling - 0.1f);
-        rig.ShadowLight = EmergencyLamp(root, new Vector3(Mathf.Lerp(left, cb.min.x, 0.85f), ceiling - 0.3f, front + 0.2f));
+        // Where the walls are, and which of them takes the shadow, is the layout's to say.
+        var office = OfficeKit.Current;
+        const float ceiling = OfficeKit.RoomHeight;
+        var rig = new Rig { Root = root };
+        rig.ShadowLight = EmergencyLamp(root, office.shadowLamp, office.shadowIntensity);
 
         rig.Caster = SubjectShadow.Copy(subject, root);
-        rig.Melt = WallMelt(id, root, noise, wallZ, left, right, ceiling);
+        // It may fall on a wall of the hall, beyond the glass.
+        if (rig.Caster != null) OfficeKit.SetLayers(rig.Caster.gameObject, OfficeKit.Both);
+        rig.Melt = WallMelt(id, root, noise, office.melt, ceiling);
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
-        rig.Dust = CeilingDust(root, noise, ceiling, wallZ);
+        rig.Dust = CeilingDust(root, noise, ceiling);
         HijackMaterials();
 
         // The haze shows the operator's view doubled: it reads the frame drawn so far.
@@ -71,26 +59,19 @@ public static class InterferenceRigBuilder
         return rig;
     }
 
-    static float Face(Transform control, string name, System.Func<Bounds, float> face, float fallback)
-    {
-        var t = control.Find(name);
-        var r = t != null ? t.GetComponent<Renderer>() : null;
-        return r != null ? face(r.bounds) : fallback;
-    }
-
     /// <summary>
-    /// A red emergency lamp over the door behind the seat, off until the subject's shadow shows: it
-    /// throws the shadow forward onto the back wall, as if the thing stood behind the operator.
+    /// A red emergency lamp, off until the subject's shadow shows: it throws the shadow onto the
+    /// layout's wall, as if the thing stood between them.
     /// ControlRoomAnomalyFx takes its intensity as the level to come on to.
     /// </summary>
-    static Light EmergencyLamp(Transform root, Vector3 position)
+    static Light EmergencyLamp(Transform root, Vector3 position, float intensity)
     {
         var light = new GameObject("Light_Emergency").AddComponent<Light>();
         light.transform.SetParent(root, true);
         light.transform.position = position;
         light.type = LightType.Point;
         light.color = new Color(1f, 0.42f, 0.3f);
-        light.intensity = 4.5f;
+        light.intensity = intensity;
         light.range = 7f;
         // A hard, fine shadow: the shape has to read on a narrow strip of wall.
         light.shadows = LightShadows.Hard;
@@ -102,19 +83,21 @@ public static class InterferenceRigBuilder
         var so = new SerializedObject(data);
         var tier = so.FindProperty("m_AdditionalLightsShadowResolutionTier");
         if (tier != null) { tier.intValue = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh; so.ApplyModifiedPropertiesWithoutUndo(); }
+        OfficeKit.OnLayers(light, OfficeKit.Both);
         light.enabled = false;
         return light;
     }
 
-    // ---------------------------------------------------------------- the back wall running
+    // ---------------------------------------------------------------- the walls running
 
     /// <summary>
-    /// A grid quad over the back wall, a few millimetres in front of it, drawn with the WallMelt
-    /// shader. SCP-106's corrosion is black mucus with a rusted halo; SCP-939's amnestic breath
-    /// makes the wall seem to run red. Every room gets one, since either subject may be loaded into
-    /// it: both looks are made for this room's wall and WallMeltStyle picks one when the room loads.
+    /// A grid over the walls and windows round the desk, just in front of them, drawn with the
+    /// WallMelt shader. SCP-106's corrosion is black mucus with a rusted halo; SCP-939's amnestic
+    /// breath makes the walls seem to run red. Every room gets one, since either subject may be
+    /// loaded into it: both looks are made for this room's walls and WallMeltStyle picks one when
+    /// the room loads.
     /// </summary>
-    static Renderer WallMelt(string id, Transform root, Texture2D noise, float wallZ, float left, float right, float top)
+    static Renderer WallMelt(string id, Transform root, Texture2D noise, Vector3[] path, float top)
     {
         // The looks were once one per room, named after it.
         AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_939.mat");
@@ -122,22 +105,26 @@ public static class InterferenceRigBuilder
 
         var go = new GameObject("WallMelt");
         go.transform.SetParent(root, false);
-        go.transform.SetPositionAndRotation(new Vector3(0f, 0f, wallZ - 0.006f), Quaternion.identity);
-        go.AddComponent<MeshFilter>().sharedMesh = WallGrid(id, left + 0.02f, right - 0.02f, 0.15f, top - 0.02f);
+        go.AddComponent<MeshFilter>().sharedMesh = WallGrid(id, path, 0.12f, top - 0.01f);
         var r = go.AddComponent<MeshRenderer>();
         r.shadowCastingMode = ShadowCastingMode.Off;
         r.receiveShadows = true;
         r.lightProbeUsage = LightProbeUsage.Off;
         r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        r.renderingLayerMask = OfficeKit.Both;
         r.enabled = false;
 
-        // The wall seems to bleed and run, beside the monitor and above it.
+        // Along the walls in metres: the middle of the stretch ahead is behind the monitor, so it
+        // starts on either side of it, where the seat sees the glass.
+        float length = 0f;
+        for (int i = 1; i < path.Length; i++) length += Vector3.Distance(path[i - 1], path[i]);
+        float mid = length * 0.5f;
         var bleed = Mat($"Anomaly_WallMelt_{id}_Bleed", "SCP/Anomaly/WallMelt", noise, m =>
         {
             m.SetFloat("_Amount", 0f);
-            m.SetVector("_Seed0", new Vector4(left + 0.9f, top - 0.5f, 1.3f, 0f));
-            m.SetVector("_Seed1", new Vector4(right - 0.9f, top - 0.6f, 1.2f, 0f));
-            m.SetVector("_Seed2", new Vector4(0f, top - 0.1f, 0.9f, 0f));
+            m.SetVector("_Seed0", new Vector4(mid - 1.75f, top - 0.35f, 1.3f, 0f));
+            m.SetVector("_Seed1", new Vector4(mid + 1.9f, top - 0.45f, 1.2f, 0f));
+            m.SetVector("_Seed2", new Vector4(mid - 2.8f, top - 0.1f, 1.0f, 0f));
             m.SetColor("_Color", new Color(0.08f, 0.012f, 0.01f));
             m.SetColor("_RotColor", new Color(0.2f, 0.07f, 0.05f));
             m.SetFloat("_DripLength", 1.8f);
@@ -147,11 +134,12 @@ public static class InterferenceRigBuilder
         var rot = Mat($"Anomaly_WallMelt_{id}_Rot", "SCP/Anomaly/WallMelt", noise, m =>
         {
             m.SetFloat("_Amount", 0f);
-            m.SetVector("_Seed0", new Vector4(left + 0.7f, top - 0.35f, 1.6f, 0f));
-            m.SetVector("_Seed1", new Vector4(right - 0.6f, top - 0.2f, 1.3f, 0f));
-            m.SetVector("_Seed2", new Vector4(0f, top, 1.0f, 0f));
+            m.SetVector("_Seed0", new Vector4(mid - 1.6f, top - 0.2f, 1.6f, 0f));
+            m.SetVector("_Seed1", new Vector4(mid + 2.2f, top - 0.2f, 1.4f, 0f));
+            m.SetVector("_Seed2", new Vector4(mid + 1.2f, top, 1.0f, 0f));
             m.SetColor("_Color", new Color(0.018f, 0.014f, 0.01f));
             m.SetColor("_RotColor", new Color(0.16f, 0.08f, 0.03f));
+            m.SetFloat("_Specular", 0.75f);
             m.SetFloat("_DripLength", 1.4f);
             m.SetFloat("_Bulge", 0.03f);
         });
@@ -161,42 +149,70 @@ public static class InterferenceRigBuilder
         return r;
     }
 
-    /// <summary>A flat grid facing -Z, in metres, fine enough for the melt to bulge out of the wall.</summary>
-    static Mesh WallGrid(string id, float x0, float x1, float y0, float y1)
+    /// <summary>
+    /// A grid standing on a path of walls (left to right as seen from the room), a little in front of
+    /// them, turning their corners, its UVs in metres along the path and up it.
+    /// </summary>
+    static Mesh WallGrid(string id, Vector3[] path, float y0, float y1)
     {
-        const int cols = 64, rows = 40;
+        const float proud = 0.034f, cell = 0.07f;
+        const int rows = 36;
         var vertices = new List<Vector3>();
         var normals = new List<Vector3>();
+        var tangents = new List<Vector4>();
         var uvs = new List<Vector2>();
-        for (int j = 0; j <= rows; j++)
-            for (int i = 0; i <= cols; i++)
-            {
-                float u = i / (float)cols, v = j / (float)rows;
-                vertices.Add(new Vector3(Mathf.Lerp(x0, x1, u), Mathf.Lerp(y0, y1, v), 0f));
-                normals.Add(Vector3.back);
-                uvs.Add(new Vector2(u, v));
-            }
         var triangles = new List<int>();
-        for (int j = 0; j < rows; j++)
-            for (int i = 0; i < cols; i++)
+        float metres = 0f;
+        Vector3 Out(int i)
+        {
+            var along = (path[i + 1] - path[i]).normalized;
+            return new Vector3(along.z, 0f, -along.x);
+        }
+        for (int s = 0; s + 1 < path.Length; s++)
+        {
+            Vector3 a = path[s], b = path[s + 1], along = (b - a).normalized, n = Out(s);
+            // Mitred where it meets its neighbours, so the ooze runs round the corner unbroken.
+            Vector3 Corner(Vector3 at, int other)
             {
-                int a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
-                // Clockwise seen from the front (-Z).
-                triangles.AddRange(new[] { a, c, d, a, d, b });
+                if (other < 0 || other + 1 >= path.Length) return at + n * proud;
+                var m = (n + Out(other)).normalized;
+                return at + m * (proud / Mathf.Max(0.3f, Vector3.Dot(m, n)));
             }
+            Vector3 from = Corner(a, s - 1), to = Corner(b, s + 1);
+            float length = Vector3.Distance(a, b);
+            int cols = Mathf.Max(2, Mathf.CeilToInt(length / cell)), k = vertices.Count;
+            for (int j = 0; j <= rows; j++)
+                for (int i = 0; i <= cols; i++)
+                {
+                    float u = i / (float)cols, y = Mathf.Lerp(y0, y1, j / (float)rows);
+                    vertices.Add(Vector3.Lerp(from, to, u) + Vector3.up * y);
+                    normals.Add(n);
+                    tangents.Add(new Vector4(along.x, along.y, along.z, -1f));
+                    uvs.Add(new Vector2(metres + length * u, y));
+                }
+            for (int j = 0; j < rows; j++)
+                for (int i = 0; i < cols; i++)
+                {
+                    int p = k + j * (cols + 1) + i, q = p + cols + 1;
+                    // Clockwise seen from the room.
+                    triangles.AddRange(new[] { p, q, q + 1, p, q + 1, p + 1 });
+                }
+            metres += length;
+        }
         var mesh = new Mesh { name = "WallMeltGrid_" + id };
         mesh.SetVertices(vertices);
         mesh.SetNormals(normals);
+        mesh.SetTangents(tangents);
         mesh.SetUVs(0, uvs);
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
         // The melt bulges out of the wall: room for it in the bounds.
         var bounds = mesh.bounds;
-        bounds.Expand(new Vector3(0f, 0f, 0.2f));
+        bounds.Expand(0.2f);
         mesh.bounds = bounds;
-        var path = $"{MaterialDir}/WallMeltGrid_{id}.asset";
-        AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(mesh, path);
+        var file = $"{MaterialDir}/WallMeltGrid_{id}.asset";
+        AssetDatabase.DeleteAsset(file);
+        AssetDatabase.CreateAsset(mesh, file);
         return mesh;
     }
 
@@ -266,11 +282,11 @@ public static class InterferenceRigBuilder
     // ---------------------------------------------------------------- dust
 
     /// <summary>Grit shaken down from the ceiling over the desk when something hits the room (emitted by hand).</summary>
-    static ParticleSystem CeilingDust(Transform root, Texture2D noise, float ceiling, float wallZ)
+    static ParticleSystem CeilingDust(Transform root, Texture2D noise, float ceiling)
     {
         var go = new GameObject("CeilingDust");
         go.transform.SetParent(root, false);
-        go.transform.SetPositionAndRotation(new Vector3(0f, ceiling - 0.05f, Mathf.Lerp(-0.4f, wallZ, 0.55f)), Quaternion.LookRotation(Vector3.down));
+        go.transform.SetPositionAndRotation(new Vector3(0f, ceiling - 0.05f, 0.75f), Quaternion.LookRotation(Vector3.down));
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = ps.main;

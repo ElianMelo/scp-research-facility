@@ -45,13 +45,9 @@ public static class TripoThermalMockup
 
     internal static void BuildControlRoom(Transform root, RenderTexture feed)
     {
-        var size = new Vector3(4f, 2.6f, 3.5f);
-        Room(root, size,
-            TripoReviewScenes.GetOrCreateMaterial("Mock_ControlFloor", new Color(0.12f, 0.12f, 0.11f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_ControlWall", new Color(0.22f, 0.24f, 0.22f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_Ceiling", new Color(0.1f, 0.1f, 0.1f)));
-        DressRoom(root, size, "PaintedWall", "CheckerFloor", 1.3f);
-        float backZ = size.z / 2, rightX = size.x / 2, leftX = -size.x / 2;
+        // The room and the halls round it (The Crossing); the desk stands in its front corner.
+        var kit = OfficeLayouts.Thermal(root, feed);
+        const float backZ = 1.75f, ceiling = OfficeKit.RoomHeight;
 
         var desk = Spawn("Desk", root, Vector3.zero);
         if (desk == null) return;
@@ -60,28 +56,22 @@ public static class TripoThermalMockup
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
 
-        var cabinet = Spawn("Cabinet", root, Vector3.zero);
-        if (cabinet != null)
-        {
-            cabinet.transform.position = new Vector3(db.max.x + Width(cabinet) / 2 + 0.1f, 0, backZ - Depth(cabinet) / 2 - 0.05f);
-            var top = Surface(cabinet);
-            DropOnto(Spawn("Printer", root, Vector3.zero), top, 0.5f, 0.5f, false, -10f);
-            CountermeasurePanel(root, cabinet);
-        }
+        // A cabinet under the window on either side of the desk.
+        var cabinet = kit.SideCabinet(1.33f, 0.655f, 52f);
+        var leftCabinet = kit.SideCabinet(-1.33f, 0.655f, -52f);
 
-        // Hutch along the back of the desk: CRT in the middle, temperature on the nixie display,
-        // the green readout on the left.
+        // The monitor fills the desk's hutch; the temperature is on the nixie display on the
+        // cabinet to the left. What stands on the cabinets stays clear of the view down the halls.
         var crt = PlaceMonitor(root, deskSurface, feed);
-        BesideMonitor(Spawn("NixieDisplay", root, Vector3.zero), deskSurface, crt, 1, backZ);
-        BesideMonitor(Spawn("Readout", root, Vector3.zero), deskSurface, crt, -1, backZ);
+        kit.OnTop("NixieDisplay", leftCabinet, -0.16f, 0.08f, 14f);
 
         // Thermal controls on the desktop (x within ±0.55 m of the centre, z from the front edge
         // at 0.40 m to the hutch at 0.90 m), on two rows curving round the seat, each part turned
         // to face it like a console. Three zones with room between them:
-        //   left:   cold and hot injection (back), the three toggles (front)
+        //   left:   cold and hot injection (back), the two toggles (front)
         //   centre: power dial and experiment lever (back), profile strip (front)
         //   right:  the two sliders, running up the desk
-        // The mug and ashtray stand on the cabinet beside the desk.
+        // The emergency vent is not among them: it is a valve overhead, on its own pipe.
         // Placement order matters: ExperimentSceneBuilder wires them by it.
         var area = deskSurface.GetComponent<Renderer>().bounds;
         float Back(float x) => BackRow(area, x);
@@ -103,7 +93,7 @@ public static class TripoThermalMockup
         if (leverBase != null)
             StackOn(Spawn("LeverHandle", root, Vector3.zero), leverBase, 0.8f);
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 2; i++)
         {
             float x = -0.50f + i * 0.13f;
             var plate = Spawn("TogglePlate", root, Vector3.zero);
@@ -111,52 +101,46 @@ public static class TripoThermalMockup
                 OnFace(Spawn("ToggleStick", root, Vector3.zero), plate, 0.5f, 0.45f, 0.004f);
         }
 
-        if (cabinet != null)
+        kit.OnTop("CagedLamp", cabinet, -0.2f, 0.2f, 0f);
+        kit.OnTop("Mug", cabinet, -0.14f, -0.14f, 40f);
+        kit.OnTop("Ashtray", leftCabinet, 0.16f, -0.18f, 20f);
+        var fan = kit.OnTop("Clipboard", cabinet, 0.21f, 0.1f, 0f);
+        if (fan != null)
         {
-            var top = Surface(cabinet);
-            DropOnto(Spawn("CagedLamp", root, Vector3.zero), top, 0.85f, 0.2f, false);
-            DropOnto(Spawn("Clipboard", root, Vector3.zero), top, 0.2f, 0.25f, false, 15f);
-            DropOnto(Spawn("Ashtray", root, Vector3.zero), top, 0.5f, 0.72f, false, 20f);
-            DropOnto(Spawn("Mug", root, Vector3.zero), top, 0.82f, 0.5f, false, 40f);
+            // The clipboard only finds the cabinet's top for the fan.
+            var at = fan.transform.position;
+            Object.DestroyImmediate(fan);
+            kit.Fan(at, 40f);
         }
 
-        // Walls: instruments and clock at the back, valve and knife switch on the right.
-        WallMount(Spawn("Thermometer", root, Vector3.zero), new Vector3(-1.88f, 1.15f, backZ), 0f);
-        WallMount(Spawn("Gauge", root, Vector3.zero), new Vector3(-1.6f, 1.62f, backZ), 0f);
-        WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
+        // The emergency vent: a hand wheel on a riser down from the ceiling, up and to the right of
+        // the seat, out of the way until it is needed.
+        var riser = new Vector3(0.66f, 0f, 0.34f);
+        float turn = FacingYaw(db, riser.x, riser.z);
+        var body = Spawn("ValveBody", root, Vector3.zero);
+        if (body != null)
+        {
+            body.name = "VentBody";
+            body.transform.SetPositionAndRotation(riser + Vector3.up * (2.13f - Height(body) * 0.5f), Quaternion.Euler(0f, turn, 0f));
+            var wheel = Spawn("ValveWheel", root, Vector3.zero);
+            wheel.name = "VentWheel";
+            wheel.transform.localScale *= 0.34f / Width(wheel);
+            wheel.transform.SetPositionAndRotation(riser + Vector3.up * (2.13f - Height(wheel) * 0.5f) + Quaternion.Euler(0f, turn, 0f) * Vector3.back * (Depth(body) * 0.5f + Depth(wheel) * 0.5f), Quaternion.Euler(0f, turn, 0f));
+        }
+        kit.Shell.Bar(kit.pipe, riser + Vector3.up * 2.22f, riser + Vector3.up * ceiling, 0.035f, 12);
 
-        var valveZ = db.min.z + 0.2f;
-        var valveBody = Spawn("ValveBody", root, Vector3.zero);
-        WallMount(valveBody, new Vector3(rightX, 0.95f, valveZ), 90f);
-        var wheel = Spawn("ValveWheel", root, Vector3.zero);
-        WallMount(wheel, new Vector3(rightX - (valveBody != null ? Depth(valveBody) : 0.15f), 0.95f, valveZ), 90f);
-
-        var knife = Spawn("KnifeBase", root, Vector3.zero);
-        WallMount(knife, new Vector3(rightX, 1.2f, valveZ - 0.75f), 90f);
-        WallMount(Spawn("KnifeBlade", root, Vector3.zero), new Vector3(rightX - (knife != null ? Depth(knife) : 0.1f), 1.25f, valveZ - 0.75f), 90f);
-
-        WallMount(Spawn("FilingCabinet", root, Vector3.zero), new Vector3(leftX, 0, 0.9f), -90f);
-        Spawn("Chair", root, new Vector3(-1.1f, 0, db.min.z - 0.3f), 35f);
-        WallMount(Spawn("DeskLamp", root, Vector3.zero), new Vector3(leftX + 0.05f, 1.32f, 0.9f), -90f);
-
-        // Facility clutter: floor plan and extinguisher on the left wall, calendar by the clock,
-        // phone and water cooler towards the front of the right wall, conduit along its top.
-        WallMount(Spawn("FloorPlan", root, Vector3.zero), new Vector3(leftX, 1.25f, -0.2f), -90f);
-        WallMount(Spawn("Extinguisher", root, Vector3.zero), new Vector3(leftX, 0.3f, -1.0f), -90f);
-        Spawn("TrashBin", root, new Vector3(leftX + 0.3f, 0, 0.3f), 20f);
-        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.66f, 1.7f, backZ), 0f);
-        WallMount(Spawn("WallPhone", root, Vector3.zero), new Vector3(rightX, 1.2f, -0.95f), 90f);
-        WallMount(Spawn("WaterCooler", root, Vector3.zero), new Vector3(rightX, 0, -1.45f), 90f);
-        WallMount(Spawn("Conduit", root, Vector3.zero), new Vector3(rightX, 2.1f, 0f), 90f);
-
+        // One tired tube over the desk: the corners of the room are left to the dark and to what comes
+        // in through the glass.
         var ceilingLight = Spawn("FluorescentLight", root, Vector3.zero);
-        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, size.y - Height(ceilingLight), -0.2f);
-        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, size.y - 0.4f, -0.2f), new Color(1f, 0.92f, 0.75f), 1.6f, 5f);
+        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, ceiling - Height(ceilingLight), -0.2f);
+        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, ceiling - 0.4f, -0.15f), new Color(1f, 0.88f, 0.66f), 1.5f, 4.8f);
         if (crt != null)
         {
             var cb = BoundsOf(crt);
             AddLight(root, "Light_CrtGlow", LightType.Point, new Vector3(cb.center.x, cb.center.y, cb.min.z - 0.35f), new Color(0.6f, 1f, 0.7f), 0.6f, 1.8f);
         }
+
+        kit.Bake();
 
         // Operator's seated view, looking over the controls at the CRT.
         OperatorCamera(root, db);

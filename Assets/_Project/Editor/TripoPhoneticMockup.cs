@@ -46,13 +46,9 @@ public static class TripoPhoneticMockup
 
     static void BuildControlRoom(Transform root, RenderTexture feed)
     {
-        var size = new Vector3(4f, 2.6f, 3.5f);
-        Room(root, size,
-            TripoReviewScenes.GetOrCreateMaterial("Mock_ControlFloor", new Color(0.12f, 0.12f, 0.11f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_AudioWall", new Color(0.2f, 0.21f, 0.24f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_Ceiling", new Color(0.1f, 0.1f, 0.1f)));
-        DressRoom(root, size, "CorrugatedWall", "DiamondFloor", 1.3f);
-        float backZ = size.z / 2, rightX = size.x / 2, leftX = -size.x / 2;
+        // The room and the halls round it (The Ward); the desk stands against its long window.
+        var kit = OfficeLayouts.Phonetic(root, feed);
+        const float backZ = 1.75f, ceiling = OfficeKit.RoomHeight;
 
         var desk = Spawn("Desk", root, Vector3.zero);
         if (desk == null) return;
@@ -61,18 +57,15 @@ public static class TripoPhoneticMockup
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
 
-        // Hutch: VU meters, the CRT with the chamber feed, the oscilloscope showing the voice.
+        // The monitor fills the desk's hutch; the instruments are on the walls and cabinets round it.
         var crt = PlaceMonitor(root, deskSurface, feed);
-        BesideMonitor(Spawn("VuMeters", root, Vector3.zero), deskSurface, crt, -1, backZ);
-        BesideMonitor(Spawn("Oscilloscope", root, Vector3.zero), deskSurface, crt, 1, backZ);
 
         // Desktop, on two rows curving round the seat, each part turned to face it:
-        //   back row:  frequency dial (pitch) | equalizer (tone, centre) | push-to-talk
+        //   back row:  equalizer (tone, centre) | push-to-talk
         //   front row: the phrase cartridges (centred) | the talkback mic on the right
-        // The headphones hang off the desk's side on the cabinet.
+        // The carrier's frequency dial is on the front of the generator to the left of the desk, out
+        // of easy reach: the operator has to turn away from the window to tune it.
         var area = deskSurface.GetComponent<Renderer>().bounds;
-        float a = area.min.x, w = area.size.x;
-        PlaceDial("FreqDial", root, deskSurface, Mathf.InverseLerp(a, a + w, area.center.x - 0.39f), V(area, BackRow(area, -0.39f)), FacingYaw(area, area.center.x - 0.39f, BackRow(area, -0.39f)));
         DeskInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f));
         DeskAt(Spawn("PttBox", root, Vector3.zero), deskSurface, 0.25f, BackRow(area, 0.25f), true);
         DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.45f, FrontRow(area, 0.45f) + 0.08f, false, -20f);
@@ -83,50 +76,43 @@ public static class TripoPhoneticMockup
             PlaceCartridge(root, deskSurface, U(area, area.center.x + x), V(area, FrontRow(area, x) - 0.058f), Phrases[i]);
         }
 
-        // Side cabinet: the cartridge deck that plays the phrases, and a monitor speaker.
-        var cabinet = Spawn("Cabinet", root, Vector3.zero);
-        if (cabinet != null)
+        // Side cabinets: the cartridge deck that plays the phrases on the right, the carrier
+        // generator on the left, both clear of the view into the ward.
+        var cabinet = kit.SideCabinet(1.36f, 0.98f, 34f);
+        kit.OnTop("CartDeck", cabinet, 0.12f, 0.05f, -8f);
+        var leftCabinet = kit.SideCabinet(-1.36f, 0.98f, -34f);
+        var spot = kit.OnTop("Mug", leftCabinet, -0.15f, 0.1f, 0f);
+        if (spot != null)
         {
-            cabinet.transform.position = new Vector3(db.max.x + Width(cabinet) / 2 + 0.1f, 0, backZ - Depth(cabinet) / 2 - 0.05f);
-            var top = Surface(cabinet);
-            DropOnto(Spawn("CartDeck", root, Vector3.zero), top, 0.35f, 0.5f, false, -10f);
-            DropOnto(Spawn("MonitorSpeaker", root, Vector3.zero), top, 0.82f, 0.5f, false, -20f);
-            DropOnto(Spawn("Headphones", root, Vector3.zero), top, 0.55f, 0.15f, false, 10f);
-            CountermeasurePanel(root, cabinet);
+            // The mug only finds the cabinet's top for the fan.
+            var at = spot.transform.position;
+            Object.DestroyImmediate(spot);
+            kit.Fan(at, -20f);
+        }
+        // The dial, big and heavy, on the cabinet's front.
+        if (leftCabinet != null)
+        {
+            Physics.SyncTransforms();
+            var plate = Spawn("FreqDial", root, Vector3.zero);
+            var facing = leftCabinet.transform.rotation * Vector3.back;
+            var face = BoundsOf(leftCabinet).center + facing * (Depth(leftCabinet) * 0.5f);
+            face.y = 0.72f;
+            OfficeKit.OnWall(plate, face, leftCabinet.transform.eulerAngles.y, 0f);
+            OnFace(Spawn("Knob", root, Vector3.zero), plate, 0.5f, 0.5f);
         }
 
-        // Back wall: patch bay and a monitor speaker either side of the desk, the clock.
-        WallMount(Spawn("PatchBay", root, Vector3.zero), new Vector3(-1.2f, 1.05f, backZ), 0f);
-        WallMount(Spawn("SpectrumAnalyzer", root, Vector3.zero), new Vector3(-1.2f, 1.62f, backZ), 0f);
-        WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
-
-        // Left wall: equipment rack, filing cabinet with the reel-to-reel on top. Right wall: tape rack.
-        WallMount(Spawn("EquipmentRack", root, Vector3.zero), new Vector3(leftX, 0, backZ - 0.45f), -90f);
-        var filing = Spawn("FilingCabinet", root, Vector3.zero);
-        WallMount(filing, new Vector3(leftX, 0, 0.45f), -90f);
-        if (filing != null) DropOnto(Spawn("ReelToReel", root, Vector3.zero), Surface(filing), 0.5f, 0.5f, false, -90f);
-        WallMount(Spawn("TapeRack", root, Vector3.zero), new Vector3(rightX, 0, 0.2f), 90f);
-        WallMount(Spawn("FreqGenerator", root, Vector3.zero), new Vector3(rightX, 1.15f, -0.6f), 90f);
-
-        Spawn("Chair", root, new Vector3(-0.9f, 0, db.min.z - 0.3f), 30f);
-
-        // Office clutter: bulletin board and coffee machine at the front of the left wall,
-        // calendar by the clock, card reader by the door side, cable tray along the right wall.
-        WallMount(Spawn("BulletinBoard", root, Vector3.zero), new Vector3(leftX, 1.35f, -0.75f), -90f);
-        WallMount(Spawn("CoffeeMachine", root, Vector3.zero), new Vector3(leftX, 0, -1.4f), -90f);
-        WallMount(Spawn("Calendar", root, Vector3.zero), new Vector3(1.66f, 1.7f, backZ), 0f);
-        WallMount(Spawn("CardReader", root, Vector3.zero), new Vector3(rightX, 1.2f, -1.4f), 90f);
-        WallMount(Spawn("CableTray", root, Vector3.zero), new Vector3(rightX, 2.15f, 0.2f), 90f);
-        Spawn("TrashBin", root, new Vector3(rightX - 0.35f, 0, -1.05f), -15f);
-
+        // One tired tube over the desk: the corners of the room are left to the dark and to what comes
+        // in through the glass.
         var ceilingLight = Spawn("FluorescentLight", root, Vector3.zero);
-        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, size.y - Height(ceilingLight), -0.2f);
-        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, size.y - 0.4f, -0.2f), new Color(1f, 0.9f, 0.72f), 1.4f, 5f);
+        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, ceiling - Height(ceilingLight), -0.2f);
+        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, ceiling - 0.4f, -0.15f), new Color(0.92f, 0.95f, 0.86f), 2.9f, 5.2f);
         if (crt != null)
         {
             var cb = BoundsOf(crt);
             AddLight(root, "Light_CrtGlow", LightType.Point, new Vector3(cb.center.x, cb.center.y, cb.min.z - 0.35f), new Color(0.6f, 1f, 0.7f), 0.6f, 1.8f);
         }
+
+        kit.Bake();
 
         // Operator's seated view over the controls, and a wide view for reviewing the layout.
         OperatorCamera(root, db);

@@ -37,6 +37,7 @@ public class OperatorHands : MonoBehaviour
         public float side;
         public Transform shoulder, upper, fore, hand, knuckle, middleTip, indexTip;
         public float length;
+        /// <summary>In seat space, so the arms come round with the chair.</summary>
         public Vector3 target;
         public bool started;
     }
@@ -99,7 +100,10 @@ public class OperatorHands : MonoBehaviour
         var seatRot = operatorView.SeatRotation;
         float dt = Time.deltaTime;
 
-        var control = operatorView.Leaning ? null : operatorView.Grabbed != null ? operatorView.Grabbed : operatorView.Hovered;
+        var toSeat = Quaternion.Inverse(seatRot);
+        var control = operatorView.Leaning ? null : operatorView.Grabbed != null ? operatorView.Grabbed : operatorView.Stretching != null ? operatorView.Stretching : operatorView.Hovered;
+        // A hand only goes up for something it could touch.
+        if (control != null && operatorView.Grabbed == null && operatorView.Stretching == null && Vector3.Distance(operatorView.transform.position, control.HandPoint) > 1.35f) control = null;
         bool holding = control != null && operatorView.Grabbed == control;
 
         // Which hand: by the side of the desk, with a dead band in the middle so it doesn't flicker.
@@ -132,26 +136,34 @@ public class OperatorHands : MonoBehaviour
             var fromGoal = shoulderRest - goal;
             if (fromGoal.magnitude > reach) bodyGoal = goal + fromGoal.normalized * reach - shoulderOffset;
         }
-        if (!chestStarted) { chest = seatPos + seatRot * chestRest; chestStarted = true; }
-        chest = Vector3.Lerp(chest, bodyGoal, 1f - Mathf.Exp(-bodySpeed * dt));
-        transform.position += chest - mid;
+        if (!chestStarted) { chest = chestRest; chestStarted = true; }
+        chest = Vector3.Lerp(chest, toSeat * (bodyGoal - seatPos), 1f - Mathf.Exp(-bodySpeed * dt));
+        transform.position += seatPos + seatRot * chest - mid;
 
         foreach (var arm in new[] { left, right })
         {
             bool reaching = control != null && arm == active;
             var drop = arm.shoulder.position + seatRot * new Vector3(dropOffset.x * arm.side, dropOffset.y, dropOffset.z);
             var want = reaching ? goal : drop;
-            if (!arm.started) { arm.target = drop; arm.started = true; }
+            var local = toSeat * (want - seatPos);
+            if (!arm.started) { arm.target = local; arm.started = true; }
             float speed = reaching && holding ? holdSpeed : reachSpeed;
-            arm.target = Vector3.Lerp(arm.target, want, 1f - Mathf.Exp(-speed * dt));
+            arm.target = Vector3.Lerp(arm.target, local, 1f - Mathf.Exp(-speed * dt));
+            var goTo = seatPos + seatRot * arm.target;
             bool pointing = reaching && !control.Gripped;
             var pole = seatRot * new Vector3(arm.side * 1f, -1f, -0.4f);
             var aim = seatRot * new Vector3(-fingerDirection.x * arm.side, fingerDirection.y, fingerDirection.z);
+            // On a wall or overhead the fingers point at it, not down as on the desk.
+            if (reaching)
+            {
+                var toControl = (point - arm.shoulder.position).normalized;
+                aim = Vector3.Slerp(aim.normalized, toControl, Mathf.InverseLerp(0.95f, 1.3f, point.y));
+            }
             // Two passes: place the wrist and turn the hand, then correct for where the fingertip or fist ended up.
             for (int pass = 0; pass < 2; pass++)
             {
                 var offset = Effector(arm, pointing) - arm.hand.position;
-                TwoBone(arm, arm.target - offset, pole);
+                TwoBone(arm, goTo - offset, pole);
                 if (reaching)
                 {
                     var turn = Quaternion.FromToRotation(Effector(arm, pointing) - arm.hand.position, aim);

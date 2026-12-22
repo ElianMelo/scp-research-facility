@@ -5,8 +5,8 @@ using UnityEngine.UI;
 /// What an interference does to the control room, read every frame from the room's
 /// ContainmentInterference: its anomaly, how far it has gone, and whether it has taken the room.
 /// Channels: the operator's view shakes, rolls and sways; the room's lights flicker, dim, fail or
-/// surge; the chamber's lights fail; a shadow of the subject is cast on the back wall by the room's
-/// own ceiling light (an invisible, shadow-only copy of its model); the back wall rots and drips;
+/// surge; the chamber's lights fail; a shadow of the subject is cast on the wall the layout keeps
+/// for it (Office) by an emergency lamp (an invisible, shadow-only copy of its model); the walls rot and drip;
 /// the operator's sight hazes, doubles and darkens; the CCTV feed snows, tears, ghosts and decays;
 /// the terminal's log garbles, loses entries and its clock jumps or runs backwards; the desk glows
 /// with re-emitted radiation; and the room is full of sound: voices on the intercom, impacts on the
@@ -47,9 +47,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     [Tooltip("The emergency lamp behind the operator that throws the shadow forward onto the back wall: off until " +
              "a shadow shows, then up to the intensity it is set to here. Without one the first room light throws it.")]
     [SerializeField] Light shadowLight;
-    [SerializeField] float wallZ = 1.75f;
-    [Tooltip("The part of the back wall the shadow falls on: x from, x to, y from, y to (metres).")]
-    [SerializeField] Vector4 wallArea = new Vector4(-1.95f, -0.95f, 0.85f, 2.5f);
+    [Tooltip("The wall it falls on, and the walls that can be struck.")]
+    [SerializeField] Office office;
 
     [Header("Surfaces")]
     [SerializeField] Renderer wallMelt;
@@ -58,11 +57,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     [SerializeField] ParticleSystem dust;
 
     public void Configure(ContainmentInterference interference, OperatorInteraction view, TerminalScreen terminal,
-        Light[] room, Light glow, Renderer[] tubes, Light[] chamber, Transform caster, float backWallZ, Vector4 area,
+        Light[] room, Light glow, Renderer[] tubes, Light[] chamber, Transform caster, Office layout,
         Renderer melt, Renderer haze, RawImage feedImage, ParticleSystem ceilingDust)
     {
         director = interference; operatorView = view; screen = terminal; roomLights = room; crtGlow = glow; fixtures = tubes;
-        chamberLights = chamber; shadowCaster = caster; wallZ = backWallZ; wallArea = area; wallMelt = melt; screenHaze = haze;
+        chamberLights = chamber; shadowCaster = caster; office = layout; wallMelt = melt; screenHaze = haze;
         feed = feedImage; dust = ceilingDust;
     }
 
@@ -70,6 +69,16 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     /// <summary>How badly the CRT picture breaks up, for the experiment's terminal.</summary>
     public float Glitch { get; private set; }
+
+    /// <summary>The subject has left the chamber for the halls (HallStalker): the feed shows the chamber empty.</summary>
+    public bool Away { get; set; }
+
+    /// <summary>The control room's lights drop out for a moment, all of them.</summary>
+    public void Outage(float seconds) => Pulse(0f, seconds);
+
+    Vector4 wallArea;
+    Vector3 OnWall(float x, float y) => office.WallFoot + office.WallAlong * x + Vector3.up * y;
+    Vector3 Strike() => office.Strikes.Length > 0 ? office.Strikes[Random.Range(0, office.Strikes.Length)] : OnWall(wallArea.x, 1.5f);
 
     // ---------------------------------------------------------------- state
 
@@ -165,6 +174,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void Awake()
     {
+        if (office == null) office = FindFirstObjectByType<Office>();
+        if (office == null) { Debug.LogWarning("No office layout for the interferences", this); enabled = false; return; }
+        wallArea = office.WallArea;
         block = new MaterialPropertyBlock();
         room = Dimmers(roomLights);
         chamber = Dimmers(chamberLights);
@@ -192,7 +204,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
         radiance = new GameObject("Light_Radiance").AddComponent<Light>();
         radiance.transform.SetParent(transform, false);
-        radiance.transform.position = new Vector3(view.x, view.y + 0.2f, Mathf.Lerp(view.z, wallZ, 0.55f));
+        radiance.transform.position = new Vector3(view.x, view.y + 0.2f, view.z + 1.2f);
         radiance.type = LightType.Point;
         radiance.range = 3.5f;
         radiance.intensity = 0f;
@@ -200,14 +212,21 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         radiance.enabled = false;
 
         voice = Source("Audio_Intercom", new Vector3(view.x - 0.75f, view.y - 0.25f, view.z + 1.1f), 0.75f, false);
-        impactSource = Source("Audio_Impact", new Vector3(wallArea.x, 1.4f, wallZ), 0.85f, false);
+        impactSource = Source("Audio_Impact", OnWall(wallArea.x, 1.4f), 0.85f, false);
         bed = Source("Audio_Bed", view + Vector3.forward, 0.3f, true);
         drone = Source("Audio_Drone", view + Vector3.forward, 0.1f, true);
         drone.clip = AnomalyAudio.Drone();
         var panelPoint = director != null ? director.Panel.position : view + Vector3.right;
         panel = Source("Audio_Panel", panelPoint, 0.7f, false);
         ticker = Source("Audio_Geiger", new Vector3(view.x + 0.4f, view.y - 0.35f, view.z + 0.8f), 0.6f, false);
+    }
 
+    /// <summary>
+    /// The subject in the room and the copy of it that throws the shadow. Not in Awake: the experiment
+    /// puts the loaded subject in the chamber in its own.
+    /// </summary>
+    void TakeSubject()
+    {
         var subject = director != null && director.Experiment != null ? director.Experiment.Subject : null;
         if (subject != null)
         {
@@ -238,6 +257,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             foreach (var r in casterRenderers)
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                r.renderingLayerMask = 3u; // the room's lamps and the halls': it may fall on a wall beyond the glass
                 if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
                 r.enabled = false;
             }
@@ -246,7 +266,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void Start()
     {
-        if (director != null)
+        TakeSubject();
+        if (director != null && office != null)
         {
             director.Began += OnBegan;
             director.StageChanged += OnStage;
@@ -311,7 +332,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         // Each stage arrives with a jolt: the lights stutter and the room shudders.
         Pulse(0.15f, 0.35f);
         impulse = Mathf.Max(impulse, 0.5f);
-        impactSource.transform.position = new Vector3(wallArea.x, 1.6f, wallZ);
+        impactSource.transform.position = Strike();
         impactSource.PlayOneShot(AnomalyAudio.Thud(7), 0.45f);
     }
 
@@ -354,7 +375,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             // It answers back.
             impulse = Mathf.Max(impulse, 0.8f);
             Pulse(0.1f, 0.5f);
-            impactSource.transform.position = new Vector3(wallArea.x, 1.5f, wallZ);
+            impactSource.transform.position = Strike();
             impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.8f);
         }
     }
@@ -800,14 +821,14 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 float grow = Mathf.SmoothStep(0f, 1f, s);
                 float sway = Mathf.Sin(Time.time * 0.8f) * 2f;
                 Place(new Vector2(Mathf.Lerp(wallArea.x + 0.45f, wallArea.y, grow * 0.5f), midY + 0.15f), Mathf.Lerp(1.2f, 2.1f, grow),
-                    Mathf.Lerp(1.25f, 2.5f, grow), Vector3.right, false, Mathf.Lerp(4f, 24f, grow) + sway);
+                    Mathf.Lerp(1.25f, 2.5f, grow), office.WallAlong, false, Mathf.Lerp(4f, 24f, grow) + sway);
                 break;
             }
             case Anomaly.BehindYou:
             {
                 // Frozen, moved only while the lights are out, bigger (closer) each time.
                 float grow = Mathf.Max(shadowGrowth, s);
-                Place(shadowSpot, Mathf.Lerp(0.9f, 1.9f, grow), Mathf.Lerp(1.2f, 2.4f, grow), Vector3.back, false, 0f);
+                Place(shadowSpot, Mathf.Lerp(0.9f, 1.9f, grow), Mathf.Lerp(1.2f, 2.4f, grow), office.WallOut, false, 0f);
                 break;
             }
             case Anomaly.InTheWalls:
@@ -817,18 +838,18 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 float h = Mathf.Lerp(1.0f, 1.7f, s);
                 float m = Mathf.Lerp(1.3f, 2f, s);
                 float bob = Mathf.Sin(Time.time * 3.1f) * 0.03f;
-                Place(new Vector2(shadowX, wallArea.w - h * 0.5f + bob), h, m, shadowDir > 0f ? Vector3.right : Vector3.left, true, 0f);
+                Place(new Vector2(shadowX, wallArea.w - h * 0.5f + bob), h, m, office.WallAlong * shadowDir, true, 0f);
                 break;
             }
             default:
             {
                 // A prowl along the wall, back and forth, its gait animated. A long body (939) is
-                // kept small enough to pass whole across the strip of wall beside the monitor.
+                // kept small enough to pass whole across the strip of wall it is thrown on.
                 bool prowler = style == SubjectMotion.Style.Prowler;
                 Crawl(dt, prowler ? 0.28f : 0.18f);
-                float h = prowler ? Mathf.Lerp(0.45f, 0.8f, s) : Mathf.Lerp(0.85f, 1.5f, s);
+                float h = prowler ? Mathf.Min(Mathf.Lerp(0.9f, 1.2f, s), (wallArea.y - wallArea.x) * 0.42f) : Mathf.Lerp(0.85f, 1.5f, s);
                 float m = prowler ? Mathf.Lerp(1.2f, 1.6f, s) : Mathf.Lerp(1.3f, 2.1f, s);
-                Place(new Vector2(shadowX, wallArea.z + 0.1f + h * 0.5f), h, m, shadowDir > 0f ? Vector3.right : Vector3.left, false, 0f);
+                Place(new Vector2(shadowX, wallArea.z + 0.1f + h * 0.5f), h, m, office.WallAlong * shadowDir, false, 0f);
                 break;
             }
         }
@@ -879,7 +900,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     {
         var light = shadowLight != null ? shadowLight.transform.position
             : roomLights != null && roomLights.Length > 0 && roomLights[0] != null ? roomLights[0].transform.position : new Vector3(0f, 2.2f, -0.2f);
-        var w = new Vector3(wallPoint.x, wallPoint.y, wallZ);
+        var w = OnWall(wallPoint.x, wallPoint.y);
         var centre = light + (w - light) / Mathf.Max(1.05f, m);
         float scale = shadowHeight / (casterHeight * m);
         float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg + casterYawOffset;
@@ -926,7 +947,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void ApplySubject(in Channels c)
     {
-        bool hide = c.hideSubject > 0f;
+        bool hide = c.hideSubject > 0f || Away;
         if (hide == subjectHidden || subjectRenderers == null) return;
         subjectHidden = hide;
         foreach (var r in subjectRenderers) if (r != null) r.enabled = !hide;
@@ -986,30 +1007,37 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         switch (kind)
         {
             case Impact.Door:
-                at = BehindOperator();
+                // On whichever door it is at: the shutter jumps if it is down.
+                if (office.Doors.Length > 0)
+                {
+                    var door = office.Doors[impactSeed % office.Doors.Length];
+                    at = door.Threshold + Vector3.up * 1.2f;
+                    door.Strike(strength);
+                }
+                else at = BehindOperator();
                 clip = AnomalyAudio.Bang(impactSeed++ % 4);
                 break;
             case Impact.Roaming:
-                // Under the floor, inside the side walls, above the ceiling.
+                // Under the floor, inside the walls, above the ceiling.
                 at = (impactSeed++ % 4) switch
                 {
                     0 => view + new Vector3(Random.Range(-0.6f, 0.6f), -1.4f, 0.6f),
-                    1 => new Vector3(-1.95f, Random.Range(0.8f, 2f), Random.Range(0f, 1.5f)),
-                    2 => new Vector3(1.95f, Random.Range(0.8f, 2f), Random.Range(0f, 1.5f)),
-                    _ => new Vector3(Random.Range(-1f, 1f), 2.6f, Random.Range(0f, 1.5f)),
+                    1 => view + new Vector3(Random.Range(-1f, 1f), 1.2f, Random.Range(-1f, 1f)),
+                    _ => Strike(),
                 };
                 clip = AnomalyAudio.Thud(impactSeed % 5);
                 break;
             case Impact.Creak:
-                at = new Vector3(Random.Range(wallArea.x, -wallArea.x), Random.Range(1f, 2.4f), wallZ);
+                at = Strike();
                 clip = AnomalyAudio.Thud(20 + impactSeed++ % 3);
                 strength *= 0.5f;
                 break;
             default:
-                at = new Vector3(Random.Range(wallArea.x, wallArea.y), Random.Range(0.8f, 2.2f), wallZ);
+                at = Strike();
                 clip = AnomalyAudio.Thud(impactSeed++ % 5);
                 break;
         }
+        foreach (var pane in office.Panes) pane.Rattle(0.5f * strength);
         impactSource.transform.position = at;
         impactSource.pitch = Random.Range(0.85f, 1.1f);
         impactSource.PlayOneShot(clip, Mathf.Clamp01(0.55f + 0.45f * severity));
@@ -1027,13 +1055,12 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     Vector3 IntercomPoint()
     {
-        var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
+        var view = operatorView != null ? operatorView.HomePosition : new Vector3(0f, 1.4f, -0.4f);
         return new Vector3(view.x - 0.75f, view.y - 0.25f, view.z + 1.1f);
     }
 
     Vector3 BehindOperator()
     {
-        var view = operatorView != null ? operatorView.SeatPosition : new Vector3(0f, 1.4f, -0.4f);
-        return view + new Vector3(0.2f, -0.2f, -1.3f);
+        return office.Behind + Vector3.up * 1.2f;
     }
 }

@@ -43,13 +43,9 @@ public static class TripoRadiologicalMockup
 
     static void BuildControlRoom(Transform root, RenderTexture feed)
     {
-        var size = new Vector3(4f, 2.6f, 3.5f);
-        Room(root, size,
-            TripoReviewScenes.GetOrCreateMaterial("Mock_ControlFloor", new Color(0.12f, 0.12f, 0.11f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_RadWall", new Color(0.24f, 0.26f, 0.22f)),
-            TripoReviewScenes.GetOrCreateMaterial("Mock_Ceiling", new Color(0.1f, 0.1f, 0.1f)));
-        DressRoom(root, size, "SteelWall", "GratingFloor", 1.3f);
-        float backZ = size.z / 2, rightX = size.x / 2, leftX = -size.x / 2;
+        // The room and the halls round it (The Bunker); one of its doors is straight behind the seat.
+        var kit = OfficeLayouts.Radiological(root, feed);
+        const float backZ = 1.75f, ceiling = OfficeKit.RoomHeight;
 
         var desk = Spawn("Desk", root, Vector3.zero);
         if (desk == null) return;
@@ -58,56 +54,56 @@ public static class TripoRadiologicalMockup
         desk.transform.position += new Vector3(-BoundsOf(desk).center.x, 0, 0);
         var db = BoundsOf(desk);
 
-        // Hutch: Geiger rate meter, the CRT with the chamber feed, the scintillation counter.
+        // The monitor fills the desk's hutch; the counters stand on the cabinets beside it.
         var crt = PlaceMonitor(root, deskSurface, feed);
-        BesideMonitor(Spawn("GeigerMeter", root, Vector3.zero), deskSurface, crt, -1, backZ);
-        BesideMonitor(Spawn("ScintCounter", root, Vector3.zero), deskSurface, crt, 1, backZ);
 
         // Desktop: wavelength selector (IR to UV), key switch arming the sources, joystick for the
         // manipulator arm, guarded switch for the gamma source, the emitter selector buttons.
         // On two rows curving round the seat, each part turned to face it:
-        //   back row:  wavelength panel | key switch | joystick (centre) | guarded switch | charger
+        //   back row:  wavelength panel | key switch | joystick (centre) | charger
+        // The guarded gamma burst switch hangs overhead in its own box, so it is never hit by mistake.
         //   front row: mug | emission strip (centre)
         var area = deskSurface.GetComponent<Renderer>().bounds;
         DeskAt(Spawn("WavelengthPanel", root, Vector3.zero), deskSurface, -0.37f, BackRow(area, -0.37f), true);
         DeskInto(Spawn("KeySwitch", root, Vector3.zero), deskSurface, -0.145f, BackRow(area, -0.145f) - 0.06f);
         DeskAt(Spawn("Joystick", root, Vector3.zero), deskSurface, 0f, BackRow(area, 0f) - 0.07f, true);
-        DeskAt(Spawn("GuardedSwitch", root, Vector3.zero), deskSurface, 0.19f, BackRow(area, 0.19f) - 0.03f, true);
         DeskInto(Spawn("ButtonStrip", root, Vector3.zero), deskSurface, 0f, FrontRow(area, 0f));
-        DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.42f, BackRow(area, 0.42f) - 0.05f, true);
+        DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.36f, BackRow(area, 0.36f) - 0.05f, true);
         DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.42f, FrontRow(area, -0.42f) + 0.04f, false);
 
-        // Side cabinet: chart recorder logging the dose, the rotating warning beacon.
-        var cabinet = Spawn("Cabinet", root, Vector3.zero);
-        if (cabinet != null)
+        // Side cabinets under the slits, their middles kept clear for the view down the halls: the chart
+        // recorder and the warning beacon on the right, the Geiger meter on the left. The fan is on
+        // the filing cabinet by the rear door.
+        var cabinet = kit.SideCabinet(1.36f, 0.84f, 41f);
+        kit.OnTop("ChartRecorder", cabinet, 0.19f, 0.02f, -12f);
+        kit.OnTop("RadBeacon", cabinet, -0.25f, -0.18f, 0f);
+        var leftCabinet = kit.SideCabinet(-1.36f, 0.84f, -41f);
+        kit.OnTop("GeigerMeter", leftCabinet, -0.17f, 0.04f, 14f);
+        kit.Fan(new Vector3(1.68f, kit.fileTop, -1.92f), 200f);
+
+        // The gamma burst: a guarded switch on the underside of a box hung over the desk.
+        var hood = new Vector3(0.5f, 2.12f, 0.36f);
+        float turn = FacingYaw(db, hood.x, hood.z);
+        var tilt = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-52f, 0f, 0f);
+        kit.Shell.Box(kit.frame, hood, new Vector3(0.26f, 0.3f, 0.12f), tilt);
+        kit.Shell.Box(kit.stripe, hood + tilt * new Vector3(0f, 0.125f, -0.061f), new Vector3(0.24f, 0.03f, 0.004f), tilt);
+        kit.Shell.Box(kit.stripe, hood + tilt * new Vector3(0f, -0.125f, -0.061f), new Vector3(0.24f, 0.03f, 0.004f), tilt);
+        foreach (var side in new[] { -0.09f, 0.09f })
+            kit.Shell.Bar(kit.pipe, hood + tilt * new Vector3(side, 0.05f, 0.03f), new Vector3((hood + tilt * new Vector3(side, 0.05f, 0.03f)).x, ceiling, (hood + tilt * new Vector3(side, 0.05f, 0.03f)).z), 0.016f, 8);
+        var burst = Spawn("GuardedSwitch", root, Vector3.zero);
+        if (burst != null)
         {
-            cabinet.transform.position = new Vector3(db.max.x + Width(cabinet) / 2 + 0.1f, 0, backZ - Depth(cabinet) / 2 - 0.05f);
-            var top = Surface(cabinet);
-            DropOnto(Spawn("ChartRecorder", root, Vector3.zero), top, 0.35f, 0.5f, false, -10f);
-            DropOnto(Spawn("RadBeacon", root, Vector3.zero), top, 0.8f, 0.55f, false);
-            CountermeasurePanel(root, cabinet);
+            // It stands on the box's sloping face, its foot towards the operator's lap.
+            burst.transform.localScale *= 1.25f;
+            burst.transform.rotation = tilt * Quaternion.Euler(-90f, 0f, 0f) * YawFix(burst);
+            burst.transform.position = hood + tilt * new Vector3(0f, 0f, -0.06f);
         }
 
-        // Back wall: film badge board, clock. Left wall: lead-lined cabinet and filing cabinet.
-        WallMount(Spawn("BadgeBoard", root, Vector3.zero), new Vector3(-1.65f, 0.62f, backZ), 0f);
-        WallMount(Spawn("WallClock", root, Vector3.zero), new Vector3(1.35f, 2.05f, backZ), 0f);
-        WallMount(Spawn("LeadCabinet", root, Vector3.zero), new Vector3(leftX, 0, backZ - 0.45f), -90f);
-        WallMount(Spawn("FilingCabinet", root, Vector3.zero), new Vector3(leftX, 0, 0.35f), -90f);
-        WallMount(Spawn("DeconShower", root, Vector3.zero), new Vector3(rightX, 0, -0.4f), 90f);
-
-        Spawn("Chair", root, new Vector3(-0.9f, 0, db.min.z - 0.3f), 30f);
-
-        // Radiation sign and fuse box on the back wall, chalkboard of dose formulas on the left
-        // wall's front half, extinguisher and dead plant in the front corners.
-        WallMount(Spawn("SignRadiation", root, Vector3.zero), new Vector3(1.6f, 1.72f, backZ), 0f);
-        WallMount(Spawn("FuseBox", root, Vector3.zero), new Vector3(-1.75f, 1.75f, backZ), 0f);
-        WallMount(Spawn("Chalkboard", root, Vector3.zero), new Vector3(leftX, 1.1f, -0.85f), -90f);
-        WallMount(Spawn("Extinguisher", root, Vector3.zero), new Vector3(rightX, 0.3f, -1.35f), 90f);
-        Spawn("DeadPlant", root, new Vector3(leftX + 0.3f, 0, -1.45f), 40f);
-
+        // One tired tube over the desk: the corners of the room are left to the dark and to what comes
+        // in through the glass.
         var ceilingLight = Spawn("FluorescentLight", root, Vector3.zero);
-        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, size.y - Height(ceilingLight), -0.2f);
-        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, size.y - 0.4f, -0.2f), new Color(1f, 0.92f, 0.75f), 1.3f, 5f);
+        if (ceilingLight != null) ceilingLight.transform.position = new Vector3(0, ceiling - Height(ceilingLight), -0.2f);
+        AddLight(root, "Light_Ceiling", LightType.Point, new Vector3(0, ceiling - 0.4f, -0.15f), new Color(1f, 0.84f, 0.58f), 1.9f, 5f);
         if (crt != null)
         {
             var cb = BoundsOf(crt);
@@ -115,7 +111,9 @@ public static class TripoRadiologicalMockup
         }
         var beacon = root.Find("RadBeacon");
         if (beacon != null)
-            AddLight(root, "Light_Beacon", LightType.Point, BoundsOf(beacon.gameObject).center + Vector3.up * 0.1f, new Color(1f, 0.2f, 0.8f), 0.8f, 2.5f);
+            AddLight(root, "Light_Beacon", LightType.Point, BoundsOf(beacon.gameObject).center + Vector3.up * 0.1f, new Color(1f, 0.2f, 0.8f), 0.28f, 2.2f);
+
+        kit.Bake();
 
         // Operator's seated view over the controls, and a wide view for reviewing the layout.
         OperatorCamera(root, db);

@@ -5,7 +5,7 @@ using UnityEngine;
 /// The subject fights back. While an experiment runs, what it does to the subject builds up
 /// provocation (ExperimentController.Provocation, and Provoke for single events), and at a threshold
 /// one of the subject's three interferences reaches into the control room (Anomaly, AnomalyInfo).
-/// The operator stops the experiment, sets the COUNTERMEASURE dial on the side cabinet and holds
+/// The operator stops the experiment, turns to the COUNTERMEASURE panel (behind the seat or beside it, by the layout), sets its dial and holds
 /// ENGAGE; the right countermeasure clears it and the experiment may resume, a wrong one makes it
 /// worse. Ignored, it escalates through three stages, faster while the experiment keeps running, and
 /// then it takes the room: containment is lost, the run ends, and it takes over the whole screen: one
@@ -386,7 +386,7 @@ public class ContainmentInterference : MonoBehaviour
         if (engaging) return $"<color={TerminalScreen.Amber}>> ENGAGING {AnomalyInfo.Of(Selected).Countermeasure} {TerminalScreen.Meter(hold, 12, TerminalScreen.Amber)}</color>";
         return Identified
             ? $"<color={TerminalScreen.Amber}>> {what}: set COUNTERMEASURE to {info.Countermeasure}, hold ENGAGE.</color>"
-            : $"<color={TerminalScreen.Amber}>> {what}: pick a COUNTERMEASURE on the cabinet, hold ENGAGE.</color>";
+            : $"<color={TerminalScreen.Amber}>> {what}: pick a COUNTERMEASURE {(Office.Current != null ? Office.Current.PanelPlace : "on the panel")}, hold ENGAGE.</color>";
     }
 
     /// <summary>The status panel's word for the interference, or null with none.</summary>

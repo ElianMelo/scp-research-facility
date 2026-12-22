@@ -104,7 +104,7 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     // ---------------------------------------------------------------- installation
 
     /// <summary>What a control is mounted on or labelled with, removed and fitted with it.</summary>
-    static readonly string[] MountNames = { "TogglePlate", "SliderTrack", "FreqDial", "RotaryDial", "ButtonHousing", "Label" };
+    static readonly string[] MountNames = { "TogglePlate", "SliderTrack", "FreqDial", "RotaryDial", "ButtonHousing", "Label", "VentBody" };
 
     /// <summary>
     /// Not fitted to the desk yet: the research grid hasn't authorized it. The control, its mount and
@@ -171,7 +171,8 @@ public abstract class PanelControl : MonoBehaviour, IClickable
         foreach (var kind in MountNames)
         {
             Transform best = null;
-            float bestDistance = 0.09f;
+            // The vent's pipework is far bigger than a desk part's mount.
+            float bestDistance = kind == "VentBody" ? 0.4f : 0.09f;
             foreach (Transform t in parent)
             {
                 if (t == transform || t.name != kind) continue;

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Office_Radiological_Glass
+  m_Shader: {fileID: 4800000, guid: 1b41fdf9e6e43be4b94f7b735173327e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MaskTex:
+        m_Texture: {fileID: 2800000, guid: 83c11a2775c8c98488c51ab48e7b21c9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: b32d3c206f4ccc34b98fca95e108e244, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PrintTex:
+        m_Texture: {fileID: 2800000, guid: 69f137793589ba44ba37ab837d44f0e9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Absorb: 0.16
+    - _Edge: 0.12
+    - _Gloss: 2200
+    - _Grime: 0.8
+    m_Colors:
+    - _Breath: {r: 0, g: 0, b: 0.3, a: 0}
+    - _Claw: {r: 0, g: 0, b: 0, a: 0}
+    - _EdgeColor: {r: 0.6, g: 0.62, b: 0.54999995, a: 1}
+    - _Hand0: {r: 0, g: 0, b: 0, a: 0}
+    - _Hand1: {r: 0, g: 0, b: 0, a: 0}
+    - _Hand2: {r: 0, g: 0, b: 0, a: 0}
+    - _Hand3: {r: 0, g: 0, b: 0, a: 0}
+    - _PrintColor: {r: 0.75, g: 0.78, b: 0.72, a: 1}
+    - _Reflect: {r: 0.03, g: 0.049999982, b: 0.04, a: 1}
+    - _Tint: {r: 0.54999995, g: 0.68, b: 0.6, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
