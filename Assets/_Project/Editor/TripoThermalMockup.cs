@@ -280,13 +280,7 @@ public static class TripoThermalMockup
         var flat = Vector3.ProjectOnPlane(lookTarget - cctvPos, Vector3.up);
         if (cctv != null) cctv.transform.rotation = Quaternion.LookRotation(-flat);
 
-        var rtPath = SceneDir + "/ChamberFeed.renderTexture";
-        var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
-        if (rt == null)
-        {
-            rt = new RenderTexture(320, 240, 16) { filterMode = FilterMode.Point, name = "ChamberFeed" };
-            AssetDatabase.CreateAsset(rt, rtPath);
-        }
+        var rt = FeedTexture("ChamberFeed");
         var feedCam = new GameObject("ChamberCam").AddComponent<Camera>();
         feedCam.transform.SetParent(root, false);
         feedCam.transform.position = cctvPos + Vector3.down * 0.05f + flat.normalized * 0.45f;

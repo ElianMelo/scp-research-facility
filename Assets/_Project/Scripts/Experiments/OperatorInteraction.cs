@@ -13,6 +13,8 @@ using UnityEngine.InputSystem;
 /// can't be reached from the chair is walked to (OperatorWalk): a click on it and they get up and go
 /// there, with the hand on it as they arrive if the button is still held. W, Space or a click on the
 /// desk, the monitor, the chair or anything on the desk takes them back to their seat.
+/// While a control is held (not just tapped) the eyes go up to the monitor, to see what it does in the
+/// chamber, with the hand still on it at the edge of the view; let go, they come back down to it.
 /// Away from a control the scroll wheel zooms the view in and out, keeping what is under the cursor there.
 /// Space or the middle button leans in to the monitor so the terminal can be read, and back.
 /// </summary>
@@ -68,8 +70,20 @@ public class OperatorInteraction : MonoBehaviour
     [Tooltip("How much one notch of the wheel magnifies the view.")]
     [SerializeField] float zoomStep = 1.2f;
 
+    [Header("Eyes on the monitor while a control is held")]
+    [Tooltip("How long it is held before the eyes go up (a tap leaves them where they are), and how long they stay there after it is let go of (seconds).")]
+    [SerializeField] Vector2 watchTimes = new Vector2(0.16f, 0.5f);
+    [Tooltip("The least and the most the view takes in then, against the unzoomed view: as close on the monitor as leaves the hand in it. " +
+             "Past the seat's own view it only widens for as long as the monitor looks no smaller than from there.")]
+    [SerializeField] Vector2 watchFov = new Vector2(0.84f, 1.18f);
+    [Tooltip("How far out of that view the hand may be, sideways and up or down (degrees). Any further from the monitor and the eyes stay on the hand.")]
+    [SerializeField] Vector2 watchSlack = new Vector2(6f, 36f);
+
     Camera cam;
-    float baseFov;
+    // The view as it is without the glance up at the monitor (never drawn): what the pointer points at and
+    // drags is measured in this one, so a control doesn't move under the hand because the head has.
+    Camera sights;
+    float baseFov, sightsFov;
     float zoom = 1f;
     Quaternion restRotation;
     Vector3 restPosition;
@@ -208,7 +222,11 @@ public class OperatorInteraction : MonoBehaviour
     void Awake()
     {
         cam = GetComponent<Camera>();
-        baseFov = cam.fieldOfView;
+        baseFov = sightsFov = cam.fieldOfView;
+        sights = new GameObject("OperatorSights").AddComponent<Camera>();
+        sights.enabled = false;
+        sights.transform.SetParent(transform.parent, false);
+        sights.nearClipPlane = cam.nearClipPlane;
         restRotation = transform.localRotation;
         restPosition = transform.localPosition;
         // The sounds of the controls come from where the hand is.
@@ -284,7 +302,7 @@ public class OperatorInteraction : MonoBehaviour
         var position = Seated ? Chair(yawNow) : Vector3.Lerp(Chair(yawNow) - restPosition, Vector3.zero, walk.Up) + ToLocal(walk.Eye);
         position += swivel * new Vector3(leanNow * leanOut.x, -Mathf.Abs(leanNow) * 0.07f - duckNow * leanOut.y, duckNow * 0.16f);
         var rotation = Facing(yawNow, pitchNow);
-        straight = (transform.parent != null ? transform.parent.rotation : Quaternion.identity) * rotation * turnNow;
+        straight = ToWorldTurn(rotation * turnNow);
         LeanIn(ToWorld(position), dt);
         var made = leftover + Shift(ToWorld(position), leanAt);
         rotation = Facing(yawNow + made.x, pitchNow + made.y);
@@ -309,9 +327,14 @@ public class OperatorInteraction : MonoBehaviour
         startle = Mathf.MoveTowards(startle * Mathf.Exp(-3.2f * dt), 0f, dt * 0.05f);
         float jerk = Mathf.PerlinNoise(Time.time * 31f, 3f) - 0.5f;
         // The offset is in the head's own axes; its local rotation takes it to the parent's.
-        transform.localPosition = posePosition + Vector3.up * chestRise + poseRotation * (shakeOffset + new Vector3(jerk * 0.02f, 0f, -0.05f) * startle);
-        transform.localRotation = poseRotation * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f + jerk * 3.5f * startle, (Mathf.PerlinNoise(3f, Time.time * 27f) - 0.5f) * 3f * startle, 0f));
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov * (1f - 0.05f * startle), k);
+        sightsFov = Mathf.Lerp(sightsFov, fov * (1f - 0.05f * startle), k);
+        sights.transform.localPosition = posePosition;
+        sights.transform.localRotation = poseRotation;
+        sights.fieldOfView = sightsFov;
+        var view = Watch(pointer, dt);
+        transform.localPosition = posePosition + Vector3.up * chestRise + view * (shakeOffset + new Vector3(jerk * 0.02f, 0f, -0.05f) * startle);
+        transform.localRotation = view * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f + jerk * 3.5f * startle, (Mathf.PerlinNoise(3f, Time.time * 27f) - 0.5f) * 3f * startle, 0f));
+        cam.fieldOfView = Mathf.Lerp(sightsFov, watchView.z, watch);
 
         Arrive(mouse, pointer, dt);
 
@@ -321,7 +344,7 @@ public class OperatorInteraction : MonoBehaviour
             leanUntil = Time.time + 0.8f;
             bool keep = tapUntil > 0f ? Time.time < tapUntil : mouse.leftButton.isPressed;
             if (captured || !keep) LetGo();
-            else if (tapUntil <= 0f) grabbed.Hold(cam, pointer);
+            else if (tapUntil <= 0f) grabbed.Hold(sights, pointer);
         }
         if (captured) Forget();
 
@@ -370,7 +393,17 @@ public class OperatorInteraction : MonoBehaviour
             }
             else if (toSeat) text = $"<mark=#040A06D8 padding=\"10,10,4,4\">DESK  <color={TerminalScreen.Dim}>[SIT DOWN]</color></mark>";
             hoverLabel.text = text;
-            hoverLabel.rectTransform.position = pointer + new Vector2(18f, -14f);
+            // Beside the cursor, or beside the hand while the eyes are on the monitor: never over the picture.
+            var beside = pointer + new Vector2(18f, -14f);
+            if (hovered != null && watch > 0.001f)
+            {
+                Vector2 by = cam.WorldToScreenPoint(hovered.HandPoint);
+                var room = new Vector2(Screen.width, Screen.height);
+                by.x = Mathf.Clamp(by.x + 0.045f * room.y, 8f, Mathf.Max(8f, room.x - hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x - 16f));
+                by.y = Mathf.Clamp(by.y, 0.095f * room.y, room.y - 8f); // clear of the key help
+                beside = Vector2.Lerp(beside, by, watch);
+            }
+            hoverLabel.rectTransform.position = beside;
         }
     }
 
@@ -384,6 +417,7 @@ public class OperatorInteraction : MonoBehaviour
         dragging = !captured && !leaning && !busy && mouse.rightButton.isPressed;
         bool ducking = false;
         float lean = 0f, turn = 0f, tip = 0f;
+        stirring = dragging;
         if (!captured && !leaning && !locked && !FacilityUi.ModalOpen)
         {
             if (keyboard != null)
@@ -398,7 +432,7 @@ public class OperatorInteraction : MonoBehaviour
                     if (keyboard.upArrowKey.isPressed) tip += keyTurn * 0.6f;
                     if (keyboard.downArrowKey.isPressed) tip -= keyTurn * 0.6f;
                     // Round to whatever is behind: the way it is already turned, or over the right shoulder.
-                    if (keyboard.sKey.wasPressedThisFrame) { yawGoal += Turned < -5f ? -180f - Turned : 180f - Turned; pitchGoal = 0f; }
+                    if (keyboard.sKey.wasPressedThisFrame) { yawGoal += Turned < -5f ? -180f - Turned : 180f - Turned; pitchGoal = 0f; stirring = true; }
                 }
                 if (keyboard.wKey.wasPressedThisFrame && grabbed == null)
                 {
@@ -425,6 +459,7 @@ public class OperatorInteraction : MonoBehaviour
                 if (tip == 0f && hovered == null && Mathf.Abs(pitchGoal) > 0.01f && n.y * Mathf.Sign(pitchGoal) < -0.2f)
                     pitchGoal = Mathf.MoveTowards(pitchGoal, 0f, 38f * dt);
             }
+            stirring |= turn != 0f || tip != 0f;
             yawGoal += turn * dt;
             pitchGoal = Mathf.Clamp(pitchGoal + tip * dt, -pitchLimits.y, pitchLimits.x);
             float off = Mathf.DeltaAngle(0f, yawGoal);
@@ -444,8 +479,11 @@ public class OperatorInteraction : MonoBehaviour
     Vector3 ToWorld(Vector3 local) => transform.parent != null ? transform.parent.TransformPoint(local) : local;
     Vector3 ToLocal(Vector3 world) => transform.parent != null ? transform.parent.InverseTransformPoint(world) : world;
 
+    Vector3 ToLocalWay(Vector3 world) => transform.parent != null ? transform.parent.InverseTransformVector(world) : world;
+    Quaternion ToWorldTurn(Quaternion local) => transform.parent != null ? transform.parent.rotation * local : local;
+
     /// <summary>How far short of a control the hand falls, for eyes at a place (metres; none if it gets there).</summary>
-    float Short(PanelControl control, Vector3 eyes) => OperatorHands.Short(eyes, Body, straight, HalfView, control.HandPoint, control.Shape);
+    float Short(PanelControl control, Vector3 eyes) => OperatorHands.Short(eyes, Body, straight, sightsFov * 0.5f, control.HandPoint, control.Shape);
 
     /// <summary>Half the height of the view, in degrees.</summary>
     public float HalfView => cam.fieldOfView * 0.5f;
@@ -467,7 +505,7 @@ public class OperatorInteraction : MonoBehaviour
     {
         var p = control.HandPoint;
         if (p.y > overhead) return false;
-        return p.z > HomePosition.z + 0.3f && OperatorHands.Short(HomePosition, HomeRotation, HomeRotation * Quaternion.Euler(12f, 0f, 0f), HalfView, p, control.Shape) <= leanIn.x;
+        return p.z > HomePosition.z + 0.3f && OperatorHands.Short(HomePosition, HomeRotation, HomeRotation * Quaternion.Euler(12f, 0f, 0f), sightsFov * 0.5f, p, control.Shape) <= leanIn.x;
     }
 
     /// <summary>The left button went down on a control: takes hold of it, leans in to it, or sets off for it.</summary>
@@ -543,7 +581,7 @@ public class OperatorInteraction : MonoBehaviour
     {
         tapUntil = 0f;
         grabbed = control;
-        grabbed.Grab(cam, pointer);
+        grabbed.Grab(sights, pointer);
     }
 
     void LetGo()
@@ -552,6 +590,7 @@ public class OperatorInteraction : MonoBehaviour
         grabbed.Release();
         grabbed = null;
         tapUntil = 0f;
+        ShowCursor(true);
         if (squareUp) { squareUp = false; if (Seated) FaceDesk(); }
     }
 
@@ -596,14 +635,19 @@ public class OperatorInteraction : MonoBehaviour
         if (control != null && !leaning && walk != null)
         {
             float most = Seated ? leanIn.x : leanIn.y;
-            float by = Mathf.Min(Short(control, eyes), most);
+            // With the eyes up at the monitor the shoulders are out of the view by themselves, and less of a lean
+            // does: the operator sits back a little to watch, with the hand where it was.
+            var view = Quaternion.Slerp(straight, ToWorldTurn(Quaternion.Euler(-watchView.y, watchView.x, 0f)), watch);
+            float half = Mathf.Lerp(sightsFov, watchView.z, watch) * 0.5f;
+            float Left(Vector3 from) => OperatorHands.Short(from, Body, view, half, control.HandPoint, control.Shape);
+            float by = Mathf.Min(Left(eyes), most);
             if (by > 0.004f)
             {
                 var way = (control.HandPoint - eyes + Vector3.up * 0.27f).normalized;
                 way.y = Mathf.Clamp(way.y, -0.35f, 0.3f);
                 way = way.normalized;
                 // The body doesn't move quite the way the arm points: a little more, for what that leaves.
-                for (int i = 0; i < 3; i++) by += Short(control, eyes + way * by);
+                for (int i = 0; i < 3; i++) by += Left(eyes + way * by);
                 goal = way * Mathf.Min(by + 0.01f, most + 0.12f);
             }
             held = goal;
@@ -633,7 +677,7 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>Turns the head so that a point is under the cursor, from where the eyes are now.</summary>
     void KeepUnder(Vector2 n, Vector3 point)
     {
-        var by = Aim(CursorRay(n, cam.fieldOfView), ToLocal(point) - ToLocal(walk.Eye));
+        var by = Aim(CursorRay(n, sightsFov), ToLocal(point) - ToLocal(walk.Eye));
         yawGoal = yawNow + by.x;
         pitchGoal = Mathf.Clamp(pitchNow + by.y, -pitchLimits.y, pitchLimits.x);
     }
@@ -676,6 +720,115 @@ public class OperatorInteraction : MonoBehaviour
         rotation = parent != null ? Quaternion.Inverse(parent.rotation) * look : look;
     }
 
+    // ---------------------------------------------------------------- eyes on the monitor
+
+    // How far the eyes have gone up to the monitor (0 to 1), and the view they have there: round, up, field of view (degrees).
+    float watch, watchVelocity, heldFor, watchUntil;
+    Vector3 watchView, watchDrift;
+    bool watching, stirring, cursorHidden;
+    PanelControl watchedFor;
+    Vector2 letGoAt;
+
+    /// <summary>How far the eyes are on the monitor while a control is held, 0 to 1.</summary>
+    public float Watching => watch;
+
+    /// <summary>
+    /// Where the head looks: as it was, or, while a control is held, up at the monitor with the hand at the edge
+    /// of the view. A tap doesn't move it, nor does a control with bad contacts (that is what has to be watched
+    /// then), nor one too far from the monitor to see both. It stays a moment after the hand lets go, to see what
+    /// that did, unless the operator moves on.
+    /// </summary>
+    Quaternion Watch(Vector2 pointer, float dt)
+    {
+        heldFor = grabbed != null ? heldFor + dt : 0f;
+        if (leaning || locked || monitorScreen == null) watching = false;
+        else if (grabbed != null)
+        {
+            if (grabbed.Faulty) watching = false;
+            else if (!watching && heldFor >= watchTimes.x) watching = Frame(grabbed, posePosition - ToLocalWay(lean), out _);
+            if (watching)
+            {
+                watchedFor = grabbed;
+                watchUntil = Time.time + watchTimes.y;
+                letGoAt = pointer;
+            }
+            ShowCursor(!watching);
+        }
+        else if (Time.time >= watchUntil || stirring || (pending != null && pending != watchedFor) || (pointer - letGoAt).magnitude > 0.012f * Screen.height) watching = false;
+
+        if (watching && watchedFor != null)
+        {
+            Frame(watchedFor, posePosition, out var goal);
+            if (watch < 0.001f) { watchView = goal; watchDrift = Vector3.zero; }
+            // As the hand moves along with a slider, or the body leans in, the view goes after it without a jolt.
+            watchView = new Vector3(Mathf.SmoothDampAngle(watchView.x, goal.x, ref watchDrift.x, 0.16f, 200f, dt),
+                Mathf.SmoothDamp(watchView.y, goal.y, ref watchDrift.y, 0.16f, 200f, dt), Mathf.SmoothDamp(watchView.z, goal.z, ref watchDrift.z, 0.16f, 200f, dt));
+        }
+        // Up in a glance; down again quicker, so that the next control isn't waited for.
+        watch = Mathf.SmoothDamp(watch, watching ? 1f : 0f, ref watchVelocity, watching ? 0.13f : 0.085f, 20f, dt);
+        if (!watching && watch < 0.001f) { watch = watchVelocity = 0f; return poseRotation; }
+        return Quaternion.Slerp(poseRotation, Quaternion.Euler(-watchView.y, watchView.x, -leanNow * 8f), watch);
+    }
+
+    /// <summary>
+    /// The view, for eyes at a place, with the whole monitor in it and a control at its edge: round, up and field
+    /// of view. When there isn't room for both it is the control that goes out of it; false if that is too far.
+    /// </summary>
+    bool Frame(PanelControl control, Vector3 eyes, out Vector3 view)
+    {
+        const float Edge = 1.2f, HandEdge = 3.4f;
+        var hand = ToLocal(control.HandPoint) - eyes;
+        var middle = ToLocal(monitorScreen.position) - eyes;
+
+        // As wide as it may be: the monitor takes up no less of it than it does from the seat.
+        float size = Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) * (ToLocal(monitorScreen.position) - restPosition).magnitude / Mathf.Max(0.3f, middle.magnitude);
+        float widest = Mathf.Clamp(2f * Mathf.Atan(size) * Mathf.Rad2Deg, baseFov * 1.1f, baseFov * watchFov.y);
+        float half = Mathf.Atan(Mathf.Tan(widest * 0.5f * Mathf.Deg2Rad) * cam.aspect) * Mathf.Rad2Deg;
+
+        // Round: square on to the monitor, but for what brings the hand in.
+        float Round(Vector3 p) => Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg;
+        float centre = Round(middle), left = 0f, right = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            float a = Mathf.DeltaAngle(centre, Round(Corner(i)));
+            left = Mathf.Min(left, a);
+            right = Mathf.Max(right, a);
+        }
+        float across = Mathf.DeltaAngle(centre, Round(hand)), room = half - HandEdge;
+        float yaw = Mathf.Clamp(0f, across - room, across + room);
+        float most = left + half - Edge, least = right - half + Edge;
+        yaw = least < most ? Mathf.Clamp(yaw, least, most) : (least + most) * 0.5f;
+        float aside = Mathf.Abs(across - yaw) - room;
+
+        // Up: from the top of the monitor down to the hand, or from a hand overhead down to its foot.
+        var turn = Quaternion.Euler(0f, -(centre + yaw), 0f);
+        float Up(Vector3 p) { p = turn * p; return Mathf.Atan2(p.y, Mathf.Max(0.02f, p.z)) * Mathf.Rad2Deg; }
+        float low = 90f, high = -90f, at = Up(hand);
+        for (int i = 0; i < 4; i++)
+        {
+            float a = Up(Corner(i));
+            low = Mathf.Min(low, a - Edge);
+            high = Mathf.Max(high, a + Edge);
+        }
+        bool over = at > high;
+        low = Mathf.Min(low, at - HandEdge);
+        high = Mathf.Max(high, at + HandEdge);
+        float fov = Mathf.Clamp(high - low, baseFov * watchFov.x, widest), beyond = high - low - fov;
+        view = new Vector3(centre + yaw, beyond <= 0f ? (low + high) * 0.5f : over ? low + fov * 0.5f : high - fov * 0.5f, fov);
+        return aside <= watchSlack.x && beyond <= watchSlack.y;
+
+        // A Unity quad: a metre square, about its middle.
+        Vector3 Corner(int i) => ToLocal(monitorScreen.TransformPoint(new Vector3(i % 2 - 0.5f, i / 2 - 0.5f, 0f))) - eyes;
+    }
+
+    /// <summary>The cursor is out of the way of the picture while the eyes are on it.</summary>
+    void ShowCursor(bool on)
+    {
+        if (cursorHidden != on) return;
+        cursorHidden = !on;
+        Cursor.visible = on;
+    }
+
     /// <summary>The vertical field of view that magnifies the unzoomed view this many times.</summary>
     float ZoomedFov(float magnification) =>
         2f * Mathf.Atan(Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) / magnification) * Mathf.Rad2Deg;
@@ -710,7 +863,8 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>The control the pointer is on; or whether it is on the desk or the chair, for an operator who is up.</summary>
     PanelControl ControlUnder(Vector2 pointer, out bool seat)
     {
-        var ray = cam.ScreenPointToRay(pointer);
+        // On the way back down from the monitor, what is under the cursor is what will be there in a moment.
+        var ray = (watch > 0.02f ? sights : cam).ScreenPointToRay(pointer);
         int count = Physics.RaycastNonAlloc(ray, hits, maxDistance, ~0, QueryTriggerInteraction.Collide);
         PanelControl best = null;
         float bestDistance = float.MaxValue, wall = float.MaxValue;

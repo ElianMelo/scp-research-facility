@@ -186,8 +186,8 @@ public static class MainMenuBuilder
     /// <summary>Renders a security camera to a low-res still, graded like the CRT.</summary>
     static Texture2D CapturePreview(Camera cam, string name)
     {
-
-        var rt = new RenderTexture(320, 240, 24) { filterMode = FilterMode.Point };
+        const int wide = TripoMockupKit.FeedWidth, high = TripoMockupKit.FeedHeight;
+        var rt = new RenderTexture(wide, high, 24) { filterMode = FilterMode.Point };
         var previousTarget = cam.targetTexture;
         cam.targetTexture = rt;
         var request = new RenderPipeline.StandardRequest { destination = rt };
@@ -197,8 +197,8 @@ public static class MainMenuBuilder
 
         var previous = RenderTexture.active;
         RenderTexture.active = rt;
-        var image = new Texture2D(320, 240, TextureFormat.RGB24, false);
-        image.ReadPixels(new Rect(0, 0, 320, 240), 0, 0);
+        var image = new Texture2D(wide, high, TextureFormat.RGB24, false);
+        image.ReadPixels(new Rect(0, 0, wide, high), 0, 0);
         RenderTexture.active = previous;
         rt.Release();
         Object.DestroyImmediate(rt);

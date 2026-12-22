@@ -36,6 +36,7 @@ Shader "SCP/Anomaly/FeedCorrupt"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_NoiseTex); SAMPLER(sampler_NoiseTex);
             half4 _Color;
+            float4 _MainTex_TexelSize;
             half _Snow, _Tear, _Ghost, _Decay, _Black;
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -55,7 +56,7 @@ Shader "SCP/Anomaly/FeedCorrupt"
             half4 frag(Varyings i) : SV_Target
             {
                 float2 uv = i.uv;
-                // The feed is 320x240 at 12 fps: noise steps per feed frame and per feed pixel.
+                // The feed is low-res at 12 fps: noise steps per feed frame and per feed pixel.
                 float tick = floor(_Time.y * 12.0);
 
                 // Tearing: bands thrown sideways, and a bar rolling up the picture.
@@ -90,7 +91,7 @@ Shader "SCP/Anomaly/FeedCorrupt"
                     col = lerp(col, rot, _Decay) * (1.0 - blotch * 0.7 * _Decay);
                 }
 
-                float2 pixel = floor(i.uv * float2(320.0, 240.0));
+                float2 pixel = floor(i.uv * _MainTex_TexelSize.zw);
                 half snow = Hash(pixel + tick * 17.31);
                 col = lerp(col, snow.xxx, _Snow * (0.35 + 0.65 * step(1.0 - _Snow * 0.6, Hash(float2(band, tick + 5.0)))));
                 col *= 1.0 - _Black;

@@ -254,9 +254,32 @@ public static class TripoMockupKit
     /// <summary>The yaw that turns a model facing +Z from one point towards another.</summary>
     internal static float Heading(Vector3 from, Vector3 to) => Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg;
 
+    /// <summary>The security cameras' resolution: low enough to be an old camera's, high enough to read the subject by.</summary>
+    internal const int FeedWidth = 480, FeedHeight = 360;
+
+    /// <summary>The texture a security camera draws into, in hard pixels.</summary>
+    internal static RenderTexture FeedTexture(string feedName)
+    {
+        var path = SceneDir + "/" + feedName + ".renderTexture";
+        var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
+        if (rt == null)
+        {
+            rt = new RenderTexture(FeedWidth, FeedHeight, 16) { filterMode = FilterMode.Point, name = feedName };
+            AssetDatabase.CreateAsset(rt, path);
+        }
+        else if (rt.width != FeedWidth || rt.height != FeedHeight)
+        {
+            rt.Release();
+            rt.width = FeedWidth;
+            rt.height = FeedHeight;
+            EditorUtility.SetDirty(rt);
+        }
+        return rt;
+    }
+
     /// <summary>
     /// A low-res security camera feed: a CCTV camera model at cctvPos aimed at lookTarget, and a
-    /// camera next to it rendering into a 320x240 point-filtered texture for a CRT to show.
+    /// camera next to it rendering into a FeedTexture for a CRT to show.
     /// </summary>
     internal static RenderTexture SecurityFeed(Transform root, string feedName, Vector3 cctvPos, Vector3 lookTarget, float fov = 78f)
     {
@@ -264,13 +287,7 @@ public static class TripoMockupKit
         var cctv = Spawn("CctvCamera", root, cctvPos);
         if (cctv != null) cctv.transform.rotation = Quaternion.LookRotation(-flat);
 
-        var rtPath = SceneDir + "/" + feedName + ".renderTexture";
-        var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
-        if (rt == null)
-        {
-            rt = new RenderTexture(320, 240, 16) { filterMode = FilterMode.Point, name = feedName };
-            AssetDatabase.CreateAsset(rt, rtPath);
-        }
+        var rt = FeedTexture(feedName);
         var cam = new GameObject(feedName.Replace("Feed", "Cam")).AddComponent<Camera>();
         cam.transform.SetParent(root, false);
         cam.transform.position = cctvPos + Vector3.down * 0.05f + flat.normalized * 0.45f;

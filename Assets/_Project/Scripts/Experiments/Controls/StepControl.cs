@@ -219,7 +219,8 @@ public class StepControl : PanelControl
                 float angle = AngleAround(pointer);
                 // Clockwise on screen (angle falling) turns it clockwise seen from above (positive).
                 float range = Mathf.Abs(angleLast - angleFirst) > 1f ? angleLast - angleFirst : 180f;
-                dragT -= Mathf.DeltaAngle(lastAngle, angle) / range;
+                // Only with the mouse: held still to watch the monitor, it doesn't turn because the view has settled round it.
+                if (pointer != lastPointer) dragT -= Mathf.DeltaAngle(lastAngle, angle) / range;
                 lastAngle = angle;
                 break;
             case DragStyle.Horizontal:

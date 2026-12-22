@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 ///
 /// Shared here: dust motes hanging in the air, sparks during a breach, and the subject's shell
 /// (a copy of its renderers drawn with a SCP/VFX/Surface material: frost, corrosion, glow).
-/// Everything is seen through a 320x240 CCTV feed at 12 fps, so effects lean on big shapes,
+/// Everything is seen through a 480x360 CCTV feed at 12 fps, so effects lean on big shapes,
 /// value contrast and slow motion, with fast things drawn as streaks.
 /// </summary>
 public abstract class ChamberVfx : MonoBehaviour

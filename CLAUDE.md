@@ -84,6 +84,12 @@ The chair turns all the way round (`OperatorInteraction`): the pointer at the sc
 - "Behind the chair" (650, 049 and the voices) means behind the operator's back while they are up (`OperatorInteraction.Behind`), and they walk round a subject that is in the room.
 - **Keep the floor in front of every wall control clear** when placing props: the walkable floor is the room's plan less the footprints of what stands on it, worked out when the scene is built.
 
+**While a control is held, the eyes are on the monitor** (the user's correction: what a control does has to be seen while it is held). `OperatorInteraction.Watch` does it:
+
+- Held for longer than a tap, the view goes up so that the whole monitor is in it, with the hand at its edge. It stays half a second after letting go, or until the mouse moves.
+- When there isn't room for both, the hand goes out of view, not the monitor. Controls that face away from the monitor (doors, purge, countermeasures, breaker) and controls with bad contacts keep the eyes on the hand.
+- The pointer is measured in the view without this glance (the `sights` camera), so a slider or a knob never moves because the head did. Pass that camera, not the drawn one, to anything that drags.
+
 ### The operator's arms
 
 Asked for with photos of researchers at microscopes: **a research doctor's arms**, a worn white lab coat with a blue shirt cuff showing and bare hands. **They must never go through anything.**
@@ -242,7 +248,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
-- The chamber is seen only through the 320×240, 12 fps CCTV feed on the CRT, so check visuals at that resolution. The control room is seen at full resolution.
+- The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.
 - Rendering layers keep the light apart: the room is on "Light Layer 0" (Default), the halls on 1, and walls, glass, doors and the subject in the halls on both; 5 is the subject's lamp in the chamber, 6 the glow on its face in the halls, 7 the hijack.
 - The four needle gauges on each desk (`NeedleGauge`) show the room's `Instruments` through its `Reading(i)`.
 - A control is found by the collider on the control's own object, so give each one a collider there, not only on a child.
