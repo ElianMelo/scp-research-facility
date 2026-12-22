@@ -69,11 +69,28 @@ Asked for with a sketch (two crossing corridors behind glass, two doors, lights 
 | Radiological | **The Bunker**: riveted walls, lead slits for windows, and a door straight behind the chair at the end of a long corridor | Burst: a guarded switch hung over the desk |
 | Chemical | **The Gantry**: a tiled cabin with glass round the front, hung over a pit of tanks and reached by catwalks | Purge: on the wall by the west door |
 
-In every room the countermeasure panel (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk.
+In every room the countermeasure panel (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk, and are walked to.
 
-### Moving about in the chair
+### Moving about
 
-The chair turns all the way round (`OperatorInteraction`): the pointer at the screen's edge, A/D or the arrows, or a right-button drag. S turns to what is behind, W back to the desk, Q/E lean out to a side, C ducks, up and down tip the head, F holds the flashlight (it runs down in about 13 s and has to recharge), Space or the middle button leans in to the monitor. A control farther than an arm's length is reached by **holding the left button** while the operator stretches to it: it takes time and turns the back on something, which is the point.
+The chair turns all the way round (`OperatorInteraction`): the pointer at the screen's edge, A/D or the arrows, or a right-button drag. S turns to what is behind, W back to the desk, Q/E lean out to a side, C ducks, up and down tip the head, F holds the flashlight (it runs down in about 13 s and has to recharge), Space or the middle button leans in to the monitor.
+
+**The operator walks to what is out of reach** (the user's correction: no stretching out of view, so that the room is felt as a space). `OperatorWalk` does the walking, `OperatorInteraction` decides when:
+
+- A click on a far control: they get up, the chair rolls back, they go round the furniture and stand an arm's length in front of it. If the button is still held on arrival, the hand takes hold; a push button that was only tapped is pressed. It takes time and turns the back on something, which is the point.
+- What was clicked stays under the cursor all the way there, so the view turns by itself.
+- For the back of the desk they lean in; the control stays under the cursor then too.
+- W, Space, or a click on the desk, the monitor, the chair or a desk control takes them back to the chair. Containment lost drags them back at once.
+- "Behind the chair" (650, 049 and the voices) means behind the operator's back while they are up (`OperatorInteraction.Behind`), and they walk round a subject that is in the room.
+- **Keep the floor in front of every wall control clear** when placing props: the walkable floor is the room's plan less the footprints of what stands on it, worked out when the scene is built.
+
+### The operator's arms
+
+Asked for with photos of researchers at microscopes: **a research doctor's arms**, a worn white lab coat with a blue shirt cuff showing and bare hands. **They must never go through anything.**
+
+- `Tools/Blender/bake_operator_arms.py` models the sleeves, paints them and rigs them with the hands of the SCP Unity pack; `Editor/OperatorArmsBuilder.cs` makes the materials and the prefab (Tools → Experiments → Build Operator Arms, and Build All). The shader is `Shaders/Operator/OperatorArm`.
+- `OperatorHands` poses them in code, with no clips. The arms have an arm's real length and hang from shoulders that stay under the head and out of view; elbow, wrist and hand rise over whatever is under them.
+- **A hand holds a control the way that control is held** (`HandShape`, from the control's voice): a fingertip on a button, finger and thumb on a knob, slider or toggle, a fist round a lever, the rim of a wheel. A new control needs a right `HandPoint` and, if its face doesn't look along its own up, an `Outward`.
 
 ### Out in the halls
 
@@ -219,6 +236,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
+  - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).

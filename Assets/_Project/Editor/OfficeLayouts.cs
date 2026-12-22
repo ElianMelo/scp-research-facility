@@ -112,7 +112,8 @@ internal static class OfficeLayouts
         kit.Hang("Calendar", backRight, 1.05f, 1.45f, RoomLayer);
         kit.Hang("WallPhone", rear, 3.0f, 1.12f, RoomLayer);
         kit.Hang("Extinguisher", rear, 0.5f, 0.35f, RoomLayer);
-        kit.Shifts(kit.Stand("Chair", new Vector3(-1.45f, 0f, -1.55f), 40f, RoomLayer), new Vector3(0.38f, 0f, 0.22f), -75f);
+        // Not in front of the breaker or the panel: the operator walks up to those.
+        kit.Shifts(kit.Stand("Chair", new Vector3(-0.42f, 0f, -1.7f), 12f, RoomLayer), new Vector3(-0.06f, 0f, 0.1f), -75f);
         kit.Shifts(kit.Stand("RedBin", new Vector3(1.75f, 0f, -1.72f), 20f, RoomLayer), new Vector3(-0.25f, 0f, 0.3f), 60f);
         SetLayers(RunAlong("AirDuct", kit.root, new Vector3(-2.7f, 2.36f, -1.45f), new Vector3(2.7f, 2.36f, -1.45f)), RoomLayer);
         kit.Hang("Conduit", rear, 2.3f, 2.4f, RoomLayer);
@@ -225,11 +226,11 @@ internal static class OfficeLayouts
         kit.Hang("CableTray", rear, 1.2f, 2.3f, RoomLayer);
         kit.Hang("TapeRack", rear, 0.55f, 0f, RoomLayer);
         kit.Hang("CableTray", east, 1.3f, 2.3f, RoomLayer);
-        kit.Shifts(kit.Stand("Chair", new Vector3(1.1f, 0f, -1.7f), -20f, RoomLayer), new Vector3(-0.45f, 0f, 0.3f), 70f);
+        kit.Shifts(kit.Stand("Chair", new Vector3(-2.2f, 0f, -0.5f), 100f, RoomLayer), new Vector3(0.1f, 0f, 0.15f), 70f);
         kit.Shifts(kit.Stand("MicStand", new Vector3(2.25f, 0f, 0.2f), -120f, RoomLayer), new Vector3(-0.4f, 0f, -0.15f), 120f);
-        kit.Stand("InstrumentTrolley", new Vector3(-1.55f, 0f, -1.7f), 0f, RoomLayer);
-        kit.Stand("BrainJar", new Vector3(-1.72f, 0.905f, -1.68f), 30f, RoomLayer);
-        kit.Shifts(kit.Stand("SpecimenJar", new Vector3(-1.38f, 0.905f, -1.75f), 0f, RoomLayer), new Vector3(-0.08f, 0f, 0.14f), 50f);
+        kit.Stand("InstrumentTrolley", new Vector3(-0.82f, 0f, -1.7f), 0f, RoomLayer);
+        kit.Stand("BrainJar", new Vector3(-0.99f, 0.905f, -1.68f), 30f, RoomLayer);
+        kit.Shifts(kit.Stand("SpecimenJar", new Vector3(-0.65f, 0.905f, -1.75f), 0f, RoomLayer), new Vector3(-0.08f, 0f, 0.14f), 50f);
         kit.Hang("Headphones", rear, 3.35f, 1.35f, RoomLayer);
         kit.Stand("MonitorSpeaker", new Vector3(2.42f, 0f, 0.95f), 55f, RoomLayer);
 
@@ -341,7 +342,7 @@ internal static class OfficeLayouts
         kit.Hang("WallClock", west, 0.5f, 1.75f, RoomLayer);
         kit.Hang("VentGrille", east, 1.9f, 2.15f, RoomLayer);
         kit.Hang("PipeRun", east, 1.5f, 2.38f, RoomLayer);
-        kit.Shifts(kit.Stand("Chair", new Vector3(-1.45f, 0f, -1.75f), 60f, RoomLayer), new Vector3(0.35f, 0f, 0.2f), -100f);
+        kit.Shifts(kit.Stand("Chair", new Vector3(1.62f, 0f, -0.45f), -70f, RoomLayer), new Vector3(-0.1f, 0f, 0.12f), -60f);
         kit.Shifts(kit.Stand("DeadPlant", new Vector3(1.78f, 0f, 0.35f), 40f, RoomLayer), new Vector3(-0.12f, 0f, -0.35f), 70f);
         kit.Hang("Extinguisher", west, 0.2f, 0.35f, RoomLayer);
 
@@ -451,7 +452,7 @@ internal static class OfficeLayouts
         kit.Hang("WallClock", rear, 2.2f, 2.12f, RoomLayer);
         kit.Hang("EyeWash", rear, 4.05f, 0.75f, RoomLayer);
         kit.Hang("GasDetector", west, 0.65f, 2.0f, RoomLayer);
-        kit.Shifts(kit.Stand("Chair", new Vector3(-1.2f, 0f, -1.5f), 30f, RoomLayer), new Vector3(0.4f, 0f, 0.15f), -80f);
+        kit.Shifts(kit.Stand("Chair", new Vector3(1.65f, 0f, 0f), -60f, RoomLayer), new Vector3(-0.12f, 0f, -0.1f), -80f);
         kit.Shifts(kit.Stand("Sprayer", new Vector3(1.75f, 0f, -1.55f), -60f, RoomLayer), new Vector3(-0.3f, 0f, 0.2f), 110f);
         SetLayers(RunAlong("PipeBundle", kit.root, new Vector3(-2.1f, 2.4f, -1.6f), new Vector3(2.1f, 2.4f, -1.6f)), RoomLayer);
 

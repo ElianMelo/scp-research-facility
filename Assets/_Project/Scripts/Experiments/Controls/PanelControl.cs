@@ -57,8 +57,23 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>Where the operator's hand takes hold of the control, in world space.</summary>
     public virtual Vector3 HandPoint => TopOf(transform);
 
-    /// <summary>Whether the hand closes round the control (lever, slider, knob) rather than pressing it with a finger.</summary>
-    public virtual bool Gripped => false;
+    /// <summary>How the hand takes hold of it.</summary>
+    public virtual HandShape Shape => HandShape.Press;
+
+    /// <summary>How far it has carried the hand round with it, from the middle of its travel.</summary>
+    public virtual Quaternion HandTurn => Quaternion.identity;
+
+    /// <summary>
+    /// Which way its face looks, for an operator with their eyes here: up on a desk, out of a wall. A part of a
+    /// larger strip may be modelled lying any way round, so one that would look away from the operator is taken
+    /// to lie on the desk.
+    /// </summary>
+    public virtual Vector3 Outward(Vector3 eye)
+    {
+        var up = transform.up;
+        var to = (eye - HandPoint).normalized;
+        return Vector3.Dot(up, to) > 0.12f ? up : (Vector3.up + Vector3.ProjectOnPlane(to, Vector3.up) * 0.25f).normalized;
+    }
 
     /// <summary>The top centre of a part: of its mesh, in the mesh's own up direction, or else of its collider.</summary>
     protected static Vector3 TopOf(Transform part)

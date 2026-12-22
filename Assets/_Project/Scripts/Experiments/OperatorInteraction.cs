@@ -8,16 +8,18 @@ using UnityEngine.InputSystem;
 /// view tips up to the ceiling. S swings round to look behind, W comes back to the desk, Q and E lean
 /// out to see past something, C ducks. Whatever control is under the cursor is highlighted and named,
 /// and worked by hand: hold the left button to grab it (buttons go down while held) and move the
-/// mouse to drag it (sliders slide, levers throw, knobs turn); the scroll wheel steps it. A control
-/// out of arm's reach has to be stretched for: the chair rolls towards it while the button is held,
-/// and the hand gets there a moment later.
+/// mouse to drag it (sliders slide, levers throw, knobs turn); the scroll wheel steps it. For the back
+/// of the desk the operator leans in, and what they reach for stays under the cursor. A control that
+/// can't be reached from the chair is walked to (OperatorWalk): a click on it and they get up and go
+/// there, with the hand on it as they arrive if the button is still held. W, Space or a click on the
+/// desk, the monitor, the chair or anything on the desk takes them back to their seat.
 /// Away from a control the scroll wheel zooms the view in and out, keeping what is under the cursor there.
 /// Space or the middle button leans in to the monitor so the terminal can be read, and back.
 /// </summary>
 [RequireComponent(typeof(Camera))]
 public class OperatorInteraction : MonoBehaviour
 {
-    [SerializeField] float maxDistance = 3.6f;
+    [SerializeField] float maxDistance = 6.5f;
     [Tooltip("Shows the name and value of the control under the cursor.")]
     [SerializeField] TMP_Text hoverLabel;
     [Tooltip("How far the head turns (degrees) when the cursor reaches the left or right edge, and the top edge.")]
@@ -43,10 +45,13 @@ public class OperatorInteraction : MonoBehaviour
     [SerializeField] Vector2 leanOut = new Vector2(0.46f, 0.5f);
 
     [Header("Reaching")]
-    [Tooltip("Controls further than this from the head (metres) have to be stretched for.")]
-    [SerializeField] float armsReach = 1.18f;
-    [Tooltip("How fast the chair rolls towards one (metres per second).")]
-    [SerializeField] float stretchSpeed = 2.6f;
+    [Tooltip("How much further than an arm's length leaning in takes the hand, sitting and standing (metres). Anything beyond is walked to.")]
+    [SerializeField] Vector2 leanIn = new Vector2(0.44f, 0.26f);
+    [Tooltip("Higher than this (metres above the floor) it can only be worked standing.")]
+    [SerializeField] float overhead = 1.75f;
+    [SerializeField] OperatorWalk walk;
+    [Tooltip("The desk and the monitor: clicked from across the room, they take the operator back to the chair.")]
+    [SerializeField] Collider[] seatSpots;
     [Tooltip("What hides a control behind it: the walls, the desk, the monitor.")]
     [SerializeField] Collider[] blockers;
 
@@ -76,16 +81,21 @@ public class OperatorInteraction : MonoBehaviour
     Vector3 shakeOffset, shakeEuler;
     PanelControl hovered;
     PanelControl grabbed;
-    PanelControl stretching;
+    // What the operator is on the way to take hold of, leaning or walking; and whether the button came up before they got there.
+    PanelControl pending;
+    bool tapped, crossing, leanOnArrival, squareUp;
+    float tapUntil, pendingTime;
     Quaternion heldTurn = Quaternion.identity;
     // Where the chair is turned to (degrees from the desk, up from level), and where it has got to.
     float yawGoal, pitchGoal, yawNow, pitchNow;
     float leanGoal, leanNow, duckNow;
-    Vector3 reach;
-    float stretchTime;
+    // Leaning in to a control: how far, and the point that is kept where it is on the screen meanwhile.
+    Vector3 lean, leanVelocity, leanAt;
+    Vector2 leftover;
+    float leanUntil, bodyTurn;
     float startle, fear;
     bool dragging;
-    System.Collections.Generic.HashSet<Collider> solid;
+    System.Collections.Generic.HashSet<Collider> solid, seating;
     AudioSource audioSource;
     AudioClip clickClip;
     readonly RaycastHit[] hits = new RaycastHit[64];
@@ -98,8 +108,34 @@ public class OperatorInteraction : MonoBehaviour
     public bool Locked => locked;
     /// <summary>How far the chair is turned from the desk, -180 to 180 degrees.</summary>
     public float Turned => Mathf.DeltaAngle(0f, yawNow);
-    /// <summary>The control the operator is stretching for, out of arm's reach.</summary>
-    public PanelControl Stretching => stretching;
+    /// <summary>The control the operator is about to take hold of: leaning in to it, or walking the last step to it.</summary>
+    public PanelControl Reaching => pending != null && (!crossing || walk.Left < 0.55f) ? pending : null;
+    /// <summary>The control the operator is going to, however far it is.</summary>
+    public PanelControl GoingTo => pending;
+    public bool Seated => walk == null || walk.Seated;
+    public bool Walking => walk != null && walk.Walking;
+    public float Pace => walk != null ? walk.Pace : 0f;
+    public float Stride => walk != null ? walk.Stride : 0f;
+
+    /// <summary>Where the eyes are, before the lean in to the monitor and any shaking: the shoulders hang from here.</summary>
+    public Vector3 Head { get; private set; }
+    /// <summary>Which way the body faces, upright.</summary>
+    public Quaternion Body { get; private set; } = Quaternion.identity;
+    /// <summary>How far down the view is tipped (degrees).</summary>
+    public float LookingDown => Mathf.Asin(Mathf.Clamp(-transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+    /// <summary>The floor under the operator, and right behind their back: behind the chair, or wherever they stand.</summary>
+    public Vector3 Feet => Seated ? new Vector3(HomePosition.x, 0f, HomePosition.z) : walk.Feet;
+    public Vector3 Behind
+    {
+        get
+        {
+            var usual = Office.Current != null ? Office.Current.Behind : HomePosition + Vector3.back;
+            if (Seated) return usual;
+            var away = -Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            return walk.Near(walk.Feet + away * 0.95f + Vector3.up * usual.y, 0.4f) ?? usual;
+        }
+    }
 
     /// <summary>What the operator can feel is near, 0 to 1: the breathing quickens with it.</summary>
     public float Fear { set => fear = Mathf.Clamp01(value); }
@@ -109,12 +145,18 @@ public class OperatorInteraction : MonoBehaviour
 
     public void ConfigureBlockers(Collider[] solids) => blockers = solids;
 
-    /// <summary>Turns the chair to face a point in the room (tests, and things that take the operator's attention).</summary>
+    public void ConfigureWalk(OperatorWalk legs, Collider[] seat)
+    {
+        walk = legs;
+        seatSpots = seat;
+    }
+
+    /// <summary>Turns the operator to face a point in the room (tests, and things that take the operator's attention).</summary>
     public void TurnTo(Vector3 point, bool atOnce = false)
     {
         // The chair turns about the upright; the desk's own downward tilt comes off the pitch.
         var home = HomeRotation * Vector3.forward;
-        var to = point - HomePosition;
+        var to = point - (Seated ? HomePosition : walk.Eye);
         yawGoal = Vector3.SignedAngle(Vector3.ProjectOnPlane(home, Vector3.up), Vector3.ProjectOnPlane(to, Vector3.up), Vector3.up);
         float rise = Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) - Mathf.Asin(Mathf.Clamp(home.normalized.y, -1f, 1f));
         pitchGoal = Mathf.Clamp(rise * Mathf.Rad2Deg, -pitchLimits.y, pitchLimits.x);
@@ -136,9 +178,11 @@ public class OperatorInteraction : MonoBehaviour
     {
         locked = on;
         if (!on) return;
-        if (grabbed != null) { grabbed.Release(); grabbed = null; }
-        stretching = null;
+        LetGo();
+        Forget();
+        leanOnArrival = false;
         if (hovered != null) { hovered.SetHover(false); hovered = null; }
+        if (walk != null) walk.Drop();
         FaceDesk();
         if (monitorScreen != null) leaning = true;
         zoom = 1f;
@@ -148,24 +192,6 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>The seat facing the desk: where the head rests, in world space, before anything turns it.</summary>
     public Vector3 HomePosition => transform.parent != null ? transform.parent.TransformPoint(restPosition) : restPosition;
     public Quaternion HomeRotation => transform.parent != null ? transform.parent.rotation * restRotation : restRotation;
-
-    /// <summary>The seat as the chair is turned and rolled now: the body sits here.</summary>
-    public Vector3 SeatPosition
-    {
-        get
-        {
-            var p = Chair(yawNow) + reach;
-            return transform.parent != null ? transform.parent.TransformPoint(p) : p;
-        }
-    }
-    public Quaternion SeatRotation
-    {
-        get
-        {
-            var r = Quaternion.Euler(0f, yawNow, 0f) * restRotation;
-            return transform.parent != null ? transform.parent.rotation * r : r;
-        }
-    }
 
     /// <summary>The head swings round the chair's post, a little behind it.</summary>
     Vector3 Chair(float yaw) => restPosition + PostOffset - Quaternion.Euler(0f, yaw, 0f) * PostOffset;
@@ -201,6 +227,9 @@ public class OperatorInteraction : MonoBehaviour
         posePosition = restPosition;
         poseRotation = restRotation;
         solid = new System.Collections.Generic.HashSet<Collider>(blockers ?? new Collider[0]);
+        seating = new System.Collections.Generic.HashSet<Collider>(seatSpots ?? new Collider[0]);
+        Head = HomePosition;
+        if (walk != null) walk.Settle(HomePosition);
     }
 
     void Update()
@@ -215,34 +244,53 @@ public class OperatorInteraction : MonoBehaviour
         var keyboard = Keyboard.current;
         if (!locked && !FacilityUi.ModalOpen && monitorScreen != null && (mouse.middleButton.wasPressedThisFrame || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)))
         {
-            leaning = !leaning;
             zoom = 1f; // the desk and the monitor each start unzoomed
+            // From across the room they come back to the chair first.
+            if (Seated) leaning = !leaning;
+            else { SitDown(); leanOnArrival = true; }
             FaceDesk();
         }
 
         var n = new Vector2(pointer.x / Mathf.Max(1, Screen.width), pointer.y / Mathf.Max(1, Screen.height)) * 2f - Vector2.one;
         float dt = Time.deltaTime;
+        if (walk != null) walk.Tick(dt);
+        if (leanOnArrival && Seated) { leanOnArrival = false; leaning = !locked; }
         Turn(mouse, keyboard, n, captured, dt);
 
         // Head turns towards the cursor near the screen edges, much less when leaning in.
+        var cursor = new Vector2(Mathf.Clamp(n.x, -0.92f, 0.92f), Mathf.Clamp(n.y, -0.92f, 0.92f));
         n = Vector2.ClampMagnitude(n, 1.4f);
         float follow = leaning ? 0.2f : 1f;
         float pitch = n.y * (n.y < 0f ? lookDown : lookRange.y) * follow;
         float yaw = n.x * lookRange.x * follow;
         float fov = ZoomedFov(zoom);
         // While a control is held the head stays put, so the control stays under the hand.
-        var turn = locked ? Quaternion.identity : grabbed != null || stretching != null || dragging || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
+        var turn = locked ? Quaternion.identity : grabbed != null || pending != null || dragging || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
         heldTurn = turn;
 
         float k = 1f - Mathf.Exp(-lookSpeed * (locked ? 3f : 1.6f) * dt);
         float quick = 1f - Mathf.Exp(-9f * dt);
+        // What the operator is walking to stays under the cursor all the way there.
+        if (crossing && pending != null) { sight = cursor; KeepUnder(sight, pending.HandPoint); }
+        else if (walkedTo != null && walkedTo == (grabbed != null ? grabbed : pending)) KeepUnder(sight, leanAt);
+        else walkedTo = null;
+        quick = crossing || walkedTo != null ? 1f - Mathf.Exp(-14f * dt) : quick;
         yawNow = Mathf.Lerp(yawNow, yawGoal, quick);
         pitchNow = Mathf.Lerp(pitchNow, pitchGoal, quick);
         leanNow = Mathf.Lerp(leanNow, leanGoal, 1f - Mathf.Exp(-7f * dt));
 
         var swivel = Quaternion.Euler(0f, yawNow, 0f);
-        var position = Chair(yawNow) + swivel * new Vector3(leanNow * leanOut.x, -Mathf.Abs(leanNow) * 0.07f - duckNow * leanOut.y, duckNow * 0.16f);
-        var rotation = swivel * restRotation * Quaternion.Euler(-pitchNow, 0f, -leanNow * 8f);
+        // In the chair the head swings round its post; on their feet it is over them.
+        var position = Seated ? Chair(yawNow) : Vector3.Lerp(Chair(yawNow) - restPosition, Vector3.zero, walk.Up) + ToLocal(walk.Eye);
+        position += swivel * new Vector3(leanNow * leanOut.x, -Mathf.Abs(leanNow) * 0.07f - duckNow * leanOut.y, duckNow * 0.16f);
+        var rotation = Facing(yawNow, pitchNow);
+        straight = (transform.parent != null ? transform.parent.rotation : Quaternion.identity) * rotation * turnNow;
+        LeanIn(ToWorld(position), dt);
+        var made = leftover + Shift(ToWorld(position), leanAt);
+        rotation = Facing(yawNow + made.x, pitchNow + made.y);
+        position = ToLocal(ToWorld(position) + lean);
+        Head = ToWorld(position);
+        Square(dt);
         // The chair's own turning is already smooth: only the lean in to the monitor and back is eased here.
         monitorNow = Mathf.Lerp(monitorNow, leaning ? 1f : 0f, k);
         if (monitorNow > 0.001f)
@@ -252,7 +300,7 @@ public class OperatorInteraction : MonoBehaviour
             rotation = Quaternion.Slerp(rotation, closeRotation, monitorNow);
         }
         turnNow = Quaternion.Slerp(turnNow, turn, k);
-        posePosition = position + reach;
+        posePosition = position;
         poseRotation = rotation * turnNow;
 
         // Breathing: hardly there at rest, quick and shallow when something is near.
@@ -265,18 +313,21 @@ public class OperatorInteraction : MonoBehaviour
         transform.localRotation = poseRotation * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f + jerk * 3.5f * startle, (Mathf.PerlinNoise(3f, Time.time * 27f) - 0.5f) * 3f * startle, 0f));
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov * (1f - 0.05f * startle), k);
 
-        Stretch(mouse, pointer, dt);
+        Arrive(mouse, pointer, dt);
 
         // A held control keeps the hand until the button comes up, wherever the pointer goes.
         if (grabbed != null)
         {
-            if (mouse.leftButton.isPressed) grabbed.Hold(cam, pointer);
-            else { grabbed.Release(); grabbed = null; }
+            leanUntil = Time.time + 0.8f;
+            bool keep = tapUntil > 0f ? Time.time < tapUntil : mouse.leftButton.isPressed;
+            if (captured || !keep) LetGo();
+            else if (tapUntil <= 0f) grabbed.Hold(cam, pointer);
         }
+        if (captured) Forget();
 
-        if (captured && grabbed != null) { grabbed.Release(); grabbed = null; }
-        if (captured) stretching = null;
-        var control = grabbed != null ? grabbed : stretching != null ? stretching : captured || dragging ? null : ControlUnder(pointer);
+        var control = grabbed != null ? grabbed : captured || dragging ? null : ControlUnder(pointer, out toSeat);
+        if (grabbed != null || captured || dragging || control != null) toSeat = false;
+        if (pending != null && !captured) { control = pending; toSeat = false; }
         if (control != hovered)
         {
             if (hovered != null) hovered.SetHover(false);
@@ -284,33 +335,24 @@ public class OperatorInteraction : MonoBehaviour
             if (hovered != null) hovered.SetHover(true);
         }
 
-        if (grabbed == null && stretching == null && !captured)
+        if (grabbed == null && !captured)
         {
-            if (hovered != null && mouse.leftButton.wasPressedThisFrame)
+            if (mouse.leftButton.wasPressedThisFrame && !dragging)
             {
-                if (Vector3.Distance(transform.position, hovered.HandPoint) > armsReach && !leaning)
-                {
-                    stretching = hovered;
-                    stretchTime = 0f;
-                }
-                else
-                {
-                    grabbed = hovered;
-                    grabbed.Grab(cam, pointer);
-                }
+                // Another control, or a change of mind, while on the way to one.
+                var aim = pending != null ? ControlUnder(pointer, out toSeat) : hovered;
+                if (aim != null) { if (aim != pending) GoFor(aim, pointer); }
+                else if (toSeat) SitDown();
             }
-            else
+            else if (pending == null)
             {
                 // The wheel steps the control under the cursor; anywhere else it zooms.
                 float scroll = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scroll) > 0.01f)
                 {
                     int direction = scroll > 0 ? 1 : -1;
-                    // Not from across the room: a control out of reach has to be taken hold of.
-                    if (hovered != null && hovered.AcceptsScroll && Vector3.Distance(transform.position, hovered.HandPoint) <= armsReach + 0.15f)
-                    {
-                        hovered.Interact(direction);
-                    }
+                    // Not from across the room: a control out of reach has to be gone to.
+                    if (hovered != null && hovered.AcceptsScroll && (leaning || HandFor(hovered))) hovered.Interact(direction);
                     else if (scrollZoom)
                         zoom = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, direction), 1f, Mathf.Max(1f, maxZoom));
                 }
@@ -322,10 +364,11 @@ public class OperatorInteraction : MonoBehaviour
             string text = "";
             if (hovered != null)
             {
-                bool far = stretching != null || Vector3.Distance(transform.position, hovered.HandPoint) > armsReach;
-                string gesture = grabbed == null ? $"  <color={TerminalScreen.Dim}>[{(stretching != null ? "REACHING" : far && !leaning ? "HOLD TO REACH" : hovered.Action)}]</color>" : "";
+                bool there = leaning || HandFor(hovered);
+                string gesture = grabbed == null ? $"  <color={TerminalScreen.Dim}>[{(pending != null && crossing ? "ON THE WAY" : there ? hovered.Action : "WALK OVER")}]</color>" : "";
                 text = $"<mark=#040A06D8 padding=\"10,10,4,4\">{hovered.Caption}{gesture}</mark>";
             }
+            else if (toSeat) text = $"<mark=#040A06D8 padding=\"10,10,4,4\">DESK  <color={TerminalScreen.Dim}>[SIT DOWN]</color></mark>";
             hoverLabel.text = text;
             hoverLabel.rectTransform.position = pointer + new Vector2(18f, -14f);
         }
@@ -337,7 +380,7 @@ public class OperatorInteraction : MonoBehaviour
     /// </summary>
     void Turn(Mouse mouse, Keyboard keyboard, Vector2 n, bool captured, float dt)
     {
-        bool busy = grabbed != null || stretching != null;
+        bool busy = grabbed != null || pending != null;
         dragging = !captured && !leaning && !busy && mouse.rightButton.isPressed;
         bool ducking = false;
         float lean = 0f, turn = 0f, tip = 0f;
@@ -356,7 +399,11 @@ public class OperatorInteraction : MonoBehaviour
                     if (keyboard.downArrowKey.isPressed) tip -= keyTurn * 0.6f;
                     // Round to whatever is behind: the way it is already turned, or over the right shoulder.
                     if (keyboard.sKey.wasPressedThisFrame) { yawGoal += Turned < -5f ? -180f - Turned : 180f - Turned; pitchGoal = 0f; }
-                    if (keyboard.wKey.wasPressedThisFrame) FaceDesk();
+                }
+                if (keyboard.wKey.wasPressedThisFrame && grabbed == null)
+                {
+                    if (!Seated) SitDown();
+                    if (pending == null) FaceDesk();
                 }
             }
             if (dragging)
@@ -381,40 +428,214 @@ public class OperatorInteraction : MonoBehaviour
             yawGoal += turn * dt;
             pitchGoal = Mathf.Clamp(pitchGoal + tip * dt, -pitchLimits.y, pitchLimits.x);
             float off = Mathf.DeltaAngle(0f, yawGoal);
-            if (turn == 0f && !dragging && !busy && Mathf.Abs(off) < deskPull) yawGoal = Mathf.MoveTowards(yawGoal, yawGoal - off, 16f * dt);
+            if (turn == 0f && !dragging && !busy && Seated && Mathf.Abs(off) < deskPull) yawGoal = Mathf.MoveTowards(yawGoal, yawGoal - off, 16f * dt);
         }
         leanGoal = lean;
         duckNow = Mathf.Lerp(duckNow, ducking ? 1f : 0f, 1f - Mathf.Exp(-6f * dt));
     }
 
-    /// <summary>
-    /// Stretching for a control out of arm's reach: while the button is held the chair rolls towards
-    /// it, and the hand takes hold once it is near enough. Let go, and the chair rolls back.
-    /// </summary>
-    void Stretch(Mouse mouse, Vector2 pointer, float dt)
+    // ---------------------------------------------------------------- reaching, leaning, walking
+
+    bool toSeat;
+    // The control walked to last, while it is held, and where on the screen it is kept.
+    PanelControl walkedTo;
+    Vector2 sight;
+
+    Vector3 ToWorld(Vector3 local) => transform.parent != null ? transform.parent.TransformPoint(local) : local;
+    Vector3 ToLocal(Vector3 world) => transform.parent != null ? transform.parent.InverseTransformPoint(world) : world;
+
+    /// <summary>How far short of a control the hand falls, for eyes at a place (metres; none if it gets there).</summary>
+    float Short(PanelControl control, Vector3 eyes) => OperatorHands.Short(eyes, Body, straight, HalfView, control.HandPoint, control.Shape);
+
+    /// <summary>Half the height of the view, in degrees.</summary>
+    public float HalfView => cam.fieldOfView * 0.5f;
+    // The way the head looks but for the lean's own turn.
+    Quaternion straight = Quaternion.identity;
+
+    /// <summary>Whether a control can be worked from where the operator is, leaning in to it if need be.</summary>
+    public bool HandFor(PanelControl control)
     {
-        if (stretching != null)
+        if (walk == null) return true;
+        if (control == null || (Walking && control != pending)) return control != null && walk.Left < 0.2f && Short(control, Head - lean) <= leanIn.y;
+        var p = control.HandPoint;
+        if (Seated && p.y > overhead) return false;
+        return Short(control, Head - lean) <= (Seated ? leanIn.x : leanIn.y);
+    }
+
+    /// <summary>Whether it is one of those on the desk, that are worked from the chair.</summary>
+    bool AtDesk(PanelControl control)
+    {
+        var p = control.HandPoint;
+        if (p.y > overhead) return false;
+        return p.z > HomePosition.z + 0.3f && OperatorHands.Short(HomePosition, HomeRotation, HomeRotation * Quaternion.Euler(12f, 0f, 0f), HalfView, p, control.Shape) <= leanIn.x;
+    }
+
+    /// <summary>The left button went down on a control: takes hold of it, leans in to it, or sets off for it.</summary>
+    void GoFor(PanelControl control, Vector2 pointer)
+    {
+        // The head stops where it is: from here on the control stays under the cursor.
+        heldTurn = turnNow;
+        if (leaning) { Take(control, pointer); return; }
+        yawGoal = yawNow;
+        pitchGoal = pitchNow;
+        pending = control;
+        pendingTime = 0f;
+        tapped = false;
+        squareUp = false;
+        crossing = !HandFor(control);
+        if (!crossing) { Anchor(control.HandPoint); return; }
+        zoom = 1f;
+        leanUntil = 0f;
+        if (AtDesk(control)) { squareUp = true; if (!Seated) walk.Sit(); }
+        else
         {
-            if (!mouse.leftButton.isPressed || locked) stretching = null;
-            else
-            {
-                stretchTime += dt;
-                var to = stretching.HandPoint - transform.position;
-                float distance = to.magnitude;
-                if (distance < armsReach * 0.86f || stretchTime > 1.6f)
-                {
-                    grabbed = stretching;
-                    stretching = null;
-                    grabbed.Grab(cam, pointer);
-                    return;
-                }
-                to.y = Mathf.Clamp(to.y, -0.35f, 0.15f);
-                var step = to.normalized * Mathf.Min(distance, stretchSpeed * Mathf.Clamp01(0.25f + stretchTime * 4f) * dt);
-                reach += transform.parent != null ? transform.parent.InverseTransformVector(step) : step;
-                return;
-            }
+            var (feet, eye) = walk.Place(control.HandPoint, control.Outward(walk.Eye));
+            walk.GoTo(feet, eye);
         }
-        if (grabbed == null) reach = Vector3.MoveTowards(reach, Vector3.zero, stretchSpeed * 0.8f * dt);
+    }
+
+    /// <summary>Back to the chair, facing the desk.</summary>
+    public void SitDown()
+    {
+        if (walk == null || walk.Seated) return;
+        Forget();
+        leanUntil = 0f;
+        walk.Sit();
+        FaceDesk();
+    }
+
+    /// <summary>Walks to a control (tests).</summary>
+    public void WalkTo(PanelControl control) => GoFor(control, cam.WorldToScreenPoint(control.HandPoint));
+
+    void Forget()
+    {
+        pending = null;
+        crossing = tapped = false;
+    }
+
+    /// <summary>On the way to a control: the hand closes on it as soon as it is near enough.</summary>
+    void Arrive(Mouse mouse, Vector2 pointer, float dt)
+    {
+        if (pending == null || grabbed != null) return;
+        if (!pending.isActiveAndEnabled || pending.Sealed) { Forget(); return; }
+        pendingTime += dt;
+        if (!mouse.leftButton.isPressed) tapped = true;
+        if (crossing)
+        {
+            if (walk.Walking && (walk.Left > 0.12f || walk.Returning)) return;
+            crossing = false;
+            walkedTo = pending;
+            pendingTime = 0f;
+            Anchor(pending.HandPoint);
+        }
+        float left = Short(pending, Head);
+        if (left > 0.05f && pendingTime < 0.34f) return;
+        var control = pending;
+        bool tap = tapped;
+        Forget();
+        // Let go of on the way: a button still gets its press, and the hand stays by anything else.
+        if (!tap) Take(control, pointer);
+        else if (control is PushButton) { Take(control, pointer); tapUntil = Time.time + 0.12f; }
+        else leanUntil = Time.time + 0.8f;
+    }
+
+    void Take(PanelControl control, Vector2 pointer)
+    {
+        tapUntil = 0f;
+        grabbed = control;
+        grabbed.Grab(cam, pointer);
+    }
+
+    void LetGo()
+    {
+        if (grabbed == null) return;
+        grabbed.Release();
+        grabbed = null;
+        tapUntil = 0f;
+        if (squareUp) { squareUp = false; if (Seated) FaceDesk(); }
+    }
+
+    /// <summary>The point that stays put on the screen while the body leans.</summary>
+    void Anchor(Vector3 point)
+    {
+        // What is left of an earlier lean carries over, and is let go of slowly.
+        var eyes = Head - lean;
+        leftover += Shift(eyes, leanAt) - Shift(eyes, point);
+        leanAt = point;
+    }
+
+    /// <summary>The head turned so far round and up, before it follows the cursor.</summary>
+    Quaternion Facing(float yaw, float pitch) => Quaternion.Euler(0f, yaw, 0f) * restRotation * Quaternion.Euler(-pitch, 0f, -leanNow * 8f);
+
+    /// <summary>How much further round and up the head has to look for something in its view to lie in another direction (degrees). Never tips it sideways.</summary>
+    Vector2 Aim(Vector3 ray, Vector3 to)
+    {
+        float yaw = yawNow, pitch = pitchNow;
+        for (int i = 0; i < 4; i++)
+        {
+            var d = Facing(yaw, pitch) * turnNow * ray;
+            yaw += Mathf.DeltaAngle(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            pitch += (Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) - Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude)) * Mathf.Rad2Deg;
+        }
+        return new Vector2(yaw - yawNow, pitch - pitchNow);
+    }
+
+    /// <summary>The turn of the head that makes up for the lean: a point stays where it was in the view.</summary>
+    Vector2 Shift(Vector3 eyes, Vector3 point)
+    {
+        if (lean.sqrMagnitude < 1e-8f) return Vector2.zero;
+        Vector3 at = ToLocal(point), from = ToLocal(eyes), to = ToLocal(eyes + lean);
+        return Aim(Quaternion.Inverse(Facing(yawNow, pitchNow) * turnNow) * (at - from), at - to);
+    }
+
+    /// <summary>In towards what the hand is on or going to, for as much as the arm is short of it; and back when it has been let go of for a while.</summary>
+    void LeanIn(Vector3 eyes, float dt)
+    {
+        var goal = Vector3.zero;
+        var control = grabbed != null ? grabbed : pending != null && !crossing ? pending : null;
+        if (control != null && !leaning && walk != null)
+        {
+            float most = Seated ? leanIn.x : leanIn.y;
+            float by = Mathf.Min(Short(control, eyes), most);
+            if (by > 0.004f)
+            {
+                var way = (control.HandPoint - eyes + Vector3.up * 0.27f).normalized;
+                way.y = Mathf.Clamp(way.y, -0.35f, 0.3f);
+                way = way.normalized;
+                // The body doesn't move quite the way the arm points: a little more, for what that leaves.
+                for (int i = 0; i < 3; i++) by += Short(control, eyes + way * by);
+                goal = way * Mathf.Min(by + 0.01f, most + 0.12f);
+            }
+            held = goal;
+        }
+        else if (Time.time < leanUntil && !leaning && !locked && !Walking) goal = held;
+        lean = Vector3.SmoothDamp(lean, goal, ref leanVelocity, control != null ? 0.075f : 0.2f, 6f, dt);
+        if (control == null && Time.time >= leanUntil) leftover = Vector2.Lerp(leftover, Vector2.zero, 1f - Mathf.Exp(-5f * dt));
+    }
+    Vector3 held;
+
+    /// <summary>The body faces the way the head does, and partly round to what the hands are doing.</summary>
+    void Square(float dt)
+    {
+        var control = grabbed != null ? grabbed : Reaching;
+        float want = 0f;
+        var facing = Quaternion.Euler(0f, yawNow, 0f);
+        if (control != null && !Seated)
+        {
+            var to = ToLocal(control.HandPoint) - ToLocal(Head);
+            want = Mathf.Clamp(Mathf.DeltaAngle(yawNow, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg), -50f, 50f) * 0.7f;
+        }
+        bodyTurn = Mathf.Lerp(bodyTurn, want, 1f - Mathf.Exp(-8f * dt));
+        var body = facing * Quaternion.Euler(0f, bodyTurn, 0f);
+        Body = transform.parent != null ? transform.parent.rotation * body : body;
+    }
+
+    /// <summary>Turns the head so that a point is under the cursor, from where the eyes are now.</summary>
+    void KeepUnder(Vector2 n, Vector3 point)
+    {
+        var by = Aim(CursorRay(n, cam.fieldOfView), ToLocal(point) - ToLocal(walk.Eye));
+        yawGoal = yawNow + by.x;
+        pitchGoal = Mathf.Clamp(pitchNow + by.y, -pitchLimits.y, pitchLimits.x);
     }
 
     float monitorNow, breath;
@@ -422,7 +643,7 @@ public class OperatorInteraction : MonoBehaviour
 
     void OnDisable()
     {
-        if (grabbed != null) { grabbed.Release(); grabbed = null; }
+        LetGo();
         if (PanelControl.Feedback == (System.Action<PanelControl, ControlTouch, float>)PlayTouch) PanelControl.Feedback = null;
     }
 
@@ -486,7 +707,8 @@ public class OperatorInteraction : MonoBehaviour
         return new Vector3(n.x * t * cam.aspect, n.y * t, 1f).normalized;
     }
 
-    PanelControl ControlUnder(Vector2 pointer)
+    /// <summary>The control the pointer is on; or whether it is on the desk or the chair, for an operator who is up.</summary>
+    PanelControl ControlUnder(Vector2 pointer, out bool seat)
     {
         var ray = cam.ScreenPointToRay(pointer);
         int count = Physics.RaycastNonAlloc(ray, hits, maxDistance, ~0, QueryTriggerInteraction.Collide);
@@ -504,6 +726,9 @@ public class OperatorInteraction : MonoBehaviour
                 bestDistance = hits[i].distance;
             }
         }
+        seat = false;
+        if (best == null && !Seated)
+            for (int i = 0; i < count; i++) seat |= hits[i].distance < wall + 0.01f && seating.Contains(hits[i].collider);
         return best;
     }
 

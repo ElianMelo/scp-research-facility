@@ -508,6 +508,8 @@ internal sealed class OfficeKit
         shell.Bar(frame, new Vector3(corner.x, 0f, corner.y), new Vector3(corner.x, HallHeight, corner.y), radius, 14);
     }
 
+    Vector2[] floorPlan = new Vector2[0];
+
     /// <summary>The room's floor, in the layout's Tripo tiles (they run under the walls), and its ceiling.</summary>
     internal void RoomShell(IList<Vector2> plan, string floorRole, float tile)
     {
@@ -522,6 +524,7 @@ internal sealed class OfficeKit
         shell.Slab(roomCeiling, lid.Select(p => new Vector3(p.x, RoomHeight, p.y)).ToList(), false);
         shell.Slab(black, lid.Select(p => new Vector3(p.x, RoomHeight + 0.02f, p.y)).ToList(), true);
         foreach (var p in plan) Post(p);
+        floorPlan = plan.ToArray();
     }
 
     /// <summary>The hall's floor round the room and its ceiling over everything.</summary>
@@ -1146,6 +1149,7 @@ internal sealed class OfficeKit
         hallBare.Bake(root, "Halls", HallLayer, false);
         var office = root.gameObject.AddComponent<Office>();
         office.Configure(title, lamps.ToArray(), doors.ToArray(), panes.ToArray(), chamber, routes.ToArray(), behind, loose.ToArray(), fan, spills.ToArray(), spillLamps.ToArray(), Reflections());
+        office.ConfigureFloor(floorPlan);
         office.ConfigureEffects(wallFoot, wallAlong, wallOut, wallArea, strikes.ToArray(), panelPlace);
         return office;
     }

@@ -1076,6 +1076,6 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     Vector3 BehindOperator()
     {
-        return office.Behind + Vector3.up * 1.2f;
+        return (operatorView != null ? operatorView.Behind : office.Behind) + Vector3.up * 1.2f;
     }
 }

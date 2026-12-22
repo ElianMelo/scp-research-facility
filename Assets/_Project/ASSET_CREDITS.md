@@ -7,6 +7,9 @@ Where the control rooms' controls, props and recorded sounds come from, and what
 | Free Asset Store packs (below) | Levers, buttons, sliders, the hall breaker, props, SCP-049-2's body, screams | Standard Unity Asset Store EULA | No: `Assets/_Licensed/`, which git ignores |
 | "Pro Sound Collection", Gamemaster Audio | Control, door, machine and ambience recordings | Unity Asset Store EULA (paid, one of the owner's packs) | No: `Assets/_Licensed/` |
 | CC0 packs from OpenGameArt (below) | The same sounds, for a copy of the project without the pack above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes: `Resources/Sounds/` |
+| SCP Unity asset pack, `Models/FPS Arms` | The operator's bare hands and their skin, adapted | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Yes: `Models/Hands/LabCoat/`, under the same licence |
+
+The pack's credits don't name who made the arms: find out before a release. The lab coat's sleeves and the shirt cuffs are the project's own (`Tools/Blender/bake_operator_arms.py`).
 
 The desks, side cabinets, gauges, keys, knobs, cartridges and name plates are modelled by the project itself (`Editor/ControlKit.cs`).
 

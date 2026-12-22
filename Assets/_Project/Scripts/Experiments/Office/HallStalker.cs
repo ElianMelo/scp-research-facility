@@ -77,6 +77,10 @@ public class HallStalker : MonoBehaviour
     /// <summary>It has left the chamber to be here: the camera shows the chamber empty.</summary>
     public bool Away => Out && LeavesChamber && spot != null && spot.place != Office.Place.Far;
     public Office.Spot Spot => Out ? spot : null;
+
+    static HallStalker current;
+    /// <summary>Where it stands when it is in the control room itself: the operator goes round it.</summary>
+    public static Vector3? InRoom => current != null && current.Out && !current.hanging && current.spot != null && current.spot.place == Office.Place.Behind ? current.position : (Vector3?)null;
     public bool Seen => seen;
 
     SubjectMotion.Style Style => figure != null ? figure.Style : SubjectMotion.Style.Walker;
@@ -96,6 +100,7 @@ public class HallStalker : MonoBehaviour
 
     void Start()
     {
+        current = this;
         eye = view != null ? view.GetComponent<Camera>() : null;
         director = experiment != null ? experiment.Interference : null;
         if (experiment == null || experiment.Subject == null || office == null || office.Routes.Length == 0) { enabled = false; return; }
@@ -125,6 +130,7 @@ public class HallStalker : MonoBehaviour
 
     void OnDestroy()
     {
+        if (current == this) current = null;
         if (director == null) return;
         director.Ended -= OnEnded;
         director.StageChanged -= OnStage;
@@ -334,7 +340,7 @@ public class HallStalker : MonoBehaviour
             state = State.Inside;
             timer = 14f;
             stung = false;
-            var behind = new Office.Spot { place = Office.Place.Behind, point = office.Behind };
+            var behind = new Office.Spot { place = Office.Place.Behind, point = view.Behind };
             Move(behind);
             return;
         }
@@ -669,10 +675,10 @@ public class HallStalker : MonoBehaviour
         if (want == null) { if (Out) Leave(); return; }
         if (want == Office.Place.Behind)
         {
-            // Nearer the chair each time.
-            var seat = view.HomePosition;
-            var floor = new Vector3(seat.x, office.Behind.y, seat.z);
-            var away = office.Behind - floor;
+            // Nearer their back each time, in the chair or out of it.
+            var behind = view.Behind;
+            var floor = new Vector3(view.Feet.x, behind.y, view.Feet.z);
+            var away = behind - floor;
             // A tall one stops where its face still fits the view.
             float d = Mathf.Lerp(away.magnitude, Style == SubjectMotion.Style.Statue ? 0.76f : 0.98f, Mathf.InverseLerp(0.2f, 0.95f, severity));
             stung = stung && seenFor <= 0f && unseenFor < 1.5f;

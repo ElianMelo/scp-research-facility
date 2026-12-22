@@ -61,6 +61,7 @@ public static class ExperimentSceneBuilder
         ControlKit.Build();
         PropKit.Build();
         CuredBuilder.Build();
+        OperatorArmsBuilder.Build();
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
         // The menu shows a still from each room's camera, so it is rebuilt after them.
@@ -429,6 +430,75 @@ public static class ExperimentSceneBuilder
             if (part != null) solid.AddRange(part.GetComponents<Collider>());
         }
         interaction.ConfigureBlockers(solid.ToArray());
+        AddWalk(room, interaction, office);
+    }
+
+    /// <summary>
+    /// What the operator needs to get up and walk (OperatorWalk): the footprints of what stands on the
+    /// room's floor, the chair they leave behind, and what they click to sit down again.
+    /// </summary>
+    static void AddWalk(Room room, OperatorInteraction interaction, Office office)
+    {
+        var things = new List<OperatorWalk.Footprint>();
+        foreach (var r in room.Control.GetComponentsInChildren<MeshRenderer>())
+        {
+            var mf = r.GetComponent<MeshFilter>();
+            if (!r.enabled || mf == null || mf.sharedMesh == null) continue;
+            var b = r.bounds;
+            // What a person walks into: not the floor or the ducts, nor the walls themselves (the floor plan has those).
+            if (b.max.y < 0.2f || b.min.y > 1.55f || Mathf.Max(b.size.x, b.size.z) > 2.6f || !office.Inside(new Vector2(b.center.x, b.center.z))) continue;
+            things.Add(Footprint(r.transform, mf.sharedMesh.bounds, Vector3.zero, 0f));
+            foreach (var l in office.LooseThings)
+                if (l.thing != null && r.transform.IsChildOf(l.thing)) things.Add(Footprint(r.transform, mf.sharedMesh.bounds, l.shift, l.turn));
+        }
+
+        var chair = Spawn("Chair", office.transform, new Vector3(interaction.HomePosition.x, 0f, interaction.HomePosition.z - 0.06f), 180f);
+        var seat = new List<Collider>();
+        if (chair != null)
+        {
+            chair.name = "OperatorChair";
+            OfficeKit.SetLayers(chair, OfficeKit.RoomLayer);
+            foreach (var c in chair.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+            var box = chair.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = chair.transform.InverseTransformPoint(chair.transform.position + Vector3.up * 0.5f);
+            box.size = Vector3.Scale(new Vector3(0.55f, 1f, 0.55f), new Vector3(1f / chair.transform.lossyScale.x, 1f / chair.transform.lossyScale.y, 1f / chair.transform.lossyScale.z));
+            seat.Add(box);
+        }
+        foreach (var name in new[] { "Desk", "Crt" })
+        {
+            var part = Find(room.Control, name);
+            if (part != null) seat.AddRange(part.GetComponents<Collider>());
+        }
+        var walk = interaction.gameObject.AddComponent<OperatorWalk>();
+        walk.Configure(office, things.ToArray(), chair != null ? chair.transform : null);
+        interaction.ConfigureWalk(walk, seat.ToArray());
+    }
+
+    /// <summary>The upright box round a mesh, seen from above, lying the way the thing is turned.</summary>
+    static OperatorWalk.Footprint Footprint(Transform t, Bounds local, Vector3 shift, float turn)
+    {
+        var spin = Quaternion.Euler(0f, turn, 0f);
+        var right = Vector3.zero;
+        foreach (var axis in new[] { t.right, t.up, t.forward })
+        {
+            var level = Vector3.ProjectOnPlane(axis, Vector3.up);
+            if (level.magnitude > right.magnitude) right = level;
+        }
+        right = (spin * right).normalized;
+        var along = new Vector2(right.x, right.z);
+        var across = new Vector2(-along.y, along.x);
+        Vector2 min = Vector2.one * 1e5f, max = -min;
+        for (int i = 0; i < 8; i++)
+        {
+            var corner = t.TransformPoint(local.center + Vector3.Scale(local.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)));
+            corner = t.position + shift + spin * (corner - t.position);
+            var p = new Vector2(Vector2.Dot(new Vector2(corner.x, corner.z), along), Vector2.Dot(new Vector2(corner.x, corner.z), across));
+            min = Vector2.Min(min, p);
+            max = Vector2.Max(max, p);
+        }
+        var middle = (min + max) * 0.5f;
+        return new OperatorWalk.Footprint { centre = along * middle.x + across * middle.y, half = (max - min) * 0.5f, along = along };
     }
 
     // ---------------------------------------------------------------- terminal
@@ -577,7 +647,7 @@ public static class ExperimentSceneBuilder
         help.rectTransform.sizeDelta = new Vector2(1500, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[LMB] GRAB, REACH   [WHEEL] ADJUST   [SPACE] MONITOR   [A/D] TURN   [S] BEHIND   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
+        help.text = "[LMB] GRAB, WALK TO   [WHEEL] ADJUST   [SPACE] MONITOR   [A/D] TURN   [S] BEHIND   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
         help.raycastTarget = false;
         return label;
     }
@@ -892,6 +962,8 @@ public static class ExperimentSceneBuilder
         control.ConfigureMotion(hub, Vector3.back, 0f, -turn, Vector3.zero, Vector3.zero);
         control.ConfigureVoice(ControlVoice.Wheel);
         control.ConfigureDrag(StepControl.DragStyle.Turn);
+        // Taken by the rim, low on the operator's right.
+        control.ConfigureRim(across * 0.44f, -28f);
         control.SetHighlightRenderers(wheel.GetComponentsInChildren<Renderer>());
         return control;
     }

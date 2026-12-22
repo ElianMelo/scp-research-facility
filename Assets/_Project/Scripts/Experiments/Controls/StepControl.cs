@@ -66,7 +66,40 @@ public class StepControl : PanelControl
 
     public override string Gesture => dragStyle == DragStyle.Turn ? "TURN" : "DRAG";
 
-    public override bool Gripped => true;
+    public override HandShape Shape => Voice switch
+    {
+        ControlVoice.Lever or ControlVoice.Breaker => HandShape.Fist,
+        ControlVoice.Wheel => HandShape.Rim,
+        _ => HandShape.Pinch,
+    };
+
+    float Travel => held ? dragT : Normalized;
+
+    /// <summary>A knob turns the hand that turns it, as far as a wrist goes.</summary>
+    public override Quaternion HandTurn
+    {
+        get
+        {
+            if (dragStyle != DragStyle.Turn || rim > 0f || moving == null) return Quaternion.identity;
+            float turned = Mathf.Lerp(angleFirst, angleLast, Travel) - (angleFirst + angleLast) * 0.5f;
+            return Quaternion.AngleAxis(Mathf.Clamp(turned, -48f, 48f), moving.TransformDirection(localAxis));
+        }
+    }
+
+    public override Vector3 Outward(Vector3 eye)
+    {
+        // A lever or a wheel on a wall stands up straight: its front (-Z) is what looks into the room.
+        if (Voice == ControlVoice.Wheel || Voice == ControlVoice.Breaker) return -Resting(Vector3.forward);
+        return base.Outward(eye);
+    }
+
+    /// <summary>A direction of the moving part as it lies before it is moved, in world space.</summary>
+    Vector3 Resting(Vector3 local)
+    {
+        Capture();
+        var turn = restRotation * local;
+        return moving.parent != null ? moving.parent.TransformDirection(turn) : turn;
+    }
 
     // The moving part itself, so the hand rides along with every drag and settling tween.
     public override Vector3 HandPoint
@@ -74,6 +107,13 @@ public class StepControl : PanelControl
         get
         {
             var part = moving != null ? moving : transform;
+            if (rim > 0f)
+            {
+                // Hand over hand: it goes round with the rim a little way, lets go and takes hold again where it began.
+                float turned = Mathf.Repeat(-Mathf.Lerp(angleFirst, angleLast, Travel) * Mathf.Sign(localAxis.z) + 32f, 64f) - 32f;
+                float a = (rimAt + turned) * Mathf.Deg2Rad;
+                return part.position + (Resting(Vector3.right) * Mathf.Cos(a) + Resting(Vector3.up) * Mathf.Sin(a)) * rim;
+            }
             return hasGrip ? part.TransformPoint(grip) : TopOf(part);
         }
     }
@@ -126,6 +166,16 @@ public class StepControl : PanelControl
         hasGrip = true;
     }
 
+    [Tooltip("For a wheel held by its rim: how far that is from its middle (metres), and where on it the hand goes (degrees up from the operator's right).")]
+    [SerializeField] float rim;
+    [SerializeField] float rimAt = -28f;
+
+    public void ConfigureRim(float radius, float at)
+    {
+        rim = radius;
+        rimAt = at;
+    }
+
     public override void Grab(Camera cam, Vector2 pointer)
     {
         if (Sealed) return;
@@ -136,21 +186,28 @@ public class StepControl : PanelControl
         rubbed = index;
         startPointer = lastPointer = pointer;
         activeStyle = dragStyle;
+        Sight(cam);
+        // A part that barely moves on screen is dragged up and down instead.
+        if (activeStyle == DragStyle.Along && (screenLast - screenFirst).magnitude < 24f) activeStyle = DragStyle.Vertical;
+        lastAngle = AngleAround(pointer);
+        Touch(ControlTouch.Down, Normalized);
+    }
+
+    /// <summary>Where its path and its middle are on the screen now: the operator leans in while holding it.</summary>
+    void Sight(Camera cam)
+    {
         if (activeStyle == DragStyle.Along)
         {
             screenFirst = cam.WorldToScreenPoint(HandleAt(0f));
             screenLast = cam.WorldToScreenPoint(HandleAt(1f));
-            // A part that barely moves on screen is dragged up and down instead.
-            if ((screenLast - screenFirst).magnitude < 24f) activeStyle = DragStyle.Vertical;
         }
         screenCentre = cam.WorldToScreenPoint(moving.position);
-        lastAngle = AngleAround(pointer);
-        Touch(ControlTouch.Down, Normalized);
     }
 
     public override void Hold(Camera cam, Vector2 pointer)
     {
         if (Sealed) return;
+        Sight(cam);
         float before = dragT;
         switch (activeStyle)
         {

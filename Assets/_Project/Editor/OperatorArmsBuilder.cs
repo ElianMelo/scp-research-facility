@@ -1,25 +1,18 @@
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
-/// Builds the operator's arms prefab from the PSX First Person Arms pack (CC0, Drillimpact):
-/// hand-shape clips cut from the pack's animations, an Animator controller that crossfades
-/// between them, and the OperatorHands component that reaches for the desk controls.
-/// ExperimentSceneBuilder puts the prefab in every room.
+/// Builds the operator's arms prefab: a researcher's bare hands in the sleeves of a lab coat, baked by
+/// Tools/Blender/bake_operator_arms.py (the hands are the SCP Unity pack's, CC BY-SA 3.0; the sleeves
+/// are the project's own). This sets the import settings, makes the two materials and adds
+/// OperatorHands, which poses the fingers and reaches for the controls. ExperimentSceneBuilder puts
+/// the prefab in every room.
 /// </summary>
 public static class OperatorArmsBuilder
 {
-    const string Dir = "Assets/_Project/Models/Hands/PSXArms";
-    const string Model = Dir + "/arms_rig.fbx";
-    const string PoseDir = Dir + "/Poses";
-    const string ControllerPath = Dir + "/OperatorArms.controller";
-    const string MaterialPath = Dir + "/Arms.mat";
-    // The pack's black-gloved hands; arms_01.png is the bare-handed version.
-    const string TexturePath = Dir + "/arms_gloves_01.png";
+    const string Dir = "Assets/_Project/Models/Hands/LabCoat";
+    const string Model = Dir + "/OperatorArms.fbx";
     public const string PrefabPath = Dir + "/OperatorArms.prefab";
 
     [MenuItem("Tools/Experiments/Build Operator Arms")]
@@ -27,48 +20,44 @@ public static class OperatorArmsBuilder
 
     public static string Build()
     {
-        Directory.CreateDirectory(PoseDir);
-        var clips = AssetDatabase.LoadAllAssetsAtPath(Model).OfType<AnimationClip>()
-            .Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
-        var source = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
-        var rig = Object.Instantiate(source);
-        try
+        AssetDatabase.Refresh();
+        Import();
+        var coat = Material("Operator_Coat", m =>
         {
-            var poses = new Dictionary<string, Motion> { ["Rest"] = clips["relax"] };
-            foreach (var side in new[] { "R", "L" })
-            {
-                // Open: the flat hand at the start of the push. Grip: the closed fist of the grab.
-                // Point: the fist with the index finger out straight.
-                // State names avoid dots: the Animator reads "A.B" as layer A, state B.
-                poses["Open_" + side] = PoseClip(rig, clips, "Open_" + side, side, clips["push." + side], 0f, null, 0f);
-                poses["Grip_" + side] = PoseClip(rig, clips, "Grip_" + side, side, clips["grab." + side], 0.49f, null, 0f);
-                poses["Point_" + side] = PoseClip(rig, clips, "Point_" + side, side, clips["grab." + side], 0.49f, clips["push." + side], 0f);
-            }
-            BuildController(poses);
-        }
-        finally { Object.DestroyImmediate(rig); }
+            m.SetFloat("_Gloss", 1f);
+            m.SetFloat("_BumpScale", 1.7f);
+            m.SetFloat("_Soft", 1.15f);
+            // It has to read as a white coat under the desk's green light.
+            m.SetFloat("_White", 0.55f);
+            // Cotton: a bloom of light round its edges.
+            m.SetColor("_Edge", new Color(0.10f, 0.10f, 0.10f));
+            m.SetFloat("_EdgePower", 2.6f);
+            m.SetColor("_BaseColor", new Color(0.92f, 0.93f, 0.93f));
+        });
+        var skin = Material("Operator_Skin", m =>
+        {
+            m.SetFloat("_Flat", 0.36f);
+            m.SetFloat("_Soft", 0.8f);
+            m.SetFloat("_BumpScale", 1f);
+            // Blood under the skin, where light grazes it.
+            m.SetColor("_Edge", new Color(0.13f, 0.045f, 0.03f));
+            m.SetFloat("_EdgePower", 2.2f);
+            m.SetColor("_BaseColor", new Color(1f, 0.96f, 0.92f));
+        });
 
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
         try
         {
             instance.name = "OperatorArms";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material != null)
-            {
-                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath));
-                EditorUtility.SetDirty(material);
-            }
             foreach (var smr in instance.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                if (material != null) smr.sharedMaterial = material;
+                smr.sharedMaterials = smr.sharedMaterials.Select(m => m != null && m.name.Contains("Skin") ? skin : coat).ToArray();
                 smr.updateWhenOffscreen = true;
+                smr.quality = SkinQuality.Bone4;
             }
-            var animator = instance.GetComponent<Animator>();
-            if (animator == null) animator = instance.AddComponent<Animator>();
-            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            if (instance.GetComponent<OperatorHands>() == null) instance.AddComponent<OperatorHands>();
+            foreach (var animator in instance.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(animator);
+            instance.AddComponent<OperatorHands>();
             PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
         }
         finally { Object.DestroyImmediate(instance); }
@@ -76,73 +65,50 @@ public static class OperatorArmsBuilder
         return PrefabPath;
     }
 
-    /// <summary>
-    /// A one-frame clip: the whole rig as in the relax animation, except the hand on this side,
-    /// which takes its shape from handClip at handTime, with its index finger from indexClip if given.
-    /// </summary>
-    static AnimationClip PoseClip(GameObject rig, Dictionary<string, AnimationClip> clips, string poseName, string side,
-                                  AnimationClip handClip, float handTime, AnimationClip indexClip, float indexTime)
+    static void Import()
     {
-        var bones = rig.GetComponentsInChildren<Transform>().Where(t => t != rig.transform && t.GetComponent<Renderer>() == null).ToList();
-        var hand = bones.First(t => t.name == "hand." + side);
-        bool InHand(Transform t) => t == hand || t.IsChildOf(hand);
-
-        var pose = new Dictionary<Transform, (Vector3 pos, Quaternion rot)>();
-        void Take(AnimationClip clip, float time, System.Func<Transform, bool> which)
+        var model = (ModelImporter)AssetImporter.GetAtPath(Model);
+        // Without a rig type the skin itself isn't imported; there are no clips, and no avatar is needed.
+        model.animationType = ModelImporterAnimationType.Generic;
+        model.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+        model.optimizeGameObjects = false;
+        model.importAnimation = false;
+        model.importCameras = model.importLights = false;
+        model.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+        model.importNormals = ModelImporterNormals.Import;
+        model.importTangents = ModelImporterTangents.CalculateMikk;
+        model.isReadable = false;
+        model.SaveAndReimport();
+        foreach (var name in new[] { "Operator_Coat", "Operator_Coat_N", "Operator_Skin", "Operator_Skin_N" })
         {
-            clip.SampleAnimation(rig, time);
-            foreach (var t in bones) if (which(t)) pose[t] = (t.localPosition, t.localRotation);
+            var texture = (TextureImporter)AssetImporter.GetAtPath($"{Dir}/{name}.png");
+            bool normal = name.EndsWith("_N");
+            texture.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            texture.sRGBTexture = !normal;
+            texture.alphaIsTransparency = false;
+            texture.mipmapEnabled = true;
+            texture.anisoLevel = 8;
+            texture.maxTextureSize = 2048;
+            texture.textureCompression = TextureImporterCompression.CompressedHQ;
+            texture.SaveAndReimport();
         }
-        Take(clips["relax"], 0f, _ => true);
-        Take(handClip, handTime, InHand);
-        if (indexClip != null) Take(indexClip, indexTime, t => InHand(t) && t.name.StartsWith("f_index"));
-
-        var clip = new AnimationClip { name = poseName, frameRate = 30f };
-        foreach (var pair in pose)
-        {
-            string path = AnimationUtility.CalculateTransformPath(pair.Key, rig.transform);
-            void Set(string property, float value) =>
-                clip.SetCurve(path, typeof(Transform), property, AnimationCurve.Constant(0f, 1f / 30f, value));
-            Set("m_LocalPosition.x", pair.Value.pos.x);
-            Set("m_LocalPosition.y", pair.Value.pos.y);
-            Set("m_LocalPosition.z", pair.Value.pos.z);
-            Set("m_LocalRotation.x", pair.Value.rot.x);
-            Set("m_LocalRotation.y", pair.Value.rot.y);
-            Set("m_LocalRotation.z", pair.Value.rot.z);
-            Set("m_LocalRotation.w", pair.Value.rot.w);
-        }
-        clip.EnsureQuaternionContinuity();
-        var settings = AnimationUtility.GetAnimationClipSettings(clip);
-        settings.loopTime = true;
-        AnimationUtility.SetAnimationClipSettings(clip, settings);
-
-        string assetPath = $"{PoseDir}/{poseName}.anim";
-        var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
-        if (existing != null)
-        {
-            EditorUtility.CopySerialized(clip, existing);
-            existing.name = poseName;
-            EditorUtility.SetDirty(existing);
-            return existing;
-        }
-        AssetDatabase.CreateAsset(clip, assetPath);
-        return clip;
     }
 
-    /// <summary>One state per hand shape; OperatorHands crossfades between them by name.</summary>
-    static void BuildController(Dictionary<string, Motion> poses)
+    static Material Material(string name, System.Action<Material> setup)
     {
-        AssetDatabase.DeleteAsset(ControllerPath);
-        var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
-        var machine = controller.layers[0].stateMachine;
-        int i = 0;
-        foreach (var pair in poses)
+        var path = $"{Dir}/{name}.mat";
+        var shader = Shader.Find("SCP/Operator/Arm");
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
         {
-            var state = machine.AddState(pair.Key, new Vector3(300f, 60f * i++, 0f));
-            state.motion = pair.Value;
-            state.writeDefaultValues = true;
-            if (pair.Key == "Rest") machine.defaultState = state;
+            mat = new Material(shader);
+            AssetDatabase.CreateAsset(mat, path);
         }
-        EditorUtility.SetDirty(controller);
+        mat.shader = shader;
+        mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/{name}.png"));
+        mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/{name}_N.png"));
+        setup(mat);
+        EditorUtility.SetDirty(mat);
+        return mat;
     }
 }

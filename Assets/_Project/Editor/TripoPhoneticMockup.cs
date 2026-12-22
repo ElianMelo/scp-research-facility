@@ -75,7 +75,8 @@ public static class TripoPhoneticMockup
         TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.25f), V(area, BackRow(area, 0.25f) - 0.05f), FacingYaw(area, 0.25f, BackRow(area, 0.25f)));
         Tag("TRANSMIT", root, deskSurface, 0.082f, BackRow(area, 0.09f) - 0.125f);
         Tag("END SESSION", root, deskSurface, 0.232f, BackRow(area, 0.25f) - 0.125f);
-        DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.45f, FrontRow(area, 0.45f) + 0.08f, false, -20f);
+        // Out at the side, clear of the arm as it goes from one control to another.
+        DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, 0.63f, FrontRow(area, 0.63f) + 0.17f, false, -32f);
         for (int i = 0; i < Phrases.Length; i++)
         {
             // A cartridge lies from (u, v) back up the desk, so v is its near end.

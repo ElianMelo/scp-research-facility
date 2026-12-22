@@ -54,6 +54,8 @@ public class Office : MonoBehaviour
     [SerializeField] Route[] routes = new Route[0];
     [Tooltip("Right behind the seat, and which way lies the wall behind it.")]
     [SerializeField] Vector3 behind = new Vector3(0.15f, 0f, -1.5f);
+    [Tooltip("The room's floor, corner by corner (x and z).")]
+    [SerializeField] Vector2[] floor = new Vector2[0];
     [SerializeField] StepControl breaker;
     [SerializeField] ControlGlow trippedLamp;
     [SerializeField] Loose[] loose = new Loose[0];
@@ -83,6 +85,7 @@ public class Office : MonoBehaviour
     public ChamberWindow Chamber => chamber;
     public Route[] Routes => routes;
     public Vector3 Behind => behind;
+    public Vector2[] Floor => floor;
     public StepControl Breaker => breaker;
     public Loose[] LooseThings => loose;
     public Transform Fan => fan;
@@ -110,6 +113,24 @@ public class Office : MonoBehaviour
     public void ConfigureEffects(Vector3 foot, Vector3 along, Vector3 outward, Vector4 area, Vector3[] hits, string panel)
     {
         wallFoot = foot; wallAlong = along; wallOut = outward; wallArea = area; strikes = hits; panelPlace = panel;
+    }
+
+    public void ConfigureFloor(Vector2[] plan) => floor = plan;
+
+    /// <summary>Whether a point of the floor is in the room, at least this far from its walls.</summary>
+    public bool Inside(Vector2 p, float margin = 0f)
+    {
+        bool inside = false;
+        for (int i = 0, j = floor.Length - 1; i < floor.Length; j = i++)
+        {
+            Vector2 a = floor[j], b = floor[i];
+            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            if (margin <= 0f) continue;
+            var ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+            if ((a + ab * t - p).sqrMagnitude < margin * margin) return false;
+        }
+        return inside;
     }
 
     public void ConfigureBreaker(StepControl knife, ControlGlow tripped)
