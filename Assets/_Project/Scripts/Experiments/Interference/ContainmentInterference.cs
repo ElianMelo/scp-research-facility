@@ -8,10 +8,10 @@ using UnityEngine;
 /// The operator stops the experiment, sets the COUNTERMEASURE dial on the side cabinet and holds
 /// ENGAGE; the right countermeasure clears it and the experiment may resume, a wrong one makes it
 /// worse. Ignored, it escalates through three stages, faster while the experiment keeps running, and
-/// then it takes the room: containment is lost, the run ends, and it takes over the feed: views from
-/// impossible cameras, each with it staring into the lens, then the control room with it behind the
-/// operator's seat (HijackFeed). A glimpse of those views flickers up at each worse stage. The
-/// control room's effects are ControlRoomAnomalyFx.
+/// then it takes the room: containment is lost, the run ends, and it takes over the whole screen: one
+/// or two impossible cameras at a time, in the dark, with it staring into the lens, ending on its face
+/// (HijackFeed). A glimpse of one of those shots flashes up at each worse stage. The control room's
+/// effects are ControlRoomAnomalyFx.
 /// </summary>
 public class ContainmentInterference : MonoBehaviour
 {
@@ -209,6 +209,7 @@ public class ContainmentInterference : MonoBehaviour
         Screen.Log(Identified ? $"INTERFERENCE: {info.Title}. Countermeasure: {info.Countermeasure}." : "INTERFERENCE IN THE CONTROL ROOM. Source unidentified.", TerminalScreen.Red);
         Say(info.Stages[0][0], TerminalScreen.Amber);
         nextLine = Time.time + 3.5f;
+        if (hijack != null) hijack.Warm();
         Began?.Invoke(anomaly);
         StageChanged?.Invoke(anomaly, 1);
     }

@@ -82,7 +82,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         public float shadow, melt, hideSubject;
         public float haze, doubled, dark, black;
         public Color hazeColor;
-        public float snow, tear, ghost, decay, feedBlack;
+        public float snow, tear, ghost, decay;
         public float corrupt, amnesia;
         public TerminalScreen.ClockMode clock;
         public float glow;
@@ -132,6 +132,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     float presence, severity;
     int stage;
     float takeoverTime = -1f;
+    bool cutOff;
 
     // Lights.
     float dropUntil, dropLevel = 1f, flashUntil, flashLevel = 1f;
@@ -394,6 +395,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (showing != Anomaly.None) Profile(showing, severity, Mathf.Max(1, stage), ref c);
         Scale(ref c, presence);
         if (lost) Takeover(ref c);
+        // The haze is over the operator's eyes, not over the lenses of the hijack.
+        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = 0f;
 
         ApplyView(c, dt);
         ApplyLights(c, dt);
@@ -632,7 +635,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (k < 0.5f) c.clock = TerminalScreen.ClockMode.Normal;
     }
 
-    /// <summary>Containment lost: a last violent second, then the room goes dark and only the monitor is left.</summary>
+    /// <summary>Containment lost: a last violent second, then the room goes dark and the subject has the screen.</summary>
     void Takeover(ref Channels c)
     {
         float t = takeoverTime;
@@ -657,20 +660,20 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             c.dark = Mathf.Max(c.dark, 0.55f);
             c.glow *= 0.3f;
         }
-        var stare = HijackFeed.Current;
-        if (stare != null && stare.Takeover)
+        // The hijack covers the whole screen (HijackFeed): the room falls silent under it.
+        var hijack = HijackFeed.Current;
+        if (hijack != null && hijack.Takeover && hijack.Covering)
         {
-            // The picture clears for the hijacked views: its face has to read. It breaks up as it comes.
-            c.feedBlack = stare.Cut ? 1f : 0f;
-            c.snow = stare.Noise * 0.25f;
-            c.tear = stare.Noise * 0.15f;
-            c.ghost = 0f;
-            c.decay = 0f;
-            c.haze = 0f;
-            c.doubled = 0f;
-            c.glitch = 0.04f + stare.Noise * 0.22f;
-            // The alert stays off its face, flashing up only in the cuts to black.
-            if (screen != null) screen.Alert(stare.Cut ? "CONTAINMENT LOST" : null);
+            c.drone = hijack.Cut ? 0f : 0.35f;
+            c.bedVolume = 0f;
+            if (!cutOff)
+            {
+                cutOff = true;
+                panel.Stop();
+                voice.Stop();
+                impactSource.Stop();
+                bed.volume = drone.volume = 0f;
+            }
         }
     }
 
@@ -884,7 +887,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         }
         if (feedMat != null)
         {
-            float black = Mathf.Max(c.feedBlack, chamberOut ? 0.6f : 0f);
+            float black = chamberOut ? 0.6f : 0f;
             feedMat.SetFloat(SnowId, c.snow);
             feedMat.SetFloat(TearId, c.tear);
             feedMat.SetFloat(GhostId, c.ghost);

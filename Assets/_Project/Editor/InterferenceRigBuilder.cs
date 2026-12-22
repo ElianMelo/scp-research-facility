@@ -16,6 +16,7 @@ using UnityEngine.UI;
 public static class InterferenceRigBuilder
 {
     const string MaterialDir = "Assets/_Project/Materials/Anomaly";
+    const string ResourceDir = "Assets/_Project/Resources";
 
     public struct Rig
     {
@@ -62,6 +63,7 @@ public static class InterferenceRigBuilder
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
         rig.Dust = CeilingDust(root, noise, ceiling, wallZ);
+        HijackMaterials();
 
         // The haze shows the operator's view doubled: it reads the frame drawn so far.
         var data = op.GetUniversalAdditionalCameraData();
@@ -243,6 +245,24 @@ public static class InterferenceRigBuilder
         return image;
     }
 
+    // ---------------------------------------------------------------- the hijack
+
+    /// <summary>
+    /// The looks of the hijacked screen (HijackFeed, which is made at run time and loads them by name):
+    /// its picture, and the points of light in the eyes of the copies.
+    /// </summary>
+    [MenuItem("Tools/Experiments/Build Hijack Materials")]
+    public static void HijackMaterials()
+    {
+        Mat("HijackPicture", "SCP/Anomaly/HijackPicture", null, m =>
+        {
+            m.SetColor("_Color", new Color(0.93f, 1f, 0.98f));
+            m.SetFloat("_Level", 1f);
+            m.SetFloat("_Break", 0f);
+        }, ResourceDir);
+        Mat("HijackGlint", "Universal Render Pipeline/Unlit", null, m => m.SetColor("_BaseColor", new Color(0.95f, 0.98f, 1f)), ResourceDir);
+    }
+
     // ---------------------------------------------------------------- dust
 
     /// <summary>Grit shaken down from the ceiling over the desk when something hits the room (emitted by hand).</summary>
@@ -298,11 +318,11 @@ public static class InterferenceRigBuilder
 
     // ---------------------------------------------------------------- materials
 
-    static Material Mat(string name, string shaderName, Texture2D noise, System.Action<Material> setup)
+    static Material Mat(string name, string shaderName, Texture2D noise, System.Action<Material> setup, string dir = MaterialDir)
     {
         var shader = Shader.Find(shaderName);
         if (shader == null) { Debug.LogWarning("Shader not found: " + shaderName); return null; }
-        var path = $"{MaterialDir}/{name}.mat";
+        var path = $"{dir}/{name}.mat";
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat == null)
         {

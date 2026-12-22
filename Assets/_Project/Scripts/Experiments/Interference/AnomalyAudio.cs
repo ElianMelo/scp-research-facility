@@ -437,4 +437,68 @@ public static class AnomalyAudio
         Normalize(d, 0.9f);
         return Clip("Stinger", d);
     });
+
+    /// <summary>
+    /// Its scream into the lens: a torn throat (saws pushed through moving vowels), a cluster of
+    /// howling partials that slides up and shakes, a sub drop underneath, all clipped hard. It hits
+    /// at once and is cut dead.
+    /// </summary>
+    public static AudioClip Shriek() => Cached("shriek", () =>
+    {
+        var rng = new System.Random(41);
+        const float length = 1.5f;
+        var d = new float[(int)(Rate * length)];
+        float[] partials = { 611f, 833f, 1187f, 1571f, 2093f, 2749f };
+        var ph = new float[partials.Length];
+        var f1 = new Resonator(); var f2 = new Resonator();
+        float throat = 0f, sub = 0f, wobble = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = i / (float)Rate, u = t / length;
+            if ((i & 127) == 0) wobble = Mathf.Lerp(wobble, (float)rng.NextDouble() * 2f - 1f, 0.6f);
+            if ((i & 31) == 0)
+            {
+                f1.Tune(Mathf.Lerp(950f, 700f, u) + 120f * wobble, 4f);
+                f2.Tune(Mathf.Lerp(2500f, 1700f, u) + 260f * wobble, 5f);
+            }
+            float rise = 1f + 0.35f * Mathf.Clamp01(t * 6f) - 0.2f * u;
+            throat += 137f * rise * (1f + 0.12f * wobble) / Rate;
+            float noise = (float)rng.NextDouble() * 2f - 1f;
+            float raw = (throat % 1f * 2f - 1f) * (0.6f + 0.4f * Mathf.Sin(t * 2f * Mathf.PI * 34f)) + noise * 0.55f;
+            float voice = f1.Step(raw) * 1.5f + f2.Step(raw) * 1.2f;
+            float howl = 0f;
+            for (int k = 0; k < partials.Length; k++)
+            {
+                ph[k] += partials[k] * rise * (1f + 0.02f * Mathf.Sin(t * (31f + 7f * k)) + 0.015f * wobble) / Rate;
+                howl += Mathf.Sin(2f * Mathf.PI * ph[k]) / (1f + 0.35f * k);
+            }
+            sub += Mathf.Lerp(78f, 31f, Mathf.Clamp01(t * 1.6f)) / Rate;
+            float boom = Mathf.Sin(2f * Mathf.PI * sub) * Mathf.Exp(-t * 1.6f);
+            float s = voice * 1.4f + howl * 0.32f + boom * 1.1f + noise * 0.7f * Mathf.Exp(-t * 14f);
+            d[i] = (float)System.Math.Tanh(s * 2.1f) * Mathf.Clamp01(t * 400f) * Mathf.Clamp01((length - t) * 60f);
+        }
+        Normalize(d, 0.95f);
+        return Clip("Shriek", d);
+    });
+
+    /// <summary>The dark given weight: a very low hit that opens slowly, for a shape coming out of the black.</summary>
+    public static AudioClip Dread() => Cached("dread", () =>
+    {
+        var rng = new System.Random(43);
+        var d = new float[(int)(Rate * 2.8f)];
+        float p1 = 0f, p2 = 0f, lp = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = i / (float)Rate;
+            p1 += 36f * (1f + 1.2f * Mathf.Exp(-t * 7f)) / Rate;
+            p2 += (52f + 1.5f * Mathf.Sin(t * 2.1f)) / Rate;
+            lp += (((float)rng.NextDouble() * 2f - 1f) - lp) * 0.02f;
+            float hit = Mathf.Sin(2f * Mathf.PI * p1) * Mathf.Exp(-t * 1.9f);
+            float swell = (p2 % 1f * 2f - 1f) * 0.16f * Mathf.Clamp01(t * 0.9f) * Mathf.Clamp01((2.8f - t) * 1.6f);
+            float air = lp * 2.4f * Mathf.Clamp01(t * 1.2f) * Mathf.Clamp01((2.8f - t) * 1.6f);
+            d[i] = hit + swell + air;
+        }
+        Normalize(d, 0.9f);
+        return Clip("Dread", d);
+    });
 }

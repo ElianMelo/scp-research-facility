@@ -2,19 +2,25 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// A copy of the subject that can be stood anywhere and turned to stare into one camera. The hijacked
-/// feed (HijackFeed) shows one in each of its views, each looking into its own lens. Each subject is
-/// posed the way it moves: 939 swings its neck round to the lens and opens its jaw, 049 tilts its head
-/// as if examining whoever is watching, 106 leans back to look up (or hangs upside down from the
-/// ceiling, as it does), and 650 simply stands facing it.
+/// A copy of the subject that can be stood anywhere and turned to stare into one camera. The hijack
+/// (HijackFeed) shows one in each of its views, each looking into its own lens. Each subject is posed
+/// the way it moves: 939 swings its neck round to the lens and opens its jaw, 049 turns and tilts its
+/// head as if examining whoever is watching, 106 leans back to look up (or hangs upside down, as it
+/// does), and 650 simply stands facing it. It is lit only by lights on the hijack's own rendering
+/// layer, so with none of them on it is a hole in the dark; where a subject has eyes, two points of
+/// light stay in the sockets.
 /// </summary>
 public class StaringFigure
 {
     public Transform Root { get; private set; }
     public SubjectMotion.Style Style { get; private set; }
     public float Height { get; private set; }
-    /// <summary>How far its body reaches behind its root, in metres (939's tail end).</summary>
-    public float ReachBack { get; private set; }
+    /// <summary>How big its face is, against a human head: lenses stand off in proportion.</summary>
+    public float FaceScale { get; private set; } = 1f;
+    /// <summary>How brightly it has to be lit, against the others (939's skin is dark, 049's mask is pale).</summary>
+    public float Exposure { get; private set; } = 1f;
+    /// <summary>Whether it moves while it is watched (650 never does).</summary>
+    public bool Moves => Style != SubjectMotion.Style.Statue;
 
     readonly float yawOffset;
     readonly Quaternion tilt;
@@ -32,6 +38,9 @@ public class StaringFigure
     Vector3[] headRestPos;
     Quaternion[] headRestRot;
     Vector3 headPivot;
+    // SCP-106 and SCP-650, whose models are one mesh: the middle of the head in the model's space.
+    Vector3? face;
+    readonly List<Renderer> glints = new List<Renderer>();
 
     StaringFigure(Transform root, SubjectMotion motion, float height)
     {
@@ -63,11 +72,15 @@ public class StaringFigure
         foreach (var r in clone.GetComponentsInChildren<Renderer>(true))
         {
             r.enabled = true;
-            r.renderingLayerMask |= renderingLayers;
+            // Only the hijack's lights reach it: not the room's lamps, its ambient light or its sky.
+            r.renderingLayerMask = renderingLayers;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            r.receiveShadows = true;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
         }
         var figure = new StaringFigure(clone.transform, motion, height);
-        figure.Measure(subject);
+        figure.Darken();
         if (figure.Style == SubjectMotion.Style.Prowler)
         {
             var neck1 = Find(clone.transform, "Neck1");
@@ -78,6 +91,10 @@ public class StaringFigure
             if (figure.jaw != null) figure.jawRest = figure.jaw.localRotation;
         }
         if (figure.Style == SubjectMotion.Style.Walker) figure.CaptureHead();
+        if (figure.Style == SubjectMotion.Style.Phaser) figure.face = new Vector3(0.004f, 0.89f, -0.1f);
+        if (figure.Style == SubjectMotion.Style.Statue) figure.face = new Vector3(0.01f, 0.925f, -0.01f);
+        figure.FaceScale = figure.Style == SubjectMotion.Style.Prowler ? 1.35f : 1f;
+        figure.AddGlints(layer);
 
         if (figure.animator != null)
         {
@@ -106,30 +123,82 @@ public class StaringFigure
         }
     }
 
+    /// <summary>
+    /// Shuts out the scene's ambient light and reflections, so its unlit side is black, and gives 049's
+    /// plain model the dark cloth and pale mask it has no textures for.
+    /// </summary>
+    void Darken()
+    {
+        var none = new MaterialPropertyBlock();
+        none.CopySHCoefficientArraysFrom(new[] { new UnityEngine.Rendering.SphericalHarmonicsL2() });
+        foreach (var r in renderers)
+        {
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.CustomProvided;
+            r.SetPropertyBlock(none);
+            foreach (var m in r.materials)
+            {
+                if (m == null) continue;
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                if (Style != SubjectMotion.Style.Walker || !m.HasProperty("_BaseColor")) continue;
+                bool mask = r.name.ToLowerInvariant().Contains("head");
+                m.SetColor("_BaseColor", mask ? new Color(0.62f, 0.56f, 0.46f) : new Color(0.1f, 0.1f, 0.11f));
+                m.SetFloat("_Smoothness", mask ? 0.45f : 0.3f);
+            }
+        }
+        Exposure = Style switch
+        {
+            SubjectMotion.Style.Statue => 0.5f,
+            SubjectMotion.Style.Phaser => 1f,
+            SubjectMotion.Style.Walker => 0.75f,
+            _ => 1.5f,
+        };
+    }
+
+    /// <summary>
+    /// Two points of light deep in the sockets of the subjects that have eyes: 049 behind its mask and
+    /// 106. 939 is eyeless and 650 has no face at all, so they have none.
+    /// </summary>
+    void AddGlints(int layer)
+    {
+        Vector3[] at;
+        Transform parent = Root;
+        if (Style == SubjectMotion.Style.Walker)
+        {
+            at = new[] { new Vector3(-0.027f, 1.806f, 0.086f), new Vector3(0.027f, 1.806f, 0.086f) };
+            if (headParts != null) parent = headParts[0];
+        }
+        else if (Style == SubjectMotion.Style.Phaser) at = new[] { new Vector3(-0.017f, 0.897f, -0.13f), new Vector3(0.027f, 0.897f, -0.125f) };
+        else return;
+        var material = Resources.Load<Material>("HijackGlint");
+        if (material == null) return;
+        foreach (var p in at)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.name = "Glint";
+            go.layer = layer;
+            go.transform.position = Root.TransformPoint(p);
+            go.transform.localScale = Vector3.one * 0.0065f;
+            go.transform.SetParent(parent, true);
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            glints.Add(r);
+        }
+    }
+
+    /// <summary>Whether the points of light in its eyes show.</summary>
+    public bool Glints
+    {
+        set { foreach (var g in glints) if (g != null) g.enabled = value; }
+    }
+
     static Transform Find(Transform root, string name)
     {
         foreach (var t in root.GetComponentsInChildren<Transform>(true))
             if (t.name == name) return t;
         return null;
-    }
-
-    /// <summary>How far its body reaches behind its root, from the subject's bounds.</summary>
-    void Measure(Transform subject)
-    {
-        float back = 0.3f;
-        var behind = -(subject.rotation * Quaternion.Inverse(tilt) * Quaternion.Euler(0f, -yawOffset, 0f) * Vector3.forward);
-        behind.y = 0f;
-        behind = behind.sqrMagnitude > 1e-4f ? behind.normalized : Vector3.back;
-        foreach (var r in subject.GetComponentsInChildren<Renderer>(true))
-        {
-            var b = r.bounds;
-            for (int i = 0; i < 8; i++)
-            {
-                var corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, b.center.y, (i & 2) == 0 ? b.min.z : b.max.z);
-                back = Mathf.Max(back, Vector3.Dot(corner - subject.position, behind));
-            }
-        }
-        ReachBack = Mathf.Min(back, 3f);
     }
 
     /// <summary>049's head and eyes, and the centre of the head, in the copy's own space.</summary>
@@ -165,6 +234,7 @@ public class StaringFigure
         {
             if (Root.gameObject.activeSelf == value) return;
             Root.gameObject.SetActive(value);
+            jaw01 = 0f;
             if (!value || animator == null || animator.runtimeAnimatorController == null) return;
             // Its own idle, out of step with the other copies.
             int idle = Animator.StringToHash("Idle");
@@ -195,10 +265,20 @@ public class StaringFigure
 
     /// <summary>
     /// Turns it to stare into a camera, posed its own way. weight eases the pose in; jaw opens 939's
-    /// jaw (0 to 1). Call it after the animation, every frame it is shown.
+    /// jaw (0 to 1). Its body faces the lens, or the way it is told to while its head, if its model
+    /// can turn it, stays on the lens. Call it after the animation, every frame it is shown.
     /// </summary>
-    public void Stare(Vector3 lens, float weight, float jaw = 0f)
+    public void Stare(Vector3 lens, float weight, float jaw = 0f, Vector3? facing = null)
     {
+        var eye = lens;
+        float turn = 0f;
+        if (facing.HasValue)
+        {
+            lens = Root.position + facing.Value * 5f;
+            var flat = eye - Root.position;
+            flat.y = 0f;
+            turn = Vector3.SignedAngle(facing.Value, flat, Vector3.up);
+        }
         var head = HeadPoint();
         var to = lens - head;
         float elevation = Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
@@ -206,13 +286,13 @@ public class StaringFigure
         {
             case SubjectMotion.Style.Prowler:
                 Face(lens);
-                AimChain(lens, 0.85f * weight);
-                jaw01 = Mathf.MoveTowards(jaw01, jaw, Time.deltaTime * 2f);
+                AimChain(eye, 0.85f * weight);
+                jaw01 = Mathf.MoveTowards(jaw01, jaw, Time.deltaTime * 4f);
                 if (this.jaw != null) this.jaw.localRotation = jawRest * Quaternion.Euler(28f * jaw01, 0f, 0f);
                 break;
             case SubjectMotion.Style.Walker:
                 Face(lens, 9f * weight);
-                PoseHead(lens, weight);
+                PoseHead(eye, weight, turn);
                 break;
             case SubjectMotion.Style.Phaser:
                 Face(lens, hanging ? 0f : -Mathf.Clamp(elevation * 0.6f, -12f, 24f) * weight);
@@ -241,7 +321,7 @@ public class StaringFigure
     }
 
     /// <summary>Tilts 049's head to one side and towards the target, as if examining whoever is there.</summary>
-    void PoseHead(Vector3 target, float weight)
+    void PoseHead(Vector3 target, float weight, float turn)
     {
         if (headParts == null) return;
         var pivot = Root.TransformPoint(headPivot);
@@ -250,7 +330,10 @@ public class StaringFigure
         face.y = 0f;
         face = face.sqrMagnitude > 1e-4f ? face.normalized : Vector3.forward;
         var side = Vector3.Cross(Vector3.up, face);
-        var r = Quaternion.AngleAxis(24f * weight, face) * Quaternion.AngleAxis(-Mathf.Clamp(elevation * 0.6f, -30f, 35f) * weight, side);
+        // As far round as a neck goes under the hood.
+        float yaw = Mathf.Clamp(turn, -50f, 50f) * weight;
+        var r = Quaternion.AngleAxis(24f * weight, face) * Quaternion.AngleAxis(-Mathf.Clamp(elevation * 0.6f, -30f, 35f) * weight, side)
+            * Quaternion.AngleAxis(yaw, Vector3.up);
         for (int i = 0; i < headParts.Length; i++)
         {
             var rest = Root.TransformPoint(headRestPos[i]);
@@ -269,6 +352,7 @@ public class StaringFigure
             return head + (head - chain[chain.Length - 2].position).normalized * 0.22f;
         }
         if (headParts != null) return Root.TransformPoint(headPivot);
+        if (face.HasValue) return Root.TransformPoint(face.Value);
         var b = new Bounds(Root.position, Vector3.zero);
         bool any = false;
         foreach (var r in renderers)
