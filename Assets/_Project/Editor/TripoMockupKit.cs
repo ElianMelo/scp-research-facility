@@ -451,8 +451,9 @@ public static class TripoMockupKit
             var used = key.GetComponent<Renderer>().sharedMaterials;
             used[used.Length - 1] = ControlKit.KeyPlastic(keys[i].colour);
             key.GetComponent<Renderer>().sharedMaterials = used;
-            var ink = keys[i].colour.grayscale > 0.3f ? ControlKit.Ink : ControlKit.Chalk * 1.3f;
-            var legend = ControlKit.Letters(key.transform, keys[i].legend, new Vector3(0f, ControlKit.KeyTop + 0.0004f, 0.0062f), Quaternion.identity, 0.0118f, ink, 0.06f);
+            // Clear plastic through a dark cap, which the light comes through (GlowKit.Key).
+            var ink = keys[i].colour.grayscale > 0.3f ? ControlKit.Ink : ControlKit.Chalk * 1.35f;
+            var legend = ControlKit.Letters(key.transform, keys[i].legend, new Vector3(0f, ControlKit.KeyTop + 0.0004f, 0f), Quaternion.identity, 0.0145f, ink, 0.06f);
             // As wide as the flat of the key at most.
             legend.fontSize *= Mathf.Min(1f, 0.0345f / legend.GetPreferredValues(keys[i].legend).x);
         }

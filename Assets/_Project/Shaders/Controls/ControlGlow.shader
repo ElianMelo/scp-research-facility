@@ -1,6 +1,6 @@
-// The lit plastic of the desk's controls: the light is in the part itself (the strip in a key, the
+// The lit plastic of the desk's controls: the light is in the part itself (the plate under a key, the
 // ring round a button or a knob, the slot of a slider), as if a lamp stood behind it, and it says what
-// the control is doing. ControlGlow sets it per part:
+// the control is doing. What it throws on the rest is SCP/Controls/Spill. ControlGlow sets it per part:
 //   inactive   the plastic shows its own colour, barely lit from behind;
 //   active     bright, near white over the lamp, falling off to the colour at the edges (it blooms);
 //   failing    the colour drains to ash, dark veins crawl through it and it is broken up by noise. As the
@@ -16,10 +16,10 @@ Shader "SCP/Controls/Glow"
         _Fail ("Failing", Range(0, 1)) = 0
         _Fill ("Lit up to, along the ring or bar (above 1: all of it)", Float) = 2
         _Drift ("Its light runs on (above 0) or back (below 0) from where it is lit up to", Range(-1, 1)) = 0
-        _Shape ("0 pad, 1 ring, 2 bar", Float) = 0
+        _Shape ("0 pad, 1 ring, 2 bar, 3 under a cap", Float) = 0
         _Centre ("Pad: middle", Vector) = (0, 0, 0, 0)
-        _Scale ("Pad: one over its half size", Vector) = (30, 0, 30, 0)
-        _Arc ("Ring: first degree and span; bar: first metre and span", Vector) = (0, 360, 0, 0)
+        _Scale ("Pad: one over its half size; under: half the cap's size, and between them its corner", Vector) = (30, 0, 30, 0)
+        _Arc ("Ring: first degree and span; bar: first metre and span; under: how fast it dies away from the cap (m)", Vector) = (0, 360, 0, 0)
         _Seed ("Seed", Float) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.72
     }
@@ -113,6 +113,14 @@ Shader "SCP/Controls/Glow"
                     float3 q = (p - _Centre.xyz) * _Scale.xyz;
                     core = exp(-dot(q, q) * 1.35);
                 }
+                else if (_Shape > 2.5)
+                {
+                    // The lamp is under the cap: all of its light comes out from under the edge, most of it
+                    // halfway along a side, and dies away over the plate.
+                    float2 at = p.xz - _Centre.xz, e = abs(at) - (_Scale.xz - _Scale.y);
+                    float off = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - _Scale.y;
+                    core = exp(-max(off, 0.0) / _Arc.x) * lerp(1.0, 0.5, smoothstep(0.95, 1.45, length(at / _Scale.xz)));
+                }
                 else
                 {
                     float along = _Shape < 1.5
@@ -137,7 +145,7 @@ Shader "SCP/Controls/Glow"
                 float wear = lerp(0.78, 1.0, Fbm(cell * 0.7)) * lerp(0.86, 1.0, step(0.16, Noise(cell * 5.0)));
                 // Dim is dim: an inactive one is not to be taken for a lit one.
                 float level = pow(max(_Level, 0.0), 1.35) * lit + runs * 1.15;
-                float spread = (0.42 + 0.95 * core) * lerp(0.75, 1.0, facing);
+                float spread = (_Shape > 2.5 ? 0.03 + 1.3 * core : 0.42 + 0.95 * core) * lerp(0.75, 1.0, facing);
                 float3 hot = lerp(_Glow.rgb, lerp(_Glow.rgb, float3(1, 1, 1), 0.45), core * core * saturate(level * 1.1 - 0.35));
                 float3 emission = hot * level * spread * wear * 1.95;
                 float3 body = _Body.rgb * wear;

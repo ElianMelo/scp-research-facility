@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
 /// The lit parts of the controls (ControlGlow): rings of light-guide round buttons, knobs, levers and
-/// switches, the slots of sliders, a strip set into the top of a key, and plates that glow from under a
-/// key or a cartridge. Only that part of a control is lit; its keys and caps are plain plastic. No lamp
-/// stands beside a control, and one small light in the same place throws the same colour on the desk. Parts are measured in metres, Y out of the
+/// switches, the slots of sliders, and plates that light a key or a cartridge from below, like a backlit
+/// keyboard, whose legend the light comes through. Only that part of a control is lit; its keys and caps are
+/// plain plastic. No control has a lamp: what a lit part throws on the panel, the frame and the keys round it is
+/// worked out from that part's own shape (Spill). Parts are measured in metres, Y out of the
 /// surface, and stood on their mounts whatever scale those have.
 /// </summary>
 internal static class GlowKit
@@ -21,10 +23,10 @@ internal static class GlowKit
     internal static readonly Color Green = new Color(0.2f, 1f, 0.32f), Red = new Color(1f, 0.07f, 0.035f), Amber = new Color(1f, 0.52f, 0.08f),
         Orange = new Color(1f, 0.24f, 0.03f), Blue = new Color(0.08f, 0.36f, 1f), Cyan = new Color(0.12f, 0.78f, 1f), Warm = new Color(1f, 0.7f, 0.24f), Violet = new Color(0.5f, 0.24f, 1f);
 
-    static Material plastic, halo;
+    static Material plastic, thrown, legend;
 
     static Material Plastic => plastic != null ? plastic : plastic = Load("Control_Glow", "SCP/Controls/Glow");
-    static Material Skirt => halo != null ? halo : halo = Load("Control_Halo", "SCP/Controls/Halo");
+    static Material Thrown => thrown != null ? thrown : thrown = Load("Control_Spill", "SCP/Controls/Spill");
 
     static Material Load(string name, string shader)
     {
@@ -93,18 +95,30 @@ internal static class GlowKit
         return lens;
     }
 
-    /// <summary>The glow a ring throws on the panel round it, out to a radius, just off the panel's surface.</summary>
-    static ControlGlow.Lens Halo(ControlGlow.Lens ring, float from, float to, float lift, Color light)
+    /// <summary>
+    /// The light a lit part throws on what is round it, out to a reach: a box of air round the part, in which
+    /// SCP/Controls/Spill lights every surface that looks at it. Given by half the part's size (or its radius) and its height.
+    /// </summary>
+    static ControlGlow.Lens Spill(Transform mount, Vector3 at, Quaternion turn, ControlGlow.Shape kind, Vector2 half, float height, float reach, float strength, Color light)
     {
         var shape = new ShapeBuilder();
-        shape.Ring(Skirt, 72, new Vector2(to, lift - 0.0001f), new Vector2(to, lift), new Vector2(from, lift), new Vector2(from, lift - 0.0001f));
-        var at = ring.renderer.transform;
-        var lens = Part(at.parent, $"Halo_{Mm(from, to, lift)}", shape, at.localPosition, Upright, ControlGlow.Shape.Ring, light);
-        lens.renderer.sharedMaterial = Skirt;
-        lens.renderer.name = "Glow_Halo";
-        lens.scale = new Vector3(from, to, 0f);
-        lens.arc = ring.arc;
-        lens.fills = ring.fills;
+        shape.Block(Thrown, new Vector3(0f, height, 0f), new Vector3(half.x + reach, reach, half.y + reach) * 2f);
+        var lens = Part(mount, $"Spill_{Mm(half.x, half.y, height, reach)}", shape, at, turn, kind, light);
+        lens.renderer.name = "Glow_Spill";
+        lens.spill = new Vector4(half.x, half.y, height, reach);
+        lens.share = strength;
+        return lens;
+    }
+
+    /// <summary>The light a ring or a bar throws, as far along as it is lit itself.</summary>
+    static ControlGlow.Lens Spill(ControlGlow.Lens part, float reach, float strength, Color light)
+    {
+        var t = part.renderer.transform;
+        var b = Box(t);
+        // Out of the top of its dome.
+        var lens = Spill(t.parent, t.localPosition, t.localRotation, part.shape, new Vector2(b.extents.x, b.extents.z), b.max.y * 0.9f, reach, strength, light);
+        lens.arc = part.arc;
+        lens.fills = part.fills;
         return lens;
     }
 
@@ -119,15 +133,33 @@ internal static class GlowKit
         return lens;
     }
 
-    /// <summary>A sheet of plastic lit from below: what shows round a key or a cartridge lying on it.</summary>
-    static ControlGlow.Lens Sheet(Transform mount, Vector3 at, Quaternion turn, float width, float length, float thickness, Color light, float share)
+    /// <summary>
+    /// The plate under a key or a cartridge, lit by a lamp below the middle of the cap: brightest where it comes out
+    /// from under the cap's edge, dying away over what shows of it. cap is half the cap's size.
+    /// </summary>
+    static ControlGlow.Lens Under(Transform mount, Vector3 at, Quaternion turn, Vector2 size, Vector2 cap, float thickness, float fade, Color light, float share)
     {
         var shape = new ShapeBuilder();
-        shape.Plate(Plastic, width, length, thickness, 0.005f, thickness * 0.6f);
-        var lens = Part(mount, $"Sheet_{Mm(width, length, thickness)}", shape, at, turn, ControlGlow.Shape.Pad, light);
-        lens.scale = new Vector3(1f / width, 0f, 1f / length);
+        shape.Plate(Plastic, size.x, size.y, thickness, 0.004f, thickness * 0.4f);
+        var lens = Part(mount, $"Under_{Mm(size.x, size.y, thickness)}", shape, at, turn, ControlGlow.Shape.Under, light);
+        lens.scale = new Vector3(cap.x, 0.006f, cap.y);
+        lens.arc = new Vector2(fade, 0f);
         lens.share = share;
         return lens;
+    }
+
+    /// <summary>The legend moulded through a key's cap: its light comes through the letters.</summary>
+    static ControlGlow.Lens Legend(TextMeshPro text)
+    {
+        if (legend == null) legend = Load("Control_Legend", "SCP/Controls/Legend");
+        // The letters are the font's own: its atlas, and how that was made.
+        var font = text.font.material;
+        legend.SetTexture("_MainTex", font.GetTexture("_MainTex"));
+        foreach (var name in new[] { "_TextureWidth", "_TextureHeight", "_GradientScale", "_WeightNormal", "_WeightBold", "_ScaleX", "_ScaleY" }) legend.SetFloat(name, font.GetFloat(name));
+        EditorUtility.SetDirty(legend);
+        text.fontSharedMaterial = legend;
+        text.ForceMeshUpdate();
+        return new ControlGlow.Lens { renderer = text.GetComponent<Renderer>(), shape = ControlGlow.Shape.Pad, own = true };
     }
 
     /// <summary>A piece of the control itself made of lit plastic: the submesh in one of its material slots.</summary>
@@ -154,77 +186,47 @@ internal static class GlowKit
         return glow;
     }
 
-    /// <summary>The light the lit parts throw round them: buried in the control, so that no spot of it shows on its own.</summary>
-    static void Cast(ControlGlow glow, Transform parent, Vector3 at, Color light, float intensity, float range)
-    {
-        var lamp = new GameObject("Glow_Cast").AddComponent<Light>();
-        lamp.transform.SetParent(parent, false);
-        lamp.transform.position = at;
-        lamp.type = LightType.Point;
-        lamp.color = light;
-        lamp.intensity = 0f;
-        lamp.range = range;
-        lamp.shadows = LightShadows.None;
-        lamp.enabled = false;
-        glow.ConfigureCast(lamp, intensity);
-    }
-
     static string MeshOf(Transform part) => part.GetComponent<MeshFilter>().sharedMesh.name;
     static Bounds Box(Transform part) => part.GetComponent<MeshFilter>().sharedMesh.bounds;
 
     // ---------------------------------------------------------------- controls
 
-    /// <summary>A round button or a mushroom: a lit ring round the foot of its cap. The cap is plain plastic.</summary>
+    /// <summary>A round button or a mushroom: a lit ring round the foot of its cap. The cap is plain plastic. reach is above 1 for one on a wall, which has to be found in the dark.</summary>
     internal static void Button(PushButton button, Transform housing, Color light, float reach = 1f)
     {
-        var facing = housing.rotation * Vector3.back;
-        ControlGlow.Lens ring, skirt = null;
-        float proud;
+        ControlGlow.Lens ring;
         switch (MeshOf(housing))
         {
             // Its collar leans back a little.
-            case "ButtonHousing":
-                ring = Ring(housing, Vector3.zero, Upright * Quaternion.Euler(-5.7f, 0f, 0f), 0.0372f, 0.0436f, 0.006f, 0.0192f, light);
-                // On a panel; one on a wall stands in a box too small for a skirt.
-                if (reach <= 1f) skirt = Halo(ring, 0.046f, 0.088f, 0.0025f, light);
-                proud = 0.028f;
-                break;
-            case "MushroomHousing": ring = Ring(housing, Vector3.zero, Upright, 0.0608f, 0.0662f, 0.003f, 0.0098f, light); proud = 0.046f; break;
+            case "ButtonHousing": ring = Ring(housing, Vector3.zero, Upright * Quaternion.Euler(-5.7f, 0f, 0f), 0.0372f, 0.0436f, 0.006f, 0.0192f, light); break;
+            case "MushroomHousing": ring = Ring(housing, Vector3.zero, Upright, 0.0608f, 0.0662f, 0.003f, 0.0098f, light); break;
             default:
                 // The Tripo housing: on its front, round the cap.
                 var b = Box(housing);
                 float half = Mathf.Min(b.size.x, b.size.y) * housing.lossyScale.x * 0.5f;
                 ring = Ring(housing, new Vector3(b.center.x, b.center.y, b.min.z), Upright, half * 0.84f, half * 0.93f, -0.002f, 0.005f, light);
-                proud = -b.min.z * housing.lossyScale.x + 0.01f;
                 break;
         }
         ring.fills = true;
-        if (skirt != null) skirt.fills = true;
-        var glow = Fit(button.gameObject, light, ring, skirt);
-        bool far = reach > 1f;
-        // Inside the cap, which it must not light up itself. One on a wall has to be found in the dark: its light carries.
-        Cast(glow, housing, housing.position + facing * proud, light, far ? 0.012f * reach : 0.0038f, far ? 0.75f * reach : 0.26f);
+        Fit(button.gameObject, light, ring, reach > 1f ? Spill(ring, 0.17f * reach, 0.85f, light) : Spill(ring, 0.075f, 0.6f, light));
     }
 
     /// <summary>A knob on a dial plate: a ring round the plate, lit from the first setting to where the knob points.</summary>
     internal static void Knob(StepControl knob, Transform plate, Color light, float from, float to)
     {
-        ControlGlow.Lens ring, skirt;
+        ControlGlow.Lens ring;
         var name = MeshOf(plate);
-        if (name == "DialPlate" || name == "TuningPlate")
-        {
-            ring = Ring(plate, Vector3.zero, Upright, 0.0696f, 0.0752f, 0f, 0.0062f, light, from, to - from, true);
-            skirt = Halo(ring, 0.0745f, 0.112f, 0.0025f, light);
-        }
+        float reach = 0.06f;
+        if (name == "DialPlate" || name == "TuningPlate") ring = Ring(plate, Vector3.zero, Upright, 0.0696f, 0.0752f, 0f, 0.0062f, light, from, to - from, true);
         else
         {
             // The square plates: on their face, round the bezel.
             var b = Box(plate);
             float w = b.size.x * plate.lossyScale.x;
             ring = Ring(plate, b.center, Upright, w * 0.333f, w * 0.36f, w * 0.095f, w * 0.129f, light, from, to - from, true);
-            skirt = Halo(ring, w * 0.357f, w * 0.48f, w * 0.104f, light);
+            reach = w * 0.22f;
         }
-        Fit(knob.gameObject, light, ring, skirt);
+        Fit(knob.gameObject, light, ring, Spill(ring, reach, 0.6f, light));
     }
 
     /// <summary>A slider: its slot lit from the near end up to the knob, and the jewel in the knob.</summary>
@@ -240,8 +242,7 @@ internal static class GlowKit
         }
         var knob = slider.GetComponent<Renderer>();
         int jewel = SlotOf(knob, "Control_Red");
-        var glow = Fit(slider.gameObject, light, slot, jewel >= 0 ? Slot(knob, jewel, light, Body(light, 0.15f)) : null);
-        Cast(glow, slider.transform, slider.transform.position + track.up * 0.03f, light, 0.005f, 0.22f);
+        Fit(slider.gameObject, light, slot, jewel >= 0 ? Slot(knob, jewel, light, Body(light, 0.15f)) : null, Spill(slot, 0.06f, 0.6f, light));
     }
 
     /// <summary>A toggle: a ring round its nut, and the tip of its bat.</summary>
@@ -257,8 +258,7 @@ internal static class GlowKit
         tip.scale = new Vector3(0f, 1f / 0.014f, 0f);
         tip.share = 0.62f;
         tip.body = Body(light, 0.12f);
-        var glow = Fit(toggle.gameObject, light, ring, tip);
-        Cast(glow, plate, plate.position + plate.rotation * Vector3.back * 0.026f, light, 0.0028f, 0.18f);
+        Fit(toggle.gameObject, light, ring, tip, Spill(ring, 0.045f, 0.55f, light));
     }
 
     /// <summary>A lever: a ring round the foot of its boot. One with several settings fills it as it goes forward.</summary>
@@ -267,35 +267,32 @@ internal static class GlowKit
         ControlGlow.Lens ring;
         // The packs' plates slope to the operator.
         var lean = Quaternion.Euler(-5.1f, 0f, 0f);
-        float up = 0.055f;
         switch (MeshOf(mount))
         {
             case "LeverBase": ring = Ring(mount, Vector3.zero, lean, 0.0662f, 0.0725f, 0.028f, 0.0415f, light); break;
-            case "StickBase": ring = Ring(mount, Vector3.zero, lean, 0.0538f, 0.0596f, 0.018f, 0.0328f, light); up = 0.045f; break;
+            case "StickBase": ring = Ring(mount, Vector3.zero, lean, 0.0538f, 0.0596f, 0.018f, 0.0328f, light); break;
             default:
                 var b = Box(mount);
-                float half = Mathf.Min(b.size.x, b.size.z) * mount.lossyScale.x * 0.5f, height = b.size.y * mount.lossyScale.y;
+                float half = Mathf.Min(b.size.x, b.size.z) * mount.lossyScale.x * 0.5f;
                 ring = Ring(mount, new Vector3(b.center.x, 0f, b.center.z), Quaternion.identity, half + 0.001f, half + 0.007f, 0f, 0.008f, light);
-                up = height;
                 break;
         }
         if (fills) { ring.arc = new Vector2(-150f, 300f); ring.fills = true; }
-        var glow = Fit(lever.gameObject, light, ring);
-        Cast(glow, mount, mount.position + mount.up * (up + 0.012f), light, 0.008f, 0.34f);
+        Fit(lever.gameObject, light, ring, Spill(ring, 0.1f, 0.6f, light));
     }
 
     /// <summary>The key switch: a ring round its barrel, lit while the emitters are armed.</summary>
     internal static void Lock(StepControl key, Transform barrel, Color light)
     {
-        var glow = Fit(key.gameObject, light, Ring(barrel, Vector3.zero, Upright, 0.0252f, 0.0306f, 0.003f, 0.0086f, light));
-        Cast(glow, barrel, barrel.position + barrel.rotation * Vector3.back * 0.03f, light, 0.0028f, 0.22f);
+        var ring = Ring(barrel, Vector3.zero, Upright, 0.0252f, 0.0306f, 0.003f, 0.0086f, light);
+        Fit(key.gameObject, light, ring, Spill(ring, 0.055f, 0.55f, light));
     }
 
     /// <summary>The hand wheel overhead: a ring round the nut on its hub, which carries the wheel.</summary>
     internal static void Wheel(StepControl hub, Transform wheel, Color light)
     {
-        var glow = Fit(hub.gameObject, light, Ring(wheel, Box(wheel).center, Upright, 0.0235f, 0.0305f, 0.02f, 0.042f, light));
-        Cast(glow, hub.transform, hub.transform.position + wheel.rotation * Vector3.back * 0.1f, light, 0.012f, 0.6f);
+        var ring = Ring(wheel, Box(wheel).center, Upright, 0.0235f, 0.0305f, 0.02f, 0.042f, light);
+        Fit(hub.gameObject, light, ring, Spill(ring, 0.16f, 0.9f, light));
     }
 
     // ---------------------------------------------------------------- the countermeasure stations (StationKit); a mount's front looks to its -Z
@@ -304,36 +301,43 @@ internal static class GlowKit
     internal static void Round(PanelControl control, Transform mount, float radius, Color light, float from = 0f, float to = 360f)
     {
         var ring = Ring(mount, Vector3.zero, Upright, radius, radius + 0.0052f, 0f, 0.0052f, light, from, to - from, true);
-        Fit(control.gameObject, light, ring, Halo(ring, radius + 0.0048f, radius + 0.026f, 0.0018f, light));
+        Fit(control.gameObject, light, ring, Spill(ring, 0.034f, 0.55f, light));
     }
 
     /// <summary>A shield on its slide: the slot it runs in, lit from the bottom up to it.</summary>
-    internal static void Groove(PanelControl control, Transform mount, float travel, Color light) =>
-        Fit(control.gameObject, light, Bar(mount, Vector3.zero, Upright, 0.0076f, travel + 0.03f, 0.001f, 0.0052f, light, -travel * 0.5f, travel, true));
+    internal static void Groove(PanelControl control, Transform mount, float travel, Color light)
+    {
+        var slot = Bar(mount, Vector3.zero, Upright, 0.0076f, travel + 0.03f, 0.001f, 0.0052f, light, -travel * 0.5f, travel, true);
+        Fit(control.gameObject, light, slot, Spill(slot, 0.03f, 0.5f, light));
+    }
 
     /// <summary>The station's handle: a heavy ring round it that fills as far as it has been pulled. It has to be found from across a dark room.</summary>
     internal static void Release(PanelControl handle, Transform mount, float radius, Color light, float from, float to)
     {
         var ring = Ring(mount, Vector3.zero, Upright, radius, radius + 0.0085f, 0f, 0.0095f, light, from, to - from, true);
-        var glow = Fit(handle.gameObject, light, ring, Halo(ring, radius + 0.008f, radius + 0.05f, 0.0018f, light));
-        Cast(glow, mount, mount.position + mount.rotation * Vector3.back * 0.09f, light, 0.022f, 1.5f);
+        Fit(handle.gameObject, light, ring, Spill(ring, 0.24f, 0.9f, light));
     }
 
-    /// <summary>A key: a strip of light-guide let into its top, under the legend, and a plate that lights the well it stands in. The key is plain plastic.</summary>
+    /// <summary>
+    /// A key, lit like one of a backlit keyboard: from below. The well it stands in is a lit plate, the light comes
+    /// out from under the cap on every side, up the inside of the frame and the sides of the keys next to it, and
+    /// through the legend. The cap itself is plain plastic.
+    /// </summary>
     internal static void Key(PushButton key, Transform frame)
     {
         var light = Hue(key.GetComponent<Renderer>().sharedMaterials.Last().GetColor("_BaseColor"));
-        var strip = new ShapeBuilder();
-        strip.Plate(ControlKit.Socket, 0.0335f, 0.0096f, 0.0008f, 0.0028f, 0.0003f);
-        strip.Plate(Plastic, 0.0297f, 0.0058f, 0.0015f, 0.0026f, 0.0009f);
-        var bar = Part(key.transform, "KeyStrip", strip, new Vector3(0f, ControlKit.KeyTop - 0.0003f, -0.0105f), Quaternion.identity, ControlGlow.Shape.Pad, light);
-        bar.scale = new Vector3(1f / 0.021f, 0f, 1f / 0.007f);
-        var well = Sheet(frame, frame.InverseTransformPoint(key.transform.position) + Vector3.up * 0.0004f, Quaternion.identity, 0.0546f, 0.0516f, 0.0016f, light, 0.5f);
-        var glow = Fit(key.gameObject, light, bar, well);
-        Cast(glow, frame, key.transform.position + key.transform.up * 0.013f, light, 0.005f, 0.18f);
+        var cap = new Vector2(ControlKit.KeyWidth, ControlKit.KeyLength) * 0.5f;
+        var at = frame.InverseTransformPoint(key.transform.position);
+        var well = Under(frame, at + Vector3.up * 0.0004f, Quaternion.identity, new Vector2(ControlKit.KeyPitchX - 0.0034f, ControlKit.KeyPitchZ - 0.0042f), cap, 0.0012f, 0.0042f, light, 1.15f);
+        // The lit gap between the plate and the foot of the cap.
+        var spill = Spill(frame, at, Quaternion.identity, ControlGlow.Shape.Pad, cap, 0.0035f, 0.05f, 1.5f, light);
+        // It stays in the frame: the rim stands higher than the lamps.
+        var b = Box(frame);
+        spill.rim = new Vector4(b.center.x - at.x, b.center.z - at.z, b.extents.x - ControlKit.KeyRim + 0.001f, b.extents.z - ControlKit.KeyRim + 0.001f);
+        Fit(key.gameObject, light, Legend(key.GetComponentInChildren<TextMeshPro>()), well, spill);
     }
 
-    /// <summary>A tape cartridge: its window, and the light under it round its edge.</summary>
+    /// <summary>A tape cartridge: its window, and the light that comes out from under it.</summary>
     internal static void Cartridge(PushButton cartridge, Color light)
     {
         var part = cartridge.transform;
@@ -341,9 +345,10 @@ internal static class GlowKit
         int window = SlotOf(r, "Control_Hole");
         var b = Box(part);
         var s = part.lossyScale;
-        var under = Sheet(part, new Vector3(b.center.x, b.center.y, b.max.z), Upright, b.size.x * s.x + 0.007f, b.size.y * s.y + 0.007f, 0.0034f, light, 1.1f);
-        var glow = Fit(cartridge.gameObject, light, under, window >= 0 ? Slot(r, window, light, new Color(0.02f, 0.015f, 0.01f)) : null);
-        Cast(glow, part, part.TransformPoint(b.center) + part.rotation * Vector3.forward * 0.002f, light, 0.0032f, 0.22f);
+        var cap = new Vector2(b.size.x * s.x, b.size.y * s.y) * 0.5f;
+        var foot = new Vector3(b.center.x, b.center.y, b.max.z);
+        var under = Under(part, foot, Upright, cap * 2f + Vector2.one * 0.009f, cap, 0.003f, 0.0045f, light, 1.2f);
+        Fit(cartridge.gameObject, light, under, window >= 0 ? Slot(r, window, light, new Color(0.02f, 0.015f, 0.01f)) : null, Spill(part, foot, Upright, ControlGlow.Shape.Pad, cap, 0.005f, 0.05f, 0.8f, light));
     }
 
     /// <summary>
@@ -378,8 +383,7 @@ internal static class GlowKit
             float middle = found ? (from + to) * 0.5f : x, low = b.min.y + b.size.y * 0.36f, high = b.min.y + b.size.y * 0.92f;
             float length = (high - low) * scale;
             var slot = Bar(part, new Vector3(middle, (low + high) * 0.5f, 0f), Upright, 0.0052f, length, face - 0.006f, face + 0.0012f, light, -length * 0.5f, length, false);
-            var glow = Fit(zone.gameObject, light, slot);
-            Cast(glow, part, part.TransformPoint(new Vector3(middle, (low + high) * 0.5f, 0f)) - part.forward * (face + 0.022f), light, 0.0013f, 0.14f);
+            Fit(zone.gameObject, light, slot, Spill(slot, 0.03f, 0.5f, light));
         }
         Object.DestroyImmediate(probe);
     }
@@ -394,25 +398,22 @@ internal static class GlowKit
             var b = Box(box);
             var s = box.lossyScale;
             ControlGlow.Lens lens;
-            Vector3 at;
+            Vector3 local;
             if (slot >= 0)
             {
                 lens = Slot(r, slot, light, Body(light, 0.2f));
-                at = box.TransformPoint(lens.centre);
+                local = lens.centre;
             }
             else
             {
                 // The Tripo knife switch has no lamps: a jewel on either side of the top of its plate.
-                var local = new Vector3(b.center.x + b.extents.x * 0.6f * side, b.max.y - b.size.y * 0.1f, b.min.z);
+                local = new Vector3(b.center.x + b.extents.x * 0.6f * side, b.max.y - b.size.y * 0.1f, b.min.z);
                 var dome = new ShapeBuilder();
                 dome.Turn(Plastic, 24, new Vector2(0.011f, -0.004f), new Vector2(0.011f, 0.002f), new Vector2(0.0085f, 0.007f), new Vector2(0.0045f, 0.0095f), new Vector2(0f, 0.0102f));
                 lens = Part(box, "Jewel", dome, local, Upright, ControlGlow.Shape.Pad, light);
                 lens.scale = new Vector3(1f / 0.011f, 0f, 1f / 0.011f);
-                at = box.TransformPoint(local);
             }
-            var glow = Fit(host, light, lens);
-            Cast(glow, box, at + box.rotation * Vector3.back * 0.05f, light, 0.006f, 0.8f);
-            return glow;
+            return Fit(host, light, lens, Spill(box, local, Upright, ControlGlow.Shape.Bar, Vector2.one * 0.004f, 0.012f, 0.16f, 0.9f, light));
         }
         Pilot(blade.gameObject, "Lamp1off", Green, 1f);
         return Pilot(box.gameObject, "Lamp2off", Red, -1f);

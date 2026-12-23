@@ -244,10 +244,10 @@ internal static class ControlKit
         BuildSideCabinet("SideCabinetPlain", false);
         foreach (var (cols, rows) in new[] { (6, 1), (3, 2) }) BuildKeyFrame(cols, rows);
 
-        // A lit key: a square of thick plastic, drawn in to its top.
+        // A key: a square of thick plastic on a stem, drawn in to its top, with a gap under it that the light comes out of.
         var key = new ShapeBuilder();
         key.At(0f, 0f, 0f).Plate(DarkSteel, 0.038f, 0.036f, 0.006f, 0.004f, 0.001f);
-        key.At(0f, 0.005f, 0f).Plate(Mat("Key", Color.white, 0f, 0.7f), 0.0495f, 0.0465f, 0.0165f, 0.0065f, 0.0032f, 0.0026f);
+        key.At(0f, 0.005f, 0f).Plate(Mat("Key", Color.white, 0f, 0.7f), KeyWidth, KeyLength, 0.0165f, 0.0065f, 0.0032f, 0.0026f);
         Save(OwnDir, "Key", key);
 
         // Knobs' dials: a black disc marked for five settings from -120 to 120 degrees, and one for fine tuning.
@@ -430,13 +430,10 @@ internal static class ControlKit
 
     /// <summary>
     /// The frame a block of keys sits in: a dark well with a switch post for each key (all that shows
-    /// where a key is not fitted) and a raised rim. The light is in the keys and under them (GlowKit.Key).
+    /// where a key is not fitted) and a raised rim. The light is under the keys (GlowKit.Key).
     /// </summary>
-    /// <summary>KeyTop: how high the top of a key is over its foot.</summary>
-    internal const float KeyPitchX = 0.058f, KeyPitchZ = 0.06f, KeyWell = 0.004f, KeyTop = 0.0215f;
-    /// <summary>What a lit part is let into: black, so that its edge shows.</summary>
-    internal static Material Socket => Hole;
-
+    /// <summary>KeyTop: how high the top of a key is over its foot. KeyWidth, KeyLength: its cap at the bottom. KeyRim: how wide the frame's rim is.</summary>
+    internal const float KeyPitchX = 0.058f, KeyPitchZ = 0.06f, KeyWell = 0.004f, KeyTop = 0.0215f, KeyWidth = 0.0495f, KeyLength = 0.0465f, KeyRim = 0.0065f;
     internal static Vector3 KeyAt(int cols, int rows, int i) =>
         new Vector3((i % cols - (cols - 1) * 0.5f) * KeyPitchX, KeyWell, ((rows - 1) * 0.5f - i / cols) * KeyPitchZ);
 
@@ -445,7 +442,7 @@ internal static class ControlKit
         float width = cols * KeyPitchX + 0.02f, length = rows * KeyPitchZ + 0.016f;
         var frame = new ShapeBuilder();
         frame.Plate(DarkSteel, width - 0.004f, length - 0.004f, KeyWell, 0.006f, 0.0005f);
-        frame.Frame(Steel, width, length, 0.0125f, 0.0085f, 0.0065f, 0.0018f);
+        frame.Frame(Steel, width, length, 0.0125f, 0.0085f, KeyRim, 0.0018f);
         for (int i = 0; i < cols * rows; i++)
         {
             var at = KeyAt(cols, rows, i);

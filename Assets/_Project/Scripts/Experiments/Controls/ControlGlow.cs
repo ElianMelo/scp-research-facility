@@ -32,9 +32,9 @@ public struct GlowSignal
 }
 
 /// <summary>
-/// The light in a control: a part of it (a strip in a key, a ring round a cap or a knob, a slider's slot) is lit
-/// plastic (SCP/Controls/Glow), and a small lamp in the same place throws the same light on the desk
-/// round it. Three states can be told apart at a glance: inactive is its own colour, dim; active is
+/// The light in a control: a part of it (the plate under a key and its legend, a ring round a cap or a knob, a
+/// slider's slot) is lit plastic (SCP/Controls/Glow, SCP/Controls/Legend), and what it throws on the things round it is
+/// worked out from the shape of that part (SCP/Controls/Spill), with no lamp anywhere. Three states can be told apart at a glance: inactive is its own colour, dim; active is
 /// bright; failing (PanelControl.Faulty, see ControlFaults) is ash grey, stuttering and full of noise.
 /// What is active is told by the room (PanelControl.LitBy), or else read off the control: a switch
 /// that is on, a knob or slider filled up to its setting, a button while a session runs.
@@ -42,7 +42,7 @@ public struct GlowSignal
 [ExecuteAlways, DefaultExecutionOrder(60)]
 public class ControlGlow : MonoBehaviour
 {
-    public enum Shape { Pad, Ring, Bar }
+    public enum Shape { Pad, Ring, Bar, Under }
 
     /// <summary>One lit part: a material slot of a renderer, and how the light lies in it (metres, in its own space).</summary>
     [Serializable]
@@ -51,9 +51,9 @@ public class ControlGlow : MonoBehaviour
         public Renderer renderer;
         public int slot;
         public Shape shape;
-        [Tooltip("Pad: its middle, and one over its half size.")]
+        [Tooltip("Pad: its middle, and one over its half size. Under a cap: half the cap's size, and between them its corner.")]
         public Vector3 centre, scale;
-        [Tooltip("Ring: its first degree (0 is up the desk) and its span. Bar: its first metre and its span.")]
+        [Tooltip("Ring: its first degree (0 is up the desk) and its span. Bar: its first metre and its span. Under a cap: how fast it dies away from it.")]
         public Vector2 arc = new Vector2(0f, 360f);
         [Tooltip("It is lit only up to the control's setting.")]
         public bool fills;
@@ -63,19 +63,19 @@ public class ControlGlow : MonoBehaviour
         public Color body = new Color(0.1f, 0.1f, 0.1f);
         [Tooltip("Made for the light alone: it goes with the control when that is not fitted.")]
         public bool own;
+        [Tooltip("The light it throws, not the part itself: half the part's size (or its radius), its height, and how far it reaches.")]
+        public Vector4 spill;
+        [Tooltip("The rim that light stays inside: its middle and half its size. None when zero.")]
+        public Vector4 rim;
     }
 
     static readonly int GlowId = Shader.PropertyToID("_Glow"), BodyId = Shader.PropertyToID("_Body"), LevelId = Shader.PropertyToID("_Level"), FailId = Shader.PropertyToID("_Fail"),
         FillId = Shader.PropertyToID("_Fill"), ShapeId = Shader.PropertyToID("_Shape"), CentreId = Shader.PropertyToID("_Centre"), ScaleId = Shader.PropertyToID("_Scale"),
-        ArcId = Shader.PropertyToID("_Arc"), SeedId = Shader.PropertyToID("_Seed"), DriftId = Shader.PropertyToID("_Drift");
-    /// <summary>What a failing light throws on the desk.</summary>
-    static readonly Color Ash = new Color(0.62f, 0.68f, 0.6f);
+        ArcId = Shader.PropertyToID("_Arc"), SeedId = Shader.PropertyToID("_Seed"), DriftId = Shader.PropertyToID("_Drift"),
+        SpillId = Shader.PropertyToID("_Spill"), RimId = Shader.PropertyToID("_Rim");
 
     [SerializeField] Color colour = Color.white;
     [SerializeField] Lens[] lenses = new Lens[0];
-    [Tooltip("The light it throws on what is round it.")]
-    [SerializeField] Light cast;
-    [SerializeField] float castIntensity;
 
     PanelControl control;
     ExperimentController experiment;
@@ -98,11 +98,6 @@ public class ControlGlow : MonoBehaviour
     {
         colour = light; lenses = parts;
         Preview();
-    }
-
-    public void ConfigureCast(Light lamp, float intensity)
-    {
-        cast = lamp; castIntensity = intensity;
     }
 
     void OnEnable()
@@ -130,7 +125,6 @@ public class ControlGlow : MonoBehaviour
         {
             hidden = away;
             foreach (var lens in lenses) if (lens.own && lens.renderer != null) lens.renderer.enabled = !away;
-            if (away && cast != null) cast.enabled = false;
             level = 0f;
         }
         if (away) return;
@@ -207,8 +201,14 @@ public class ControlGlow : MonoBehaviour
             block.Clear();
             block.SetColor(GlowId, light);
             block.SetColor(BodyId, lens.body);
-            // However faint a part is, a failing one has to be noticed.
-            block.SetFloat(LevelId, bright * Mathf.Lerp(lens.share, Mathf.Max(lens.share, 1.5f), failing));
+            // However faint a part is, a failing one has to be noticed. A dim one throws next to nothing.
+            bool thrown = lens.spill.w > 0f;
+            block.SetFloat(LevelId, thrown ? Mathf.Max(0f, bright - 0.1f) * lens.share : bright * Mathf.Lerp(lens.share, Mathf.Max(lens.share, 1.5f), failing));
+            if (thrown)
+            {
+                block.SetVector(SpillId, lens.spill);
+                block.SetVector(RimId, lens.rim);
+            }
             block.SetFloat(FailId, failing);
             block.SetFloat(FillId, lens.fills ? upTo : 2f);
             block.SetFloat(DriftId, lens.fills ? drift : 0f);
@@ -218,14 +218,6 @@ public class ControlGlow : MonoBehaviour
             block.SetVector(ArcId, lens.arc);
             block.SetFloat(SeedId, seed);
             lens.renderer.SetPropertyBlock(block, lens.slot);
-        }
-        if (cast != null)
-        {
-            // Dim ones throw next to nothing: their lamps stay out of the way.
-            float thrown = castIntensity * Mathf.Max(0f, bright - 0.1f);
-            cast.enabled = !hidden && thrown > castIntensity * 0.03f;
-            cast.intensity = thrown;
-            cast.color = Color.Lerp(light, Ash, failing);
         }
     }
 }

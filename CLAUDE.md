@@ -31,7 +31,9 @@ An incremental game about running experiments on SCP entities.
 
 Asked for with photos of an RGB keyboard, a RØDE Streamer X and ring-lit push buttons: **no lamps floating over the desk; the controls themselves glow** and throw a little of their light on the panel round them. The light always says what state the control is in.
 
-- **Every control has a `ControlGlow`**: a lit part that belongs to it (a ring round a button, knob or lever, a strip let into the top of a key, a bar in a slider's slot, the tip of a toggle) and one colour that is its own. Never use a bare point or spot light as an indicator.
+- **Every control has a `ControlGlow`**: a lit part that belongs to it (a ring round a button, knob or lever, the plate under a key and its legend, a bar in a slider's slot, the tip of a toggle) and one colour that is its own.
+- **Keys are lit from below, like a backlit keyboard** (the user's correction): the light comes out from under the cap on every side, up the inside of the frame and the sides of the keys next to it, and through the letters. None of it lands on the desk past the frame.
+- **No control has a point or spot light, not even a hidden one** (they make a bright spot on the desk beside the control). What a lit part throws round it is worked out from that part's own shape and height by `Shaders/Controls/ControlSpill` (`GlowKit.Spill`). Letters on a pale key stay dark until it is fully on, or they are lost in the cap.
 - **Only part of a control glows** (the user's correction): keycaps and button caps are plain plastic in their own colour, and the light that a control casts must not light up its own cap.
 
 | State | Look | Means |
@@ -345,7 +347,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
   - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
-  - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
+  - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow`, `ControlLegend` and `ControlSpill` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
