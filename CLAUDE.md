@@ -164,14 +164,14 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 | SCP | Interference | What happens in the control room | Provoked by | Countermeasure |
 |---|---|---|---|---|
-| 939 | Many Voices | A stolen voice on an unassigned intercom channel begs to be let in, then says it is behind you | heat, aggression | SEVER INTERCOM |
+| 939 | Many Voices | A stolen voice on an unassigned intercom channel begs to be let in, then says it is behind you. The voice is seen: rings bend the windows, mouths open in the breath on the glass, the dust on the desk gathers into figures | heat, aggression | SEVER INTERCOM |
 | 939 | Amnestic Breath | Breath in the ducts: hazy, doubled sight, missing log entries, the clock jumping, the walls seem to run red | low pressure, dry air, venting | PURGE DUCTS |
-| 939 | Pack Hunt | Lights fail; it hammers the wall; its shadow prowls along a wall; it is at one window, then another, then a door | deep cold, chamber lights off | FLOODLIGHTS |
+| 939 | Pack Hunt | Lights fail; it hammers the wall, which bulges and drops its plaster; claws tear along walls and windows, and the glass stars; its shadow prowls along a wall; it is at one window, then another, then a door | deep cold, chamber lights off | FLOODLIGHTS |
 | 049 | The Diagnosis | It speaks over the audio link, calls you "doctor" and asks whether you feel well | hostile tones, questions, silence | SEVER AUDIO LINK |
-| 049 | The Examination | Its shadow stands over the desk and leans closer | a close vocal match (it takes an interest) | LAVENDER |
-| 049 | The Cured | A dead doctor's badge at the control room door; something beats on it and the frame gives | "Please Help!", fear, high carrier | SEAL CONTROL ROOM |
-| 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back | visible and UV light, bursts | EMERGENCY LIGHTS |
-| 650 | Behind You | Its shadow on the side wall and the statue itself behind the chair; each time the room lights blink it is nearer. "Do not turn around." | high absorption | OBSERVATION SWEEP |
+| 049 | The Examination | Its shadow stands over the desk and leans closer. The operator is the patient: their sight closes in on their heartbeat, and black veins climb their own hands, which they hold up and look at | a close vocal match (it takes an interest) | LAVENDER |
+| 049 | The Cured | A dead doctor's badge at the control room door; something beats on it, the wall round the frame breaks to the brick, and blood comes in under it | "Please Help!", fear, high carrier | SEAL CONTROL ROOM |
+| 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back. Each time it stays burnt into the operator's eyes, larger, where it is not | visible and UV light, bursts | EMERGENCY LIGHTS |
+| 650 | Behind You | Its shadow on the side wall and the statue itself behind the chair; each time the room lights blink it is nearer, and the monitor goes dark and shows it over the operator's shoulder. "Do not turn around." | high absorption | OBSERVATION SWEEP |
 | 650 | Radiant Bleed | What it absorbed comes back: the desk glows in the beam's colour, the feed fills with snow, a Geiger counter ticks | dose, ionizing sources | LEAD SHUTTERS |
 | 106 | Corrosion | Black rot spreads down the walls and windows, the feed decays | acids, caustics, solvent, toxicity | LEAD SEALANT |
 | 106 | In the Walls | Something climbs inside the walls and under the floor; its shadow hangs upside down from the top of the wall | aggravating agents, high toxicity | FLOODLIGHTS |
@@ -180,6 +180,16 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
 - **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **the whole room melts** (below); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+
+### Six sights of their own
+
+Asked for because these six had only lights, shadows and sound. *Game additions*, on top of what each file says. They come from the active interference and close up when it is cleared.
+
+- **`RoomMarks`** (shader `Anomaly/RoomMarks`, a full-screen quad like the melt's, drawn under it): dents, claw marks, the broken wall round a door, blood on the floor, dust on the desk. It paints on the real surfaces, so it works in every room. It keeps off windows, doorways and wall controls.
+- **`VoiceWaves`** measures how loud the intercom is and sends it out through the glass, the dust and the mouths. Windows are marked through `OfficeGlass` (`Speak`, `Star`, `Score`).
+- **`AfterImages`** takes pictures of a copy of the statue once; `ScreenHaze` burns them into the view.
+- **`MonitorReflection`** is a true mirror in the monitor's glass, drawn larger than life. It is faint while the picture is on, because **the experiment must stay easy to see**, and clear only when the picture goes out for a moment. It also shows a subject that has got into the room.
+- 650 stands to one side of the chair during Behind You, or the operator's own head would hide it in the glass.
 
 ### The room melts
 
@@ -267,7 +277,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.

@@ -10,8 +10,12 @@ using UnityEngine.UI;
 /// the operator's sight hazes, doubles and darkens; the CCTV feed snows, tears, ghosts and decays;
 /// the terminal's log garbles, loses entries and its clock jumps or runs backwards; the desk glows
 /// with re-emitted radiation; and the room is full of sound: voices on the intercom, impacts on the
-/// walls and the door, rumble, drone, corrosion, Geiger ticks. Each anomaly picks its own mix
-/// (Profile), all of it drawn from the subject's file (see CLAUDE.md, "SCP lore").
+/// walls and the door, rumble, drone, corrosion, Geiger ticks. Some have a sight of their own as well:
+/// a voice that is seen crossing the room and mouths in the breath on the glass (VoiceWaves), walls that
+/// swell, tear and break round the doors with blood coming in under them (RoomMarks), the operator's
+/// sight closing in on their heartbeat and black veins climbing their own hands, the statue burnt into
+/// their eyes (AfterImages) or standing in the monitor's dark glass (MonitorReflection). Each anomaly picks
+/// its own mix (Profile), all of it drawn from the subject's file (see CLAUDE.md, "SCP lore").
 /// </summary>
 public class ControlRoomAnomalyFx : MonoBehaviour
 {
@@ -30,6 +34,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     static readonly int GhostId = Shader.PropertyToID("_Ghost");
     static readonly int DecayId = Shader.PropertyToID("_Decay");
     static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+    static readonly int TunnelId = Shader.PropertyToID("_Tunnel");
+    static readonly int BeatId = Shader.PropertyToID("_Beat");
+    static readonly int BlightId = Shader.PropertyToID("_ArmBlight");
 
     [SerializeField] ContainmentInterference director;
     [SerializeField] OperatorInteraction operatorView;
@@ -56,6 +63,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     [Header("Surfaces")]
     [Tooltip("The room turning into something else.")]
     [SerializeField] RoomMelt roomMelt;
+    [Tooltip("What is done to its walls, its doorways and the dust on its desk.")]
+    [SerializeField] RoomMarks marks;
     [SerializeField] OperatorSight sight;
     [SerializeField] RawImage feed;
     [SerializeField] ParticleSystem dust;
@@ -63,10 +72,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     public void Configure(ContainmentInterference interference, OperatorInteraction view, TerminalScreen terminal,
         Light[] room, Light glow, Renderer[] tubes, Light[] chamber, Transform caster, Office layout,
-        RoomMelt melt, OperatorSight eyes, RawImage feedImage, ParticleSystem ceilingDust)
+        RoomMelt melt, RoomMarks wallMarks, OperatorSight eyes, RawImage feedImage, ParticleSystem ceilingDust)
     {
         director = interference; operatorView = view; screen = terminal; roomLights = room; crtGlow = glow; fixtures = tubes;
-        chamberLights = chamber; shadowCaster = caster; office = layout; roomMelt = melt; sight = eyes;
+        chamberLights = chamber; shadowCaster = caster; office = layout; roomMelt = melt; marks = wallMarks; sight = eyes;
         feed = feedImage; dust = ceilingDust;
     }
 
@@ -79,7 +88,12 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     public bool Away { get; set; }
 
     /// <summary>The control room's lights drop out for a moment, all of them.</summary>
-    public void Outage(float seconds) => Pulse(0f, seconds);
+    public void Outage(float seconds)
+    {
+        Pulse(0f, seconds);
+        // It has come nearer: the picture goes with the lights, and is longer coming back.
+        if (showing == Anomaly.BehindYou && mirror != null) mirror.Blackout(seconds + Mathf.Lerp(0.35f, 0.8f, severity));
+    }
 
     Vector4 wallArea;
     Vector3 OnWall(float x, float y) => office.WallFoot + office.WallAlong * x + Vector3.up * y;
@@ -109,6 +123,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         public Impact impact;
         public AudioClip bed;
         public float bedVolume, drone, ticks;
+        public float waves, dust, claws, seep, tunnel, blight, reflect;
+        public int mouths;
     }
 
     sealed class Dimmer
@@ -175,6 +191,14 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     float nextVoice, nextImpact, tickCharge;
     int voiceSeed, impactSeed;
 
+    // Sights of their own.
+    VoiceWaves waves;
+    AfterImages after;
+    MonitorReflection mirror;
+    OperatorHands hands;
+    float nextClaws, heart, beat, feedFlash;
+    int burnt;
+
     // ---------------------------------------------------------------- setup
 
     void Awake()
@@ -223,6 +247,19 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         var panelPoint = director != null ? director.Panel.position : view + Vector3.right;
         panel = Source("Audio_Panel", panelPoint, 0.7f, false);
         ticker = Source("Audio_Geiger", new Vector3(view.x + 0.4f, view.y - 0.35f, view.z + 0.8f), 0.6f, false);
+
+        waves = gameObject.AddComponent<VoiceWaves>();
+        waves.Configure(voice, dust, office, operatorView);
+        after = gameObject.AddComponent<AfterImages>();
+        mirror = gameObject.AddComponent<MonitorReflection>();
+        if (screen != null && operatorView != null) mirror.Configure(screen.Glass, operatorView.GetComponent<Camera>());
+        // The operator's arms are drawn with the same veins and noise as everything else.
+        Shader.SetGlobalVector(BlightId, Vector4.zero);
+        if (hazeMat != null)
+        {
+            Shader.SetGlobalTexture("_BlightVeins", hazeMat.GetTexture("_CrystalTex"));
+            Shader.SetGlobalTexture("_BlightNoise", hazeMat.GetTexture("_NoiseTex"));
+        }
     }
 
     /// <summary>
@@ -283,6 +320,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void OnDestroy()
     {
+        Shader.SetGlobalVector(BlightId, Vector4.zero);
         if (director == null) return;
         director.Began -= OnBegan;
         director.StageChanged -= OnStage;
@@ -326,6 +364,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         nextChamberOut = Time.time + Random.Range(0.5f, 1.5f);
         shadowGrowth = 0f;
         shadowSpot = RandomWallSpot();
+        nextClaws = Time.time + Random.Range(1.5f, 3f);
+        burnt = 0;
+        heart = 0f;
+        if (a == Anomaly.ManyVoices) waves.Place();
+        if (a == Anomaly.LostSight && director.Experiment != null) after.Prepare(director.Experiment.Subject, hazeMat);
         Pulse(0.7f, 0.25f);
         impactSource.PlayOneShot(AnomalyAudio.Static(), 0.25f);
     }
@@ -339,6 +382,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (roomMelt != null) roomMelt.Surge(1f);
         impactSource.transform.position = Strike();
         impactSource.PlayOneShot(AnomalyAudio.Thud(7), 0.45f);
+        // Something is wrong with the operator's hands.
+        if (a != Anomaly.Examination) return;
+        if (hands == null) hands = FindFirstObjectByType<OperatorHands>();
+        if (hands != null) hands.LookAtThem(s == 2 ? 3.2f : 2.6f);
     }
 
     void OnCountermeasure(Anomaly chosen, bool right)
@@ -351,6 +398,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             case "EMERGENCY LIGHTS":
                 flashUntil = Time.time + 0.7f;
                 flashLevel = 2.6f;
+                after.Wash();
                 break;
             case "SEVER INTERCOM":
             case "SEVER AUDIO LINK":
@@ -423,8 +471,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         Scale(ref c, presence);
         if (lost) Takeover(ref c);
         // The haze is over the operator's eyes, not over the lenses of the hijack.
-        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = c.swim = c.blood = c.specks = 0f;
+        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = c.swim = c.blood = c.specks = c.tunnel = 0f;
 
+        ApplySights(c, active || lost, dt);
         ApplyView(c, dt);
         ApplyLights(c, dt);
         ApplyShadow(c, dt);
@@ -465,6 +514,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.bedVolume = 0.12f + 0.15f * s;
                 c.drone = st >= 3 ? 0.35f : 0f;
                 c.glitch = 0.08f + 0.2f * s;
+                // They can be seen: in the glass, in the dust, and in mouths that nobody is behind.
+                c.waves = 0.55f + 0.45f * s;
+                c.dust = 0.65f + 0.35f * s;
+                c.mouths = st == 1 ? 1 : st == 2 ? 3 : 5;
+                c.dark = 0.1f + 0.2f * s;
                 break;
             case Anomaly.AmnesticBreath:
                 // AMN-C227 in the duct: the operator's sight swims, minutes go missing, the walls run (a hallucination).
@@ -504,6 +558,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.voiceVolume = 0.5f;
                 c.dark = 0.25f * s;
                 c.glitch = 0.1f * s;
+                // It goes round the room with its claws in the wall.
+                c.claws = Mathf.Lerp(1f / 6f, 1f / 2.4f, s);
                 break;
 
             // ------------------------------------------------------ SCP-049
@@ -540,6 +596,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.dark = 0.1f + 0.45f * s;
                 c.drone = 0.2f + 0.4f * s;
                 c.glitch = 0.06f * s;
+                // The operator is the patient: their heart, their sight closing in, their own hands.
+                c.tunnel = 0.06f + 0.84f * s;
+                c.blight = 0.12f + 0.88f * s;
                 break;
             case Anomaly.TheCured:
                 // Its 049-2 instances at the control room door: blows, groans, the frame giving.
@@ -559,6 +618,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.bedVolume = 0.3f * s;
                 c.drone = st >= 3 ? 0.4f : 0f;
                 c.glitch = 0.06f * s;
+                // What is out there is bleeding, and the wall round the door won't last.
+                c.seep = 0.2f + 1.35f * s;
                 break;
 
             // ------------------------------------------------------ SCP-650
@@ -578,8 +639,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.room = 1f - 0.3f * s;
                 c.tear = 0.08f + 0.3f * s;
                 c.drone = 0.2f + 0.5f * s;
-                c.dark = 0.2f + 0.4f * s;
+                c.dark = 0.2f + 0.25f * s;
                 c.glitch = 0.08f + 0.2f * s;
+                // The dark glass of the monitor shows what is there.
+                c.reflect = 1f;
                 break;
             case Anomaly.RadiantBleed:
                 // It gives back what it absorbed: the desk glows, the dosimeter clicks, the electronics saturate.
@@ -670,8 +733,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         c.snow *= k; c.tear *= k; c.ghost *= k; c.decay *= k;
         c.corrupt *= k; c.amnesia *= k;
         c.glow *= k; c.glitch *= k;
+        c.waves *= k; c.dust *= k; c.seep *= k; c.tunnel *= k; c.blight *= k; c.reflect *= k;
+        if (k < 0.5f) c.mouths = 0;
         c.bedVolume *= k; c.drone *= k; c.ticks *= k;
-        if (k < 0.95f) { c.voiceRate = 0f; c.impactRate = 0f; }
+        if (k < 0.95f) { c.voiceRate = 0f; c.impactRate = 0f; c.claws = 0f; }
         if (k < 0.5f) c.clock = TerminalScreen.ClockMode.Normal;
     }
 
@@ -681,6 +746,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         float t = takeoverTime;
         c.voiceRate = 0f;
         c.impactRate = 0f;
+        c.claws = 0f;
         c.drone = 0.8f;
         c.bedVolume *= Mathf.Clamp01(1f - t);
         c.ticks = 0f;
@@ -755,6 +821,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             shadowSpot = RandomWallSpot();
             shadowGrowth = Mathf.Min(1f, shadowGrowth + 0.2f);
             PoseShadow();
+            mirror.Blackout(Mathf.Lerp(0.5f, 0.95f, severity));
             impactSource.transform.position = BehindOperator();
             impactSource.PlayOneShot(AnomalyAudio.Static(), 0.12f);
         }
@@ -789,6 +856,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 chamberOut = true;
                 chamberOutUntil = t + Random.Range(0.35f, 0.9f) * (0.6f + severity);
                 if (stage >= 2 || severity > 0.25f) subjectMotion?.JumpCloser();
+                Burn();
                 voice.PlayOneShot(AnomalyAudio.Static(), 0.25f);
             }
             else if (chamberOut && t >= chamberOutUntil)
@@ -944,7 +1012,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         }
         if (hazeMat != null)
         {
-            bool on = c.haze + c.doubled + c.dark + c.black + c.swim + c.blood + c.specks > 0.002f;
+            bool on = c.haze + c.doubled + c.dark + c.black + c.swim + c.blood + c.specks + c.tunnel > 0.002f || after.Any;
             sight.Troubled = on;
             if (on)
             {
@@ -955,6 +1023,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 hazeMat.SetFloat(BlackId, c.black);
                 hazeMat.SetFloat(SwimId, c.swim);
                 hazeMat.SetFloat(BloodId, c.blood);
+                // While they look at their hands, those are clear.
+                hazeMat.SetFloat(TunnelId, c.tunnel * (hands != null ? 1f - 0.6f * hands.LookedAt : 1f));
+                hazeMat.SetFloat(BeatId, beat);
                 hazeMat.SetFloat(SpecksId, c.specks);
                 hazeMat.SetColor(SpeckColorId, Color.Lerp(c.glowColor, Color.white, 0.45f));
             }
@@ -967,6 +1038,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             feedMat.SetFloat(GhostId, c.ghost);
             feedMat.SetFloat(DecayId, c.decay);
             feedMat.SetFloat(BlackId, black);
+            feedMat.SetColor(ColorId, Color.white * (Time.time < feedFlash ? 4f : 1f));
         }
     }
 
@@ -989,6 +1061,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             voice.transform.position = c.voiceBehind ? BehindOperator() + Vector3.up * 0.3f : IntercomPoint();
             voice.pitch = c.voicePitch * Random.Range(0.95f, 1.05f);
             voice.PlayOneShot(AnomalyAudio.Voice(voiceSeed++ % 7, c.voiceStyle), c.voiceVolume);
+            waves.Said();
             // The voice couples into the lights.
             if (stage >= 2 && c.voiceStyle != AnomalyAudio.VoiceStyle.Whisper) Pulse(0.35f, 0.25f);
         }
@@ -1033,6 +1106,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         impulse = Mathf.Max(impulse, strength * (door ? 1f : 0.8f));
         Pulse(Random.Range(0.05f, 0.4f), 0.12f + 0.1f * severity);
         Shed(at, strength);
+        if (door && marks != null) marks.Batter(at, strength);
     }
 
     void Hit(Impact kind)
@@ -1054,6 +1128,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 }
                 else at = BehindOperator();
                 clip = AnomalyAudio.Bang(impactSeed++ % 4);
+                if (marks != null) marks.Batter(at, strength);
                 break;
             case Impact.Roaming:
                 // Under the floor, inside the walls, above the ceiling.
@@ -1073,6 +1148,20 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             default:
                 at = Strike();
                 clip = AnomalyAudio.Thud(impactSeed++ % 5);
+                if (kind != Impact.Wall || marks == null) break;
+                var pane = stage >= 2 && Random.value < 0.4f ? PaneInSight(out var on) : PaneInSight(out on, false);
+                if (pane != null)
+                {
+                    // Against the window this time.
+                    at = on;
+                    pane.Star(at, strength);
+                    clip = SoundBank.Any("GlassBlow") ?? clip;
+                }
+                else
+                {
+                    if (Random.value < 0.65f) at = marks.InSight() ?? at;
+                    marks.Strike(at, strength);
+                }
                 break;
         }
         foreach (var pane in office.Panes) pane.Rattle(0.5f * strength);
@@ -1109,6 +1198,91 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             puff.startLifetime = Random.Range(1.2f, 2.8f);
             veils.Emit(puff, 1);
         }
+    }
+
+    // ---------------------------------------------------------------- sights
+
+    /// <summary>What some of them have that the others don't: see the class's own summary.</summary>
+    void ApplySights(in Channels c, bool holding, float dt)
+    {
+        float t = Time.time;
+        waves.Amount = c.waves;
+        waves.Speaking = c.mouths;
+        mirror.Amount = Mathf.Max(c.reflect, HallStalker.InRoom.HasValue ? 0.6f : 0f);
+
+        if (marks != null)
+        {
+            if (marks.Holding && !holding) foreach (var pane in office.Panes) pane.Mend();
+            marks.Holding = holding;
+            marks.Seep = c.seep;
+            marks.Dust = c.dust;
+            if (c.claws > 0f && t >= nextClaws)
+            {
+                nextClaws = t + 1f / c.claws * Random.Range(0.6f, 1.4f);
+                // Along the wall, or down a window on the way past.
+                var pane = Random.value < 0.35f ? PaneInSight(out var on) : PaneInSight(out on, false);
+                Vector3? at = on;
+                if (pane != null) pane.Score(on);
+                else at = marks.Tear(severity);
+                if (at.HasValue) OfficeAmbience.At(at.Value, AnomalyAudio.Screech(), 0.3f + 0.25f * severity, Random.Range(1.15f, 1.5f), 11f);
+            }
+        }
+
+        // The heart, faster as it goes on: seen in their sight and in their veins.
+        beat = 0f;
+        if (c.tunnel > 0.01f)
+        {
+            float before = heart;
+            heart = (heart + dt * Mathf.Lerp(68f, 142f, severity) / 60f) % 1f;
+            if (heart < before) OfficeAmbience.At(operatorView != null ? operatorView.transform.position : transform.position, OfficeAudio.Heartbeat(), 0.35f + 0.5f * severity);
+            beat = Mathf.Exp(-heart * 8f) + (heart > 0.24f ? 0.6f * Mathf.Exp(-(heart - 0.24f) * 9f) : 0f);
+            beat = Mathf.Clamp01(beat);
+        }
+        Shader.SetGlobalVector(BlightId, new Vector4(c.blight, beat, 0f, 0f));
+        if (hands == null && c.blight > 0f) hands = FindFirstObjectByType<OperatorHands>();
+        if (hands != null) hands.Tremble = c.blight;
+    }
+
+    /// <summary>The lights have gone with the statue in front of them: it stays on the eyes, somewhere it isn't.</summary>
+    void Burn()
+    {
+        feedFlash = Time.time + 0.08f;
+        OfficeAmbience.At(IntercomPoint() + Vector3.right * 0.75f, OfficeAudio.LampPop(), 0.35f);
+        var eye = operatorView != null ? operatorView.GetComponent<Camera>() : null;
+        if (eye == null) return;
+        float side = burnt++ % 2 == 0 ? 1f : -1f;
+        var middle = new Vector2(0.5f, 0.52f);
+        if (screen != null && screen.Glass != null)
+        {
+            var p = eye.WorldToViewportPoint(screen.Glass.bounds.center);
+            if (p.z > 0f && p.x > 0f && p.x < 1f) middle = new Vector2(p.x, Mathf.Clamp(p.y, 0.3f, 0.7f));
+        }
+        switch (stage)
+        {
+            // First over the picture it came from, then beside it, then there is no room for anything else.
+            case 1: after.Burn(middle + new Vector2(side * 0.07f, 0f), 0.34f, 0.85f, 3.6f); break;
+            case 2: after.Burn(new Vector2(0.5f + side * Random.Range(0.24f, 0.33f), 0.5f), 0.68f, 0.95f, 4.2f); break;
+            default: after.Burn(new Vector2(0.5f + side * Random.Range(0.12f, 0.26f), 0.4f), 1.25f, 1f, 4.8f); break;
+        }
+    }
+
+    /// <summary>A window the operator has in view, and a place on it: none if it isn't wanted.</summary>
+    OfficeGlass PaneInSight(out Vector3 at, bool wanted = true)
+    {
+        at = Vector3.zero;
+        if (!wanted || operatorView == null) return null;
+        var eye = operatorView.transform;
+        OfficeGlass best = null;
+        float most = 0.35f;
+        foreach (var pane in office.Panes)
+            for (int k = 0; k < 4; k++)
+            {
+                var p = pane.Centre + pane.Along * (Random.Range(-0.38f, 0.38f) * pane.Size.x) + Vector3.up * (Random.Range(-0.2f, 0.3f) * pane.Size.y);
+                float ahead = Vector3.Dot((p - eye.position).normalized, eye.forward) + Random.value * 0.25f;
+                if (ahead <= most || !HallStalker.Clear(eye.position, p + pane.Inward * 0.1f)) continue;
+                most = ahead; best = pane; at = p;
+            }
+        return best;
     }
 
     /// <summary>The lights stutter once: down to a level for a moment.</summary>

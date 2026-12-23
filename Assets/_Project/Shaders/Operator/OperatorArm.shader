@@ -3,6 +3,8 @@
 // where the light turns away, both of which plain PBR lacks up close. And the sleeve is drawn a few
 // centimetres nearer in the depth buffer than it is (Pull, by the mesh's vertex colour: none at the
 // fingers, all of it up the sleeve), so a fold of cloth that grazes a desk edge is never cut by it.
+// The same gradient carries the Pestilence up them (_ArmBlight, set for all by ControlRoomAnomalyFx):
+// black veins from the fingertips, the skin going grey and sallow round them, then a stain in the cuff.
 Shader "SCP/Operator/Arm"
 {
     Properties
@@ -39,6 +41,11 @@ Shader "SCP/Operator/Arm"
             half _Soft, _White;
         CBUFFER_END
 
+        // How far it has got, 0 to 1; y: the heartbeat, which can be seen in them.
+        float4 _ArmBlight;
+        TEXTURE2D(_BlightVeins); SAMPLER(sampler_BlightVeins); // VFX_Crystal
+        TEXTURE2D(_BlightNoise); SAMPLER(sampler_BlightNoise); // VFX_Noise
+
         struct Attributes
         {
             float4 positionOS : POSITION;
@@ -54,7 +61,7 @@ Shader "SCP/Operator/Arm"
             float3 positionWS : TEXCOORD0;
             float3 normalWS : TEXCOORD1;
             float4 tangentWS : TEXCOORD2;
-            float2 uv : TEXCOORD3;
+            float3 uv : TEXCOORD3; // z: how far up the arm
         };
 
         Varyings vert(Attributes i)
@@ -69,13 +76,15 @@ Shader "SCP/Operator/Arm"
             if (nearer.w > 1e-4) o.positionCS.z = nearer.z / nearer.w * o.positionCS.w;
             o.normalWS = TransformObjectToWorldNormal(i.normalOS);
             o.tangentWS = float4(TransformObjectToWorldDir(i.tangentOS.xyz), i.tangentOS.w * GetOddNegativeScale());
-            o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
+            o.uv = float3(TRANSFORM_TEX(i.uv, _BaseMap), i.colour.r);
             return o;
         }
 
+        half Luma3(half3 c) { return dot(c, half3(0.3, 0.59, 0.11)); }
+
         float3 Bumped(Varyings i)
         {
-            half3 t = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
+            half3 t = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv.xy), _BumpScale);
             float3 n = normalize(i.normalWS);
             float3 side = cross(n, i.tangentWS.xyz) * i.tangentWS.w;
             return normalize(t.x * i.tangentWS.xyz + t.y * side + t.z * n);
@@ -102,7 +111,7 @@ Shader "SCP/Operator/Arm"
 
             half4 frag(Varyings i) : SV_Target
             {
-                half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float3 normal = Bumped(i);
 
@@ -122,6 +131,24 @@ Shader "SCP/Operator/Arm"
                 surface.occlusion = 1.0;
                 surface.alpha = 1.0;
                 surface.normalTS = half3(0, 0, 1);
+                if (_ArmBlight.x > 0.001)
+                {
+                    half2 warp = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 1.7).rg - 0.5;
+                    half patch = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 0.9 + 0.3).r;
+                    half got = smoothstep(0.0, 0.3, _ArmBlight.x * 1.45 - i.uv.z * 0.95 - (patch - 0.5) * 0.7);
+                    // Large vessels, and small ones where it has been longest.
+                    half big = SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, i.uv.xy * 1.6 + warp * 0.16).g;
+                    half small = SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, i.uv.xy * 4.3 + warp * 0.3).g;
+                    half vein = saturate(smoothstep(0.26, 0.56, big) + smoothstep(0.4, 0.75, small) * 0.8 * got);
+                    half under = smoothstep(0.12, 0.6, big);
+                    half swell = 0.85 + 0.3 * _ArmBlight.y;
+                    half3 sick = Luma3(surface.albedo) * lerp(half3(0.98, 0.95, 0.62), half3(0.62, 0.55, 0.7), under);
+                    surface.albedo = lerp(surface.albedo, sick, got * (0.7 + 0.25 * under) * (1.0 - 0.45 * _White));
+                    surface.albedo = lerp(surface.albedo, half3(0.012, 0.006, 0.016), saturate(vein * swell) * got * lerp(0.94, 0.5, _White));
+                    // Dead at the tips.
+                    surface.albedo *= 1.0 - 0.75 * smoothstep(0.5, 1.0, _ArmBlight.x) * smoothstep(0.16, 0.0, i.uv.z) * (1.0 - _White) * patch;
+                    surface.smoothness = saturate(surface.smoothness + got * vein * 0.3);
+                }
                 half3 lit = UniversalFragmentPBR(input, surface).rgb;
 
                 // What falls on it, spread to where it turns away from the eye.

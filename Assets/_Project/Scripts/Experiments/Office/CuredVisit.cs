@@ -389,6 +389,7 @@ public class CuredVisit : MonoBehaviour
             at = pane.Point(at);
             pane.Press(at, Random.Range(-32f, 32f), Blood);
             pane.Rattle(1f);
+            pane.Star(at, one.force * 0.45f);
             OfficeAmbience.At(at, SoundBank.Any("GlassBlow") ?? AnomalyAudio.Thud(Random.Range(0, 5)), 0.65f + 0.35f * one.force, Random.Range(0.9f, 1.08f), 14f);
         }
         else if (s.door >= 0)

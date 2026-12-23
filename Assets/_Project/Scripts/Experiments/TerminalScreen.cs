@@ -180,6 +180,9 @@ public class TerminalScreen : MonoBehaviour
         if (alert != null) alert.text = text ?? "";
     }
 
+    /// <summary>The monitor's glass, for what is seen in it (MonitorReflection).</summary>
+    public Renderer Glass => crtScreen;
+
     /// <summary>0 is a steady picture, 1 a badly breaking one.</summary>
     public void SetGlitch(float amount)
     {

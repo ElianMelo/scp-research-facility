@@ -49,8 +49,14 @@ Material:
     - _Hand1: {r: 0, g: 0, b: 0, a: 0}
     - _Hand2: {r: 0, g: 0, b: 0, a: 0}
     - _Hand3: {r: 0, g: 0, b: 0, a: 0}
+    - _Mouth0: {r: 0, g: 0, b: 0.1, a: 0}
+    - _Mouth1: {r: 0, g: 0, b: 0.1, a: 0}
+    - _Mouth2: {r: 0, g: 0, b: 0.1, a: 0}
+    - _Mouths: {r: 0, g: 0, b: 0, a: 0}
     - _PrintColor: {r: 0.75, g: 0.78, b: 0.72, a: 1}
     - _Reflect: {r: 0.03, g: 0.049999982, b: 0.04, a: 1}
+    - _Star0: {r: 0, g: 0, b: 0.4, a: 0}
+    - _Star1: {r: 0, g: 0, b: 0.4, a: 0}
     - _Tint: {r: 0.54999995, g: 0.68, b: 0.6, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

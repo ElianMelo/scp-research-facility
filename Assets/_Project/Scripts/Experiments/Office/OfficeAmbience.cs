@@ -146,7 +146,7 @@ public class OfficeAmbience : MonoBehaviour
             Fade(breath, stalker != null && stalker.Breathes && !lost ? Mathf.InverseLerp(0.3f, 1f, near) * 0.8f : 0f, dt);
         }
         if (view != null) view.Fear = Mathf.Max(near, director != null ? director.Severity * 0.7f : 0f);
-        if (near > 0.45f && t >= nextBeat && !lost)
+        if (near > 0.45f && t >= nextBeat && !lost && (director == null || director.Active != Anomaly.Examination)) // there the heart is its own
         {
             nextBeat = t + Mathf.Lerp(1.15f, 0.62f, near);
             if (eye != null) At(eye.transform.position, OfficeAudio.Heartbeat(), 0.25f + 0.45f * near);

@@ -352,7 +352,7 @@ public static class ExperimentSceneBuilder
             .Where(r => r.name == "CagedLamp" || r.name == "PendantLamp" || r.name == "CeilingLight").ToArray();
         var chamberLights = room.Chamber.Cast<Transform>().Select(t => t.GetComponent<Light>()).Where(l => l != null).ToArray();
         fx.Configure(director, interaction, room.Terminal, roomLights, Light(room.Control, "Light_CrtGlow"), fixtures, chamberLights,
-            rig.Caster, room.Control.GetComponentInChildren<Office>(), rig.Melt, rig.Haze, rig.Feed, rig.Dust);
+            rig.Caster, room.Control.GetComponentInChildren<Office>(), rig.Melt, rig.Marks, rig.Haze, rig.Feed, rig.Dust);
         fx.ConfigureShadowLight(rig.ShadowLight);
         return fx;
     }
@@ -614,6 +614,7 @@ public static class ExperimentSceneBuilder
         mat.SetFloat("_Gamma", 0.7f);
         mat.SetFloat("_Vignette", 0.55f);
         mat.SetFloat("_Curvature", 0.035f);
+        mat.SetFloat("_MirrorGain", 1.25f);
         EditorUtility.SetDirty(mat);
         screenQuad.sharedMaterial = mat;
         return terminal;

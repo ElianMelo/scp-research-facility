@@ -1,6 +1,9 @@
 // An old CRT showing the control terminal: barrel curvature, scanlines, a rolling bar, grain,
 // flicker, vignette and partial desaturation, plus a glitch that tears lines sideways when the
 // subject is agitated (set _Glitch per renderer from TerminalScreen).
+// The glass itself is a dark mirror: when something is behind the operator (MonitorReflection) the room
+// is seen in it over the picture, from where the eye is, with their own head and shoulders in the way;
+// when the picture drops out (_Power) there is nothing else in it.
 Shader "SCP/CrtScreen"
 {
     Properties
@@ -18,6 +21,11 @@ Shader "SCP/CrtScreen"
         _Flicker ("Flicker", Range(0, 0.2)) = 0.025
         _RollSpeed ("Rolling Bar Speed", Float) = 0.12
         _Glitch ("Glitch", Range(0, 1)) = 0
+        _Power ("Picture (0: the tube is dark)", Range(0, 1)) = 1
+        _Mirror ("Reflection", Range(0, 1)) = 0
+        _MirrorGain ("Reflection brightness", Float) = 1.25
+        [NoScaleOffset] _MirrorTex ("The room behind the operator", 2D) = "black" {}
+        _MirrorHead ("Where the operator's own face is on the glass", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -53,7 +61,12 @@ Shader "SCP/CrtScreen"
                 half _Flicker;
                 float _RollSpeed;
                 half _Glitch;
+                half _Power, _Mirror, _MirrorGain;
+                float4 _MirrorHead;
             CBUFFER_END
+
+            TEXTURE2D(_MirrorTex); SAMPLER(sampler_MirrorTex);
+            float4x4 _MirrorView; // from the world to the reflection's picture, for all
 
             struct Attributes
             {
@@ -65,7 +78,20 @@ Shader "SCP/CrtScreen"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
             };
+
+            /// The operator's own shape against the room: 1 where there is only them.
+            half Self(float3 at)
+            {
+                // At arm's length in a mirror everything on it is half the size of what it shows.
+                float2 q = (at.xy - _MirrorHead.xy) * 2.0;
+                half head = 1.0 - smoothstep(0.92, 1.08, length(q / float2(0.083, 0.118) + float2(0, 0.1)));
+                float slope = 0.19 + 0.1 * smoothstep(0.05, 0.24, abs(q.x));
+                half body = smoothstep(slope + 0.012, slope - 0.012, q.y + slope * 2.0) * (1.0 - smoothstep(0.235, 0.25, abs(q.x)));
+                half neck = (1.0 - smoothstep(0.052, 0.06, abs(q.x))) * step(q.y, 0.0) * step(-0.3, q.y);
+                return saturate(max(head, max(body, neck)));
+            }
 
             float Hash(float2 p)
             {
@@ -77,7 +103,8 @@ Shader "SCP/CrtScreen"
             Varyings vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
@@ -123,7 +150,24 @@ Shader "SCP/CrtScreen"
                 half v = saturate(1.0 - dot(c * 0.62, c * 0.62) * _Vignette);
                 col *= v;
 
-                return half4(max(col, 0) * _Tint.rgb * _Brightness, 1);
+                col = max(col, 0) * _Tint.rgb * _Brightness * _Power;
+                if (_Mirror > 0.001)
+                {
+                    // Drawn larger than life, about where the operator's own face is.
+                    float3 on = _MirrorHead.xyz + (input.positionWS - _MirrorHead.xyz) / max(_MirrorHead.w, 1.0);
+                    float4 at = mul(_MirrorView, float4(on, 1));
+                    float2 m = at.xy / at.w * 0.5 + 0.5;
+                    // The faceplate is thick: a second, fainter image beside the first.
+                    half3 room = SAMPLE_TEXTURE2D(_MirrorTex, sampler_MirrorTex, m).rgb * 0.8 + SAMPLE_TEXTURE2D(_MirrorTex, sampler_MirrorTex, m + float2(0.006, 0.004)).rgb * 0.2;
+                    // Glass gives back little of it, and greener: the lit parts, out of a black that swallows the rest.
+                    room = room * lerp(1.0, saturate(dot(room, half3(0.3, 0.5, 0.2)) * 5.0), 0.7) * half3(0.8, 1.0, 0.9) * _MirrorGain;
+                    room /= 1.0 + max(room.r, max(room.g, room.b)) * 0.8;
+                    room *= 1.0 - 0.96 * Self(on);
+                    // Only the dark parts of a bright picture let it be seen.
+                    half bright = max(col.r, max(col.g, col.b));
+                    col += room * _Mirror * lerp(1.0, saturate(1.0 - bright * 1.6) * 0.2, _Power) * smoothstep(1.0, 0.94, max(abs(c.x), abs(c.y)));
+                }
+                return half4(col, 1);
             }
             ENDHLSL
         }

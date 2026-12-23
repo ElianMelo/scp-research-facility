@@ -28,6 +28,7 @@ public static class InterferenceRigBuilder
         /// <summary>The emergency lamp behind the seat that throws the shadow.</summary>
         public Light ShadowLight;
         public RoomMelt Melt;
+        public RoomMarks Marks;
         public OperatorSight Haze;
         public RawImage Feed;
         public ParticleSystem Dust;
@@ -52,6 +53,7 @@ public static class InterferenceRigBuilder
         // It may fall on a wall of the hall, beyond the glass.
         if (rig.Caster != null) OfficeKit.SetLayers(rig.Caster.gameObject, OfficeKit.Both);
         rig.Melt = Melt(id, root, control, op, noise, office.melt, ceiling);
+        rig.Marks = Marks(root, control, op, noise, ceiling);
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
         rig.Dust = CeilingDust(root, noise, ceiling);
@@ -242,7 +244,20 @@ public static class InterferenceRigBuilder
             },
         };
 
-        // What the desk takes up, and its top with the controls on it.
+        var (whole, work) = Desk(control);
+        var spare = Mat("Anomaly_Spare", "SCP/Anomaly/Spare", null, null);
+        var melt = holder.AddComponent<RoomMelt>();
+        melt.Configure(control.GetComponentInChildren<Office>(), paint, goo, Flakes(holder.transform, looks[0].flake), Drips(holder.transform, looks[0].drip), looks, spare, whole, work, top);
+        // The partner's look until the room loads and picks.
+        var partner = looks.First(l => l.subject.ToString().EndsWith(id));
+        paint.sharedMaterial = partner.paint;
+        goo.sharedMaterial = partner.goo;
+        return melt;
+    }
+
+    /// <summary>What the desk takes up with the monitor on it, and its top with the controls on it.</summary>
+    static (Bounds whole, Bounds work) Desk(Transform control)
+    {
         var desk = control.Find("Desk");
         var deskBox = desk != null ? TripoMockupKit.BoundsOf(desk.gameObject) : new Bounds(new Vector3(0f, 0.7f, 0.8f), new Vector3(2f, 1.4f, 1f));
         var crt = control.Find("Crt");
@@ -255,15 +270,38 @@ public static class InterferenceRigBuilder
             if (c.transform == desk || at.size.x > 0.6f || !deskBox.Intersects(at)) continue;
             work.Encapsulate(at);
         }
+        return (whole, work);
+    }
 
-        var spare = Mat("Anomaly_Spare", "SCP/Anomaly/Spare", null, null);
-        var melt = holder.AddComponent<RoomMelt>();
-        melt.Configure(control.GetComponentInChildren<Office>(), paint, goo, Flakes(holder.transform, looks[0].flake), Drips(holder.transform, looks[0].drip), looks, spare, whole, work, top);
-        // The partner's look until the room loads and picks.
-        var partner = looks.First(l => l.subject.ToString().EndsWith(id));
-        paint.sharedMaterial = partner.paint;
-        goo.sharedMaterial = partner.goo;
-        return melt;
+    /// <summary>
+    /// What is done to the walls, the doorways and the dust on the desk (RoomMarks): another full-screen
+    /// quad in front of the operator's camera, and the pieces that come off the walls.
+    /// </summary>
+    static RoomMarks Marks(Transform root, Transform control, Camera op, Texture2D noise, float top)
+    {
+        var holder = new GameObject("RoomMarks");
+        holder.transform.SetParent(root, false);
+        var quad = new GameObject("RoomMarksQuad");
+        quad.transform.SetParent(op.transform, false);
+        quad.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(op.nearClipPlane * 3f, 0.06f));
+        quad.transform.localScale = Vector3.one * 0.05f;
+        quad.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        var paint = Plain(quad.AddComponent<MeshRenderer>());
+        paint.sharedMaterial = Mat("Anomaly_RoomMarks", "SCP/Anomaly/RoomMarks", noise, null);
+
+        var chips = Emitter("Chips", holder.transform, 400);
+        var main = chips.main;
+        main.startRotation3D = true;
+        main.gravityModifier = 1f;
+        var r = chips.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Mesh;
+        r.mesh = FlakeMesh();
+        r.alignment = ParticleSystemRenderSpace.World;
+        r.sharedMaterial = Flake("Chip", noise, new Color(0.4f, 0.4f, 0.35f), new Color(0.3f, 0.26f, 0.21f), Color.black, 0.8f);
+
+        var marks = holder.AddComponent<RoomMarks>();
+        marks.Configure(control.GetComponentInChildren<Office>(), paint, chips, Desk(control).work, top);
+        return marks;
     }
 
     static Renderer Plain(Renderer r)

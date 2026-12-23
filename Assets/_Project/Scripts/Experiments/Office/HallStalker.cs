@@ -138,13 +138,16 @@ public class HallStalker : MonoBehaviour
         director.CountermeasureFired -= OnCountermeasure;
     }
 
+    bool Reflected => director != null && director.Active == Anomaly.BehindYou;
+
     /// <summary>
     /// The monitor's glow on whatever has come up close: from below, on its face alone (a rendering
-    /// layer of its own), so it is a face at the glass and not only a shape. Behind the chair it has none.
+    /// layer of its own), so it is a face at the glass and not only a shape. Behind the chair it has none,
+    /// unless it is there to be seen in the monitor's glass.
     /// </summary>
     void Underlight()
     {
-        float want = !Out || walking || jumpAt > 0f || spot == null ? 0f : spot.place switch { Office.Place.Glass => 2.6f, Office.Place.Door => 1.1f, Office.Place.Hall => 0.5f, _ => 0f };
+        float want = !Out || walking || jumpAt > 0f || spot == null ? 0f : spot.place switch { Office.Place.Glass => 2.6f, Office.Place.Door => 1.1f, Office.Place.Hall => 0.5f, _ => Reflected ? 1.3f : 0f };
         if (spot != null && spot.lamp >= 0) want *= Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(office.Lamps[spot.lamp].Level));
         faceLight.intensity = want == 0f ? 0f : Mathf.MoveTowards(faceLight.intensity, want, Time.deltaTime * 4f);
         faceLight.enabled = faceLight.intensity > 0.01f;
@@ -683,7 +686,22 @@ public class HallStalker : MonoBehaviour
             // A tall one stops where its face still fits the view.
             float d = Mathf.Lerp(away.magnitude, Style == SubjectMotion.Style.Statue ? 0.76f : 0.98f, Mathf.InverseLerp(0.2f, 0.95f, severity));
             stung = stung && seenFor <= 0f && unseenFor < 1.5f;
-            Move(new Office.Spot { place = Office.Place.Behind, point = floor + away.normalized * d });
+            var point = floor + away.normalized * d;
+            // Over their shoulder rather than behind their head, or it couldn't be seen in the monitor's glass.
+            if (a == Anomaly.BehindYou)
+            {
+                var back = view.Seated ? -Flat(view.HomeRotation * Vector3.forward) : away.normalized;
+                var side = Vector3.Cross(Vector3.up, back);
+                if (Vector3.Dot(away, side) < 0f) side = -side;
+                for (int i = 0; i < 2; i++, side = -side)
+                {
+                    var beside = floor + back * d + side * 0.42f;
+                    if (!Office.Current.Inside(new Vector2(beside.x, beside.z)) || !WayClear(point, beside)) continue;
+                    point = beside;
+                    break;
+                }
+            }
+            Move(new Office.Spot { place = Office.Place.Behind, point = point });
             return;
         }
         var next = Find(want.Value);

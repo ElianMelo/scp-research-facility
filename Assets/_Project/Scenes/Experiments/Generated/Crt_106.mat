@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 8400000, guid: d8119fb831f08864b9c17912ce4da169, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MirrorTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Brightness: 1.35
@@ -34,13 +38,17 @@ Material:
     - _Flicker: 0.025
     - _Gamma: 0.7
     - _Glitch: 0
+    - _Mirror: 0
+    - _MirrorGain: 1.25
     - _Noise: 0.015
+    - _Power: 1
     - _RollSpeed: 0.12
     - _Saturation: 0.55
     - _ScanlineCount: 300
     - _ScanlineStrength: 0.3
     - _Vignette: 0.55
     m_Colors:
+    - _MirrorHead: {r: 0, g: 0, b: 0, a: 0}
     - _Tint: {r: 0.86, g: 1, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

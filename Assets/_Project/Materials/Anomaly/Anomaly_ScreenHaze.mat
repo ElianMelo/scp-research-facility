@@ -37,6 +37,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Beat: 0
     - _Black: 0
     - _Blood: 0
     - _Dark: 0
@@ -44,6 +45,7 @@ Material:
     - _Haze: 0
     - _Specks: 0
     - _Swim: 0
+    - _Tunnel: 0
     m_Colors:
     - _HazeColor: {r: 0.62, g: 0.68, b: 0.6399999, a: 1}
     - _SpeckColor: {r: 0.8, g: 1, b: 0.85, a: 1}

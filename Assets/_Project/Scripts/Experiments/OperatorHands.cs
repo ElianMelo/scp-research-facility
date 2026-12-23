@@ -71,6 +71,16 @@ public class OperatorHands : MonoBehaviour
 
     public void Configure(OperatorInteraction view) => operatorView = view;
 
+    // Held up to be looked at: until when, how far up they are, and how they shake.
+    float lookUntil, lookedAt;
+    /// <summary>How badly the hands shake, 0 to 1: they do it on the way to a control, not once they have hold of it.</summary>
+    public float Tremble { get; set; }
+    /// <summary>How far up they are to be looked at, 0 to 1.</summary>
+    public float LookedAt => lookedAt;
+
+    /// <summary>The operator holds up both hands and looks at them, unless there is something for them to do.</summary>
+    public void LookAtThem(float seconds) => lookUntil = Mathf.Max(lookUntil, Time.time + seconds);
+
     /// <summary>The hand that is out, for tests: how far its contact point is from where it should be, and how deep the arm is in anything.</summary>
     public (float miss, float depth) Fit { get; private set; }
 
@@ -222,6 +232,8 @@ public class OperatorHands : MonoBehaviour
         }
 
         hang = Mathf.MoveTowards(hang, operatorView.Seated ? 0f : 1f, dt * 4f);
+        bool look = Time.time < lookUntil && control == null && !operatorView.Leaning && !operatorView.Locked && !operatorView.Walking;
+        lookedAt = Mathf.MoveTowards(lookedAt, look ? 1f : 0f, dt * (look ? 1.5f : 2.4f));
         float depth = 0f, miss = 0f;
         foreach (var arm in new[] { left, right })
         {
@@ -270,6 +282,15 @@ public class OperatorHands : MonoBehaviour
             goal = head + body * Vector3.Lerp(lap, hung, hang);
             fingers = body * Vector3.Slerp(new Vector3(-arm.side * 0.25f, -0.3f, 0.9f), new Vector3(0f, -1f, 0.15f), Mathf.Max(hang, down));
             back = body * Vector3.Slerp(new Vector3(arm.side * 0.5f, 0.85f, 0f), new Vector3(arm.side, 0f, 0.1f), Mathf.Max(hang, down));
+            if (lookedAt > 0.001f)
+            {
+                // Up in front of the face, below what is on the monitor, and turned over slowly.
+                var view = operatorView.transform.rotation;
+                float k = Mathf.SmoothStep(0f, 1f, lookedAt), over = Mathf.Sin(Time.time * 0.9f + arm.side * 0.4f) * 24f;
+                goal = Vector3.Lerp(goal, operatorView.transform.position + view * new Vector3(arm.side * 0.135f, -0.15f + 0.012f * Mathf.Sin(Time.time * 1.3f + arm.side), 0.43f), k);
+                fingers = Vector3.Slerp(fingers, view * new Vector3(-arm.side * 0.3f, 0.75f, 0.6f), k);
+                back = Vector3.Slerp(back, view * Quaternion.AngleAxis(over * arm.side, Vector3.up) * new Vector3(arm.side * 0.25f, 0.5f, -0.85f), k);
+            }
         }
 
         // The hand travels in the body's space, up and over what is in its way.
@@ -288,6 +309,11 @@ public class OperatorHands : MonoBehaviour
         }
         else arm.raised = Mathf.MoveTowards(arm.raised, 0f, dt * 0.6f);
         at += Vector3.up * (arm.raised * (1f - arm.hold));
+        if (Tremble > 0.001f)
+        {
+            float t = Time.time * 11f + arm.side * 31f, much = 0.0055f * Tremble * (1f - arm.hold);
+            at += new Vector3(Mathf.PerlinNoise(t, 1.3f) - 0.5f, Mathf.PerlinNoise(t, 7.9f) - 0.5f, Mathf.PerlinNoise(t, 13.1f) - 0.5f) * (2f * much);
+        }
         if (reaching) at = Vector3.Lerp(at, point, arm.hold);
 
         // Turned to it, with the wrist tipped up as far as it needs to be to clear the desk.
