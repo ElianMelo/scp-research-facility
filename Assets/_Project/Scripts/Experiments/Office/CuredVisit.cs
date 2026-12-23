@@ -187,9 +187,9 @@ public class CuredVisit : MonoBehaviour
     }
 
     /// <summary>The shutters fall on them.</summary>
-    void OnCountermeasure(Anomaly chosen, bool right)
+    void OnCountermeasure(Anomaly chosen)
     {
-        if (!running || !right) return;
+        if (!running) return;
         foreach (var one in ones) if (one.There) { one.body.Flinch(); Moan(one, 0.9f); }
     }
 
@@ -419,7 +419,7 @@ public class CuredVisit : MonoBehaviour
         OfficeAmbience.At(one.body.Mouth, clip != null ? clip : AnomalyAudio.Voice(seeds++ % 7, AnomalyAudio.VoiceStyle.Whisper), volume, (clip != null ? 1f : 0.55f) * (first ? 0.92f : 1.08f), 20f);
     }
 
-    /// <summary>The first time one of them is seen close to, the heart stops.</summary>
+    /// <summary>The first time one of them is seen close to, the operator's heart is heard.</summary>
     void Seen(One one)
     {
         if (one.stung || view.Leaning || one.Spot.place < Office.Place.Glass || one.walking) return;
@@ -427,8 +427,7 @@ public class CuredVisit : MonoBehaviour
         var p = eye.WorldToViewportPoint(head);
         if (p.z < 0f || p.x < 0f || p.x > 1f || p.y < 0f || p.y > 1f || !HallStalker.Clear(eye.transform.position, head)) return;
         one.stung = true;
-        view.Startle(0.8f);
-        OfficeAmbience.At(eye.transform.position + (head - eye.transform.position).normalized, OfficeAudio.Sting(0), 0.7f);
+        OfficeAmbience.At(eye.transform.position, OfficeAudio.Heartbeat(), 0.55f);
     }
 
     void Shine(One one, float dt)

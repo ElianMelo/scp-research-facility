@@ -57,6 +57,25 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>Where the operator's hand takes hold of the control, in world space.</summary>
     public virtual Vector3 HandPoint => TopOf(transform);
 
+    [Tooltip("What the operator stands in front of to work it, when it is one part of something they work from one place. Else the control itself.")]
+    [SerializeField] Transform stand;
+
+    /// <summary>What the operator goes and stands in front of to work it.</summary>
+    public Vector3 StandPoint => stand != null ? stand.position : HandPoint;
+    [Tooltip("The panel it is a part of, if all of that has to be seen while any part of it is worked, and half its width and height.")]
+    [SerializeField] Transform board;
+    [SerializeField] Vector2 boardHalf;
+
+    /// <summary>The panel it is a part of, all of which the operator looks at while working it; or null.</summary>
+    public Transform Board => board;
+    /// <summary>A corner of that panel, x and y each -1 or 1, in world space; its middle for 0.</summary>
+    public Vector3 BoardPoint(float x, float y) => board.TransformPoint(new Vector3(x * boardHalf.x, y * boardHalf.y, 0f));
+
+    public void ConfigureStand(Transform before, Transform panel = null, Vector2 half = default)
+    {
+        stand = before; board = panel; boardHalf = half;
+    }
+
     /// <summary>How the hand takes hold of it.</summary>
     public virtual HandShape Shape => HandShape.Press;
 

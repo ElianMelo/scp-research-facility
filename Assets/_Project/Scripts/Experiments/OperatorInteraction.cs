@@ -107,7 +107,7 @@ public class OperatorInteraction : MonoBehaviour
     Vector3 lean, leanVelocity, leanAt;
     Vector2 leftover;
     float leanUntil, bodyTurn;
-    float startle, fear;
+    float fear;
     bool dragging;
     System.Collections.Generic.HashSet<Collider> solid, seating;
     AudioSource audioSource;
@@ -153,9 +153,6 @@ public class OperatorInteraction : MonoBehaviour
 
     /// <summary>What the operator can feel is near, 0 to 1: the breathing quickens with it.</summary>
     public float Fear { set => fear = Mathf.Clamp01(value); }
-
-    /// <summary>A start: the head jerks and the breath catches.</summary>
-    public void Startle(float amount) => startle = Mathf.Max(startle, amount);
 
     public void ConfigureBlockers(Collider[] solids) => blockers = solids;
 
@@ -281,6 +278,7 @@ public class OperatorInteraction : MonoBehaviour
         float follow = leaning ? 0.2f : 1f;
         float pitch = n.y * (n.y < 0f ? lookDown : lookRange.y) * follow;
         float yaw = n.x * lookRange.x * follow;
+        FaceBoard();
         float fov = ZoomedFov(zoom);
         // While a control is held the head stays put, so the control stays under the hand.
         var turn = locked ? Quaternion.identity : grabbed != null || pending != null || dragging || captured ? heldTurn : LookTurn(n, pitch, yaw, fov);
@@ -324,16 +322,14 @@ public class OperatorInteraction : MonoBehaviour
         // Breathing: hardly there at rest, quick and shallow when something is near.
         breath += dt * Mathf.Lerp(1.5f, 4.4f, fear);
         float chestRise = Mathf.Sin(breath) * Mathf.Lerp(0.0028f, 0.0055f, fear) * (1f - 0.7f * monitorNow);
-        startle = Mathf.MoveTowards(startle * Mathf.Exp(-3.2f * dt), 0f, dt * 0.05f);
-        float jerk = Mathf.PerlinNoise(Time.time * 31f, 3f) - 0.5f;
         // The offset is in the head's own axes; its local rotation takes it to the parent's.
-        sightsFov = Mathf.Lerp(sightsFov, fov * (1f - 0.05f * startle), k);
+        sightsFov = Mathf.Lerp(sightsFov, fov, k);
         sights.transform.localPosition = posePosition;
         sights.transform.localRotation = poseRotation;
         sights.fieldOfView = sightsFov;
         var view = Watch(pointer, dt);
-        transform.localPosition = posePosition + Vector3.up * chestRise + view * (shakeOffset + new Vector3(jerk * 0.02f, 0f, -0.05f) * startle);
-        transform.localRotation = view * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f + jerk * 3.5f * startle, (Mathf.PerlinNoise(3f, Time.time * 27f) - 0.5f) * 3f * startle, 0f));
+        transform.localPosition = posePosition + Vector3.up * chestRise + view * shakeOffset;
+        transform.localRotation = view * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f, 0f, 0f));
         cam.fieldOfView = Mathf.Lerp(sightsFov, watchView.z, watch);
 
         Arrive(mouse, pointer, dt);
@@ -524,10 +520,11 @@ public class OperatorInteraction : MonoBehaviour
         if (!crossing) { Anchor(control.HandPoint); return; }
         zoom = 1f;
         leanUntil = 0f;
+        board = null;
         if (AtDesk(control)) { squareUp = true; if (!Seated) walk.Sit(); }
         else
         {
-            var (feet, eye) = walk.Place(control.HandPoint, control.Outward(walk.Eye));
+            var (feet, eye) = walk.Place(control.StandPoint, control.Outward(walk.Eye));
             walk.GoTo(feet, eye);
         }
     }
@@ -538,6 +535,7 @@ public class OperatorInteraction : MonoBehaviour
         if (walk == null || walk.Seated) return;
         Forget();
         leanUntil = 0f;
+        board = null;
         walk.Sit();
         FaceDesk();
     }
@@ -564,6 +562,7 @@ public class OperatorInteraction : MonoBehaviour
             crossing = false;
             walkedTo = pending;
             pendingTime = 0f;
+            At(pending);
             Anchor(pending.HandPoint);
         }
         float left = Short(pending, Head);
@@ -581,7 +580,55 @@ public class OperatorInteraction : MonoBehaviour
     {
         tapUntil = 0f;
         grabbed = control;
+        At(control);
         grabbed.Grab(sights, pointer);
+    }
+
+    // The panel the operator stands at (one of its controls), and whether they are still facing it.
+    PanelControl board;
+    bool facing;
+
+    void At(PanelControl control)
+    {
+        if (Seated || control.Board == null) return;
+        board = control;
+        facing = true;
+    }
+
+    /// <summary>
+    /// Somebody working at a panel has all of it before them, not only the part their hand is on: once nothing is
+    /// held the head turns square on to it and stays there, until the operator looks elsewhere. (While something is
+    /// held the control has to stay under the cursor, so then it is only a glance: Watch.)
+    /// </summary>
+    void FaceBoard()
+    {
+        if (board == null) return;
+        if (Seated || board.Board == null) { board = null; return; }
+        if (stirring) facing = false;
+        if (facing && grabbed == null && pending == null && !locked)
+        {
+            var by = Aim(Vector3.forward, ToLocal(board.BoardPoint(0f, 0f)) - ToLocal(walk.Eye));
+            yawGoal = yawNow + by.x;
+            pitchGoal = Mathf.Clamp(pitchNow + by.y, -pitchLimits.y, pitchLimits.x);
+        }
+        // Turned well away from it.
+        else if (!facing && Mathf.Abs(Mathf.DeltaAngle(yawNow, BoardView(board, ToLocal(walk.Eye)).x)) > 55f) board = null;
+    }
+
+    /// <summary>The view, for eyes at a place, with the whole of a control's panel in it: round, up and field of view.</summary>
+    Vector3 BoardView(PanelControl control, Vector3 eyes)
+    {
+        var middle = ToLocal(control.BoardPoint(0f, 0f)) - eyes;
+        var look = Quaternion.Inverse(Quaternion.LookRotation(middle));
+        float half = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            var p = look * (ToLocal(control.BoardPoint(i % 2 * 2 - 1, i / 2 * 2 - 1)) - eyes);
+            // Room is left at the sides: things happen there (WallFigure).
+            half = Mathf.Max(half, Mathf.Abs(p.x) / Mathf.Max(0.1f, p.z) / cam.aspect / 0.62f, Mathf.Abs(p.y) / Mathf.Max(0.1f, p.z) / 0.9f);
+        }
+        float fov = Mathf.Clamp(2f * Mathf.Atan(half) * Mathf.Rad2Deg, baseFov, baseFov * 1.5f);
+        return new Vector3(Mathf.Atan2(middle.x, middle.z) * Mathf.Rad2Deg, Mathf.Atan2(middle.y, new Vector2(middle.x, middle.z).magnitude) * Mathf.Rad2Deg, fov);
     }
 
     void LetGo()
@@ -734,7 +781,7 @@ public class OperatorInteraction : MonoBehaviour
 
     /// <summary>
     /// Where the head looks: as it was, or, while a control is held, up at the monitor with the hand at the edge
-    /// of the view. A tap doesn't move it, nor does a control with bad contacts (that is what has to be watched
+    /// of the view (or, for a part of a panel on the wall, at the whole of that panel). A tap doesn't move it, nor does a control with bad contacts (that is what has to be watched
     /// then), nor one too far from the monitor to see both. It stays a moment after the hand lets go, to see what
     /// that did, unless the operator moves on.
     /// </summary>
@@ -744,7 +791,8 @@ public class OperatorInteraction : MonoBehaviour
         if (leaning || locked || monitorScreen == null) watching = false;
         else if (grabbed != null)
         {
-            if (grabbed.Faulty) watching = false;
+            if (grabbed == board) watching = true;
+            else if (grabbed.Faulty) watching = false;
             else if (!watching && heldFor >= watchTimes.x) watching = Frame(grabbed, posePosition - ToLocalWay(lean), out _);
             if (watching)
             {
@@ -758,7 +806,9 @@ public class OperatorInteraction : MonoBehaviour
 
         if (watching && watchedFor != null)
         {
-            Frame(watchedFor, posePosition, out var goal);
+            Vector3 goal;
+            if (watchedFor == board) goal = BoardView(board, posePosition);
+            else Frame(watchedFor, posePosition, out goal);
             if (watch < 0.001f) { watchView = goal; watchDrift = Vector3.zero; }
             // As the hand moves along with a slider, or the body leans in, the view goes after it without a jolt.
             watchView = new Vector3(Mathf.SmoothDampAngle(watchView.x, goal.x, ref watchDrift.x, 0.16f, 200f, dt),
@@ -831,7 +881,7 @@ public class OperatorInteraction : MonoBehaviour
 
     /// <summary>The vertical field of view that magnifies the unzoomed view this many times.</summary>
     float ZoomedFov(float magnification) =>
-        2f * Mathf.Atan(Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) / magnification) * Mathf.Rad2Deg;
+        2f * Mathf.Atan(Mathf.Tan((board != null ? BoardView(board, ToLocal(walk.Eye)).z : baseFov) * 0.5f * Mathf.Deg2Rad) / magnification) * Mathf.Rad2Deg;
 
     /// <summary>
     /// The head's turn for the cursor at n (-1 to 1 across the screen), given how far it turns up and

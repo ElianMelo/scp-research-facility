@@ -276,7 +276,9 @@ Shader "SCP/Anomaly/Otherworld"
                 left = lerp(left, _VeinColor.rgb * (light + 0.15), vein * _Veins);
                 // A beat runs outwards along the veins.
                 half beat = pow(saturate(sin(arrive * 2.4 - _Time.y * 3.1) * 0.5 + 0.5), 6.0);
-                left += _VeinGlow.rgb * vein * smoothstep(0.35, 1.0, crack) * (0.4 + beat * 1.6) * (0.5 + ahead);
+                // Alight in stretches, never all of the net at once.
+                half alight = 0.05 + 0.95 * smoothstep(0.5, 0.7, Fbm(uv * 0.42 + float2(0.13, _Time.y * 0.012)));
+                left += _VeinGlow.rgb * vein * smoothstep(0.35, 1.0, crack) * (0.4 + beat * 1.6) * (0.5 + ahead) * alight;
 
                 half3 colour = lerp(bare, left, whole);
 

@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Drift: 0
     - _Fail: 0
     - _Fill: 2
     - _Level: 0.62

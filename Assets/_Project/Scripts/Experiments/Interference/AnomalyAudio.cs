@@ -6,7 +6,7 @@ using UnityEngine;
 /// whose recording is missing, are synthesized: voices made by
 /// formant synthesis, a glottal pulse train shaped by three vowel resonances gliding from syllable
 /// to syllable, pushed through a bad intercom; thuds and bangs; loops for rumble, drone, hum and
-/// sizzling corrosion; Geiger ticks; the countermeasure's charging whine.
+/// sizzling corrosion; Geiger ticks; the relay of a countermeasure.
 /// Clips are made once and cached.
 /// </summary>
 public static class AnomalyAudio
@@ -350,23 +350,6 @@ public static class AnomalyAudio
         }
         Normalize(d, 0.6f);
         return Clip("Static", d);
-    });
-
-    /// <summary>The countermeasure charging: a rising electrical whine.</summary>
-    public static AudioClip Whine(float seconds) => Cached("whine" + seconds, () =>
-    {
-        var d = new float[(int)(Rate * seconds)];
-        float ph = 0f;
-        for (int i = 0; i < d.Length; i++)
-        {
-            float u = i / (float)d.Length;
-            float f = 180f * Mathf.Pow(8f, u);
-            ph += f / Rate;
-            float s = Mathf.Sin(2f * Mathf.PI * ph) + 0.35f * Mathf.Sin(4f * Mathf.PI * ph) + 0.15f * Mathf.Sin(6f * Mathf.PI * ph);
-            d[i] = s * (0.25f + 0.75f * u) * Mathf.Clamp01(u * 30f);
-        }
-        Normalize(d, 0.45f);
-        return Clip("Whine", d);
     });
 
     /// <summary>Audio feedback: a speaker howling.</summary>

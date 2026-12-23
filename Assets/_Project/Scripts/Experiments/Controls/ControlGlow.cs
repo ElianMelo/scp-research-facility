@@ -20,9 +20,12 @@ public struct GlowSignal
     /// <summary>In place of the control's own colour.</summary>
     public Color? Colour;
 
-    public GlowSignal(float level, float fill = -1f, Color? colour = null)
+    /// <summary>Which way it wants to be turned, -1 to 1: its light runs out of where it stands, on for more or back for less.</summary>
+    public float Drift;
+
+    public GlowSignal(float level, float fill = -1f, Color? colour = null, float drift = 0f)
     {
-        Level = level; Fill = fill; Colour = colour;
+        Level = level; Fill = fill; Colour = colour; Drift = drift;
     }
 
     public static implicit operator GlowSignal(float level) => new GlowSignal(level);
@@ -64,7 +67,7 @@ public class ControlGlow : MonoBehaviour
 
     static readonly int GlowId = Shader.PropertyToID("_Glow"), BodyId = Shader.PropertyToID("_Body"), LevelId = Shader.PropertyToID("_Level"), FailId = Shader.PropertyToID("_Fail"),
         FillId = Shader.PropertyToID("_Fill"), ShapeId = Shader.PropertyToID("_Shape"), CentreId = Shader.PropertyToID("_Centre"), ScaleId = Shader.PropertyToID("_Scale"),
-        ArcId = Shader.PropertyToID("_Arc"), SeedId = Shader.PropertyToID("_Seed");
+        ArcId = Shader.PropertyToID("_Arc"), SeedId = Shader.PropertyToID("_Seed"), DriftId = Shader.PropertyToID("_Drift");
     /// <summary>What a failing light throws on the desk.</summary>
     static readonly Color Ash = new Color(0.62f, 0.68f, 0.6f);
 
@@ -77,7 +80,7 @@ public class ControlGlow : MonoBehaviour
     PanelControl control;
     ExperimentController experiment;
     MaterialPropertyBlock block;
-    float level, fill = 1f, fail, seed;
+    float level, fill = 1f, fail, seed, drift, shownDrift;
     Color hue;
     float shownLevel = -1f, shownFill, shownFail;
     Color shownHue;
@@ -143,6 +146,8 @@ public class ControlGlow : MonoBehaviour
         // A lamp comes on quicker than it dies down.
         level = Mathf.Lerp(level, goal, 1f - Mathf.Exp(-dt * (goal > level ? 26f : 13f)));
         fill = Mathf.Lerp(fill, signal.Fill < 0f ? 1f : signal.Fill, 1f - Mathf.Exp(-dt * 18f));
+        // It dies down before it runs the other way.
+        drift = Mathf.MoveTowards(drift, signal.Drift * drift < 0f ? 0f : signal.Drift, dt * 2.5f);
         hue = Color.Lerp(hue, signal.Colour ?? colour, 1f - Mathf.Exp(-dt * 16f));
 
         bool lost = experiment != null && experiment.ContainmentLost;
@@ -183,9 +188,9 @@ public class ControlGlow : MonoBehaviour
     void Show(float bright, float upTo, float failing, Color light)
     {
         // A failing one moves all the time; the rest are only touched when something changes.
-        bool same = Mathf.Abs(bright - shownLevel) < 0.002f && Mathf.Abs(upTo - shownFill) < 0.001f && failing <= 0f && shownFail <= 0f && light == shownHue;
+        bool same = drift == shownDrift && Mathf.Abs(bright - shownLevel) < 0.002f && Mathf.Abs(upTo - shownFill) < 0.001f && failing <= 0f && shownFail <= 0f && light == shownHue;
         if (same && Application.isPlaying) return;
-        shownLevel = bright; shownFill = upTo; shownFail = failing; shownHue = light;
+        shownDrift = drift; shownLevel = bright; shownFill = upTo; shownFail = failing; shownHue = light;
         block ??= new MaterialPropertyBlock();
         foreach (var lens in lenses)
         {
@@ -197,6 +202,7 @@ public class ControlGlow : MonoBehaviour
             block.SetFloat(LevelId, bright * Mathf.Lerp(lens.share, Mathf.Max(lens.share, 1.5f), failing));
             block.SetFloat(FailId, failing);
             block.SetFloat(FillId, lens.fills ? upTo : 2f);
+            block.SetFloat(DriftId, lens.fills ? drift : 0f);
             block.SetFloat(ShapeId, (float)lens.shape);
             block.SetVector(CentreId, lens.centre);
             block.SetVector(ScaleId, lens.scale);

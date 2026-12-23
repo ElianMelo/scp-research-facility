@@ -298,6 +298,27 @@ internal static class GlowKit
         Cast(glow, hub.transform, hub.transform.position + wheel.rotation * Vector3.back * 0.1f, light, 0.012f, 0.6f);
     }
 
+    // ---------------------------------------------------------------- the countermeasure stations (StationKit); a mount's front looks to its -Z
+
+    /// <summary>A free knob, a hand wheel or a tap: a ring on the plate round it, lit from its first angle to where it stands.</summary>
+    internal static void Round(PanelControl control, Transform mount, float radius, Color light, float from = 0f, float to = 360f)
+    {
+        var ring = Ring(mount, Vector3.zero, Upright, radius, radius + 0.0052f, 0f, 0.0052f, light, from, to - from, true);
+        Fit(control.gameObject, light, ring, Halo(ring, radius + 0.0048f, radius + 0.026f, 0.0018f, light));
+    }
+
+    /// <summary>A shield on its slide: the slot it runs in, lit from the bottom up to it.</summary>
+    internal static void Groove(PanelControl control, Transform mount, float travel, Color light) =>
+        Fit(control.gameObject, light, Bar(mount, Vector3.zero, Upright, 0.0076f, travel + 0.03f, 0.001f, 0.0052f, light, -travel * 0.5f, travel, true));
+
+    /// <summary>The station's handle: a heavy ring round it that fills as far as it has been pulled. It has to be found from across a dark room.</summary>
+    internal static void Release(PanelControl handle, Transform mount, float radius, Color light, float from, float to)
+    {
+        var ring = Ring(mount, Vector3.zero, Upright, radius, radius + 0.0085f, 0f, 0.0095f, light, from, to - from, true);
+        var glow = Fit(handle.gameObject, light, ring, Halo(ring, radius + 0.008f, radius + 0.05f, 0.0018f, light));
+        Cast(glow, mount, mount.position + mount.rotation * Vector3.back * 0.09f, light, 0.022f, 1.5f);
+    }
+
     /// <summary>A key: a strip of light-guide let into its top, under the legend, and a plate that lights the well it stands in. The key is plain plastic.</summary>
     internal static void Key(PushButton key, Transform frame)
     {

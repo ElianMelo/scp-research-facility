@@ -444,8 +444,8 @@ internal static class OfficeLayouts
         kit.Countermeasures(rear, 1.15f, 1.36f);
         kit.Breaker(rear, 3.4f, 1.42f);
         kit.Hang("HazmatSuit", rear, 2.55f, 0.12f, RoomLayer);
-        kit.Shifts(kit.Stand("JerryCan", new Vector3(1.22f, 0f, -1.75f), 8f, RoomLayer), new Vector3(-0.1f, 0f, 0.2f), 50f);
-        kit.Stand("JerryCan", new Vector3(0.84f, 0f, -1.77f), -14f, RoomLayer);
+        kit.Shifts(kit.Stand("JerryCan", new Vector3(0.42f, 0f, -1.77f), 8f, RoomLayer), new Vector3(-0.1f, 0f, 0.2f), 50f);
+        kit.Stand("JerryCan", new Vector3(0.1f, 0f, -1.77f), -14f, RoomLayer);
         kit.Hang("GasRegulator", rear, 1.85f, 1.2f, RoomLayer);
         kit.Hang("SignBiohazard", rear, 1.85f, 1.62f, RoomLayer);
         kit.Hang("MaskRack", west, 0.65f, 1.0f, RoomLayer);
@@ -453,7 +453,7 @@ internal static class OfficeLayouts
         kit.Hang("EyeWash", rear, 4.05f, 0.75f, RoomLayer);
         kit.Hang("GasDetector", west, 0.65f, 2.0f, RoomLayer);
         kit.Shifts(kit.Stand("Chair", new Vector3(1.65f, 0f, 0f), -60f, RoomLayer), new Vector3(-0.12f, 0f, -0.1f), -80f);
-        kit.Shifts(kit.Stand("Sprayer", new Vector3(1.75f, 0f, -1.55f), -60f, RoomLayer), new Vector3(-0.3f, 0f, 0.2f), 110f);
+        kit.Shifts(kit.Stand("Sprayer", new Vector3(1.92f, 0f, -1.62f), -60f, RoomLayer), new Vector3(-0.1f, 0f, 0.3f), 110f);
         SetLayers(RunAlong("PipeBundle", kit.root, new Vector3(-2.1f, 2.4f, -1.6f), new Vector3(2.1f, 2.4f, -1.6f)), RoomLayer);
 
         kit.Route("WEST CATWALK",

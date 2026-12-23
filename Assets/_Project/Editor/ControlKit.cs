@@ -62,7 +62,7 @@ internal static class ControlKit
         if (Prefab("Desk") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
     }
 
-    static void Folder(string path)
+    internal static void Folder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;
         Directory.CreateDirectory(path);
@@ -73,28 +73,28 @@ internal static class ControlKit
 
     static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
 
-    static Material Steel => Mat("Steel", new Color(0.46f, 0.45f, 0.42f), 0.85f, 0.62f);
-    static Material DarkSteel => Mat("DarkSteel", new Color(0.16f, 0.16f, 0.155f), 0.7f, 0.55f);
-    static Material Bakelite => Mat("Bakelite", new Color(0.032f, 0.03f, 0.028f), 0f, 0.78f);
-    static Material Rubber => Mat("Rubber", new Color(0.03f, 0.03f, 0.031f), 0f, 0.38f);
-    static Material Hole => Mat("Hole", new Color(0.006f, 0.006f, 0.006f), 0f, 0.2f);
-    static Material Black => Mat("Black", new Color(0.02f, 0.018f, 0.016f), 0f, 0.3f);
-    static Material Red => Mat("Red", new Color(0.5f, 0.022f, 0.014f), 0f, 0.8f);
-    static Material Amber => Mat("Amber", new Color(0.62f, 0.27f, 0.02f), 0f, 0.7f);
-    static Material Cream => Mat("Cream", new Color(0.5f, 0.45f, 0.33f), 0f, 0.62f);
-    static Material Paint => Mat("White", new Color(0.7f, 0.68f, 0.58f), 0f, 0.4f);
-    static Material Yellow => Mat("Yellow", new Color(0.6f, 0.4f, 0.03f), 0.1f, 0.55f);
-    static Material Brass => Mat("Brass", new Color(0.62f, 0.45f, 0.18f), 0.75f, 0.6f);
-    static Material Paper => Mat("Paper", new Color(0.62f, 0.57f, 0.44f), 0f, 0.2f);
+    internal static Material Steel => Mat("Steel", new Color(0.46f, 0.45f, 0.42f), 0.85f, 0.62f);
+    internal static Material DarkSteel => Mat("DarkSteel", new Color(0.16f, 0.16f, 0.155f), 0.7f, 0.55f);
+    internal static Material Bakelite => Mat("Bakelite", new Color(0.032f, 0.03f, 0.028f), 0f, 0.78f);
+    internal static Material Rubber => Mat("Rubber", new Color(0.03f, 0.03f, 0.031f), 0f, 0.38f);
+    internal static Material Hole => Mat("Hole", new Color(0.006f, 0.006f, 0.006f), 0f, 0.2f);
+    internal static Material Black => Mat("Black", new Color(0.02f, 0.018f, 0.016f), 0f, 0.3f);
+    internal static Material Red => Mat("Red", new Color(0.5f, 0.022f, 0.014f), 0f, 0.8f);
+    internal static Material Amber => Mat("Amber", new Color(0.62f, 0.27f, 0.02f), 0f, 0.7f);
+    internal static Material Cream => Mat("Cream", new Color(0.5f, 0.45f, 0.33f), 0f, 0.62f);
+    internal static Material Paint => Mat("White", new Color(0.7f, 0.68f, 0.58f), 0f, 0.4f);
+    internal static Material Yellow => Mat("Yellow", new Color(0.6f, 0.4f, 0.03f), 0.1f, 0.55f);
+    internal static Material Brass => Mat("Brass", new Color(0.62f, 0.45f, 0.18f), 0.75f, 0.6f);
+    internal static Material Paper => Mat("Paper", new Color(0.62f, 0.57f, 0.44f), 0f, 0.2f);
     /// <summary>The console's own paint; every room mixes its own (see <see cref="PaintDesk"/>).</summary>
-    static Material Enamel => Mat("Enamel", new Color(0.3f, 0.34f, 0.27f), 0.12f, 0.85f, "Office_Enamel", 1.3f, 0.8f);
-    static Material Trim => Mat("Trim", new Color(0.12f, 0.125f, 0.115f), 0.35f, 0.75f, "Office_Enamel", 1.7f, 0.7f);
+    internal static Material Enamel => Mat("Enamel", new Color(0.3f, 0.34f, 0.27f), 0.12f, 0.85f, "Office_Enamel", 1.3f, 0.8f);
+    internal static Material Trim => Mat("Trim", new Color(0.12f, 0.125f, 0.115f), 0.35f, 0.75f, "Office_Enamel", 1.7f, 0.7f);
 
     /// <summary>
     /// One of the kit's materials: a colour under a worn surface whose alpha says where it is still
     /// shiny. glow lets a lamp behind the plastic through.
     /// </summary>
-    static Material Mat(string name, Color colour, float metallic, float smooth, string texture = "Office_Wear", float tilesPerMetre = 5f, float bump = 0.6f, float glow = 0f)
+    internal static Material Mat(string name, Color colour, float metallic, float smooth, string texture = "Office_Wear", float tilesPerMetre = 5f, float bump = 0.6f, float glow = 0f)
     {
         if (materials.TryGetValue(name, out var known) && known != null) return known;
         var path = $"{MaterialDir}/Control_{name}.mat";
@@ -124,7 +124,7 @@ internal static class ControlKit
     }
 
     /// <summary>A gauge's glass: all but clear, with the lamps' glints on it.</summary>
-    static Material Glass
+    internal static Material Glass
     {
         get
         {
@@ -193,7 +193,7 @@ internal static class ControlKit
         Object.DestroyImmediate(go);
     }
 
-    static void Fill(GameObject go, string dir, string name, ShapeBuilder shape)
+    internal static void Fill(GameObject go, string dir, string name, ShapeBuilder shape)
     {
         var mesh = shape.ToMesh(name, out var used);
         Fill(go, dir, name, mesh, used);

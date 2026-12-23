@@ -75,7 +75,7 @@ public class Office : MonoBehaviour
     [SerializeField] Vector4 wallArea = new Vector4(-1f, 1f, 0.4f, 2.4f);
     [Tooltip("Places on the room's walls and ceiling that something can hit from the other side.")]
     [SerializeField] Vector3[] strikes = new Vector3[0];
-    [Tooltip("Where the countermeasure panel is, for the terminal: 'behind your seat'.")]
+    [Tooltip("Where the countermeasure station is, for the terminal: 'behind your seat'.")]
     [SerializeField] string panelPlace = "behind you";
 
     public string LayoutName => layoutName;

@@ -316,35 +316,20 @@ public static class ExperimentSceneBuilder
     // ---------------------------------------------------------------- interference
 
     /// <summary>
-    /// The subject fighting back (ContainmentInterference): the countermeasure panel on a wall away
-    /// from the desk (OfficeKit.Countermeasures: a dial choosing the countermeasure, ENGAGE held to fire it, which beats red while there is something to clear), and
-    /// what an interference does to the control room (ControlRoomAnomalyFx, InterferenceRigBuilder).
+    /// The subject fighting back (ContainmentInterference): the protocol's countermeasure station on a wall
+    /// away from the desk (StationKit, where OfficeKit.Countermeasures left room for it), and what an
+    /// interference does to the control room (ControlRoomAnomalyFx, InterferenceRigBuilder).
     /// </summary>
     static ControlRoomAnomalyFx AddInterference(Room room, OperatorInteraction interaction)
     {
         var experiment = room.Controller;
-        // The partner's countermeasures; the room relabels the dial for the subject it loads with.
-        var names = SubjectCatalog.Of(room.Partner).Interferences.Select(a => AnomalyInfo.Of(a).Countermeasure).ToArray();
-        StepControl dial = null;
-        var knob = Find(room.Control, "CmKnob");
-        if (knob != null && names.Length > 0)
-        {
-            dial = Knob(knob, "COUNTERMEASURE", names, 0, -60f, 60f);
-            GlowKit.Knob(dial, Find(room.Control, "CmDial").transform, GlowKit.Amber, -60f, 60f);
-        }
-        PushButton engage = null;
-        var cap = Find(room.Control, "CmCap");
-        if (cap != null)
-        {
-            engage = Button(cap.transform, "ENGAGE COUNTERMEASURE", true);
-            // It has to be found from across a dark room.
-            GlowKit.Button(engage, Find(room.Control, "CmHousing").transform, GlowKit.Red, 2f);
-        }
+        var place = Find(room.Control, "CountermeasureStation");
+        var station = place != null ? StationKit.Build(place.transform, room.Protocol, room.Id) : null;
 
         var rig = InterferenceRigBuilder.Build(room.Id, room.Control, room.Operator, room.Subject, room.Terminal);
         var director = experiment.gameObject.AddComponent<ContainmentInterference>();
         var fx = rig.Root.gameObject.AddComponent<ControlRoomAnomalyFx>();
-        director.Configure(experiment, fx, dial, engage);
+        director.Configure(experiment, fx, station);
 
         // The ceiling light first: it throws the subject's shadow.
         var roomLights = new[] { "Light_Ceiling", "Light_Beacon" }.Select(n => Light(room.Control, n)).Where(l => l != null).ToArray();

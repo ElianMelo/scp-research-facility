@@ -101,7 +101,7 @@ public sealed class SubjectProfile
     public Protocol Partner;
     public SubjectMotion.Style Motion;
     public string File;
-    /// <summary>In the order of the countermeasure dial.</summary>
+    /// <summary>The three ways it reaches into the control room.</summary>
     public Anomaly[] Interferences;
     /// <summary>Logged as agitation passes 50 % and 80 %; {0} is its designation.</summary>
     public string AgitatedLine, HostileLine;

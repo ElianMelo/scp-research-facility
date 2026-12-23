@@ -885,38 +885,30 @@ internal sealed class OfficeKit
     }
 
     /// <summary>
-    /// The countermeasure panel on a wall away from the desk: its dial and ENGAGE on a steel plate
-    /// under a hooded lamp, so it can be found in the dark. Named apart from the desk's controls
-    /// (CmDial, CmKnob, CmHousing, CmCap) as ExperimentSceneBuilder looks for them.
+    /// The place of the countermeasure station on a wall away from the desk, under a hooded lamp so that it
+    /// can be found in the dark. StationKit puts the machine there once the room's protocol is known
+    /// (ExperimentSceneBuilder.AddInterference), its front to its own -Z.
     /// </summary>
     internal void Countermeasures(in Line w, float x, float y)
     {
-        Slat(shell, frame, w, x - 0.29f, x + 0.29f, y - 0.2f, y + 0.24f, 0.07f, 0f);
-        Slat(shell, sill, w, x - 0.265f, x + 0.265f, y - 0.175f, y + 0.215f, 0.08f, 0f);
-        for (int i = 0; i < 7; i++) Slat(shell, stripe, w, x - 0.25f + i * 0.075f, x - 0.21f + i * 0.075f, y - 0.165f, y - 0.14f, 0.083f, 0f);
-        Slat(shell, frame, w, x - 0.29f, x + 0.29f, y + 0.24f, y + 0.27f, 0.17f, 0f);
-        const float plate = 0.08f;
-        var dial = Spawn("RotaryDial", control, Vector3.zero);
-        dial.name = "CmDial";
-        OnWall(dial, w.At(x - 0.12f, y + 0.02f, plate), w.yaw, 0f);
-        var knob = Spawn("Knob", control, Vector3.zero);
-        knob.name = "CmKnob";
-        OnFace(knob, dial, 0.5f, 0.5f);
-        var housing = Spawn("MushroomHousing", control, Vector3.zero);
-        housing.name = "CmHousing";
-        // The Tripo housing that stands in for it has a deep body to sink into the wall.
-        OnWall(housing, w.At(x + 0.15f, y, plate), w.yaw, ControlKit.Prefab("MushroomHousing") != null ? 0f : 0.03f);
-        var cap = Spawn("MushroomCap", control, Vector3.zero);
-        cap.name = "CmCap";
-        OnFace(cap, housing, 0.5f, 0.5f, 0.012f);
-        Written(w, "COUNTERMEASURES", x, y + 0.183f, plate, 0.026f, ControlKit.Chalk);
-        Written(w, "HOLD TO ENGAGE", x + 0.15f, y - 0.092f, plate, 0.0125f, ControlKit.Chalk);
+        const float half = StationKit.HalfWidth, up = StationKit.HalfHeight;
+        var place = new GameObject("CountermeasureStation").transform;
+        place.SetParent(control, false);
+        place.SetPositionAndRotation(w.At(x, y), Quaternion.Euler(0f, w.yaw, 0f));
+        // The hood, with stripes on its lip.
+        Slat(shell, frame, w, x - half - 0.02f, x + half + 0.02f, y + up + 0.052f, y + up + 0.072f, 0.17f, 0f);
+        Slat(shell, frame, w, x - half - 0.02f, x + half + 0.02f, y + up + 0.03f, y + up + 0.072f, 0.176f, -0.166f);
+        for (int i = 0; i < 13; i++) Slat(shell, stripe, w, x - half + i * 0.0775f, x - half + 0.04f + i * 0.0775f, y + up + 0.036f, y + up + 0.066f, 0.178f, -0.17f);
+        foreach (int s in new[] { -1, 1 }) Slat(shell, frame, w, x + s * (half + 0.014f) - 0.005f, x + s * (half + 0.014f) + 0.005f, y + up - 0.02f, y + up + 0.06f, 0.12f, 0f);
+        Slat(shell, black, w, x - 0.23f, x + 0.23f, y + up + 0.084f, y + up + 0.132f, 0.03f, 0f);
+        Written(w, "COUNTERMEASURES", x, y + up + 0.108f, 0.03f, 0.034f, ControlKit.Chalk);
         // Its lamp, under the hood.
-        GlowKit.Tube(control, "HoodLamp", w.At(x - 0.13f, y + 0.232f, 0.135f), w.At(x + 0.13f, y + 0.232f, 0.135f), 0.006f, new Color(1f, 0.58f, 0.28f));
-        Glow("Light_CmPanel", w.At(x, y + 0.2f, 0.24f), new Color(1f, 0.66f, 0.42f), 0.05f, 0.8f, RoomLayer);
-        // A run of conduit up to the ceiling.
-        shell.Bar(pipe, w.At(x + 0.2f, y + 0.24f, 0.04f), w.At(x + 0.2f, RoomHeight, 0.04f), 0.02f, 8);
-        shell.Bar(pipe, w.At(x - 0.2f, y + 0.24f, 0.04f), w.At(x - 0.2f, RoomHeight, 0.04f), 0.014f, 8);
+        GlowKit.Tube(control, "HoodLamp", w.At(x - 0.2f, y + up + 0.044f, 0.135f), w.At(x + 0.2f, y + up + 0.044f, 0.135f), 0.006f, new Color(1f, 0.58f, 0.28f));
+        foreach (int s in new[] { -1, 1 }) Glow("Light_CmPanel", w.At(x + s * 0.24f, y + up + 0.02f, 0.26f), new Color(1f, 0.66f, 0.42f), 0.04f, 0.85f, RoomLayer);
+        // Runs of conduit up to the ceiling.
+        shell.Bar(pipe, w.At(x + 0.36f, y + up + 0.07f, 0.04f), w.At(x + 0.36f, RoomHeight, 0.04f), 0.02f, 8);
+        shell.Bar(pipe, w.At(x - 0.36f, y + up + 0.07f, 0.04f), w.At(x - 0.36f, RoomHeight, 0.04f), 0.014f, 8);
+        shell.Bar(pipe, w.At(x - 0.31f, y + up + 0.07f, 0.03f), w.At(x - 0.31f, RoomHeight, 0.03f), 0.009f, 8);
     }
 
     /// <summary>Stencilled lettering, em metres high, on something proud metres out of a wall of the room.</summary>

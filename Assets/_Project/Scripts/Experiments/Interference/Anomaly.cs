@@ -1,7 +1,8 @@
 /// <summary>
 /// The ways a subject fights back against the experiment: interference it sends into the control
 /// room. Each SCP has three, drawn from its file (see CLAUDE.md, "SCP lore") and provoked by what
-/// its experiment does to it. Each is answered by one countermeasure on the room's panel.
+/// its experiment does to it. Each is cleared at the room's countermeasure station (CountermeasureStation),
+/// whatever its kind; what takes hold then is the countermeasure its file points to.
 /// </summary>
 public enum Anomaly
 {
@@ -16,14 +17,14 @@ public enum Anomaly
     Corrosion, InTheWalls, PocketDimension,
 }
 
-/// <summary>What the operator sees of an interference: its name, the countermeasure that answers it, and the log lines for each stage.</summary>
+/// <summary>What the operator sees of an interference: its name, the countermeasure that takes hold when it is cleared, and the log lines for each stage.</summary>
 public sealed class AnomalyInfo
 {
     public string Title;
     public string Countermeasure;
     /// <summary>What the terminal reports as it begins and at each stage (1 to 3), and lines repeated while it lasts.</summary>
     public string[][] Stages;
-    /// <summary>The Foundation file's line that points to the countermeasure, shown after a wrong one.</summary>
+    /// <summary>The Foundation file's line behind that countermeasure, shown when it has taken hold.</summary>
     public string Hint;
 
     static readonly System.Collections.Generic.Dictionary<Anomaly, AnomalyInfo> cache = new System.Collections.Generic.Dictionary<Anomaly, AnomalyInfo>();

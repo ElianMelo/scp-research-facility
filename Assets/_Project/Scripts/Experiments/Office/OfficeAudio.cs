@@ -281,19 +281,4 @@ public static class OfficeAudio
         AnomalyAudio.Normalize(d, 0.6f);
         return AnomalyAudio.Clip("MusicBox", d);
     });
-
-    /// <summary>It is suddenly there: a struck, bowed cluster, over quickly.</summary>
-    public static AudioClip Sting(int seed)
-    {
-        if (SoundBank.Take("Sting", seed) is AudioClip recorded) return recorded;
-        float ph1 = 0f, ph2 = 0f, ph3 = 0f;
-        return Make("Sting" + seed, 1.7f, 197 + seed, (t, r) =>
-        {
-            float up = 1f + 0.05f * t * (seed % 2 == 0 ? 1f : -1f);
-            ph1 += (311f + seed * 17f) * up / Rate; ph2 += (329f + seed * 17f) * up / Rate; ph3 += (466f + seed * 11f) * up / Rate;
-            float saw = (ph1 % 1f) + (ph2 % 1f) + (ph3 % 1f) - 1.5f;
-            float env = Mathf.Clamp01(t * 90f) * Mathf.Exp(-t * 2.6f);
-            return saw * env * (0.8f + 0.2f * Sin(27f, t)) + Sin(49f, t) * Mathf.Exp(-t * 5f) * 1.2f + White(r) * Mathf.Exp(-t * 70f) * 0.6f;
-        }, 0.85f);
-    }
 }

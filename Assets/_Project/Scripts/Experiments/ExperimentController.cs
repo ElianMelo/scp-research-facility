@@ -304,7 +304,7 @@ public abstract class ExperimentController : MonoBehaviour
         // The control room has to be cleared before the chamber is worked again.
         if (interference != null && interference.Blocking)
         {
-            screen.Log("INTERFERENCE IN THE CONTROL ROOM. Clear it with a COUNTERMEASURE first.", TerminalScreen.Red);
+            screen.Log("INTERFERENCE IN THE CONTROL ROOM. Clear it at the countermeasure station first.", TerminalScreen.Red);
             OnStartRefused();
             return;
         }
@@ -635,7 +635,7 @@ public abstract class ExperimentController : MonoBehaviour
 
     // ---------------------------------------------------------------- interference
 
-    /// <summary>The subject's three interferences, in the order of the countermeasure dial (see Anomaly).</summary>
+    /// <summary>The subject's three interferences (see Anomaly).</summary>
     public Anomaly[] Interferences => Profile.Interferences;
 
     /// <summary>

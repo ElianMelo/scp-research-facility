@@ -10,8 +10,6 @@
 //   specks    hard flashes where a ray goes through the retina.
 //   tunnel    the heart beating in the ears: sight closing in to what is in front, the rest dragged
 //             outwards (radial blur), sallow, veined with black, and all of it with each beat.
-//   burn      what was looked at when the light went, left on the eye (AfterImages): the shape of the
-//             thing, first pale, then in the colours that are left, breaking up as it fades.
 //   dark      a vignette with a ragged, breathing edge that closes in, and a full blackout.
 Shader "SCP/Anomaly/ScreenHaze"
 {
@@ -54,13 +52,6 @@ Shader "SCP/Anomaly/ScreenHaze"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
             half _Haze, _Double, _Swim, _Blood, _Specks, _Dark, _Black, _Tunnel, _Beat;
-            #define BURNS 3
-            float4 _Burns[BURNS];    // its middle on the screen, its height (of the screen's), how strong
-            float4 _BurnAges[BURNS]; // x: 0 fresh, 1 gone
-            float _BurnCount;
-            TEXTURE2D(_Burn0); SAMPLER(sampler_Burn0);
-            TEXTURE2D(_Burn1);
-            TEXTURE2D(_Burn2);
             half4 _HazeColor, _SpeckColor;
 
             half3 Seen(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb; }
@@ -72,43 +63,6 @@ Shader "SCP/Anomaly/ScreenHaze"
                 half2 b = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(p.x + p.z * 0.6, p.y) * float2(0.31, 0.4) + float2(-0.016, 0.03) * t + a.g * 0.08, 0).gr;
                 half2 c = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(p.z - p.x * 0.4, p.y * 1.2) * 0.83 + float2(0.03, 0.02) * t + b.g * 0.1, 0).rg;
                 return smoothstep(0.34, 0.8, a.r * 0.45 + b.r * 0.35 + c.r * 0.2);
-            }
-
-            /// The shape itself: 1 where it stood dark against the light.
-            half Shape(int k, float2 at, float lod)
-            {
-                if (any(at < 0.0) || any(at > 1.0)) return 0;
-                half seen = k == 0 ? SAMPLE_TEXTURE2D_LOD(_Burn0, sampler_Burn0, at, lod).g : k == 1 ? SAMPLE_TEXTURE2D_LOD(_Burn1, sampler_Burn0, at, lod).g : SAMPLE_TEXTURE2D_LOD(_Burn2, sampler_Burn0, at, lod).g;
-                return 1.0 - seen;
-            }
-
-            half3 Burnt(half3 seen, float2 uv, float aspect)
-            {
-                for (int k = 0; k < BURNS; k++)
-                {
-                    half strong = _Burns[k].w, age = _BurnAges[k].x;
-                    if (strong <= 0.002) continue;
-                    float2 q = (uv - _Burns[k].xy) * float2(aspect, 1.0) / _Burns[k].z;
-                    q += DistortionVectorLod(uv, float4(1.3, 1.3, 0.02, 0.05), k) * (0.004 + 0.02 * age);
-                    float2 at = float2(q.x * 2.0 + 0.5, q.y + 0.5);
-                    // Never sharp, and less so as it goes; the eye was moving, and drew it out to one side.
-                    float2 drawn = float2(k == 1 ? -0.06 : 0.06, 0.012 * (k - 1));
-                    half shape = Shape(k, at, 2.0 + 2.6 * age), wide = Shape(k, at, 4.2), glow = Shape(k, at, 5.6);
-                    half trail = (Shape(k, at + drawn * 0.45, 3.4) + Shape(k, at + drawn, 4.0)) * 0.5;
-                    // It comes apart from its edges in, and is patchy where it is still there.
-                    half4 mottle = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, q * 0.9 + k * 0.3 + age * 0.05, 0);
-                    half kept = smoothstep(age * 1.05 - 0.3, age * 1.05 - 0.05, mottle.r * 0.7 + glow * 0.35);
-                    shape *= kept; trail *= kept * (1.0 - shape);
-                    // Burnt deepest along the outline, where the light came past it.
-                    half limb = shape * saturate(1.35 - wide * 1.1);
-                    half3 tone = lerp(half3(0.86, 1.0, 0.9), half3(0.72, 0.26, 0.46), smoothstep(0.02, 0.22, age));
-                    tone = lerp(tone, half3(0.1, 0.2, 0.42), smoothstep(0.25, 0.8, age));
-                    half rim = saturate((glow - 0.12) * 2.0) * saturate(1.0 - shape);
-                    half dim = lerp(0.36, 0.13, smoothstep(0.0, 0.35, age));
-                    seen *= 1.0 - strong * (0.62 * shape * (0.7 + 0.5 * mottle.g) + 0.3 * trail + 0.42 * rim);
-                    seen += tone * strong * dim * (limb * 1.15 + shape * (0.12 + 0.35 * mottle.g) + trail * 0.35);
-                }
-                return seen;
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -211,9 +165,6 @@ Shader "SCP/Anomaly/ScreenHaze"
                     half reach = smoothstep(1.35 - 0.6 * _Tunnel, 1.6 - 0.35 * _Tunnel, length(centred) + 0.03 * _Beat);
                     seen = lerp(seen, half3(0.012, 0.006, 0.014), smoothstep(0.25, 0.7, vessel) * reach * 0.85);
                 }
-
-                // ---- what is burnt into them
-                if (_BurnCount > 0.5) seen = Burnt(seen, uv, aspect);
 
                 // ---- specks
                 if (_Specks > 0.001)

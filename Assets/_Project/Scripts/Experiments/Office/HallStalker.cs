@@ -228,13 +228,12 @@ public class HallStalker : MonoBehaviour
         seenFor = seen ? seenFor + dt : 0f;
         unseenFor = seen ? 0f : unseenFor + dt;
         lit = inBeam ? lit + dt : Mathf.Max(0f, lit - dt * 0.4f);
-        // The first time it is seen close to, the heart stops.
+        // The first time it is seen close to, the operator's heart is heard. Nothing louder: a run has no jumpscares.
         if (seen && !stung && spot != null && spot.place >= Office.Place.Hall)
         {
             stung = true;
             bool close = spot.place >= Office.Place.Glass;
-            view.Startle(close ? 0.9f : 0.35f);
-            OfficeAmbience.At(eye.transform.position + (figure.HeadPoint() - eye.transform.position).normalized, OfficeAudio.Sting(close ? 0 : 1), close ? 0.75f : 0.3f);
+            OfficeAmbience.At(eye.transform.position, OfficeAudio.Heartbeat(), close ? 0.55f : 0.3f);
         }
     }
 
@@ -276,7 +275,7 @@ public class HallStalker : MonoBehaviour
         state = passing ? State.Passing : State.Visiting;
         Appear(route.spots[0]);
         timer = Stay(spot);
-        if (HijackFeed.Current != null) HijackFeed.Current.Warm();
+        if (WallFigure.Current != null) WallFigure.Current.Prepare();
         if (!passing && Random.value < 0.55f) experiment.Screen.Log($"MOTION: {route.name}.", TerminalScreen.Amber);
         if (passing && figure.Moves && route.spots.Length > 1) { at = 1; WalkTo(route.spots[1]); }
     }
@@ -322,8 +321,7 @@ public class HallStalker : MonoBehaviour
                 if (Style == SubjectMotion.Style.Walker) OfficeAmbience.At(door.Threshold + Vector3.up * 1.4f, OfficeAudio.Knock((int)blows % 3), 0.8f);
                 else if (Style == SubjectMotion.Style.Prowler)
                 {
-                    door.Strike(0.8f);
-                    view.Startle(0.3f);
+                    door.Strike(0.6f);
                     if (blows == 1f) OfficeAmbience.At(door.Threshold + Vector3.up * 1.1f, AnomalyAudio.Snarl(Random.Range(0, 7)), 0.6f, Random.Range(0.85f, 0.95f));
                 }
                 if (blows >= (Style == SubjectMotion.Style.Prowler ? 4 : 2)) Leave();
@@ -348,12 +346,12 @@ public class HallStalker : MonoBehaviour
             Move(behind);
             return;
         }
+        // The halls go dark, the lamps sag, and it breathes somewhere behind: its shadow walks along the wall, and there is nobody to throw it.
         Vanish();
         office.TripHalls();
-        view.Startle(1f);
-        if (fx != null) fx.Outage(1.6f);
-        if (HijackFeed.Current != null) HijackFeed.Current.Glimpse(2);
-        OfficeAmbience.At(eye.transform.position, AnomalyAudio.Stinger(), 0.8f);
+        if (fx != null) fx.Sag(2.2f);
+        if (WallFigure.Current != null) WallFigure.Current.Come(WallFigure.Act.Shadow, 1f, 9f, 1.15f, true);
+        OfficeAmbience.At(view.Behind + Vector3.up * 1.5f, OfficeAudio.Breathing(), 0.5f, Style == SubjectMotion.Style.Prowler ? 0.9f : 0.65f);
         Provoke(provocation);
         experiment.Screen.Log("MOTION: CONTROL ROOM.", TerminalScreen.Red);
         state = State.Waiting;
@@ -370,7 +368,7 @@ public class HallStalker : MonoBehaviour
         if (!done && timer > 0f) return;
         nearer = 0f;
         if (done) Provoke(provocation * 0.6f);
-        else { view.Startle(0.5f); Provoke(provocation); }
+        else Provoke(provocation);
         if (fx != null) fx.Outage(0.35f);
         Vanish();
         state = State.Waiting;
@@ -628,7 +626,7 @@ public class HallStalker : MonoBehaviour
         foreach (var lamp in office.Lamps) lamp.Cast = Color.clear;
     }
 
-    void OnCountermeasure(Anomaly chosen, bool right)
+    void OnCountermeasure(Anomaly chosen)
     {
         switch (AnomalyInfo.Of(chosen).Countermeasure)
         {

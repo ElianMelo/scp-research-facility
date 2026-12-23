@@ -119,7 +119,7 @@ public class OfficeAmbience : MonoBehaviour
         if (office.Fan != null) { fanHum = Bed("Audio_Fan", office.Fan, 1f, 5f, OfficeAudio.Fan()); fanHum.transform.localPosition = Vector3.zero; }
         yield return null;
         breath = Bed("Audio_Breath", transform, 1f, 5f, OfficeAudio.Breathing());
-        foreach (var warm in new System.Func<AudioClip>[] { OfficeAudio.Heartbeat, () => OfficeAudio.Groan(0), () => OfficeAudio.Groan(1), OfficeAudio.ShutterSlam, OfficeAudio.MusicBox, () => OfficeAudio.Sting(0) })
+        foreach (var warm in new System.Func<AudioClip>[] { OfficeAudio.Heartbeat, () => OfficeAudio.Groan(0), () => OfficeAudio.Groan(1), OfficeAudio.ShutterSlam, OfficeAudio.MusicBox })
         {
             yield return null;
             warm();

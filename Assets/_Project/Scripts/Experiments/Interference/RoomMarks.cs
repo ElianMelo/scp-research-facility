@@ -55,6 +55,8 @@ public class RoomMarks : MonoBehaviour
     public float Dust { get; set; }
     public float Gather { get; set; }
 
+    public float Ceiling => ceiling;
+
     public void Configure(Office layout, Renderer quad, ParticleSystem pieces, Bounds desktop, float top)
     {
         office = layout; paint = quad; chips = pieces; work = desktop; ceiling = top;
@@ -168,6 +170,37 @@ public class RoomMarks : MonoBehaviour
             best = score; at = on; inward = n;
         }
         return best >= 0f;
+    }
+
+    /// <summary>
+    /// A stretch of wall at the side of what the operator is looking at, never in the middle of it, for somebody to
+    /// show on. margin: how much wall there has to be round it. found: it may also be out of view, on the wall nearest to it, to be found later.
+    /// </summary>
+    public bool Aside(float margin, out Vector3 at, out Vector3 inward, bool found = false)
+    {
+        at = inward = Vector3.zero;
+        var plan = office != null ? office.Floor : null;
+        if (!enabled || plan == null || plan.Length < 3) return false;
+        var sees = eye.GetComponent<Camera>();
+        float best = 0f;
+        for (int k = 0; k < 160; k++)
+        {
+            int i = Random.Range(0, plan.Length);
+            Vector2 a = plan[i], b = plan[(i + 1) % plan.Length];
+            float length = Vector2.Distance(a, b);
+            if (length < 0.5f) continue;
+            var q = Vector2.Lerp(a, b, Random.Range(0.15f, length - 0.15f) / length);
+            var p = new Vector3(q.x, Random.Range(1.25f, 1.55f), q.y);
+            var v = sees.WorldToViewportPoint(p);
+            if (!found && (v.z < 0.4f || v.x < 0.05f || v.x > 0.95f) || !Solid(p, margin) || !Wall(p, out var on, out var n)) continue;
+            float off = Mathf.Abs(v.x - 0.5f) * 2f, square = Vector3.Dot((eye.position - on).normalized, n);
+            if (found) off = 0.7f + Vector3.Angle(eye.forward, on - eye.position) / 180f;
+            if (off < 0.42f || square < 0.2f || !HallStalker.Clear(eye.position, on + n * 0.15f)) continue;
+            float score = 1.2f - Mathf.Abs(off - 0.8f) * 1.6f + square * 0.4f + Random.value * 0.4f;
+            if (score <= best) continue;
+            best = score; at = on; inward = n;
+        }
+        return best > 0f;
     }
 
     // ---------------------------------------------------------------- what is done to them

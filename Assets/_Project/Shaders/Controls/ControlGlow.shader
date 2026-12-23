@@ -15,6 +15,7 @@ Shader "SCP/Controls/Glow"
         _Level ("Level (0.14 inactive, 1 active)", Float) = 0.14
         _Fail ("Failing", Range(0, 1)) = 0
         _Fill ("Lit up to, along the ring or bar (above 1: all of it)", Float) = 2
+        _Drift ("Its light runs on (above 0) or back (below 0) from where it is lit up to", Range(-1, 1)) = 0
         _Shape ("0 pad, 1 ring, 2 bar", Float) = 0
         _Centre ("Pad: middle", Vector) = (0, 0, 0, 0)
         _Scale ("Pad: one over its half size", Vector) = (30, 0, 30, 0)
@@ -33,7 +34,7 @@ Shader "SCP/Controls/Glow"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _Glow, _Body, _Centre, _Scale, _Arc;
-            float _Level, _Fail, _Fill, _Shape, _Seed, _Smoothness;
+            float _Level, _Fail, _Fill, _Shape, _Seed, _Smoothness, _Drift;
         CBUFFER_END
 
         struct Attributes
@@ -106,7 +107,7 @@ Shader "SCP/Controls/Glow"
                 float facing = saturate(dot(normal, view));
 
                 // Where the lamp is behind the plastic, and how far along it is lit.
-                float core, lit = 1.0;
+                float core, lit = 1.0, runs = 0.0;
                 if (_Shape < 0.5)
                 {
                     float3 q = (p - _Centre.xyz) * _Scale.xyz;
@@ -121,12 +122,21 @@ Shader "SCP/Controls/Glow"
                     core = pow(facing, 1.6) * 0.75;
                     if (_Fill <= 1.0) lit = max(0.03, 1.0 - smoothstep(_Fill - 0.008, _Fill + 0.012, along));
                     if (_Shape < 1.5) lit *= step(along, 1.001);
+                    if (abs(_Drift) > 0.001 && _Fill <= 1.0 && along <= 1.001)
+                    {
+                        // Out of where the control stands, the way it has to go: a swell of light with its tail behind it.
+                        float way = sign(_Drift), from = (along - _Fill) * way;
+                        float swell = frac(from * 2.1 - _Time.y * 0.62);
+                        runs = smoothstep(-0.012, 0.02, from) * exp(-max(from, 0.0) * 3.2) * (0.16 + swell * swell * swell) * abs(_Drift);
+                        // What it draws back from goes dimmer.
+                        if (way < 0.0) lit *= lerp(1.0, 0.45, abs(_Drift));
+                    }
                 }
 
                 float3 cell = p * 95.0 + _Seed;
                 float wear = lerp(0.78, 1.0, Fbm(cell * 0.7)) * lerp(0.86, 1.0, step(0.16, Noise(cell * 5.0)));
                 // Dim is dim: an inactive one is not to be taken for a lit one.
-                float level = pow(max(_Level, 0.0), 1.35) * lit;
+                float level = pow(max(_Level, 0.0), 1.35) * lit + runs * 1.15;
                 float spread = (0.42 + 0.95 * core) * lerp(0.75, 1.0, facing);
                 float3 hot = lerp(_Glow.rgb, lerp(_Glow.rgb, float3(1, 1, 1), 0.45), core * core * saturate(level * 1.1 - 0.35));
                 float3 emission = hot * level * spread * wear * 1.95;

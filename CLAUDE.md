@@ -49,7 +49,7 @@ Asked for with photos of an RGB keyboard, a RØDE Streamer X and ring-lit push b
 - The first comes after 20–30 s of running, then one every 28–46 s, sooner when it is agitated. One at a time, two when it is very agitated. An interference also breaks one at stages 2 and 3.
 - **Fixed by hand on the control:** hit a button until it lights again (about four hits); work a slider, knob, lever or toggle back and forth. The hover text says which, and shows how far along it is.
 - Each fault cuts the data rate to 70 %. The terminal logs it in words that fit the subject (`FaultLines` in its profile), names the control, and a bad contact buzzes where it is.
-- **It must stay fair:** the controls that stop a run or protect the operator never fail (session lever, arm key, START, STOP, END, VENT, the vent wheel, purge, doors, breaker, countermeasure panel). Each room lists the controls that can fail in `Fallible`; COUNTERMEASURE DRILLS make faults rarer.
+- **It must stay fair:** the controls that stop a run or protect the operator never fail (session lever, arm key, START, STOP, END, VENT, the vent wheel, purge, doors, breaker, countermeasure station). Each room lists the controls that can fail in `Fallible`; COUNTERMEASURE DRILLS make faults rarer.
 - F1 → TRIGGER CONTROL FAULT starts one.
 
 ## The control rooms
@@ -69,7 +69,7 @@ Asked for with a sketch (two crossing corridors behind glass, two doors, lights 
 | Radiological | **The Bunker**: riveted walls, lead slits for windows, and a door straight behind the chair at the end of a long corridor | Burst: a guarded switch hung over the desk |
 | Chemical | **The Gantry**: a tiled cabin with glass round the front, hung over a pit of tanks and reached by catwalks | Purge: on the wall by the west door |
 
-In every room the countermeasure panel (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk, and are walked to.
+In every room the countermeasure station (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk, and are walked to.
 
 ### Moving about
 
@@ -100,7 +100,7 @@ Asked for with photos of researchers at microscopes: **a research doctor's arms*
 
 ### Out in the halls
 
-Between interferences the subject comes visiting (`HallStalker`): far off by the experiment room, where the halls cross, at the glass, in a doorway, then **in the room**. Some visits only go past. If it gets in, the halls lose their lights, one frame of it fills the screen, and it is much nearer to an interference (it does not end the run by itself). *Game addition*, following each file:
+Between interferences the subject comes visiting (`HallStalker`): far off by the experiment room, where the halls cross, at the glass, in a doorway, then **in the room**. Some visits only go past. If it gets in, the halls lose their lights, the lamps sag, it breathes behind the chair and its shadow walks in along a wall with nobody there to throw it, and it is much nearer to an interference (it does not end the run by itself). *Game addition*, following each file:
 
 | SCP | How it comes | What keeps it out |
 |---|---|---|
@@ -131,7 +131,7 @@ Effects in the chamber must come from what the experiment is doing (state and ev
 
 - **The room never names the subject.** It turns what the desk is doing into **stimuli** (`Stimulus` in `Scripts/Experiments/Subjects/SubjectCatalog.cs`): heat, cold, vacuum, dry and damp air, airflow, darkness, glare, ionizing radiation, dose, absorbed energy, mist, fog, corrosive, irritant, fluid and toxic agents, silence, voices, questions, pleas, hostile and frightened tones, shrill tones, a close vocal match, and one-off flashes, surges and purges. It calls `Sense(stimulus, level)` every frame and `Jolt(stimulus, amount)` for sudden events. The room still sets its own data, the operator's targets and the "out of band" strain.
 - **The subject's `SubjectProfile` decides the rest:** how much each stimulus agitates it, which stimuli provoke each of its interferences, its file note for each protocol (shown on the menu once a session is on file), and what it wants from the protocols that look for a response: phrase and inflection odds, replies and vocal-match weights (phonetic), resonant emissions and how much it can absorb (radiological), its response to each agent (chemical). New subject behaviour goes in the profile and follows its lore; add a stimulus only when a room does something no stimulus covers.
-- Its interferences, the countermeasure dial's labels, its motion style (`SubjectMotion`), the shadow behind the seat and the terminal's lines all follow the loaded subject.
+- Its interferences, the countermeasure that takes hold when one is cleared, its motion style (`SubjectMotion`), the shadow behind the seat and the terminal's lines all follow the loaded subject.
 - Tune a cross pairing in the subject's profile without upsetting its native pairing, which keeps the balance it had before mixing.
 
 ## SCP lore
@@ -154,13 +154,13 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
 
-- **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (a countermeasure can't fire while it runs, and a run can't restart while an interference lasts) → on the **countermeasure panel** on the wall they turn round and turn the dial to a countermeasure and **hold ENGAGE** until it fires → the right one clears it, and the experiment can resume. The wrong one makes the interference worse and prints the file line that points to the answer.
-- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Stages 2 and 3 each flash one shot of the hijack (below) over the whole screen for a split second. If it is ignored to the end, **containment is lost**: the room convulses for a moment, then the subject **takes the whole screen** (`HijackFeed`). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
+- **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (the station's handle is interlocked while it runs, and a run can't restart while an interference lasts) → at the **countermeasure station** on the wall they turn round and **find the setting that clears it** (see "Countermeasure stations") → when they find it, the interference's own countermeasure takes hold, and the experiment can resume. Forcing the handle makes the interference worse.
+- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Each stage is felt to come (the lights sag, the building groans, somebody is on the walls). If it is ignored to the end, **containment is lost**: the room convulses for a moment, then the subject **takes the whole screen** (`HijackFeed`). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
 - **The hijack** (asked for with FNaF-style references) covers the **entire screen**, HUD included, at the **screen's own resolution**, not the CCTV's. The subject is alone in **pure black**: an outline lit from behind, or its face lit hard from one side, below or above, staring into the lens from bizarre angles (rolled, upside down, from the floor, far too close; 106 hangs). There are only **one or two cameras at a time**, and it **varies**: four runs of shots, never the same twice in a row, each filled at random from pools of shots (a distant shape that is suddenly close and lit, a lamp that fails and finds it nearer each time, its back and then its face, cuts too short to be sure of). CAM 00, on top of the operator's monitor, shows it as a black shape behind the seat; it turns to the lens, the light goes, and it is leaning over the desk. Between shots the screen is black and silent. It always ends on its face coming at the lens with a scream, then the report over black. 049 and 106 keep two points of light in their eyes; 939 and 650 have no eyes, so they have none, and 650 never moves while it is seen.
   - Each view has its own copy of the subject (`StaringFigure`) on a stage far below the facility, lit only by its own two lamps on rendering layer "Light Layer 7". Use only rendering layers the project defines (0–7): lamps on others light nothing.
   - Its picture is `Shaders/Anomaly/HijackPicture`; its materials are in `Resources`, made by `InterferenceRigBuilder.HijackMaterials` (Tools → Experiments → Build Hijack Materials, and Build All).
 - **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; `ExperimentController.Provocation()` adds what the room is doing to the subject (the stimuli it senses, weighed by the subject's profile), and jolts (a burst, a phrase) add sudden spikes through `ContainmentInterference.Provoke()`.
-- **Research:** COUNTERMEASURE DRILLS (slower escalation, shorter hold) and INTERFERENCE ANALYSIS (the terminal names the interference and its countermeasure; without it the source is "unidentified"). F1 → TRIGGER INTERFERENCE starts one.
+- **Research:** COUNTERMEASURE DRILLS (slower escalation, a wider sweet spot, a handle that bears more) and INTERFERENCE ANALYSIS (the terminal names the interference and what it woke on, which is where to begin looking; without it the source is "unidentified"). Research never prints the answer. F1 → TRIGGER INTERFERENCE starts one.
 
 | SCP | Interference | What happens in the control room | Provoked by | Countermeasure |
 |---|---|---|---|---|
@@ -170,7 +170,7 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 | 049 | The Diagnosis | It speaks over the audio link, calls you "doctor" and asks whether you feel well | hostile tones, questions, silence | SEVER AUDIO LINK |
 | 049 | The Examination | Its shadow stands over the desk and leans closer. The operator is the patient: their sight closes in on their heartbeat, and black veins climb their own hands, which they hold up and look at | a close vocal match (it takes an interest) | LAVENDER |
 | 049 | The Cured | A dead doctor's badge at the control room door; something beats on it, the wall round the frame breaks to the brick, and blood comes in under it | "Please Help!", fear, high carrier | SEAL CONTROL ROOM |
-| 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back. Each time it stays burnt into the operator's eyes, larger, where it is not | visible and UV light, bursts | EMERGENCY LIGHTS |
+| 650 | Lost Sight | The chamber lights trip; it is nearer each time they come back. Each time the flash leaves it printed on a wall of the room, larger, where it is not | visible and UV light, bursts | EMERGENCY LIGHTS |
 | 650 | Behind You | Its shadow on the side wall and the statue itself behind the chair; each time the room lights blink it is nearer, and the monitor goes dark and shows it over the operator's shoulder. "Do not turn around." | high absorption | OBSERVATION SWEEP |
 | 650 | Radiant Bleed | What it absorbed comes back: the desk glows in the beam's colour, the feed fills with snow, a Geiger counter ticks | dose, ionizing sources | LEAD SHUTTERS |
 | 106 | Corrosion | Black rot spreads down the walls and windows, the feed decays | acids, caustics, solvent, toxicity | LEAD SEALANT |
@@ -181,13 +181,56 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 - **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **the whole room melts** (below); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
 
+### No jumpscare while the run is on
+
+The user's correction, and a hard rule: **a jumpscare means the run is lost.** The only one in the game is the hijack, after containment is lost.
+
+- **While a run is on, never:** a picture of the subject over the screen or in its middle, a sting or scream, a jerk of the view, anything that appears at once.
+- **Instead, strange things around the operator:** on the walls beside what they are looking at, in the halls, on the glass, and quiet sounds from one side.
+- **In the world, not on the screen** (the user's correction, after a blurred ghost at the screen's edge "looked bad"): every effect of a run lies on the room's real surfaces and stays there when the head turns. A **shadow**, never a picture of the model. What is done to the operator's own eyes (double sight, tunnel, blood, specks) is cut to a trace (`ControlRoomAnomalyFx.Eyes`); don't add to it.
+- `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in three ways. Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes when it is looked straight at. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
+- **Mix and match** (asked for): `Oddities` makes something happen beside the operator every 3 to 8 s, the more often the worse it is, never the same twice running: the shadow or the body first, else a surge of the melt, claws, something leaning on the wall, the lamps sinking. Each interference also borrows something small from another from stage 2 on (`Borrow`, `Lend`), so that no two are quite alike.
+- The monitor's picture sinks, not snaps, before 650 is seen in its glass.
+
+### Countermeasure stations
+
+Asked for in place of a dial of answers and a button: getting rid of an interference is **a minigame that fits the experiment, with a hidden target, like Skyrim's lock**. The user means it as the basis for later mechanics, so keep to these rules in any minigame of this kind.
+
+**The design rules** (the second version: the first gave no direction, and the user found the spot too hard to find and could not tell which way to go)
+
+1. **No registered answers.** The target is a point in a continuous space, drawn at random for each interference. It is never printed, and no name, table or research node leads to it.
+2. **It stays put.** Failing costs time, never what was learnt: a slip doesn't move the target.
+3. **Test, then set.** Only pulling the handle tells anything, and it takes time with the back to the room.
+4. **A test always says which way to go, and says it in the thing itself** (arrows were plain but too blunt for the user). The light in a control **runs** out of where it stands for more, or back from there for less (`Drift` in `ControlGlow`); now and then the control strains that way by itself, with a tick (`FreeControl.Tug`); a tap's ring swells when more is wanted. A control that is right turns **green** and is left alone, so no control is green of its own. It all stays until the next pull. Only after five pulls, or when the handle slips, does the handle say it in words ("TOO COLD. TOO DAMP").
+5. **It never says how far.** The handle turns as far as the setting is good, all the way when every control is green; a red rider keeps the best pull. The glass, and the wall round the station, show every fault as something that really happens, stronger the further off it is: reading it well saves pulls, but nobody needs it to get there.
+6. **One control, one thing.** Turning one never spoils another.
+7. **There is always a next move.** No test may leave every control still while the handle stops short.
+8. **Force is punished, with warning.** Held against its stop the handle judders, says STRAINING, then slips: the interference gains time.
+9. **The room answers.** While the handle gives, the whole interference recedes with it, so being close is seen and heard everywhere.
+10. **All of it is in view.** Whatever part is worked, the operator faces the whole panel, its glass included (`PanelControl.Board`, `OperatorInteraction.FaceBoard`).
+11. **Check it with numbers and with clumsy players.** Simulate somebody who only follows the light, somebody timid, somebody wild and somebody who reads the glass: each should need about 3–5 pulls and nearly always under 10, and a setting nobody touched should almost never open it. Players who already know the rules prove nothing: the first version passed that test and failed the user.
+
+| Room | Station (handle) | What is set | What the glass shows |
+|---|---|---|---|
+| Thermal | AIR BALANCE (CIRCULATE) | HEAT and STEAM wheels | frost: too cold; glow and swimming air: too hot; mist and drops: too damp; dust and static: too dry |
+| Chemical | NEUTRALIZER (APPLY) | how much ACID, CAUSTIC and OIL is poured (held taps, and a DRAIN); only the proportions count, and each test uses some. Nothing can be taken out, so the light only ever says to add | a dish of the interference's residue: fizz: too much acid; curd: caustic; oily film: oil. It dissolves as the mix comes right |
+| Phonetic | SAFE WAVE (TRANSMIT) | TUNE and PHASE; one carrier is clean, two carry the subject's voice | a scope: a mouth on a false wave; a trace that drifts the way the knob has to go; standing waves when the phase is off; flat when right |
+| Radiological | RAY SHIELDING (EXPOSE) | ALPHA (paper), BETA (aluminium) and GAMMA (lead) shields | a cloud chamber: each ray by its own track, from the source if its shield is too thin, thrown back and orange if too thick |
+
+- **The station belongs to the room, the interference to the subject**: any interference is cleared at any station. The countermeasure in the table above is what takes hold when it opens; the terminal prints it with its file line.
+- The target leans away from what the chamber was doing when the interference began (three times in four), so paying attention to the experiment is a head start, not an answer.
+- **The wall round the station takes up what is wrong** (`StationClimate`, shader `Stations/Climate`), painted on the real wall and creeping in over the plate's rim, never over the controls. It grows after a pull, stays until the next, and draws back as the setting comes right. Thermal: ferns of frost and falling fog; scorched paint, a glowing rim and smoke; beads and runs of water; paint curling off in dust. Chemical: a fizzing acid stain, a white caustic crust, oil with its colours. Phonetic: the wall ripples, wide when too low, tight when too high, standing still when out of phase. Radiological: an amber bloom (alpha), curling threads (beta), long streaks (gamma), a hot rim when a shield is too thick. `CountermeasureStation.Around` says how much of each.
+- Each interference cleared in a run makes the next sweet spot a little narrower. Holding the handle under its stop slows the escalation for a moment only.
+- `CountermeasureStation` is the base (target, ceiling curve, what a test found, which way the light runs, handle, light and sound); a station adds its controls, how far off each is (`Error`, `Sweet`, `Wrong`) and its glass. Controls: `FreeControl` (a knob, wheel or slider with no steps), `SpringTap` (pours while held), `ReleaseHandle` (the lock). Their hover text shows a bar, never a number.
+- Station controls never go in `Fallible`, and all of a station's controls are worked from one standing place (`PanelControl.StandPoint`), from which the glass can be seen past the arm on the handle.
+
 ### Six sights of their own
 
 Asked for because these six had only lights, shadows and sound. *Game additions*, on top of what each file says. They come from the active interference and close up when it is cleared.
 
 - **`RoomMarks`** (shader `Anomaly/RoomMarks`, a full-screen quad like the melt's, drawn under it): dents, claw marks, the broken wall round a door, blood on the floor, dust on the desk. It paints on the real surfaces, so it works in every room. It keeps off windows, doorways and wall controls.
 - **`VoiceWaves`** measures how loud the intercom is and sends it out through the glass, the dust and the mouths. Windows are marked through `OfficeGlass` (`Speak`, `Star`, `Score`).
-- **`AfterImages`** takes pictures of a copy of the statue once; `ScreenHaze` burns them into the view.
+- **`WallFigure`** prints the statue on the wall when the lights trip (see "No jumpscare while the run is on").
 - **`MonitorReflection`** is a true mirror in the monitor's glass, drawn larger than life. It is faint while the picture is on, because **the experiment must stay easy to see**, and clear only when the picture goes out for a moment. It also shows a subject that has got into the room.
 - 650 stands to one side of the chair during Behind You, or the operator's own head would hide it in the glass.
 
@@ -195,7 +238,7 @@ Asked for because these six had only lights, shadows and sound. *Game additions*
 
 Asked for by name (*Silent Hill*), and it must be **unmistakable**: paint blisters, runs and peels off every surface in view, with what is under it showing, and heals when the interference is cleared.
 
-- `RoomMelt` drives it from the interference's stage. It grows from the corners inwards, surges when a stage begins or a wrong countermeasure is tried, and takes the whole room when containment is lost.
+- `RoomMelt` drives it from the interference's stage. **Every interference melts the room a little**, some a lot. It grows from the corners inwards and from round the countermeasure station, where the operator will be standing, surges when a stage begins or the station's handle slips, and takes the whole room when containment is lost.
 - **Each subject has its own look**, in whichever room it is loaded: 106 rust, grating and black runs; 939 sinew and blood; 049 jaundiced plaster with dark veins; 650 stone that splits and glows in the beam's colour.
 - `Otherworld` paints on the real surfaces from their depth; `WallMelt` is the liquid over the windows, which write no depth; flakes rise off the front, drips fall from the ceiling.
 - **The monitor's picture, the controls' lights, the operator's arms and the subject stay clear of it.** Anything new that must stay clear writes stencil bit 64 or is passed to `RoomMelt.Spare`.
@@ -277,7 +320,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.

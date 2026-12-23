@@ -80,8 +80,8 @@ public class MonitorReflection : MonoBehaviour
             return;
         }
         if (mirror == null) Build();
-        // Out at once; the tube takes a moment to come back, and stutters at it.
-        power = t < blackUntil ? Mathf.MoveTowards(power, 0f, dt * 14f) : Mathf.MoveTowards(power, 1f, dt * 3.5f);
+        // It sinks, so that what stands in the glass comes up out of it slowly; coming back it stutters.
+        power = t < blackUntil ? Mathf.MoveTowards(power, 0f, dt * 1.6f) : Mathf.MoveTowards(power, 1f, dt * 3.5f);
         float seen = power > 0.02f && power < 0.98f && Mathf.PerlinNoise(t * 31f, 2.2f) < 0.42f ? power * 0.4f : power;
 
         // The glass is upright and looks down the room; the eye's image is as far behind it as the eye is in front.

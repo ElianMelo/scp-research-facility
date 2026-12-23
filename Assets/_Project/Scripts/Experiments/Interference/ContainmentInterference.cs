@@ -5,9 +5,11 @@ using UnityEngine;
 /// The subject fights back. While an experiment runs, what it does to the subject builds up
 /// provocation (ExperimentController.Provocation, and Provoke for single events), and at a threshold
 /// one of the subject's three interferences reaches into the control room (Anomaly, AnomalyInfo).
-/// The operator stops the experiment, turns to the COUNTERMEASURE panel (behind the seat or beside it, by the layout), sets its dial and holds
-/// ENGAGE; the right countermeasure clears it and the experiment may resume, a wrong one makes it
-/// worse. Ignored, it escalates through three stages, faster while the experiment keeps running, and
+/// The operator stops the experiment, goes to the countermeasure station on the wall (behind the seat or
+/// beside it, by the layout) and searches it for the setting that lets go of the room, which is hidden anew
+/// every time (CountermeasureStation). Found, the subject's own countermeasure takes hold, it is cleared and
+/// the experiment may resume; a handle that is forced and slips makes it worse. Ignored, it escalates
+/// through three stages, faster while the experiment keeps running, and
 /// then it takes the room: containment is lost, the run ends, and it takes over the whole screen: one
 /// or two impossible cameras at a time, in the dark, with it staring into the lens, ending on its face
 /// (HijackFeed). A glimpse of one of those shots flashes up at each worse stage. The control room's
@@ -17,9 +19,8 @@ public class ContainmentInterference : MonoBehaviour
 {
     [SerializeField] ExperimentController experiment;
     [SerializeField] ControlRoomAnomalyFx fx;
-    [Tooltip("The countermeasure selector: one position per interference, in the room's order.")]
-    [SerializeField] StepControl dial;
-    [SerializeField] PushButton engage;
+    [Tooltip("The machine on the wall that clears an interference: the room's own.")]
+    [SerializeField] CountermeasureStation station;
 
     [Header("Onset")]
     [Tooltip("Seconds of the run's first session before anything can happen.")]
@@ -33,12 +34,12 @@ public class ContainmentInterference : MonoBehaviour
     [SerializeField] Vector2 cooldown = new Vector2(15f, 25f);
 
     [Header("Escalation")]
-    [Tooltip("Seconds of each stage while the experiment runs; twice as long while it is stopped.")]
+    [Tooltip("Seconds of each stage while the experiment runs.")]
     [SerializeField] float[] stageSeconds = { 9f, 9f, 8f };
-    [Tooltip("Seconds ENGAGE is held for the countermeasure to fire.")]
-    [SerializeField] float holdSeconds = 2.2f;
-    [Tooltip("Seconds of escalation a wrong countermeasure adds.")]
-    [SerializeField] float wrongPenalty = 6f;
+    [Tooltip("How fast it grows while the experiment is stopped: there is a search to be made.")]
+    [SerializeField, Range(0f, 1f)] float stoppedRate = 0.38f;
+    [Tooltip("Seconds of escalation a handle that slipped adds.")]
+    [SerializeField] float slipPenalty = 3.5f;
     [Tooltip("Seconds from losing containment to the run report.")]
     [SerializeField] float takeoverSeconds = 11f;
 
@@ -51,8 +52,6 @@ public class ContainmentInterference : MonoBehaviour
     int stage;
     float nextLine;
     string lastLine;
-    bool engaging, wasHeld;
-    float hold;
     bool lost;
     float tolerance;
     RunController run;
@@ -67,15 +66,14 @@ public class ContainmentInterference : MonoBehaviour
     public bool Lost => lost;
     /// <summary>An interference is active or containment is lost: experiments can't start.</summary>
     public bool Blocking => active != Anomaly.None || lost;
-    /// <summary>How far ENGAGE has been held, 0 to 1, while a countermeasure charges.</summary>
-    public float Charging => engaging ? hold : 0f;
-    public bool Engaging => engaging;
-    /// <summary>The interference analysis node names the interference and its countermeasure on the terminal.</summary>
+    /// <summary>How far the station's handle is holding it back at this moment, 0 to 1.</summary>
+    public float Relief => station != null && !lost ? station.Relief : 0f;
+    /// <summary>The interference analysis node names the interference on the terminal, and what woke it: where to begin looking.</summary>
     public bool Identified => ResearchProgress.Has("f_analysis");
     public Anomaly[] Options => options;
-    public Anomaly Selected => options.Length > 0 && dial != null ? options[Mathf.Clamp(dial.Index, 0, options.Length - 1)] : Anomaly.None;
     public ExperimentController Experiment => experiment;
-    public Transform Panel => dial != null ? dial.transform : transform;
+    public CountermeasureStation Station => station;
+    public Transform Panel => station != null ? station.transform : transform;
 
     /// <summary>This run's interferences: how many started and how many were cleared.</summary>
     public int Started { get; private set; }
@@ -88,12 +86,14 @@ public class ContainmentInterference : MonoBehaviour
 
     public event Action<Anomaly> Began, Ended, TookOver;
     public event Action<Anomaly, int> StageChanged;
-    /// <summary>A countermeasure fired: which, and whether it was the right one.</summary>
-    public event Action<Anomaly, bool> CountermeasureFired;
+    /// <summary>The station let go of the room: the interference's own countermeasure takes hold.</summary>
+    public event Action<Anomaly> CountermeasureFired;
+    /// <summary>The station's handle was forced and slipped.</summary>
+    public event Action<Anomaly> Slipped;
 
-    public void Configure(ExperimentController e, ControlRoomAnomalyFx effects, StepControl selector, PushButton button)
+    public void Configure(ExperimentController e, ControlRoomAnomalyFx effects, CountermeasureStation wall)
     {
-        experiment = e; fx = effects; dial = selector; engage = button;
+        experiment = e; fx = effects; station = wall;
     }
 
     void Start()
@@ -107,18 +107,14 @@ public class ContainmentInterference : MonoBehaviour
         run = FindFirstObjectByType<RunController>();
         hijack = GetComponent<HijackFeed>();
         if (hijack == null) hijack = gameObject.AddComponent<HijackFeed>();
-        if (dial != null)
-        {
-            var names = new string[options.Length];
-            for (int i = 0; i < options.Length; i++) names[i] = AnomalyInfo.Of(options[i]).Countermeasure;
-            dial.Configure("COUNTERMEASURE", names, Mathf.Clamp(dial.Index, 0, Mathf.Max(0, names.Length - 1)), false);
-        }
-        if (engage != null) engage.LitBy(EngageLight);
-        if (dial != null) dial.LitBy(() => new GlowSignal(active != Anomaly.None && !lost ? GlowSignal.On : 0.24f, Mathf.Max(GlowSignal.Least, dial.Normalized)));
+        if (station == null) return;
+        station.Interlock = Interlock;
+        station.Solved += OnSolved;
+        station.Slipped += OnSlipped;
+        station.Handle.Refused += _ => { if (fx != null) fx.Refused(); };
     }
 
     float TotalSeconds => stageSeconds[0] + stageSeconds[1] + stageSeconds[2];
-    float HoldTime => holdSeconds * Mathf.Max(0.3f, 1f - tolerance);
     TerminalScreen Screen => experiment.Screen;
     bool RunOver => run != null && run.Over;
 
@@ -126,7 +122,7 @@ public class ContainmentInterference : MonoBehaviour
     {
         if (options.Length == 0) return;
         tolerance = Mathf.Clamp(ResearchProgress.Stat(UpgradeStat.InterferenceTolerance), 0f, 0.7f);
-        if (lost || RunOver) { if (engaging) Abort(null); return; }
+        if (lost || RunOver) return;
 
         float dt = Time.deltaTime;
         if (active == Anomaly.None)
@@ -144,7 +140,6 @@ public class ContainmentInterference : MonoBehaviour
             if (lost) return;
             RepeatLines();
         }
-        UpdatePanel(dt);
     }
 
     // ---------------------------------------------------------------- onset
@@ -201,7 +196,17 @@ public class ContainmentInterference : MonoBehaviour
         for (int i = 0; i < charge.Length; i++) charge[i] *= 0.25f;
         limit = UnityEngine.Random.Range(threshold.x, threshold.y);
         var info = AnomalyInfo.Of(anomaly);
-        Screen.Log(Identified ? $"INTERFERENCE: {info.Title}. Countermeasure: {info.Countermeasure}." : "INTERFERENCE IN THE CONTROL ROOM. Source unidentified.", TerminalScreen.Red);
+        // Hidden now, by what the chamber is doing now.
+        string lean = null;
+        if (station != null)
+        {
+            station.Arm(experiment, tolerance, Cleared);
+            lean = station.Lean(experiment);
+        }
+        Screen.Log(Identified ? $"INTERFERENCE: {info.Title}." : "INTERFERENCE IN THE CONTROL ROOM. Source unidentified.", TerminalScreen.Red);
+        if (Identified && lean != null) Screen.Log($"ANALYSIS: it woke on {lean}. Begin away from that.", TerminalScreen.White);
+        // What to do there, the first time in a run.
+        if (station != null && Started == 1) Screen.Log($"{station.Procedure} station: {station.Task}.", TerminalScreen.White);
         Say(info.Stages[0][0], TerminalScreen.Amber);
         nextLine = Time.time + 3.5f;
         if (hijack != null) hijack.Warm();
@@ -213,7 +218,9 @@ public class ContainmentInterference : MonoBehaviour
 
     void Escalate(float dt)
     {
-        float rate = (experiment.IsRunning ? 1f : 0.5f) * (1f - tolerance * 0.7f) / TotalSeconds;
+        float rate = (experiment.IsRunning ? 1f : stoppedRate) * (1f - tolerance * 0.7f) / TotalSeconds;
+        // It can't grow against a handle that is giving.
+        if (station != null) rate *= 1f - station.Breather;
         severity += dt * rate;
         int next = StageAt(severity);
         if (next != stage)
@@ -224,7 +231,6 @@ public class ContainmentInterference : MonoBehaviour
             nextLine = Time.time + 3f;
             if (stage == 3) Screen.Log(experiment.IsRunning ? "Interference critical. STOP THE EXPERIMENT." : "Interference critical.", TerminalScreen.Red);
             StageChanged?.Invoke(active, stage);
-            if (stage >= 2 && hijack != null) hijack.Glimpse(stage);
         }
         if (severity >= 1f) TakeOver();
     }
@@ -254,60 +260,32 @@ public class ContainmentInterference : MonoBehaviour
 
     // ---------------------------------------------------------------- countermeasure
 
-    void UpdatePanel(float dt)
+    /// <summary>Why the station's handle won't be pulled, or null.</summary>
+    string Interlock()
     {
-        bool held = engage != null && engage.Held && !engage.Sealed;
-        if (held && !wasHeld) Press();
-        wasHeld = held;
-        if (!engaging) return;
-        if (!held) { Abort("Countermeasure aborted. Hold ENGAGE until it fires."); return; }
-        if (experiment.IsRunning) { Abort("INTERLOCK: the experiment was started."); return; }
-        hold += dt / HoldTime;
-        if (hold >= 1f) Fire();
-    }
-
-    void Press()
-    {
+        if (lost || RunOver) return "NO POWER";
         if (experiment.IsRunning)
         {
-            Screen.Log("INTERLOCK: stop the experiment before engaging a countermeasure.", TerminalScreen.Amber);
-            if (fx != null) fx.Refused();
-            return;
+            Screen.Log("INTERLOCK: stop the experiment before using the countermeasure station.", TerminalScreen.Amber);
+            return "INTERLOCK. STOP THE EXPERIMENT";
         }
-        if (active == Anomaly.None)
-        {
-            Screen.Log("No interference detected. Countermeasure not engaged.", TerminalScreen.Dim);
-            if (fx != null) fx.Refused();
-            return;
-        }
-        engaging = true;
-        hold = 0f;
-        Screen.Log($"Engaging {AnomalyInfo.Of(Selected).Countermeasure}. Hold.", TerminalScreen.Amber);
-        if (fx != null) fx.Charge(true, HoldTime);
+        return active == Anomaly.None ? "NOTHING TO CLEAR" : null;
     }
 
-    void Abort(string message)
+    void OnSolved()
     {
-        engaging = false;
-        hold = 0f;
-        if (message != null) Screen.Log(message, TerminalScreen.Amber);
-        if (fx != null) fx.Charge(false, 0f);
+        if (active == Anomaly.None || lost) return;
+        CountermeasureFired?.Invoke(active);
+        Clear();
     }
 
-    void Fire()
+    /// <summary>Forced against its stop: it costs time, and the room gets it back. What was learnt still holds.</summary>
+    void OnSlipped(string fault)
     {
-        engaging = false;
-        hold = 0f;
-        if (fx != null) fx.Charge(false, 0f);
-        var chosen = Selected;
-        bool right = chosen == active;
-        CountermeasureFired?.Invoke(chosen, right);
-        var info = AnomalyInfo.Of(chosen);
-        if (right) { Clear(); return; }
-
-        Screen.Log($"{info.Countermeasure}: COUNTERMEASURE INEFFECTIVE.", TerminalScreen.Red);
-        Screen.Log(AnomalyInfo.Of(active).Hint, TerminalScreen.White);
-        severity = Mathf.Min(1f, severity + wrongPenalty / TotalSeconds);
+        if (active == Anomaly.None || lost) return;
+        Screen.Log($"{station.Procedure}: the handle slipped. {fault}", TerminalScreen.Red);
+        severity = Mathf.Min(1f, severity + slipPenalty / TotalSeconds);
+        Slipped?.Invoke(active);
     }
 
     void Clear()
@@ -319,8 +297,11 @@ public class ContainmentInterference : MonoBehaviour
         stage = 0;
         Cleared++;
         cooldownLeft = UnityEngine.Random.Range(cooldown.x, cooldown.y) * (1f + tolerance);
+        string pulls = station == null ? "" : station.Tests == 1 ? " in one pull" : $" in {station.Tests} pulls";
+        if (station != null) station.Disarm();
         experiment.Soothe(0.15f);
-        Screen.Log($"{info.Countermeasure}: {(Identified ? info.Title : "interference")} cleared.", TerminalScreen.Green);
+        Screen.Log($"{(station != null ? station.Procedure : "STATION")} FOUND{pulls}. {info.Countermeasure} holding: {(Identified ? info.Title : "interference")} cleared.", TerminalScreen.Green);
+        if (Identified) Screen.Log(info.Hint, TerminalScreen.White);
         Screen.Log("Control room nominal. The experiment may resume.", TerminalScreen.Green);
         Ended?.Invoke(anomaly);
     }
@@ -331,7 +312,7 @@ public class ContainmentInterference : MonoBehaviour
     {
         if (lost) return;
         lost = true;
-        engaging = false;
+        if (station != null) station.Disarm();
         var anomaly = active;
         string cause = $"CONTAINMENT LOST: {AnomalyInfo.Of(anomaly).Title}";
         experiment.LoseContainment(cause);
@@ -340,29 +321,18 @@ public class ContainmentInterference : MonoBehaviour
         TookOver?.Invoke(anomaly);
     }
 
-    // ---------------------------------------------------------------- panel and terminal
-
-    /// <summary>ENGAGE beats red while an interference lasts, faster as it worsens; held, its ring fills with amber until it fires.</summary>
-    GlowSignal EngageLight()
-    {
-        if (engaging) return new GlowSignal(1.1f, hold, new Color(1f, 0.6f, 0.15f));
-        if (active == Anomaly.None && !lost) return GlowSignal.Idle;
-        float rate = stage >= 3 || lost ? 5f : stage == 2 ? 3f : 1.6f;
-        return Time.time * rate % 1f < 0.5f ? 1.25f : 0.06f;
-    }
+    // ---------------------------------------------------------------- terminal
 
     /// <summary>The operator's next step while an interference lasts, for the terminal; null with none.</summary>
     public string Objective()
     {
         if (lost) return $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>";
         if (active == Anomaly.None) return null;
-        var info = AnomalyInfo.Of(active);
-        string what = Identified ? info.Title : "INTERFERENCE";
+        string what = Identified ? AnomalyInfo.Of(active).Title : "INTERFERENCE";
         if (experiment.IsRunning) return $"<color={TerminalScreen.Red}>> {what}. STOP THE EXPERIMENT.</color>";
-        if (engaging) return $"<color={TerminalScreen.Amber}>> ENGAGING {AnomalyInfo.Of(Selected).Countermeasure} {TerminalScreen.Meter(hold, 12, TerminalScreen.Amber)}</color>";
-        return Identified
-            ? $"<color={TerminalScreen.Amber}>> {what}: set COUNTERMEASURE to {info.Countermeasure}, hold ENGAGE.</color>"
-            : $"<color={TerminalScreen.Amber}>> {what}: pick a COUNTERMEASURE {(Office.Current != null ? Office.Current.PanelPlace : "on the panel")}, hold ENGAGE.</color>";
+        if (station == null) return $"<color={TerminalScreen.Amber}>> {what}.</color>";
+        string place = Office.Current != null ? Office.Current.PanelPlace : "on the wall";
+        return $"<color={TerminalScreen.Amber}>> {what}. Use the {station.Procedure} station {place}.</color>";
     }
 
     /// <summary>The status panel's word for the interference, or null with none.</summary>

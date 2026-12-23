@@ -12,8 +12,8 @@ using UnityEngine.UI;
 /// in a row: a shape in the distance that turns out to be looking, a lamp that fails and finds it
 /// nearer each time, two lenses at once, cuts too short to be sure of, the control room with it
 /// behind the operator's seat (CAM 00). Between them the screen is black and silent. A lost
-/// containment always ends on its face. A glimpse of one shot flashes up when an interference gets
-/// worse.
+/// containment always ends on its face. It is the only jumpscare in the game and it means the run is
+/// lost: nothing of it may flash up while a run is on (what comes then is WallFigure).
 ///
 /// Each view is its own camera with its own copy of the subject (StaringFigure), standing on a stage of
 /// its own far below the facility, where there is nothing but the view's two lamps. Those light only
@@ -144,7 +144,7 @@ public class HijackFeed : MonoBehaviour
     readonly List<int> bag = new List<int>();
     Vector3 seatEye, roomSpot, roomLens;
 
-    /// <summary>Whether this is the end of a lost containment (rather than a glimpse).</summary>
+    /// <summary>Containment is lost, and this is the end of it.</summary>
     public bool Takeover { get; private set; }
     /// <summary>The hijack covers the screen now: nothing of the control room is seen.</summary>
     public bool Covering => showing && canvas != null && canvas.gameObject.activeSelf;
@@ -220,21 +220,6 @@ public class HijackFeed : MonoBehaviour
         float k = Mathf.Max(0.1f, seconds - Lead - 0.45f) / cursor;
         foreach (var b in beats) { b.start = Lead + b.start * k; b.end = Lead + b.end * k; }
         Begin();
-    }
-
-    /// <summary>One shot, over the whole screen for a moment, as an interference reaches a worse stage.</summary>
-    public void Glimpse(int stage)
-    {
-        if (Takeover || !Prepare()) return;
-        Stop();
-        Takeover = false;
-        if (stage < 3) Alone(0.42f, Close());
-        else if (Random.value < 0.35f) Seat(0.6f, true);
-        else if (Random.value < 0.5f) Two(0.6f);
-        else { Alone(0.24f, Far(Act.Creep)); Dark(0.12f); Alone(0.34f, Extreme()); }
-        duration = cursor;
-        Begin();
-        Play(AnomalyAudio.Static(), 0.35f);
     }
 
     // ---------------------------------------------------------------- the shots

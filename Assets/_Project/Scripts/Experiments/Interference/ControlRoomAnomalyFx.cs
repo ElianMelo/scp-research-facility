@@ -13,9 +13,11 @@ using UnityEngine.UI;
 /// walls and the door, rumble, drone, corrosion, Geiger ticks. Some have a sight of their own as well:
 /// a voice that is seen crossing the room and mouths in the breath on the glass (VoiceWaves), walls that
 /// swell, tear and break round the doors with blood coming in under them (RoomMarks), the operator's
-/// sight closing in on their heartbeat and black veins climbing their own hands, the statue burnt into
-/// their eyes (AfterImages) or standing in the monitor's dark glass (MonitorReflection). Each anomaly picks
-/// its own mix (Profile), all of it drawn from the subject's file (see CLAUDE.md, "SCP lore").
+/// sight closing in on their heartbeat and black veins climbing their own hands, the statue burnt onto the
+/// walls or standing in the monitor's dark glass (MonitorReflection). Each anomaly picks its own mix (Profile),
+/// all of it drawn from the subject's file (see CLAUDE.md, "SCP lore"), borrows something small from another
+/// (Borrow), and between them odd things happen beside the operator, wherever they are (Oddities). As much of
+/// it as can be is in the room, on its real surfaces; what is done to the operator's eyes is kept faint (Eyes).
 /// </summary>
 public class ControlRoomAnomalyFx : MonoBehaviour
 {
@@ -160,6 +162,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     Anomaly showing;
     float presence, severity;
+    float relief;
     int stage;
     float takeoverTime = -1f;
     bool cutOff;
@@ -193,11 +196,13 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     // Sights of their own.
     VoiceWaves waves;
-    AfterImages after;
     MonitorReflection mirror;
+    WallFigure figure;
+    float nextOdd;
+    Odd lastOdd;
+    Loan loan;
     OperatorHands hands;
     float nextClaws, heart, beat, feedFlash;
-    int burnt;
 
     // ---------------------------------------------------------------- setup
 
@@ -250,8 +255,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
         waves = gameObject.AddComponent<VoiceWaves>();
         waves.Configure(voice, dust, office, operatorView);
-        after = gameObject.AddComponent<AfterImages>();
         mirror = gameObject.AddComponent<MonitorReflection>();
+        figure = gameObject.AddComponent<WallFigure>();
         if (screen != null && operatorView != null) mirror.Configure(screen.Glass, operatorView.GetComponent<Camera>());
         // The operator's arms are drawn with the same veins and noise as everything else.
         Shader.SetGlobalVector(BlightId, Vector4.zero);
@@ -266,6 +271,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     /// The subject in the room and the copy of it that throws the shadow. Not in Awake: the experiment
     /// puts the loaded subject in the chamber in its own.
     /// </summary>
+    /// <summary>They sink and come back, without going out.</summary>
+    public void Sag(float seconds) => Pulse(0.35f, seconds);
+
     void TakeSubject()
     {
         var subject = director != null && director.Experiment != null ? director.Experiment.Subject : null;
@@ -308,11 +316,14 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     void Start()
     {
         TakeSubject();
+        if (director != null && operatorView != null)
+            figure.Configure(director.Experiment, operatorView.GetComponent<Camera>());
         if (director != null && office != null)
         {
             director.Began += OnBegan;
             director.StageChanged += OnStage;
             director.CountermeasureFired += OnCountermeasure;
+            director.Slipped += OnSlipped;
             director.TookOver += OnTookOver;
         }
         shadowX = Mathf.Lerp(wallArea.x, wallArea.y, 0.3f);
@@ -325,6 +336,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         director.Began -= OnBegan;
         director.StageChanged -= OnStage;
         director.CountermeasureFired -= OnCountermeasure;
+        director.Slipped -= OnSlipped;
         director.TookOver -= OnTookOver;
     }
 
@@ -365,10 +377,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         shadowGrowth = 0f;
         shadowSpot = RandomWallSpot();
         nextClaws = Time.time + Random.Range(1.5f, 3f);
-        burnt = 0;
+        nextOdd = Time.time + Random.Range(4f, 6f);
+        figure.Prepare();
+        Borrow(a);
         heart = 0f;
         if (a == Anomaly.ManyVoices) waves.Place();
-        if (a == Anomaly.LostSight && director.Experiment != null) after.Prepare(director.Experiment.Subject, hazeMat);
         Pulse(0.7f, 0.25f);
         impactSource.PlayOneShot(AnomalyAudio.Static(), 0.25f);
     }
@@ -376,19 +389,21 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     void OnStage(Anomaly a, int s)
     {
         if (s <= 1) return;
-        // Each stage arrives with a jolt: the lights stutter and the room shudders.
-        Pulse(0.15f, 0.35f);
-        impulse = Mathf.Max(impulse, 0.5f);
+        // Each stage is felt to come: the lights sag, the building groans, and somebody is on the walls.
+        // Nothing jumps out while the run is on (HijackFeed is for when it is lost).
+        Pulse(0.4f, 0.5f);
+        impulse = Mathf.Max(impulse, 0.22f);
+        nextOdd = Time.time + Random.Range(0.7f, 1.6f);
         if (roomMelt != null) roomMelt.Surge(1f);
         impactSource.transform.position = Strike();
-        impactSource.PlayOneShot(AnomalyAudio.Thud(7), 0.45f);
+        impactSource.PlayOneShot(OfficeAudio.Groan(s % 2), 0.5f);
         // Something is wrong with the operator's hands.
         if (a != Anomaly.Examination) return;
         if (hands == null) hands = FindFirstObjectByType<OperatorHands>();
         if (hands != null) hands.LookAtThem(s == 2 ? 3.2f : 2.6f);
     }
 
-    void OnCountermeasure(Anomaly chosen, bool right)
+    void OnCountermeasure(Anomaly chosen)
     {
         string name = AnomalyInfo.Of(chosen).Countermeasure;
         panel.PlayOneShot(AnomalyAudio.Clunk(), 0.9f);
@@ -398,7 +413,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             case "EMERGENCY LIGHTS":
                 flashUntil = Time.time + 0.7f;
                 flashLevel = 2.6f;
-                after.Wash();
+                figure.Wash();
                 break;
             case "SEVER INTERCOM":
             case "SEVER AUDIO LINK":
@@ -423,15 +438,16 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 Pulse(0.3f, 0.4f);
                 break;
         }
-        if (!right)
-        {
-            // It answers back.
-            impulse = Mathf.Max(impulse, 0.8f);
-            if (roomMelt != null) roomMelt.Surge(1f);
-            Pulse(0.1f, 0.5f);
-            impactSource.transform.position = Strike();
-            impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.8f);
-        }
+    }
+
+    /// <summary>The station's handle slipped: all that was held back comes in at once.</summary>
+    void OnSlipped(Anomaly a)
+    {
+        impulse = Mathf.Max(impulse, 0.4f);
+        if (roomMelt != null) roomMelt.Surge(1f);
+        Pulse(0.3f, 0.5f);
+        impactSource.transform.position = Strike();
+        impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.4f);
     }
 
     void OnTookOver(Anomaly a)
@@ -441,13 +457,6 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         voice.Stop();
         panel.PlayOneShot(AnomalyAudio.Stinger(), 1f);
         impulse = 1f;
-    }
-
-    /// <summary>The countermeasure charging while ENGAGE is held (the director), or stopped.</summary>
-    public void Charge(bool on, float seconds)
-    {
-        if (on) { panel.clip = AnomalyAudio.Whine(Mathf.Round(seconds * 10f) / 10f); panel.loop = false; panel.Play(); }
-        else if (panel.isPlaying && panel.clip != null && panel.clip.name == "Whine") panel.Stop();
     }
 
     /// <summary>The panel refused: a buzzer.</summary>
@@ -468,12 +477,18 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
         var c = Default();
         if (showing != Anomaly.None) Profile(showing, severity, Mathf.Max(1, stage), ref c);
-        Scale(ref c, presence);
+        // The station's handle draws it out of the room by as much as it gives, and it comes back as the handle does.
+        float held = director != null ? director.Relief : 0f;
+        relief = Mathf.Lerp(relief, held, 1f - Mathf.Exp(-dt * (held > relief ? 9f : 4f)));
+        Lend(severity, Mathf.Max(1, stage), ref c);
+        Scale(ref c, presence * (1f - relief * 0.9f));
         if (lost) Takeover(ref c);
         // The haze is over the operator's eyes, not over the lenses of the hijack.
         if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = c.swim = c.blood = c.specks = c.tunnel = 0f;
+        else if (!lost) Eyes(ref c);
 
         ApplySights(c, active || lost, dt);
+        Oddities(active && !lost);
         ApplyView(c, dt);
         ApplyLights(c, dt);
         ApplyShadow(c, dt);
@@ -487,6 +502,118 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             screen.Clock = c.clock;
         }
         Glitch = c.glitch;
+    }
+
+    /// <summary>
+    /// What is wrong should be seen in the room, not on the screen: of what is done to the operator's own sight only
+    /// enough is left to feel it. The haze stays, which hangs in the air of the room.
+    /// </summary>
+    static void Eyes(ref Channels c)
+    {
+        c.doubled *= 0.25f; c.swim *= 0.3f; c.blood *= 0.15f; c.dark *= 0.4f; c.specks *= 0.3f; c.tunnel *= 0.4f;
+    }
+
+    // ---------------------------------------------------------------- odd things beside the operator
+
+    enum Odd { None, Shadow, Body, Melt, Claws, Lean, Sag }
+
+    /// <summary>
+    /// Between everything else, something happens beside whatever the operator is looking at, at the desk or at the
+    /// station: a shadow walks in along the wall, a body presses through it, the paint lets go all at once, something
+    /// is dragged along the wall or leans on it from the other side. Never the same twice running, never in the
+    /// middle of the view, never at once. The worse it gets, the more often; held back by the station's handle, never.
+    /// </summary>
+    void Oddities(bool wanted)
+    {
+        figure.Held = relief;
+        if (!wanted) { if (director != null && director.Lost) figure.Away(); return; }
+        if (Time.time < nextOdd || relief > 0.25f) return;
+        bool did = false;
+        // Somebody on the wall first of all, where there is wall enough in view and it wasn't that the last time.
+        bool figureLast = lastOdd is Odd.Shadow or Odd.Body;
+        for (int k = 0; k < 9 && !did; k++)
+        {
+            var odd = k == 0 && !figureLast && Random.value < 0.75f ? stage > 1 && Random.value < 0.4f ? Odd.Body : Odd.Shadow : (Odd)Random.Range(1, 7);
+            if (odd == lastOdd) continue;
+            did = Happen(odd);
+            if (did) lastOdd = odd;
+        }
+        nextOdd = Time.time + (did ? stage switch { 1 => Random.Range(5f, 8f), 2 => Random.Range(4f, 6.5f), _ => Random.Range(3f, 5f) } : 1.2f);
+    }
+
+    bool Happen(Odd odd)
+    {
+        var style = subjectMotion != null ? subjectMotion.MotionStyle : SubjectMotion.Style.Walker;
+        switch (odd)
+        {
+            case Odd.Shadow:
+                // Its shadow is on the layout's own wall already, or it leaves prints instead (Burn).
+                if (shadowShown && operatorView != null && operatorView.Seated || showing == Anomaly.LostSight) return false;
+                return figure.Come(WallFigure.Act.Shadow, stage switch { 1 => 0.75f, 2 => 0.88f, _ => 0.96f }, Random.Range(6f, 9f), 0.9f + 0.12f * stage);
+            case Odd.Body:
+                if (stage < 2 || !figure.Come(WallFigure.Act.Body, stage == 2 ? 0.8f : 1f, Random.Range(4.5f, 7f))) return false;
+                OfficeAmbience.At(figure.Place + Vector3.up * 0.2f, OfficeAudio.Groan(Random.Range(0, 2)), 0.35f, 1.25f);
+                return true;
+            case Odd.Melt:
+                if (roomMelt == null) return false;
+                roomMelt.Surge(1f);
+                var wet = marks != null ? marks.InSight() : null;
+                if (wet.HasValue) OfficeAmbience.At(wet.Value, style == SubjectMotion.Style.Phaser ? AnomalyAudio.Sizzle() : OfficeAudio.Drip(Random.Range(0, 9)), 0.4f, 0.7f);
+                return true;
+            case Odd.Claws:
+                // 049 has no claws, and the statue doesn't move while it is watched.
+                if (stage < 2 || marks == null || style == SubjectMotion.Style.Walker || style == SubjectMotion.Style.Statue) return false;
+                var torn = marks.Tear(0.6f);
+                if (torn.HasValue) OfficeAmbience.At(torn.Value, AnomalyAudio.Screech(), 0.2f, Random.Range(0.8f, 1f), 9f);
+                return torn.HasValue;
+            case Odd.Lean:
+                // Something heavy rests against the wall over there, and it gives a little.
+                if (marks == null) return false;
+                var at = marks.InSight();
+                if (!at.HasValue) return false;
+                marks.Strike(at.Value, 0.12f);
+                OfficeAmbience.At(at.Value, AnomalyAudio.Thud(20 + Random.Range(0, 3)), 0.3f, 0.75f);
+                return true;
+            default:
+                // The lamps sink and come back; the statue is somewhere else when they do.
+                Pulse(0.45f, 0.7f);
+                return true;
+        }
+    }
+
+    /// <summary>What an interference has from another one, on top of its own.</summary>
+    enum Loan { None, Blood, Claws, Blows, Voices, Hands }
+
+    /// <summary>Something small of another's: no two of the same interference are quite alike.</summary>
+    void Borrow(Anomaly a)
+    {
+        var style = subjectMotion != null ? subjectMotion.MotionStyle : SubjectMotion.Style.Walker;
+        var from = style switch
+        {
+            SubjectMotion.Style.Prowler => new[] { Loan.Blood, Loan.Claws, Loan.Blows, Loan.Voices },
+            SubjectMotion.Style.Walker => new[] { Loan.Blood, Loan.Hands, Loan.Blows, Loan.Voices },
+            SubjectMotion.Style.Statue => new[] { Loan.Blows, Loan.Hands, Loan.None },
+            _ => new[] { Loan.Blood, Loan.Claws, Loan.Hands, Loan.Blows },
+        };
+        var was = loan;
+        for (int i = 0; i < 6 && (loan == was || i == 0); i++) loan = from[Random.Range(0, from.Length)];
+        if (loan == Loan.Voices) waves.Place();
+    }
+
+    void Lend(float s, int st, ref Channels c)
+    {
+        if (showing == Anomaly.None) return;
+        // Whatever it is, the room begins to go: from the corners, and from round the station.
+        c.melt = Mathf.Max(c.melt, 0.1f + 0.3f * s);
+        if (st < 2) return;
+        switch (loan)
+        {
+            case Loan.Blood: c.seep = Mathf.Max(c.seep, 0.15f + 0.7f * s); break;
+            case Loan.Claws: c.claws = Mathf.Max(c.claws, 1f / 9f); break;
+            case Loan.Blows: if (c.impactRate <= 0f) { c.impactRate = 1f / 7f; c.impact = Impact.Wall; } break;
+            case Loan.Voices: c.waves = Mathf.Max(c.waves, 0.5f); c.dust = Mathf.Max(c.dust, 0.5f); c.mouths = Mathf.Max(c.mouths, st); if (c.voiceRate <= 0f) { c.voiceRate = 1f / 6f; c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper; c.voiceVolume = 0.35f; } break;
+            case Loan.Hands: c.blight = Mathf.Max(c.blight, 0.1f + 0.45f * s); break;
+        }
     }
 
     static Channels Default() => new Channels
@@ -1012,7 +1139,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         }
         if (hazeMat != null)
         {
-            bool on = c.haze + c.doubled + c.dark + c.black + c.swim + c.blood + c.specks + c.tunnel > 0.002f || after.Any;
+            bool on = c.haze + c.doubled + c.dark + c.black + c.swim + c.blood + c.specks + c.tunnel > 0.002f;
             sight.Troubled = on;
             if (on)
             {
@@ -1243,27 +1370,13 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (hands != null) hands.Tremble = c.blight;
     }
 
-    /// <summary>The lights have gone with the statue in front of them: it stays on the eyes, somewhere it isn't.</summary>
+    /// <summary>The lights have gone with the statue in front of them: the flash has left it on the wall, somewhere it isn't, larger each time.</summary>
     void Burn()
     {
         feedFlash = Time.time + 0.08f;
         OfficeAmbience.At(IntercomPoint() + Vector3.right * 0.75f, OfficeAudio.LampPop(), 0.35f);
-        var eye = operatorView != null ? operatorView.GetComponent<Camera>() : null;
-        if (eye == null) return;
-        float side = burnt++ % 2 == 0 ? 1f : -1f;
-        var middle = new Vector2(0.5f, 0.52f);
-        if (screen != null && screen.Glass != null)
-        {
-            var p = eye.WorldToViewportPoint(screen.Glass.bounds.center);
-            if (p.z > 0f && p.x > 0f && p.x < 1f) middle = new Vector2(p.x, Mathf.Clamp(p.y, 0.3f, 0.7f));
-        }
-        switch (stage)
-        {
-            // First over the picture it came from, then beside it, then there is no room for anything else.
-            case 1: after.Burn(middle + new Vector2(side * 0.07f, 0f), 0.34f, 0.85f, 3.6f); break;
-            case 2: after.Burn(new Vector2(0.5f + side * Random.Range(0.24f, 0.33f), 0.5f), 0.68f, 0.95f, 4.2f); break;
-            default: after.Burn(new Vector2(0.5f + side * Random.Range(0.12f, 0.26f), 0.4f), 1.25f, 1f, 4.8f); break;
-        }
+        if (figure.Come(WallFigure.Act.Print, 0.95f, 5.5f, stage switch { 1 => 0.75f, 2 => 1f, _ => 1.3f }))
+            OfficeAmbience.At(figure.Place, AnomalyAudio.Sizzle(), 0.22f, 1.3f);
     }
 
     /// <summary>A window the operator has in view, and a place on it: none if it isn't wanted.</summary>

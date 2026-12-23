@@ -67,7 +67,7 @@ public class RoomMelt : MonoBehaviour
     Material paintMat, gooMat;
     Color veinGlow, edgeGlow, grateGlow;
     float reach = 6.5f, band = 1.5f;
-    Transform eye;
+    Transform eye, station;
     readonly Vector4[] seeds = new Vector4[4];
     readonly Vector4[] walls = new Vector4[MaxWalls];
     Vector2[] plan;
@@ -136,13 +136,21 @@ public class RoomMelt : MonoBehaviour
             walls[count++] = new Vector4(n.x, 0f, n.y, Vector2.Dot(n, a));
         }
 
-        // It comes in at the top corners on either side of the monitor, where the seat sees it first,
-        // then low on one side and behind.
+        // It comes in at the top corners on either side of the monitor, where the seat sees it first, and round the
+        // countermeasure station, where the operator will be standing.
         var seat = eye != null ? new Vector2(eye.position.x, eye.position.z) : Vector2.zero;
         seeds[0] = Seed(seat, -38f, ceiling - 0.05f, 0f);
         seeds[1] = Seed(seat, 46f, ceiling - 0.2f, 0.35f);
         seeds[2] = Seed(seat, -100f, 0.4f, 0.5f);
         seeds[3] = Seed(seat, 165f, ceiling - 0.1f, 0.7f);
+        var worked = FindFirstObjectByType<CountermeasureStation>(FindObjectsInactive.Include);
+        station = worked != null ? worked.transform : null;
+        if (station != null)
+        {
+            // Over one shoulder of it, and under the other.
+            seeds[2] = With(station.TransformPoint(new Vector3(-0.62f, 0.5f, 0f)), 0.1f);
+            seeds[3] = With(station.TransformPoint(new Vector3(0.72f, -0.34f, 0f)), 0.3f);
+        }
 
         Shader.SetGlobalVectorArray(SeedsId, seeds);
         Shader.SetGlobalVectorArray(WallsId, walls);
@@ -196,7 +204,7 @@ public class RoomMelt : MonoBehaviour
         rush = rushing;
     }
 
-    /// <summary>It jumps ahead: a stage begun, a blow landed, the wrong countermeasure.</summary>
+    /// <summary>It jumps ahead: a stage begun, a blow landed, the station's handle slipped.</summary>
     public void Surge(float strength) => surge = Mathf.Max(surge, strength);
 
     /// <summary>Its glow takes a colour (SCP-650 gives back the beam's).</summary>
@@ -293,6 +301,14 @@ public class RoomMelt : MonoBehaviour
         return best;
     }
 
+    /// <summary>Before the face of the countermeasure station, where nothing may drift across what is being worked.</summary>
+    bool InTheWay(Vector3 at)
+    {
+        if (station == null) return false;
+        var p = station.InverseTransformPoint(at);
+        return Mathf.Abs(p.x) < 0.68f && Mathf.Abs(p.y) < 0.75f && Mathf.Abs(p.z) < 1.1f;
+    }
+
     /// <summary>A point of the walls, the ceiling or the floor where the paint is coming off now.</summary>
     bool Front(out Vector3 at, out Vector3 normal)
     {
@@ -344,6 +360,7 @@ public class RoomMelt : MonoBehaviour
         float size = Mathf.Lerp(0.02f, 0.085f, Mathf.Pow(Random.value, 2.2f));
         // Most of it lifts off and floats up: nothing here falls the way it should.
         bool rises = normal.y > -0.5f && Random.value < 0.75f;
+        if (InTheWay(at)) return;
         flakes.Emit(new ParticleSystem.EmitParams
         {
             position = at,
@@ -362,6 +379,7 @@ public class RoomMelt : MonoBehaviour
         // In a box round the operator, so that it drifts past the glass and the monitor.
         var at = eye.position + eye.forward * Random.Range(0.35f, 2.2f) + eye.right * Random.Range(-1.6f, 1.6f) + Vector3.up * Random.Range(-0.7f, 1f);
         if (!office.Inside(new Vector2(at.x, at.z))) return;
+        if (InTheWay(at)) return;
         flakes.Emit(new ParticleSystem.EmitParams
         {
             position = at,

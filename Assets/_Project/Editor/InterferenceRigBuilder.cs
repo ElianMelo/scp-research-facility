@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// (ContainmentInterference, ControlRoomAnomalyFx): a shadow-only copy of the subject to throw its
 /// shadow on the wall the layout keeps for it, the room melting into something else (RoomMelt), the haze over the operator's eyes,
 /// the corruption of the camera feed on the terminal and the dust shaken from the ceiling.
-/// Called by ExperimentSceneBuilder, which wires the countermeasure panel and the components.
+/// Called by ExperimentSceneBuilder, which wires the countermeasure station and the components.
 /// </summary>
 public static class InterferenceRigBuilder
 {
@@ -227,7 +227,7 @@ public static class InterferenceRigBuilder
                     m.SetColor("_Stain", new Color(0.6f, 0.64f, 0.62f));
                     m.SetColor("_VeinColor", new Color(0.012f, 0.013f, 0.014f));
                     m.SetFloat("_Veins", 1f);
-                    m.SetColor("_VeinGlow", new Color(0.5f, 1f, 0.6f));
+                    m.SetColor("_VeinGlow", new Color(0.2f, 0.42f, 0.25f));
                     m.SetColor("_Deep", new Color(0.01f, 0.011f, 0.012f));
                     m.SetColor("_Mid", new Color(0.06f, 0.063f, 0.068f));
                     m.SetColor("_High", new Color(0.19f, 0.2f, 0.21f));
@@ -552,6 +552,13 @@ public static class InterferenceRigBuilder
             m.SetFloat("_Level", 1f);
             m.SetFloat("_Break", 0f);
         }, ResourceDir);
+        // Its shadow, or what a flash leaves of it, on the walls of the control room while a run is on (WallFigure).
+        Mat("WallFigure", "SCP/Anomaly/WallFigure", VfxTextureBuilder.Generate().Item1, m =>
+        {
+            m.SetFloat("_Dark", 0.05f);
+            m.SetColor("_Pool", new Color(0.4f, 0.3f, 0.21f));
+            m.SetColor("_Flash", new Color(0.55f, 0.58f, 0.5f));
+        }, ResourceDir);
         Mat("HijackGlint", "Universal Render Pipeline/Unlit", null, m => m.SetColor("_BaseColor", new Color(0.95f, 0.98f, 1f)), ResourceDir);
     }
 
@@ -640,6 +647,41 @@ public static class InterferenceRigBuilder
             m.SetFloat("_SoftDistance", 0.3f);
             m.SetFloat("_Limit", 0.9f);
             m.SetFloat("_LightInfluence", 0.62f);
+        }));
+        return ps;
+    }
+
+    /// <summary>What comes off the wall round a countermeasure station (StationClimate, which emits it by hand): soft, thin, lit by the room.</summary>
+    internal static ParticleSystem Vapour(Transform root)
+    {
+        var (noise, flow, decay, crystal) = VfxTextureBuilder.Generate();
+        flowTex = flow; decayTex = decay; crystalTex = crystal;
+        var ps = Emitter("Vapour", root, 90);
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.35f, 0f, 3f), new Keyframe(1f, 2.2f, 0.4f, 0f)));
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.45f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var stir = ps.noise;
+        stir.enabled = true;
+        stir.strength = 0.09f;
+        stir.frequency = 0.9f;
+        Lit(ps.GetComponent<ParticleSystemRenderer>(), 0f, Mat("Anomaly_StationVapour", "SCP/VFX/Smoke", noise, m =>
+        {
+            m.SetColor("_Color", Color.white);
+            m.SetColor("_EdgeColor", new Color(0.86f, 0.86f, 0.86f));
+            m.SetColor("_ShadowColor", new Color(0.55f, 0.55f, 0.57f));
+            m.SetFloat("_Density", 1.5f);
+            m.SetFloat("_ErosionMix", 0.4f);
+            m.SetFloat("_ErosionSoft", 0.55f);
+            m.SetFloat("_FlowSpeed", 0.14f);
+            m.SetFloat("_SoftDistance", 0.12f);
+            m.SetFloat("_Limit", 0.9f);
+            m.SetFloat("_LightInfluence", 0.7f);
         }));
         return ps;
     }
