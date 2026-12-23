@@ -186,7 +186,8 @@ internal static class StationKit
             var at = Quaternion.Euler(0f, 22.5f + i * 45f, 0f) * Vector3.forward * (radius + 0.0148f);
             s.Screw(ControlKit.Steel, ControlKit.Hole, at.x, 0.0132f, at.z, 0.0044f, i * 53f);
         }
-        Part("Porthole", s, Mount("Bezel", x, y));
+        // One mesh for each size: the stations do not all have the same glass.
+        Part("Porthole_" + Mathf.RoundToInt(radius * 1000f), s, Mount("Bezel", x, y));
         return Glass(name, x, y, radius * 2f, radius * 2f, 0.0085f, picture);
     }
 
