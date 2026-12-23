@@ -7,6 +7,8 @@
 //   panning noise   two layers streaming down the beam: dust, or energy moving to the target.
 //   vertex offset   a pulse travelling down the cone and a noise wobble growing with distance.
 //   depth           soft fade where the cone enters geometry, a hot contact band where it hits.
+//   rays            the light comes in shafts: noise round the cone that hardly changes along it.
+//   specks          dust lit as it drifts through.
 //   length falloff  fades in from the emitter and out towards the end.
 // Additive; drive _Color and _Intensity per renderer.
 Shader "SCP/VFX/Beam"
@@ -30,6 +32,9 @@ Shader "SCP/VFX/Beam"
         _Wobble ("Wobble (m)", Range(0, 0.3)) = 0.02
         _SoftDistance ("Soft intersection (m)", Float) = 0.25
         _HitWidth ("Contact band width (m)", Float) = 0.08
+        [NoScaleOffset] _CrystalTex ("Ferns, cracks, blisters, specks", 2D) = "black" {}
+        _Rays ("Shafts of light", Range(0, 1)) = 0.5
+        _Specks ("Lit dust", Range(0, 4)) = 0.8
     }
 
     SubShader
@@ -55,7 +60,7 @@ Shader "SCP/VFX/Beam"
                 half _Intensity;
                 float4 _NoiseA, _NoiseB;
                 half _NoiseAmount, _EdgePower, _Dispersion, _LengthFalloff, _SourceFade;
-                half _PulseAmount, _PulseFrequency, _PulseSpeed, _Wobble, _SoftDistance, _HitWidth;
+                half _PulseAmount, _PulseFrequency, _PulseSpeed, _Wobble, _SoftDistance, _HitWidth, _Rays, _Specks;
             CBUFFER_END
 
             struct Attributes
@@ -115,11 +120,17 @@ Shader "SCP/VFX/Beam"
 
                 half stream = PanningNoise(i.uv, _NoiseA, _NoiseB, 0);
                 half grain = lerp(1.0, stream * 1.8, _NoiseAmount);
+                float turn = _Time.y * 0.018;
+                half shaft = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, float2(i.uv.x * 2.0 + turn, v * 0.05 + turn)).g
+                    * SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, float2(i.uv.x * 5.0 - turn * 1.7, 0.4 + v * 0.03)).r * 4.0;
+                grain *= lerp(1.0, 0.25 + shaft * shaft, _Rays);
+                half lit = SAMPLE_TEXTURE2D(_CrystalTex, sampler_CrystalTex, float2(i.uv.x * 2.0 + turn * 0.7, v * 1.3 - _Time.y * 0.025)).a;
+                grain += lit * _Specks;
 
                 float2 screenUV = i.screenPos.xy / i.screenPos.w;
                 float fragEye = i.screenPos.w;
                 float sceneEye = SceneEyeDepth(screenUV);
-                half soft = SoftParticleFade(sceneEye, fragEye, _SoftDistance);
+                half soft = SoftParticleFade(sceneEye, fragEye, _SoftDistance) * NearCameraFade(fragEye, 0.3, 0.8);
                 half contact = DepthContact(sceneEye, fragEye, _HitWidth) * smoothstep(0.15, 0.4, v);
 
                 half3 col = _Color.rgb * volume * grain * soft + _HitColor.rgb * contact * stream;

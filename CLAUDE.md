@@ -179,13 +179,35 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
-- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; the walls and windows round the desk melt from the corners in (`WallMelt`), leaving the middle of the glass clear; haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **the whole room melts** (below); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+
+### The room melts
+
+Asked for by name (*Silent Hill*), and it must be **unmistakable**: paint blisters, runs and peels off every surface in view, with what is under it showing, and heals when the interference is cleared.
+
+- `RoomMelt` drives it from the interference's stage. It grows from the corners inwards, surges when a stage begins or a wrong countermeasure is tried, and takes the whole room when containment is lost.
+- **Each subject has its own look**, in whichever room it is loaded: 106 rust, grating and black runs; 939 sinew and blood; 049 jaundiced plaster with dark veins; 650 stone that splits and glows in the beam's colour.
+- `Otherworld` paints on the real surfaces from their depth; `WallMelt` is the liquid over the windows, which write no depth; flakes rise off the front, drips fall from the ceiling.
+- **The monitor's picture, the controls' lights, the operator's arms and the subject stay clear of it.** Anything new that must stay clear writes stencil bit 64 or is passed to `RoomMelt.Spare`.
+- What clouds the operator's eyes (`ScreenHaze`) is drawn over the finished picture by `OperatorSight`. Don't sample the opaque texture for that: it holds none of the melt.
 
 ### SCP-049-2 in "The Cured"
 
 - **He is seen** (`CuredVisit`, `CuredBody`): a dead doctor in a bloody white coat, with his badge on it. Stage 1 he comes down the hall, stage 2 he stands at the glass and beats on it, leaving red hands, stage 3 he is in a doorway and a second one is at a window. SCP-049 waits far down the hall. A shutter pushes him back out of the doorway; SEAL CONTROL ROOM sends them all away.
 - **Mocap first:** he walks and stands with 100STYLE's Zombie and LimpLeft takes. Only his blow and flinch come from a pack, on the upper body.
 - `Editor/CuredBuilder.cs` builds him into `_Licensed/AssetStore/Built` (Tools → Experiments → Build SCP-049-2, and Build All). Without the packs he is heard and not seen.
+
+## Visual effects
+
+Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity maps, vertex displacement, depth gradients, flow maps, particle emitters, soft particles and spectral dispersion, in the experiments and in the interferences. They are in `Shaders/VFX/VfxCore.hlsl`; use its functions instead of writing them again.
+
+- **The experiment leaves its mark on the chamber** (`ChamberSurfaces`, `ChamberSurface`): frost, char and coals, damp, acid, powder, oil with its colours, stains under ultraviolet, the laser's spectrum on the wall, and the band a pressure front sweeps over the floor and walls. It is painted on what the CCTV camera sees, never on the subject, which has its own shell (`VfxSurface`).
+- **Pressure fronts are spheres** that bend the room behind them (`VfxWavefront`), never flat rings. **Fire** has its own shader (`VfxFire`).
+- **On the lens** (`VfxLens`): ice, mist, drops and radiation hits, only round the edges.
+- **Each agent looks different** (`AgentLook` in `ChemicalChamberVfx`): how thick its vapour is, what it leaves, how slowly that dries.
+- **The subject must stay visible** through all of it. Keep gas thin, and break up networks of cracks: at this resolution they read as giraffe skin.
+- A lit effect shader needs `#pragma multi_compile_fragment _ _LIGHT_LAYERS`, or the subject's own lamp burns it white.
+- The textures (noise, flow, decay, crystal) are made by `VfxTextureBuilder`, which only writes a missing file: delete one, or use its menu item, to make it again.
 
 ## Sound
 
@@ -245,7 +267,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow` and `ControlHalo` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, wall melt, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure panel is placed by `OfficeKit.Countermeasures` and wired in `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.

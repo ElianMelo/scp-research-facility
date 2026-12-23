@@ -13,6 +13,9 @@ using UnityEngine;
 /// spreading from its edges (curvature mask). A BURST charges (motes rush into the emitter, the
 /// beam gathers: anticipation), discharges (beam flash, shock ring, a spray of ion tracks: climax)
 /// and leaves an ionized haze that fades (dissipation); dose keeps that haze in the air.
+/// The room answers too (ChamberSurfaces): under ultraviolet the stains on it glow, infrared heats
+/// what is round the statue to a dull red, the laser throws a spectrum on the wall behind it, the
+/// discharge sweeps over the floor, and ionizing rays leave hits on the camera's sensor.
 /// The beams track the statue; when it relocates between frames, a puff of displaced dust is
 /// left where it stood.
 /// </summary>
@@ -50,7 +53,7 @@ public class RadiologicalChamberVfx : ChamberVfx
     readonly VfxBeat burst = new VfxBeat(RadiologicalExperiment.BurstWindup, 0.25f, 1.6f);
     MaterialPropertyBlock block;
     float[] beamLevel;
-    float glow;
+    float glow, fluor, prism, warm;
     Vector3 lastStatue;
     bool haveLast;
 
@@ -104,7 +107,9 @@ public class RadiologicalChamberVfx : ChamberVfx
 
         if (burst.ClimaxNow)
         {
-            EmitAt(shockwave, statue, 1, null, 5f, Color.Lerp(color, Color.white, 0.5f), 1.2f);
+            EmitAt(shockwave, statue, 1, null, 9f, Color.Lerp(color, Color.white, 0.35f), 1.1f);
+            Sweep(statue, Color.Lerp(color, Color.white, 0.2f), 1.4f * burst.Strength, 7.5f, 1.2f, 0f, 0.5f, 1.8f);
+            Sweep(statue, color, 0.5f * burst.Strength, 6f, 2f, 0f, 0.25f, 0.5f);
             if (ionTracks != null)
             {
                 ionTracks.transform.position = statue;
@@ -171,19 +176,36 @@ public class RadiologicalChamberVfx : ChamberVfx
         SetShell(Mathf.Max(glow, uv ? 0.35f * level : 0f), new ShellLook
         {
             Color = new Color(0f, 0f, 0f, 0f),
-            Edge = color * 3f,
-            Rim = color * (uv ? 1.8f : 1f),
-            Pattern = new Vector4(0, 0, 1, 0),
+            Edge = color * 2.2f,
+            Rim = color * (uv ? 1.6f : 0.8f),
+            Pattern = new Vector4(0.25f, 0, 0.9f, 0),
             Displace = 0.002f,
-            Curvature = 0.7f,
+            Curvature = 0.6f,
         });
+
+        if (surfaces != null)
+        {
+            bool on = radiation.Emitting;
+            fluor = Ease(fluor, on && e == 0 ? 0.35f + 0.65f * level : 0f, on ? 3f : 0.9f, dt); // it glows on for a while
+            prism = Ease(prism, on && e == 5 ? Mathf.Clamp01(0.3f + 0.5f * level) + burst.Value * 0.3f : 0f, 4f, dt);
+            warm = Ease(warm, on && (e == 3 || e == 4) ? 0.25f + 0.35f * level : 0f, 0.6f, dt);
+            surfaces.Fluor = fluor;
+            surfaces.FluorColor = new Color(0.4f, 0.25f, 1f);
+            surfaces.Prism = prism;
+            surfaces.PrismFrom = statue;
+            surfaces.PrismDirection = statue - ActiveBeam.transform.position;
+            var floor = SubjectFeet();
+            surfaces.HeatFrom(new Vector4(floor.x, floor.y, floor.z, 0.15f));
+            surfaces.Hot = warm;
+            surfaces.LensHits = (on ? look.ionizing * radiation.Intensity : 0f) + dose * 1.5f + burst.Value * 2f * look.ionizing;
+        }
 
         // Relocated between frames: displaced dust where it stood.
         var feet = SubjectFeet();
         if (haveLast && (feet - lastStatue).sqrMagnitude > 0.16f)
         {
             EmitAt(afterimage, lastStatue + Vector3.up * 0.9f, 16, null, spread: 0.45f);
-            EmitAt(shockwave, lastStatue + Vector3.up * 1f, 1, null, 2.2f, new Color(0.3f, 0.3f, 0.3f, 0.5f), 0.9f);
+            EmitAt(shockwave, lastStatue + Vector3.up * 1f, 1, null, 3.6f, new Color(0.3f, 0.3f, 0.3f, 0.4f), 0.9f);
         }
         lastStatue = feet;
         haveLast = true;

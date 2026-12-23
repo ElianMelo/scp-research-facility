@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The scene side of what a room's subject does to the control room when it fights back
 /// (ContainmentInterference, ControlRoomAnomalyFx): a shadow-only copy of the subject to throw its
-/// shadow on the wall the layout keeps for it, the rot that runs down the walls round the desk, the haze over the operator's eyes,
+/// shadow on the wall the layout keeps for it, the room melting into something else (RoomMelt), the haze over the operator's eyes,
 /// the corruption of the camera feed on the terminal and the dust shaken from the ceiling.
 /// Called by ExperimentSceneBuilder, which wires the countermeasure panel and the components.
 /// </summary>
@@ -18,6 +18,8 @@ public static class InterferenceRigBuilder
     const string MaterialDir = "Assets/_Project/Materials/Anomaly";
     const string ResourceDir = "Assets/_Project/Resources";
 
+    static Texture2D flowTex, decayTex, crystalTex;
+
     public struct Rig
     {
         /// <summary>The rig's own object in the control room, for the effects' driver.</summary>
@@ -25,14 +27,16 @@ public static class InterferenceRigBuilder
         public Transform Caster;
         /// <summary>The emergency lamp behind the seat that throws the shadow.</summary>
         public Light ShadowLight;
-        public Renderer Melt, Haze;
+        public RoomMelt Melt;
+        public OperatorSight Haze;
         public RawImage Feed;
         public ParticleSystem Dust;
     }
 
     public static Rig Build(string id, Transform control, Camera op, Transform subject, TerminalScreen terminal)
     {
-        var noise = VfxTextureBuilder.Generate().noise;
+        Texture2D noise;
+        (noise, flowTex, decayTex, crystalTex) = VfxTextureBuilder.Generate();
         if (!AssetDatabase.IsValidFolder(MaterialDir)) AssetDatabase.CreateFolder("Assets/_Project/Materials", "Anomaly");
 
         var root = new GameObject("Interference").transform;
@@ -47,7 +51,7 @@ public static class InterferenceRigBuilder
         rig.Caster = SubjectShadow.Copy(subject, root);
         // It may fall on a wall of the hall, beyond the glass.
         if (rig.Caster != null) OfficeKit.SetLayers(rig.Caster.gameObject, OfficeKit.Both);
-        rig.Melt = WallMelt(id, root, noise, office.melt, ceiling);
+        rig.Melt = Melt(id, root, control, op, noise, office.melt, ceiling);
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
         rig.Dust = CeilingDust(root, noise, ceiling);
@@ -91,62 +95,312 @@ public static class InterferenceRigBuilder
     // ---------------------------------------------------------------- the walls running
 
     /// <summary>
-    /// A grid over the walls and windows round the desk, just in front of them, drawn with the
-    /// WallMelt shader. SCP-106's corrosion is black mucus with a rusted halo; SCP-939's amnestic
-    /// breath makes the walls seem to run red. Every room gets one, since either subject may be
-    /// loaded into it: both looks are made for this room's walls and WallMeltStyle picks one when
-    /// the room loads.
+    /// The room turning into something else (RoomMelt): a full-screen quad in front of the operator's
+    /// camera that paints on every surface it sees (Otherworld), a grid of liquid over the windows
+    /// round the desk (WallMelt), flakes and ash, and drips from the ceiling. Any subject may be loaded
+    /// into any room, so every room gets all four looks and RoomMelt picks one when it loads: SCP-106's
+    /// black rot over rust, SCP-939's walls that bleed and turn to sinew, SCP-049's jaundiced plaster
+    /// with dark veins, SCP-650's stone split by what it has absorbed.
     /// </summary>
-    static Renderer WallMelt(string id, Transform root, Texture2D noise, Vector3[] path, float top)
+    static RoomMelt Melt(string id, Transform root, Transform control, Camera op, Texture2D noise, Vector3[] path, float top)
     {
-        // The looks were once one per room, named after it.
-        AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_939.mat");
-        AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_106.mat");
+        // Looks of the melt before this one.
+        foreach (var old in new[] { "939", "106", "939_Bleed", "939_Rot", "049_Bleed", "049_Rot", "650_Bleed", "650_Rot", "106_Bleed", "106_Rot" })
+            AssetDatabase.DeleteAsset($"{MaterialDir}/Anomaly_WallMelt_{old}.mat");
 
-        var go = new GameObject("WallMelt");
-        go.transform.SetParent(root, false);
-        go.AddComponent<MeshFilter>().sharedMesh = WallGrid(id, path, 0.12f, top - 0.01f);
-        var r = go.AddComponent<MeshRenderer>();
+        var holder = new GameObject("RoomMelt");
+        holder.transform.SetParent(root, false);
+
+        var quad = new GameObject("Otherworld");
+        quad.transform.SetParent(op.transform, false);
+        quad.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(op.nearClipPlane * 3f, 0.06f));
+        quad.transform.localScale = Vector3.one * 0.05f;
+        quad.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        var paint = Plain(quad.AddComponent<MeshRenderer>());
+
+        var grid = new GameObject("WallMelt");
+        grid.transform.SetParent(holder.transform, false);
+        grid.AddComponent<MeshFilter>().sharedMesh = WallGrid(id, path, 0.12f, top - 0.01f);
+        var goo = Plain(grid.AddComponent<MeshRenderer>());
+
+        // Along the walls in metres: the middle of the stretch ahead is behind the monitor, so it
+        // hangs lowest on either side of it, where the seat sees the glass.
+        float length = 0f;
+        for (int i = 1; i < path.Length; i++) length += Vector3.Distance(path[i - 1], path[i]);
+        float mid = length * 0.5f;
+        Material Goo(string name, Color thick, Color thin, Color fill, float hang, float skin, float gloss) => Mat($"Anomaly_Goo_{id}_{name}", "SCP/Anomaly/WallMelt", noise, m =>
+        {
+            m.SetFloat("_Amount", 0f);
+            m.SetFloat("_Top", top);
+            m.SetVector("_Seed0", new Vector4(mid - 1.65f, top - 0.2f, 1.5f, 0f));
+            m.SetVector("_Seed1", new Vector4(mid + 2.1f, top - 0.2f, 1.4f, 0f));
+            m.SetVector("_Seed2", new Vector4(mid - 2.9f, top, 1.1f, 0f));
+            m.SetColor("_Color", thick);
+            m.SetColor("_ThinColor", thin);
+            m.SetColor("_Fill", fill);
+            m.SetFloat("_Hang", hang);
+            m.SetFloat("_Skin", skin);
+            m.SetFloat("_Gloss", gloss);
+        });
+
+        var looks = new[]
+        {
+            new RoomMelt.Look
+            {
+                subject = SubjectId.Scp106, hang = 1f, shed = 1f, leak = 1f, light = new Color(1f, 0.42f, 0.14f),
+                paint = Otherworld("Rot", noise, m =>
+                {
+                    m.SetColor("_Stain", new Color(0.56f, 0.44f, 0.27f));
+                    m.SetColor("_VeinColor", new Color(0.02f, 0.012f, 0.008f));
+                    m.SetColor("_Deep", new Color(0.022f, 0.012f, 0.008f));
+                    m.SetColor("_Mid", new Color(0.19f, 0.078f, 0.028f));
+                    m.SetColor("_High", new Color(0.44f, 0.21f, 0.085f));
+                    m.SetFloat("_Sinew", 0.18f);
+                    m.SetFloat("_Grate", 0.75f);
+                    m.SetColor("_GrateGlow", new Color(0.85f, 0.25f, 0.05f));
+                    m.SetColor("_EdgeGlow", new Color(0.6f, 0.2f, 0.045f));
+                    m.SetColor("_Wet", new Color(0.018f, 0.012f, 0.008f));
+                    m.SetFloat("_Wetness", 0.85f);
+                    m.SetColor("_Fill", new Color(0.055f, 0.034f, 0.024f));
+                }),
+                goo = Goo("Rot", new Color(0.018f, 0.012f, 0.008f), new Color(0.3f, 0.11f, 0.03f), new Color(0.024f, 0.014f, 0.01f), 1.15f, 0.7f, 160f),
+                flake = Flake("Rot", noise, new Color(0.34f, 0.35f, 0.29f), new Color(0.24f, 0.1f, 0.04f), new Color(2.2f, 0.65f, 0.12f), 1f),
+                drip = Flake("Drip_Rot", noise, new Color(0.03f, 0.022f, 0.016f), new Color(0.03f, 0.022f, 0.016f), Color.black, 0f),
+            },
+            new RoomMelt.Look
+            {
+                subject = SubjectId.Scp939, hang = 1f, shed = 0.55f, leak = 0.9f, light = new Color(1f, 0.16f, 0.1f),
+                paint = Otherworld("Bleed", noise, m =>
+                {
+                    m.SetColor("_Stain", new Color(0.7f, 0.43f, 0.37f));
+                    m.SetColor("_VeinColor", new Color(0.13f, 0.012f, 0.01f));
+                    m.SetColor("_Deep", new Color(0.05f, 0.006f, 0.006f));
+                    m.SetColor("_Mid", new Color(0.27f, 0.035f, 0.028f));
+                    m.SetColor("_High", new Color(0.56f, 0.16f, 0.12f));
+                    m.SetFloat("_Sinew", 1f);
+                    m.SetFloat("_Breathe", 0.85f);
+                    m.SetFloat("_Grate", 0f);
+                    m.SetColor("_EdgeGlow", new Color(0.4f, 0.03f, 0.02f));
+                    m.SetColor("_VeinGlow", new Color(0.16f, 0.008f, 0.005f));
+                    m.SetColor("_Wet", new Color(0.085f, 0.005f, 0.004f));
+                    m.SetFloat("_Wetness", 0.95f);
+                    m.SetFloat("_Gloss", 160f);
+                    m.SetColor("_Fill", new Color(0.055f, 0.022f, 0.02f));
+                }),
+                goo = Goo("Bleed", new Color(0.06f, 0.004f, 0.004f), new Color(0.72f, 0.05f, 0.03f), new Color(0.035f, 0.006f, 0.005f), 1.2f, 1f, 200f),
+                flake = Flake("Bleed", noise, new Color(0.34f, 0.31f, 0.27f), new Color(0.26f, 0.04f, 0.03f), new Color(0.5f, 0.03f, 0.02f), 1f),
+                drip = Flake("Drip_Bleed", noise, new Color(0.16f, 0.008f, 0.006f), new Color(0.16f, 0.008f, 0.006f), Color.black, 0f),
+            },
+            new RoomMelt.Look
+            {
+                subject = SubjectId.Scp049, hang = 0.5f, shed = 0.7f, leak = 0.3f, light = new Color(0.75f, 0.85f, 0.3f),
+                paint = Otherworld("Pestilence", noise, m =>
+                {
+                    m.SetColor("_Stain", new Color(0.66f, 0.64f, 0.34f));
+                    m.SetColor("_VeinColor", new Color(0.035f, 0.02f, 0.05f));
+                    m.SetFloat("_Veins", 1f);
+                    m.SetColor("_VeinGlow", new Color(0.035f, 0.012f, 0.05f));
+                    m.SetColor("_Deep", new Color(0.018f, 0.017f, 0.01f));
+                    m.SetColor("_Mid", new Color(0.15f, 0.13f, 0.055f));
+                    m.SetColor("_High", new Color(0.38f, 0.34f, 0.18f));
+                    m.SetFloat("_Sinew", 0.6f);
+                    m.SetFloat("_Breathe", 0.5f);
+                    m.SetFloat("_Grate", 0f);
+                    m.SetFloat("_Band", 2.1f);
+                    m.SetFloat("_Smear", 0.24f);
+                    m.SetColor("_EdgeGlow", new Color(0.12f, 0.14f, 0.03f));
+                    m.SetColor("_Wet", new Color(0.045f, 0.045f, 0.012f));
+                    m.SetFloat("_Wetness", 0.6f);
+                    m.SetColor("_Fill", new Color(0.042f, 0.04f, 0.024f));
+                }),
+                goo = Goo("Pestilence", new Color(0.035f, 0.032f, 0.012f), new Color(0.5f, 0.46f, 0.12f), new Color(0.02f, 0.02f, 0.008f), 0.9f, 1f, 90f),
+                flake = Flake("Pestilence", noise, new Color(0.42f, 0.4f, 0.26f), new Color(0.2f, 0.17f, 0.08f), new Color(0.25f, 0.28f, 0.05f), 1f),
+                drip = Flake("Drip_Pestilence", noise, new Color(0.09f, 0.085f, 0.03f), new Color(0.09f, 0.085f, 0.03f), Color.black, 0f),
+            },
+            new RoomMelt.Look
+            {
+                subject = SubjectId.Scp650, hang = 0f, shed = 0.85f, leak = 0f, light = new Color(0.6f, 1f, 0.7f),
+                paint = Otherworld("Radiant", noise, m =>
+                {
+                    m.SetColor("_Stain", new Color(0.6f, 0.64f, 0.62f));
+                    m.SetColor("_VeinColor", new Color(0.012f, 0.013f, 0.014f));
+                    m.SetFloat("_Veins", 1f);
+                    m.SetColor("_VeinGlow", new Color(0.5f, 1f, 0.6f));
+                    m.SetColor("_Deep", new Color(0.01f, 0.011f, 0.012f));
+                    m.SetColor("_Mid", new Color(0.06f, 0.063f, 0.068f));
+                    m.SetColor("_High", new Color(0.19f, 0.2f, 0.21f));
+                    m.SetFloat("_Sinew", 0f);
+                    m.SetFloat("_Breathe", 0f);
+                    m.SetFloat("_Smear", 0.06f);
+                    m.SetFloat("_Grate", 0.55f);
+                    m.SetColor("_GrateGlow", new Color(0.3f, 0.7f, 0.4f));
+                    m.SetColor("_EdgeGlow", new Color(0.5f, 1.1f, 0.65f));
+                    m.SetFloat("_Wetness", 0f);
+                    m.SetColor("_Fill", new Color(0.028f, 0.034f, 0.031f));
+                }),
+                flake = Flake("Radiant", noise, new Color(0.3f, 0.31f, 0.3f), new Color(0.06f, 0.065f, 0.07f), new Color(1.2f, 2.4f, 1.5f), 1f),
+            },
+        };
+
+        // What the desk takes up, and its top with the controls on it.
+        var desk = control.Find("Desk");
+        var deskBox = desk != null ? TripoMockupKit.BoundsOf(desk.gameObject) : new Bounds(new Vector3(0f, 0.7f, 0.8f), new Vector3(2f, 1.4f, 1f));
+        var crt = control.Find("Crt");
+        var whole = deskBox;
+        if (crt != null) whole.Encapsulate(TripoMockupKit.BoundsOf(crt.gameObject));
+        var work = new Bounds(deskBox.center + Vector3.up * (deskBox.extents.y * 0.85f), Vector3.zero);
+        foreach (var c in control.GetComponentsInChildren<Collider>())
+        {
+            var at = c.bounds;
+            if (c.transform == desk || at.size.x > 0.6f || !deskBox.Intersects(at)) continue;
+            work.Encapsulate(at);
+        }
+
+        var spare = Mat("Anomaly_Spare", "SCP/Anomaly/Spare", null, null);
+        var melt = holder.AddComponent<RoomMelt>();
+        melt.Configure(control.GetComponentInChildren<Office>(), paint, goo, Flakes(holder.transform, looks[0].flake), Drips(holder.transform, looks[0].drip), looks, spare, whole, work, top);
+        // The partner's look until the room loads and picks.
+        var partner = looks.First(l => l.subject.ToString().EndsWith(id));
+        paint.sharedMaterial = partner.paint;
+        goo.sharedMaterial = partner.goo;
+        return melt;
+    }
+
+    static Renderer Plain(Renderer r)
+    {
         r.shadowCastingMode = ShadowCastingMode.Off;
         r.receiveShadows = true;
         r.lightProbeUsage = LightProbeUsage.Off;
         r.reflectionProbeUsage = ReflectionProbeUsage.Off;
         r.renderingLayerMask = OfficeKit.Both;
         r.enabled = false;
-
-        // Along the walls in metres: the middle of the stretch ahead is behind the monitor, so it
-        // starts on either side of it, where the seat sees the glass.
-        float length = 0f;
-        for (int i = 1; i < path.Length; i++) length += Vector3.Distance(path[i - 1], path[i]);
-        float mid = length * 0.5f;
-        var bleed = Mat($"Anomaly_WallMelt_{id}_Bleed", "SCP/Anomaly/WallMelt", noise, m =>
-        {
-            m.SetFloat("_Amount", 0f);
-            m.SetVector("_Seed0", new Vector4(mid - 1.75f, top - 0.35f, 1.3f, 0f));
-            m.SetVector("_Seed1", new Vector4(mid + 1.9f, top - 0.45f, 1.2f, 0f));
-            m.SetVector("_Seed2", new Vector4(mid - 2.8f, top - 0.1f, 1.0f, 0f));
-            m.SetColor("_Color", new Color(0.08f, 0.012f, 0.01f));
-            m.SetColor("_RotColor", new Color(0.2f, 0.07f, 0.05f));
-            m.SetFloat("_DripLength", 1.8f);
-            m.SetFloat("_Bulge", 0.015f);
-        });
-        // From the corners and the ceiling, where it comes through.
-        var rot = Mat($"Anomaly_WallMelt_{id}_Rot", "SCP/Anomaly/WallMelt", noise, m =>
-        {
-            m.SetFloat("_Amount", 0f);
-            m.SetVector("_Seed0", new Vector4(mid - 1.6f, top - 0.2f, 1.6f, 0f));
-            m.SetVector("_Seed1", new Vector4(mid + 2.2f, top - 0.2f, 1.4f, 0f));
-            m.SetVector("_Seed2", new Vector4(mid + 1.2f, top, 1.0f, 0f));
-            m.SetColor("_Color", new Color(0.018f, 0.014f, 0.01f));
-            m.SetColor("_RotColor", new Color(0.16f, 0.08f, 0.03f));
-            m.SetFloat("_Specular", 0.75f);
-            m.SetFloat("_DripLength", 1.4f);
-            m.SetFloat("_Bulge", 0.03f);
-        });
-        // The partner's look until the room loads and picks.
-        r.sharedMaterial = id == "106" ? rot : bleed;
-        go.AddComponent<WallMeltStyle>().Configure(bleed, rot);
         return r;
+    }
+
+    static Material Otherworld(string name, Texture2D noise, System.Action<Material> setup) => Mat("Anomaly_Otherworld_" + name, "SCP/Anomaly/Otherworld", noise, m =>
+    {
+        m.SetFloat("_Amount", 0f);
+        setup(m);
+    });
+
+    static Material Flake(string name, Texture2D noise, Color front, Color back, Color edge, float torn) => Mat("Anomaly_Flake_" + name, "SCP/VFX/Flake", noise, m =>
+    {
+        m.SetColor("_Color", front);
+        m.SetColor("_BackColor", back);
+        m.SetColor("_EdgeGlow", edge);
+        m.SetFloat("_Torn", torn);
+    });
+
+    /// <summary>Paint and ash: small curled sheets that tumble as they drift, emitted one by one by RoomMelt.</summary>
+    static ParticleSystem Flakes(Transform root, Material material)
+    {
+        var ps = Emitter("Flakes", root, 900);
+        var main = ps.main;
+        main.startRotation3D = true;
+        main.gravityModifier = -0.004f;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.16f;
+        noise.frequency = 0.55f;
+        noise.scrollSpeed = 0.2f;
+        noise.octaveCount = 2;
+        var drag = ps.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.limit = 0.32f;
+        drag.dampen = 0.04f;
+        var turn = ps.rotationOverLifetime;
+        turn.enabled = true;
+        turn.separateAxes = true;
+        turn.x = turn.y = turn.z = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f);
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.05f, 1f), new Keyframe(0.8f, 0.95f), new Keyframe(1f, 0.6f)));
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Mesh;
+        r.mesh = FlakeMesh();
+        r.alignment = ParticleSystemRenderSpace.World;
+        r.sharedMaterial = material;
+        return ps;
+    }
+
+    /// <summary>What drips from the ceiling, drawn out by its fall.</summary>
+    static ParticleSystem Drips(Transform root, Material material)
+    {
+        var ps = Emitter("Drips", root, 80);
+        var main = ps.main;
+        main.gravityModifier = 1f;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.lengthScale = 1.6f;
+        r.velocityScale = 0.011f;
+        r.sharedMaterial = material;
+        return ps;
+    }
+
+    static ParticleSystem Emitter(string name, Transform root, int most)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(root, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        var emission = ps.emission;
+        emission.enabled = false;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.shadowCastingMode = ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        r.lightProbeUsage = LightProbeUsage.Off;
+        r.renderingLayerMask = OfficeKit.Both;
+        r.minParticleSize = 0f;
+        r.SetActiveVertexStreams(new List<ParticleSystemVertexStream>
+        {
+            ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Normal, ParticleSystemVertexStream.Color,
+            ParticleSystemVertexStream.UV, ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX,
+        });
+        return ps;
+    }
+
+    /// <summary>A sheet a metre across, curled up at two corners.</summary>
+    static Mesh FlakeMesh()
+    {
+        const string file = MaterialDir + "/FlakeMesh.asset";
+        const int n = 5;
+        var vertices = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var triangles = new List<int>();
+        for (int j = 0; j <= n; j++)
+            for (int i = 0; i <= n; i++)
+            {
+                float u = i / (float)n, v = j / (float)n, a = (u + v - 1f), b = u - v;
+                vertices.Add(new Vector3(u - 0.5f, v - 0.5f, a * a * 0.42f - b * b * 0.1f));
+                uvs.Add(new Vector2(u, v));
+            }
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int p = j * (n + 1) + i, q = p + n + 1;
+                triangles.AddRange(new[] { p, q, q + 1, p, q + 1, p + 1 });
+            }
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(file);
+        bool fresh = mesh == null;
+        if (fresh) mesh = new Mesh();
+        mesh.Clear();
+        mesh.name = "FlakeMesh";
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        if (fresh) AssetDatabase.CreateAsset(mesh, file);
+        else EditorUtility.SetDirty(mesh);
+        return mesh;
     }
 
     /// <summary>
@@ -218,31 +472,15 @@ public static class InterferenceRigBuilder
 
     // ---------------------------------------------------------------- the operator's eyes
 
-    /// <summary>
-    /// A small quad just in front of the operator's camera, drawn with the ScreenHaze shader over
-    /// the whole view (the shader places it by its uvs, whatever its size).
-    /// </summary>
-    static Renderer ScreenHaze(Camera op, Texture2D noise)
+    /// <summary>The operator's view passed through the ScreenHaze shader (OperatorSight) while something is wrong with it.</summary>
+    static OperatorSight ScreenHaze(Camera op, Texture2D noise)
     {
-        var go = new GameObject("ScreenHaze");
-        go.transform.SetParent(op.transform, false);
-        go.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(op.nearClipPlane * 3f, 0.06f));
-        go.transform.localScale = Vector3.one * 0.05f;
-        go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
-        var r = go.AddComponent<MeshRenderer>();
-        r.shadowCastingMode = ShadowCastingMode.Off;
-        r.receiveShadows = false;
-        r.lightProbeUsage = LightProbeUsage.Off;
-        r.reflectionProbeUsage = ReflectionProbeUsage.Off;
-        r.enabled = false;
-        r.sharedMaterial = Mat("Anomaly_ScreenHaze", "SCP/Anomaly/ScreenHaze", noise, m =>
+        var sight = op.gameObject.AddComponent<OperatorSight>();
+        sight.Configure(Mat("Anomaly_ScreenHaze", "SCP/Anomaly/ScreenHaze", noise, m =>
         {
-            m.SetFloat("_Haze", 0f);
-            m.SetFloat("_Double", 0f);
-            m.SetFloat("_Dark", 0f);
-            m.SetFloat("_Black", 0f);
-        });
-        return r;
+            foreach (var p in new[] { "_Haze", "_Double", "_Swim", "_Blood", "_Specks", "_Dark", "_Black" }) m.SetFloat(p, 0f);
+        }));
+        return sight;
     }
 
     // ---------------------------------------------------------------- the camera feed
@@ -297,8 +535,8 @@ public static class InterferenceRigBuilder
         main.maxParticles = 300;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.8f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.4f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.004f, 0.012f);
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.42f, 0.4f, 0.36f, 0.9f), new Color(0.25f, 0.24f, 0.22f, 0.7f));
+        main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.016f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.86f, 0.82f, 0.74f, 1f), new Color(0.6f, 0.57f, 0.52f, 0.9f));
         main.gravityModifier = 0.35f;
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         var emission = ps.emission;
@@ -311,25 +549,79 @@ public static class InterferenceRigBuilder
         noiseModule.enabled = true;
         noiseModule.strength = 0.08f;
         noiseModule.frequency = 0.6f;
-        var r = go.GetComponent<ParticleSystemRenderer>();
+        Lit(go.GetComponent<ParticleSystemRenderer>(), 0.0015f, Mat("Anomaly_CeilingDust", "SCP/VFX/Smoke", noise, m =>
+        {
+            m.SetColor("_Color", Color.white);
+            m.SetColor("_EdgeColor", new Color(0.8f, 0.8f, 0.8f));
+            m.SetFloat("_Density", 3f);
+            m.SetFloat("_ErosionMix", 0f);
+            m.SetFloat("_DepthGradient", 0f);
+            m.SetFloat("_SoftDistance", 0.02f);
+            m.SetFloat("_Limit", 1.2f);
+            m.SetFloat("_LightInfluence", 0.45f); // the room is too dim to show grit by its own lamps alone
+        }));
+
+        // The veils that come down after the grit, and the cloud where something struck.
+        var veil = Object.Instantiate(go, go.transform);
+        veil.name = "Veils";
+        veil.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        var veils = veil.GetComponent<ParticleSystem>();
+        var vm = veils.main;
+        vm.maxParticles = 90;
+        vm.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 4.2f);
+        vm.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.45f);
+        vm.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.6f);
+        vm.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        vm.startColor = new ParticleSystem.MinMaxGradient(new Color(0.84f, 0.8f, 0.72f, 1f), new Color(0.66f, 0.62f, 0.56f, 1f));
+        vm.gravityModifier = 0.05f;
+        var grow = veils.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.4f, 0f, 4f), new Keyframe(1f, 2.4f, 0.3f, 0f)));
+        var fade = veils.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.85f, 0.08f), new GradientAlphaKey(0.5f, 0.45f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var slow = veils.limitVelocityOverLifetime;
+        slow.enabled = true;
+        slow.limit = 0.34f;
+        slow.dampen = 0.07f;
+        var stir = veils.noise;
+        stir.strength = 0.14f;
+        stir.frequency = 0.5f;
+        Lit(veil.GetComponent<ParticleSystemRenderer>(), 0f, Mat("Anomaly_DustVeil", "SCP/VFX/Smoke", noise, m =>
+        {
+            m.SetColor("_Color", Color.white);
+            m.SetColor("_EdgeColor", new Color(0.78f, 0.76f, 0.72f));
+            m.SetColor("_ShadowColor", new Color(0.5f, 0.47f, 0.43f));
+            m.SetFloat("_Density", 2f);
+            m.SetFloat("_ErosionMix", 0.3f);
+            m.SetFloat("_ErosionSoft", 0.5f);
+            m.SetFloat("_FlowSpeed", 0.12f);
+            m.SetFloat("_SoftDistance", 0.3f);
+            m.SetFloat("_Limit", 0.9f);
+            m.SetFloat("_LightInfluence", 0.62f);
+        }));
+        return ps;
+    }
+
+    /// <summary>Particles for the Smoke shader in the control room: lit by its lamps and the halls'.</summary>
+    static void Lit(ParticleSystemRenderer r, float smallest, Material material)
+    {
         r.renderMode = ParticleSystemRenderMode.Billboard;
         r.shadowCastingMode = ShadowCastingMode.Off;
         r.receiveShadows = false;
-        r.minParticleSize = 0.0015f;
-        r.sharedMaterial = Mat("Anomaly_CeilingDust", "Universal Render Pipeline/Particles/Unlit", noise, m =>
+        r.lightProbeUsage = LightProbeUsage.Off;
+        r.renderingLayerMask = OfficeKit.Both;
+        r.minParticleSize = smallest;
+        r.maxParticleSize = 2f;
+        r.sharedMaterial = material;
+        r.SetActiveVertexStreams(new List<ParticleSystemVertexStream>
         {
-            m.SetFloat("_Surface", 1f);
-            m.SetFloat("_Blend", 0f);
-            m.SetColor("_BaseColor", Color.white);
-            m.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_ZWrite", 0f);
-            m.renderQueue = (int)RenderQueue.Transparent;
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.SetOverrideTag("RenderType", "Transparent");
+            ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+            ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX,
         });
-        return ps;
     }
 
     // ---------------------------------------------------------------- materials
@@ -347,6 +639,9 @@ public static class InterferenceRigBuilder
         }
         mat.shader = shader;
         if (mat.HasProperty("_NoiseTex")) mat.SetTexture("_NoiseTex", noise);
+        if (mat.HasProperty("_FlowTex")) mat.SetTexture("_FlowTex", flowTex);
+        if (mat.HasProperty("_DecayTex")) mat.SetTexture("_DecayTex", decayTex);
+        if (mat.HasProperty("_CrystalTex")) mat.SetTexture("_CrystalTex", crystalTex);
         setup?.Invoke(mat);
         EditorUtility.SetDirty(mat);
         return mat;

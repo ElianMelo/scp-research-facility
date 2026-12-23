@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Anomaly_Goo_106_Pestilence
+  m_Shader: {fileID: 4800000, guid: 6a791138267706640a4f69fb8d95faff, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DecayTex:
+        m_Texture: {fileID: 2800000, guid: ab6508c460feea04c9634ea65e9d7f85, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FlowTex:
+        m_Texture: {fileID: 2800000, guid: 01bd43560adefba48bbce69460d4fc42, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: b32d3c206f4ccc34b98fca95e108e244, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Absorb: 4.5
+    - _Amount: 0
+    - _Bulge: 0.05
+    - _FlowSpeed: 0.035
+    - _Gloss: 90
+    - _Hang: 0.9
+    - _Refract: 0.035
+    - _Skin: 1
+    - _Specular: 1.3
+    - _Top: 2.6
+    m_Colors:
+    - _Color: {r: 0.035, g: 0.032, b: 0.012, a: 1}
+    - _Fill: {r: 0.02, g: 0.02, b: 0.008, a: 1}
+    - _Seed0: {r: 2.2650824, g: 2.3999999, b: 1.5, a: 0}
+    - _Seed1: {r: 6.0150824, g: 2.3999999, b: 1.4, a: 0}
+    - _Seed2: {r: 1.0150824, g: 2.6, b: 1.1, a: 0}
+    - _ThinColor: {r: 0.5, g: 0.46, b: 0.12, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

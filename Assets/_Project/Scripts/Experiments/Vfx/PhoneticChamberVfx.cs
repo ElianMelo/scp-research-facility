@@ -4,8 +4,9 @@ using UnityEngine;
 /// <summary>
 /// SCP-049's phonetic chamber: sound made visible.
 ///   transmit  dust shaken off the speaker grilles as the cones kick (anticipation), then a
-///             pressure ring from every speaker on each syllable (refraction rings, polar
-///             distortion): the carrier frequency sets how many crests each ring carries and how
+///             pressure front from every speaker on each syllable (Wavefront: a sphere that bends the
+///             room behind it and splits its colours), sweeping a band over the floor and the walls
+///             where it meets them (ChamberSurfaces): the carrier frequency sets how many crests each ring carries and how
 ///             fast it travels; the inflection shapes it (fear trembles, sadness sinks, anger is
 ///             harsh and red-fringed, joy rises, desperation wavers). Dust in the exam lamp's beam
 ///             is stirred while the sound passes.
@@ -37,26 +38,39 @@ public class PhoneticChamberVfx : ChamberVfx
     readonly List<float> syllables = new List<float>();
     readonly VfxBeat answer = new VfxBeat(0.1f, 0.5f, 2.2f);
     int emotion, frequency;
-    float stir, pull, swirl;
+    float stir, pull, swirl, sick;
+    int voice;
     float lampBase = 1f;
     Color beamBase;
     MaterialPropertyBlock beamBlock, ringBlock;
 
     static readonly int ColorId = Shader.PropertyToID("_Color");
     static readonly int IntensityId = Shader.PropertyToID("_Intensity");
-    static readonly int RingFrequencyId = Shader.PropertyToID("_RingFrequency");
+    static readonly int CrestsId = Shader.PropertyToID("_Crests");
     static readonly int StrengthId = Shader.PropertyToID("_Strength");
     static readonly int DispersionId = Shader.PropertyToID("_Dispersion");
 
     // Crest tint per inflection: NEUTRAL, FEAR, SADNESS, ANGER, JOY, DESPERATION.
     static readonly Color[] Tints =
     {
-        new Color(0.35f, 0.6f, 0.45f, 0.8f),
-        new Color(0.45f, 0.55f, 0.7f, 0.6f),
-        new Color(0.3f, 0.4f, 0.75f, 0.7f),
-        new Color(0.9f, 0.18f, 0.1f, 1f),
-        new Color(0.9f, 0.75f, 0.3f, 0.8f),
-        new Color(0.7f, 0.45f, 0.75f, 0.9f),
+        new Color(0.45f, 0.8f, 0.6f, 0.75f),
+        new Color(0.5f, 0.65f, 0.85f, 0.65f),
+        new Color(0.3f, 0.45f, 0.9f, 0.7f),
+        new Color(1f, 0.22f, 0.12f, 1f),
+        new Color(1f, 0.8f, 0.35f, 0.8f),
+        new Color(0.8f, 0.5f, 0.85f, 0.85f),
+    };
+
+    static readonly ShellLook Pestilence = new ShellLook
+    {
+        Color = new Color(0.03f, 0.028f, 0.02f, 0.8f),
+        Edge = new Color(0.14f, 0.15f, 0.04f, 0f),
+        Rim = new Color(0.03f, 0.03f, 0.01f, 0f),
+        Pattern = new Vector4(0.5f, 0, 0.6f, 0),
+        Displace = 0.003f,
+        Curvature = 0.6f,
+        Gloss = 0.5f,
+        Runs = 0.4f,
     };
 
     protected override void Start()
@@ -98,9 +112,9 @@ public class PhoneticChamberVfx : ChamberVfx
         {
             var r = soundRings.GetComponent<ParticleSystemRenderer>();
             r.GetPropertyBlock(ringBlock);
-            ringBlock.SetFloat(RingFrequencyId, Mathf.Lerp(1.5f, 6f, f));
-            ringBlock.SetFloat(StrengthId, inflection == 3 ? 0.11f : 0.065f);
-            ringBlock.SetFloat(DispersionId, inflection == 3 ? 1.6f : 0.7f);
+            ringBlock.SetFloat(CrestsId, Mathf.Lerp(1f, 5f, f));
+            ringBlock.SetFloat(StrengthId, inflection == 3 ? 0.17f : 0.1f);
+            ringBlock.SetFloat(DispersionId, inflection == 3 ? 2.4f : 1.3f);
             r.SetPropertyBlock(ringBlock);
             var main = soundRings.main;
             main.gravityModifier = inflection == 2 ? 0.08f : inflection == 4 ? -0.06f : 0f;
@@ -110,8 +124,8 @@ public class PhoneticChamberVfx : ChamberVfx
     void Ring(Transform speaker)
     {
         float f = frequency / 5f;
-        float size = 3.6f, life = Mathf.Lerp(1.5f, 0.75f, f);
-        Vector3 velocity = speaker.forward * Mathf.Lerp(0.4f, 1f, f);
+        float size = 5.6f, life = Mathf.Lerp(1.5f, 0.75f, f);
+        Vector3 velocity = speaker.forward * Mathf.Lerp(0.3f, 0.6f, f);
         int rings = 1;
         switch (emotion)
         {
@@ -129,26 +143,29 @@ public class PhoneticChamberVfx : ChamberVfx
         if (match >= 0.95f)
         {
             answer.Fire(1f);
-            EmitAt(answerRing, at, 1, null, 3.4f, new Color(1f, 0.8f, 0.35f, 1f), 1.6f);
+            EmitAt(answerRing, at, 1, null, 6f, new Color(1f, 0.8f, 0.35f, 1f), 1.6f);
+            Sweep(at, new Color(1f, 0.72f, 0.28f), 0.9f, 6f, 1.9f, 2f, 0.4f, 0.8f);
             Emit(resonance, 45);
             pull = 0.5f; swirl = 2.2f;
         }
         else if (match >= 0.6f)
         {
             answer.Fire(0.7f);
-            EmitAt(answerRing, at, 1, null, 2.6f, new Color(0.9f, 0.75f, 0.4f, 0.6f), 1.4f);
+            EmitAt(answerRing, at, 1, null, 4.6f, new Color(0.9f, 0.75f, 0.4f, 0.6f), 1.4f);
+            Sweep(at, new Color(0.9f, 0.7f, 0.35f), 0.5f, 4.5f, 1.6f, 1f, 0.32f, 0.5f);
             pull = 0.45f; swirl = 0.4f;
         }
         else if (match >= 0.25f)
         {
             answer.Fire(0.4f);
-            EmitAt(answerRing, at, 1, null, 2f, new Color(0.4f, 0.5f, 0.45f, 0.35f), 1.2f);
+            EmitAt(answerRing, at, 1, null, 3.2f, new Color(0.4f, 0.5f, 0.45f, 0.35f), 1.2f);
             pull = 0.2f; swirl = 0f;
         }
         if (hostile)
         {
             answer.Fire(1f);
-            EmitAt(answerRing, at, 1, null, 4.2f, new Color(0.7f, 0.05f, 0.05f, 1f), 1.1f);
+            EmitAt(answerRing, at, 1, null, 7f, new Color(1f, 0.08f, 0.05f, 1f), 1.1f);
+            Sweep(at, new Color(1f, 0.1f, 0.06f), 1.1f, 7f, 1.2f, 1.5f, 0.45f, 1.6f);
             Emit(miasma, 14);
             pull = -1.4f; swirl = 0f;
         }
@@ -164,6 +181,14 @@ public class PhoneticChamberVfx : ChamberVfx
             if (Time.time < syllables[i]) continue;
             syllables.RemoveAt(i);
             foreach (var s in speakers) Ring(s);
+            // One of them is seen going over the floor and the walls, each in turn.
+            if (speakers.Length > 0)
+            {
+                float f = frequency / 5f;
+                var tint = Tints[emotion];
+                Sweep(speakers[voice++ % speakers.Length].position, tint, (emotion == 3 ? 0.75f : 0.5f) * tint.a, 6.5f, Mathf.Lerp(1.5f, 0.85f, f),
+                    Mathf.Lerp(0.8f, 3f, f), Mathf.Lerp(0.3f, 0.2f, f), emotion == 3 ? 1.1f : 0.6f);
+            }
         }
 
         // The sound stirs the dust while it passes and for a moment after.
@@ -183,6 +208,15 @@ public class PhoneticChamberVfx : ChamberVfx
             subjectField.transform.position = SubjectCentre();
             subjectField.gravity = pull * answer.Value / Mathf.Max(answer.Strength, 0.01f);
             subjectField.rotationSpeed = swirl * answer.Value;
+        }
+
+        // The Pestilence it talks about, showing on it as it loses its patience.
+        sick = Ease(sick, Mathf.Clamp01((experiment.Mood - 0.45f) * 0.8f), 0.4f, dt);
+        SetShell(sick, Pestilence);
+        if (surfaces != null)
+        {
+            surfaces.Etch = sick * 0.4f;
+            surfaces.AgentColor = new Color(0.3f, 0.32f, 0.08f);
         }
 
         if (lampBeam != null && examLamp != null)

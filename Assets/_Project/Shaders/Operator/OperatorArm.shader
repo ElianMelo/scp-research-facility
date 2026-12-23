@@ -86,6 +86,8 @@ Shader "SCP/Operator/Arm"
         {
             Name "Arm"
             Tags { "LightMode" = "UniversalForward" }
+            // What takes over the room (Otherworld) leaves it alone.
+            Stencil { Ref 64 WriteMask 64 Comp Always Pass Replace }
 
             HLSLPROGRAM
             #pragma vertex vert

@@ -77,6 +77,7 @@ public class CuredVisit : MonoBehaviour
             ones[i].body = Instantiate(body, transform);
             ones[i].body.name = "SCP_049_2_" + i;
             ones[i].body.Become(i);
+            RoomMelt.Spare(ones[i].body.transform);
             ones[i].body.Visible = false;
             ones[i].glow = Glow(i);
         }

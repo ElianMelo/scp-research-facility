@@ -23,8 +23,11 @@ public abstract class ChamberVfx : MonoBehaviour
     [SerializeField] protected ParticleSystem breachSparks;
     [Tooltip("SCP/VFX/Surface material drawn over the subject.")]
     [SerializeField] protected Material shellMaterial;
+    [Tooltip("What is left on the chamber's surfaces and on the camera's lens.")]
+    [SerializeField] protected ChamberSurfaces surfaces;
 
     protected Renderer[] shell = new Renderer[0];
+    Renderer[] shellSources = new Renderer[0];
     MaterialPropertyBlock shellBlock;
     Renderer[] subjectRenderers = new Renderer[0];
     float nextSpark;
@@ -36,13 +39,18 @@ public abstract class ChamberVfx : MonoBehaviour
     static readonly int PatternId = Shader.PropertyToID("_PatternChannel");
     static readonly int DisplaceId = Shader.PropertyToID("_Displace");
     static readonly int CurvatureWeightId = Shader.PropertyToID("_CurvatureWeight");
+    static readonly int GlossId = Shader.PropertyToID("_Gloss");
+    static readonly int RunsId = Shader.PropertyToID("_Runs");
 
     /// <summary>How the subject's shell looks for one effect.</summary>
     protected struct ShellLook
     {
         public Color Color, Edge, Rim;
+        /// <summary>x fbm, y frost ferns, z a network of veins, w rust.</summary>
         public Vector4 Pattern;
         public float Displace, Curvature;
+        /// <summary>How wet it looks, and how much of it runs down the body.</summary>
+        public float Gloss, Runs;
     }
 
     protected virtual void Start()
@@ -54,7 +62,11 @@ public abstract class ChamberVfx : MonoBehaviour
             SubjectMotion = experiment.Subject.GetComponent<SubjectMotion>();
             if (shellMaterial != null) shell = SurfaceShell.Build(experiment.Subject, shellMaterial);
         }
-        foreach (var r in shell) r.enabled = false;
+        // It takes the same lamps as what it covers, and is hidden with it. It is drawn even with
+        // nothing on it: it keeps the subject out of what is painted on the chamber (stencil).
+        shellSources = System.Array.ConvertAll(shell, r => r.transform.parent.GetComponent<Renderer>());
+        for (int i = 0; i < shell.Length; i++) if (shellSources[i] != null) shell[i].renderingLayerMask = shellSources[i].renderingLayerMask;
+        SetShell(0f, default);
     }
 
     protected virtual void Update()
@@ -71,6 +83,12 @@ public abstract class ChamberVfx : MonoBehaviour
 
     /// <summary>Drives the room's effects from the experiment, every frame.</summary>
     protected abstract void Animate(float dt);
+
+    /// <summary>A pressure front, if the room has surfaces to draw it on (ChamberSurfaces.Sweep).</summary>
+    protected void Sweep(Vector3 at, Color colour, float strength, float reach, float seconds, float crests = 0f, float width = 0.22f, float bend = 0.6f)
+    {
+        if (surfaces != null) surfaces.Sweep(at, colour, strength, reach, seconds, crests, width, bend);
+    }
 
     // ---------------------------------------------------------------- helpers
 
@@ -131,7 +149,6 @@ public abstract class ChamberVfx : MonoBehaviour
     protected void SetShell(float amount, in ShellLook look)
     {
         if (shell.Length == 0) return;
-        bool on = amount > 0.003f;
         shellBlock.SetFloat(AmountId, Mathf.Clamp01(amount));
         shellBlock.SetColor(ColorId, look.Color);
         shellBlock.SetColor(EdgeColorId, look.Edge);
@@ -139,11 +156,13 @@ public abstract class ChamberVfx : MonoBehaviour
         shellBlock.SetVector(PatternId, look.Pattern);
         shellBlock.SetFloat(DisplaceId, look.Displace);
         shellBlock.SetFloat(CurvatureWeightId, look.Curvature);
-        foreach (var r in shell)
+        shellBlock.SetFloat(GlossId, look.Gloss);
+        shellBlock.SetFloat(RunsId, look.Runs);
+        for (int i = 0; i < shell.Length; i++)
         {
-            if (r == null) continue;
-            r.enabled = on;
-            if (on) r.SetPropertyBlock(shellBlock);
+            if (shell[i] == null) continue;
+            shell[i].enabled = shellSources[i] == null || shellSources[i].enabled;
+            shell[i].SetPropertyBlock(shellBlock);
         }
     }
 }
@@ -154,10 +173,10 @@ public abstract class ChamberVfx : MonoBehaviour
 /// </summary>
 public static class SurfaceShell
 {
-    public static Renderer[] Build(Transform subject, Material material)
+    public static Renderer[] Build(Transform subject, Material material, bool hidden = false)
     {
         var shells = new List<Renderer>();
-        foreach (var source in subject.GetComponentsInChildren<Renderer>())
+        foreach (var source in subject.GetComponentsInChildren<Renderer>(hidden))
         {
             if (!source.enabled || source is ParticleSystemRenderer || source.name.EndsWith("_Shell")) continue;
             Mesh mesh = source is SkinnedMeshRenderer skinned ? skinned.sharedMesh

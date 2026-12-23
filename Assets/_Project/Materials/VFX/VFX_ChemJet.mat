@@ -34,21 +34,25 @@ Material:
     m_Ints: []
     m_Floats:
     - _Additive: 0
-    - _Density: 2
+    - _Density: 1.3
     - _DepthGradient: 0.55
     - _DepthRange: 1.5
     - _Distort: 0.2
     - _EdgeBend: 0.35
     - _EdgePower: 1.1
-    - _ErosionMix: 0.85
-    - _ErosionSoft: 0.22
+    - _ErosionMix: 0.6
+    - _ErosionSoft: 0.5
     - _FlowSpeed: 0.5
     - _FlowStrength: 0.3
     - _FlowTiling: 0.45
     - _LightInfluence: 1
+    - _Limit: 0.95
     - _NearFade: 0.25
+    - _Round: 0.9
     - _SelfShadow: 0.45
+    - _Sheen: 0
     - _SoftDistance: 0.5
+    - _Through: 0.8
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _DistortNoise: {r: 0.6, g: 0.6, b: 0.02, a: 0.04}

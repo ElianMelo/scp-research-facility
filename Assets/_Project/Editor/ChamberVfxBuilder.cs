@@ -16,8 +16,10 @@ using UnityEngine.Rendering.Universal;
 /// (grow in), body and dissipation (alpha erodes it away); drag (limit velocity) makes jets billow
 /// instead of flying; gravity sinks cold and heavy gases and lifts hot ones; curl-noise turbulence
 /// breaks up straight paths; force fields stand in for pumps, fans and hoods; fast particles are
-/// stretched billboards; and a minimum screen size keeps motes from vanishing at the feed's
-/// 320x240. Custom vertex streams send each particle's age and a stable random number to the
+/// stretched billboards; and a minimum screen size keeps motes from vanishing at the feed's low
+/// resolution. Pressure fronts are spheres (Wavefront), fire has its own shader (Fire), and two quads
+/// in front of the feed camera paint what the experiment leaves on the chamber (ChamberSurface) and
+/// on the lens (Lens). Custom vertex streams send each particle's age and a stable random number to the
 /// shaders for erosion and per-particle variation.
 /// </summary>
 public static class ChamberVfxBuilder
@@ -25,12 +27,21 @@ public static class ChamberVfxBuilder
     const string MaterialDir = "Assets/_Project/Materials/VFX";
     const string ConePath = MaterialDir + "/VFX_BeamCone.asset";
 
-    static Texture2D noiseTex, flowTex;
+    const string SpherePath = MaterialDir + "/VFX_WaveSphere.asset";
+    const string FlamePath = MaterialDir + "/VFX_FlameCard.asset";
+
+    static Texture2D noiseTex, flowTex, decayTex, crystalTex;
 
     static readonly List<ParticleSystemVertexStream> Streams = new List<ParticleSystemVertexStream>
     {
         ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
         ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX,
+    };
+    /// <summary>The same for a mesh particle, which bends the picture along its normals.</summary>
+    static readonly List<ParticleSystemVertexStream> MeshStreams = new List<ParticleSystemVertexStream>
+    {
+        ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Normal, ParticleSystemVertexStream.Color,
+        ParticleSystemVertexStream.UV, ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX,
     };
 
     // ---------------------------------------------------------------- cameras
@@ -38,7 +49,7 @@ public static class ChamberVfxBuilder
     /// <summary>
     /// The chamber is only ever seen through the CCTV feed: give its camera the depth texture
     /// (soft particles, depth gradients, beam contact) and opaque texture (refraction), at full
-    /// resolution, since the feed is only 320x240 to begin with.
+    /// resolution, since the feed is small to begin with.
     /// </summary>
     public static void PrepareFeedCamera(Camera feed)
     {
@@ -61,9 +72,9 @@ public static class ChamberVfxBuilder
 
     // ---------------------------------------------------------------- rooms
 
-    public static void Thermal(Transform chamber, ThermalExperiment experiment)
+    public static void Thermal(Transform chamber, Camera feed, ThermalExperiment experiment)
     {
-        var rig = Begin<ThermalChamberVfx>(chamber, experiment, new Vector3(7f, 3.6f, 7f), "VFX_Shell_939");
+        var rig = Begin<ThermalChamberVfx>(chamber, feed, experiment, new Vector3(7f, 3.6f, 7f), "VFX_Shell_939");
         var root = rig.transform;
         var o = chamber.position;
         var floor = FloorPlane(root, o.y);
@@ -135,25 +146,38 @@ public static class ChamberVfxBuilder
                 .Cone(15f, 0.15f).Life(1.4f, 2f).Speed(0.35f, 0.6f).Size(0.5f, 0.8f).Grow(0.8f, 1.7f)
                 .Fade(0.2f, 0.6f, 1f).Turbulence(0.2f, 0.8f).Ps).ToArray();
 
-        var flame = new Fx(root, "Flame", burnerTop, Up, Smoke("VFX_Flame", m =>
-            {
-                m.SetColor("_Color", new Color(1f, 0.55f, 0.2f));
-                m.SetColor("_EdgeColor", new Color(1f, 0.35f, 0.08f));
-                m.SetColor("_Emission", new Color(3.2f, 1.3f, 0.35f));
-                m.SetFloat("_Additive", 1f);
-                m.SetFloat("_LightInfluence", 0.1f);
-                m.SetFloat("_DepthGradient", 0f);
-                m.SetFloat("_ErosionMix", 1f);
-                m.SetFloat("_ErosionSoft", 0.15f);
-                m.SetFloat("_Distort", 0.25f);
-                m.SetFloat("_FlowSpeed", 0.7f);
-                m.SetFloat("_EdgePower", 1.5f);
-                m.SetVector("_NoiseB", new Vector4(1.4f, 1.4f, 0f, -0.6f));
-            }), 200)
-            .Cone(8f, 0.06f).Life(0.45f, 0.75f).Speed(0.9f, 1.6f).Size(0.35f, 0.6f).Spin(90f)
-            .Grow(1f, 0.3f).Gravity(-0.3f).Turbulence(0.35f, 2f, 0.6f)
-            .Gradient(new[] { (0f, new Color(1f, 0.95f, 0.75f)), (0.4f, new Color(1f, 0.55f, 0.15f)), (1f, new Color(0.6f, 0.12f, 0.03f)) },
-                new[] { (0f, 0f), (0.1f, 1f), (0.55f, 0.8f), (1f, 0f) }).Ps;
+        // Fire: a tall flame on the burner with tongues breaking off it, what an injection throws
+        // over the room, and the grate burning once the chamber is an incinerator.
+        var fireMat = Fire("VFX_Flame", m =>
+        {
+            m.SetFloat("_Card", 0f);
+            m.SetFloat("_Soot", 0.55f);
+        });
+        var flameCard = FlameCard(root, "FlameCard", burnerTop - Vector3.up * 0.06f, 0.95f, 2f, Fire("VFX_FlameCard", m =>
+        {
+            m.SetFloat("_Card", 1f);
+            m.SetFloat("_Power", 0f);
+            m.SetFloat("_Soot", 0.4f);
+            m.SetVector("_Tongues", new Vector4(0.34f, 0.24f, 0f, 0f));
+        }));
+        var flame = new Fx(root, "Flame", burnerTop, Up, fireMat, 200)
+            .Cone(10f, 0.12f).Life(0.45f, 0.8f).Speed(1f, 1.9f).Tall(0.4f, 0.65f, 1.9f)
+            .Grow(0.7f, 1.3f).Gravity(-0.25f).Turbulence(0.4f, 1.6f, 0.6f).Fade(0.08f, 0.5f, 1f).Ps;
+        var fireJet = new Fx(root, "FireJet", burnerTop + Vector3.up * 0.1f, Quaternion.LookRotation(centre + Vector3.up * 0.7f - burnerTop), fireMat, 260)
+            .Cone(13f, 0.08f).Life(0.6f, 1.15f).Speed(3.2f, 5.2f).Size(0.4f, 0.7f).Spin(80f)
+            .Grow(0.5f, 3f, 2.5f).Drag(0.55f).Gravity(-0.14f).Turbulence(0.6f, 0.9f, 0.5f).Fade(0.04f, 0.5f, 1f).External().Ps;
+        var grateFire = new Fx(root, "GrateFire", steamAt, Up, fireMat, 200)
+            .Box(new Vector3(1.1f, 1.1f, 0.03f)).Life(0.5f, 0.95f).Speed(0.8f, 1.8f).Tall(0.5f, 0.9f, 1.35f)
+            .Grow(1f, 0.7f).Gravity(-0.2f).Turbulence(0.35f, 1.4f, 0.6f).Fade(0.08f, 0.45f, 1f).External().Ps;
+        var glowGo = new GameObject("FireLight");
+        glowGo.transform.SetParent(root, false);
+        glowGo.transform.position = burnerTop + Vector3.up * 0.7f;
+        var fireLight = glowGo.AddComponent<Light>();
+        fireLight.type = LightType.Point;
+        fireLight.color = new Color(1f, 0.46f, 0.14f);
+        fireLight.range = 7f;
+        fireLight.intensity = 0f;
+        fireLight.enabled = false;
         var embers = new Fx(root, "Embers", burnerTop, Up, Glow("VFX_Embers", m =>
             {
                 m.SetColor("_Color", new Color(6f, 3f, 1.2f));
@@ -170,9 +194,33 @@ public static class ChamberVfxBuilder
         var pump = PropBounds(chamber, "VacuumPump");
         var inlet = pump.HasValue ? new Vector3(pump.Value.min.x, pump.Value.center.y, pump.Value.center.z) : o + new Vector3(3.2f, 0.6f, 2.6f);
         var pumpField = ForceField(root, "PumpField", inlet, 3f);
-        var vacuumDust = new Fx(root, "VacuumDust", inlet, Quaternion.identity, DustMaterial(), 200)
-            .Sphere(2.2f, true).Life(1.4f, 2f).Speed(0f, 0f).Size(0.02f, 0.035f).Stretch(0.04f)
-            .Fade(0.2f, 0.8f, 0.8f).MinSize(0.004f).External().Ps;
+        var vacuumDust = new Fx(root, "VacuumDust", inlet, Quaternion.identity, DustMaterial(), 600)
+            .Sphere(3.2f, false).Life(1.2f, 2f).Speed(0f, 0f).Size(0.022f, 0.045f).Stretch(0.09f)
+            .Fade(0.15f, 0.8f, 1f).MinSize(0.004f).External().Ps;
+        // Wisps of what moisture is left, drawn out long as they go in.
+        var vacuumMist = new Fx(root, "VacuumMist", inlet, Quaternion.identity, Smoke("VFX_VacuumMist", m =>
+            {
+                m.SetColor("_Color", new Color(0.8f, 0.86f, 0.9f));
+                m.SetColor("_EdgeColor", new Color(0.6f, 0.68f, 0.76f));
+                m.SetFloat("_Density", 1.1f);
+                m.SetFloat("_ErosionMix", 0.8f);
+                m.SetFloat("_FlowSpeed", 0.5f);
+                m.SetFloat("_Distort", 0.24f);
+            }), 160)
+            .Sphere(2.8f, false).Life(1.2f, 1.9f).Speed(0f, 0f).Size(0.22f, 0.42f).Stretch(0.28f, 1.4f)
+            .Fade(0.25f, 0.7f, 0.5f).External().Ps;
+        // Air that thins in a hurry chills, and what damp it held turns to fog everywhere at once.
+        var flashFog = new Fx(root, "FlashFog", o + new Vector3(0f, 1.3f, 0.3f), Quaternion.identity, Smoke("VFX_FlashFog", m =>
+            {
+                m.SetColor("_Color", new Color(0.88f, 0.92f, 0.95f));
+                m.SetColor("_EdgeColor", new Color(0.7f, 0.76f, 0.82f));
+                m.SetFloat("_Density", 0.9f);
+                m.SetFloat("_ErosionMix", 0.6f);
+                m.SetFloat("_FlowSpeed", 0.35f);
+                m.SetFloat("_FlowStrength", 0.5f);
+            }), 160)
+            .Box(new Vector3(5.6f, 2.2f, 5.6f)).Life(1f, 1.9f).Speed(0f, 0.2f).Size(0.9f, 1.8f).Spin(30f)
+            .Fade(0.2f, 0.4f, 0.7f).Turbulence(0.3f, 0.5f).External().Ps;
         var fan = PropBounds(chamber, "FanWall");
         var fanAt = fan.HasValue ? new Vector3(fan.Value.max.x, 1.6f + o.y, fan.Value.center.z) : o + new Vector3(-3.3f, 1.6f, 1.6f);
         var ventField = ForceField(root, "VentField", fanAt, 7f);
@@ -184,14 +232,20 @@ public static class ChamberVfxBuilder
         SetArray(rig, "heatHaze", heatHaze);
         Set(rig, "flame", flame);
         Set(rig, "embers", embers);
+        Set(rig, "flameCard", flameCard);
+        Set(rig, "fireJet", fireJet);
+        Set(rig, "grateFire", grateFire);
+        Set(rig, "fireLight", fireLight);
         Set(rig, "vacuumDust", vacuumDust);
+        Set(rig, "vacuumMist", vacuumMist);
+        Set(rig, "flashFog", flashFog);
         Set(rig, "pumpField", pumpField);
         Set(rig, "ventField", ventField);
     }
 
-    public static void Phonetic(Transform chamber, PhoneticExperiment experiment)
+    public static void Phonetic(Transform chamber, Camera feed, PhoneticExperiment experiment)
     {
-        var rig = Begin<PhoneticChamberVfx>(chamber, experiment, new Vector3(6f, 3.4f, 6f), null);
+        var rig = Begin<PhoneticChamberVfx>(chamber, feed, experiment, new Vector3(6f, 3.4f, 6f), "VFX_Shell_049");
         var root = rig.transform;
         var o = chamber.position;
         var centre = o + new Vector3(0f, 1.4f, 0.3f);
@@ -212,17 +266,9 @@ public static class ChamberVfxBuilder
                 mouths.Add(mouth);
             }
 
-        var soundRings = new Fx(root, "SoundRings", centre, Quaternion.identity, Distortion("VFX_SoundRing", m =>
-            {
-                m.SetFloat("_Polar", 1f);
-                m.SetFloat("_Strength", 0.065f);
-                m.SetFloat("_RingFrequency", 3f);
-                m.SetFloat("_RingWidth", 0.16f);
-                m.SetFloat("_Dispersion", 0.7f);
-                m.SetFloat("_EdgePower", 0.6f);
-                m.SetColor("_Tint", new Color(0.35f, 0.5f, 0.42f));
-            }), 80)
-            .Life(1.2f, 1.2f).Size(3.6f, 3.6f).Fade(0.05f, 0.5f, 1f).Ps;
+        // A syllable leaving a speaker, and an answer leaving the subject.
+        var soundRings = new Fx(root, "SoundRings", centre, Quaternion.identity, Wavefront("VFX_SoundRing", 0.1f, 1.3f, 2f, 5f, 0.55f), 40)
+            .Sphere(WaveSphere()).Life(1.2f, 1.2f).Size(5.6f, 5.6f).Grow(0.02f, 1f).Fade(0.03f, 0.25f, 0.9f).Ps;
         var grilleDust = new Fx(root, "GrilleDust", centre, Quaternion.identity, Smoke("VFX_Dust_Puff", m =>
             {
                 m.SetColor("_Color", new Color(0.72f, 0.7f, 0.64f));
@@ -252,6 +298,8 @@ public static class ChamberVfxBuilder
                 m.SetFloat("_SoftDistance", 0.4f);
                 m.SetFloat("_HitWidth", 0.06f);
                 m.SetFloat("_Wobble", 0f);
+                m.SetFloat("_Rays", 0.55f);
+                m.SetFloat("_Specks", 0.6f);
             }));
             motes = new Fx(root, "LampMotes", lampLight.transform.position, lampLight.transform.rotation, DustMaterial(), 200)
                 .ConeVolume(lampLight.spotAngle * 0.4f, 0.05f, length * 0.9f).Life(6f, 10f).Speed(0.01f, 0.04f)
@@ -264,8 +312,9 @@ public static class ChamberVfxBuilder
         var subjectAt = subject != null ? subject.position : o;
         var miasma = new Fx(root, "Miasma", subjectAt, Up, Smoke("VFX_Miasma", m =>
             {
-                m.SetColor("_Color", new Color(0.2f, 0.17f, 0.12f));
-                m.SetColor("_EdgeColor", new Color(0.28f, 0.24f, 0.17f));
+                m.SetColor("_Color", new Color(0.075f, 0.068f, 0.045f));
+                m.SetColor("_EdgeColor", new Color(0.12f, 0.115f, 0.06f));
+                m.SetFloat("_Limit", 0.9f);
                 m.SetColor("_ShadowColor", new Color(0.5f, 0.45f, 0.4f));
                 m.SetFloat("_Density", 1.7f);
                 m.SetFloat("_ErosionMix", 0.5f);
@@ -276,17 +325,8 @@ public static class ChamberVfxBuilder
             }), 200)
             .Box(new Vector3(0.9f, 0.9f, 0.1f)).Life(3f, 5f).Speed(0.05f, 0.15f).Size(0.5f, 1f).Spin(15f)
             .Grow(0.6f, 2.3f).Gravity(-0.01f).Turbulence(0.2f, 0.4f).Fade(0.2f, 0.75f, 0.5f).External().Ps;
-        var answerRing = new Fx(root, "AnswerRing", subjectAt + Vector3.up, Quaternion.identity, Distortion("VFX_AnswerRing", m =>
-            {
-                m.SetFloat("_Polar", 1f);
-                m.SetFloat("_Strength", 0.09f);
-                m.SetFloat("_RingFrequency", 1.5f);
-                m.SetFloat("_RingWidth", 0.2f);
-                m.SetFloat("_Dispersion", 1.1f);
-                m.SetFloat("_EdgePower", 0.6f);
-                m.SetColor("_Tint", new Color(0.6f, 0.5f, 0.3f));
-            }), 10)
-            .Life(1.4f, 1.4f).Size(3f, 3f).Fade(0.05f, 0.4f, 1f).Ps;
+        var answerRing = new Fx(root, "AnswerRing", subjectAt + Vector3.up, Quaternion.identity, Wavefront("VFX_AnswerRing", 0.15f, 1.8f, 1.6f, 4f, 0.9f), 10)
+            .Sphere(WaveSphere()).Life(1.4f, 1.4f).Size(6f, 6f).Grow(0.05f, 1f).Fade(0.03f, 0.25f, 1f).Ps;
         var resonance = new Fx(root, "Resonance", subjectAt + Vector3.up, Quaternion.identity, Glow("VFX_Resonance", m =>
             {
                 m.SetColor("_Color", new Color(3f, 2.3f, 1f));
@@ -312,9 +352,9 @@ public static class ChamberVfxBuilder
         Set(rig, "subjectField", subjectField);
     }
 
-    public static void Radiological(Transform chamber, RadiologicalExperiment experiment)
+    public static void Radiological(Transform chamber, Camera feed, RadiologicalExperiment experiment)
     {
-        var rig = Begin<RadiologicalChamberVfx>(chamber, experiment, new Vector3(6f, 3.4f, 6f), "VFX_Shell_650");
+        var rig = Begin<RadiologicalChamberVfx>(chamber, feed, experiment, new Vector3(6f, 3.4f, 6f), "VFX_Shell_650");
         var root = rig.transform;
         var o = chamber.position;
         var aim = o + new Vector3(0f, 1.1f, 0.5f);
@@ -347,6 +387,8 @@ public static class ChamberVfxBuilder
             m.SetFloat("_Wobble", 0.01f);
             m.SetVector("_NoiseA", new Vector4(3f, 1.5f, 0f, -0.8f));
             m.SetVector("_NoiseB", new Vector4(6f, 3f, 0.05f, -1.4f));
+            m.SetFloat("_Rays", 0.7f);
+            m.SetFloat("_Specks", 1.4f);
         });
         var names = new[] { "Beam_UV", "Beam_Irradiator", "Beam_IR", "Beam_Laser" };
         var beams = origins.Select((at, i) => Beam(root, names[i], at, Quaternion.LookRotation(aim - at), radii[i], Vector3.Distance(at, aim), beamMat)).ToArray();
@@ -382,7 +424,7 @@ public static class ChamberVfxBuilder
             .Sphere(1.6f, true).Life(0.65f, 0.8f).Speed(0f, 0f).Radial(-2.2f).Size(0.025f, 0.045f).Stretch(0.08f)
             .Fade(0.15f, 0.8f, 1f).MinSize(0.004f).Ps;
         var shockwave = new Fx(root, "Shockwave", aim, Quaternion.identity, ShockwaveMaterial(), 10)
-            .Life(1.2f, 1.2f).Size(5f, 5f).Fade(0.02f, 0.4f, 1f).Ps;
+            .Sphere(WaveSphere()).Life(1.2f, 1.2f).Size(9f, 9f).Grow(0.03f, 1f, 3f).Fade(0.02f, 0.25f, 1f).Ps;
         var ionHaze = new Fx(root, "IonHaze", o + new Vector3(0f, 1.2f, 0.3f), Quaternion.identity, Smoke("VFX_IonHaze", m =>
             {
                 m.SetColor("_Color", new Color(0.3f, 0.6f, 0.45f));
@@ -417,9 +459,9 @@ public static class ChamberVfxBuilder
         Set(rig, "afterimage", afterimage);
     }
 
-    public static void Chemical(Transform chamber, ChemicalExperiment experiment)
+    public static void Chemical(Transform chamber, Camera feed, ChemicalExperiment experiment)
     {
-        var rig = Begin<ChemicalChamberVfx>(chamber, experiment, new Vector3(6f, 3.4f, 6f), "VFX_Shell_106");
+        var rig = Begin<ChemicalChamberVfx>(chamber, feed, experiment, new Vector3(6f, 3.4f, 6f), "VFX_Shell_106");
         var root = rig.transform;
         var o = chamber.position;
         var floor = FloorPlane(root, o.y);
@@ -429,10 +471,12 @@ public static class ChamberVfxBuilder
         {
             m.SetColor("_Color", Color.white);
             m.SetColor("_EdgeColor", new Color(0.85f, 0.85f, 0.85f));
-            m.SetFloat("_Density", 2f);
+            m.SetFloat("_Density", 1.3f);
             m.SetFloat("_Distort", 0.2f);
-            m.SetFloat("_ErosionMix", 0.85f);
+            m.SetFloat("_ErosionMix", 0.6f);
+            m.SetFloat("_ErosionSoft", 0.5f);
             m.SetFloat("_FlowSpeed", 0.5f);
+            m.SetFloat("_Limit", 0.95f);
         });
 
         // GAS: the wall inlets.
@@ -443,7 +487,7 @@ public static class ChamberVfxBuilder
             var aimAt = new Vector3(centre.x, at.y - 0.2f, at.z);
             return new Fx(root, "InletJet_" + i, at, Quaternion.LookRotation(aimAt - at), jetMat, 200)
                 .Cone(9f, 0.04f).Life(0.9f, 1.4f).Speed(3f, 4.5f).Size(0.12f, 0.25f).Spin(40f)
-                .Grow(0.6f, 4.2f, 3f).Drag(0.7f).Turbulence(0.3f, 0.8f).Fade(0.05f, 0.4f, 0.7f).External().Ps;
+                .Grow(0.6f, 4.2f, 3f).Drag(0.7f).Turbulence(0.3f, 0.8f).Fade(0.05f, 0.35f, 0.55f).External().Ps;
         }).ToArray();
 
         // NEBULIZER: the ceiling nozzle ring, spraying down from its rim.
@@ -453,7 +497,7 @@ public static class ChamberVfxBuilder
         var down = Quaternion.LookRotation(Vector3.down, Vector3.forward);
         var nozzleSpray = new Fx(root, "NozzleSpray", ringAt, down, jetMat, 250)
             .ConeRim(12f, ringRadius).Life(0.8f, 1.4f).Speed(1.5f, 2.5f).Size(0.15f, 0.3f).Spin(30f)
-            .Grow(0.6f, 3.6f).Drag(0.9f).Fade(0.05f, 0.4f, 0.6f).External().Ps;
+            .Grow(0.6f, 3.6f).Drag(0.9f).Fade(0.08f, 0.35f, 0.42f).External().Ps;
         var droplets = new Fx(root, "Droplets", ringAt, down, Smoke("VFX_Droplet", m =>
             {
                 m.SetColor("_Color", Color.white);
@@ -507,10 +551,11 @@ public static class ChamberVfxBuilder
             m.SetFloat("_DepthGradient", 0.65f);
             m.SetFloat("_LightInfluence", 1.1f);
             m.SetFloat("_FlowSpeed", 0.1f);
+            m.SetFloat("_Limit", 0.9f);
         });
         var gasCloud = new Fx(root, "GasCloud", centre + Vector3.up * 1.3f, Quaternion.identity, gasMat, 500)
             .Box(new Vector3(4.6f, 2.4f, 4.6f)).Life(6f, 10f).Speed(0.02f, 0.1f).Size(1.4f, 2.6f).Spin(10f)
-            .Fade(0.3f, 0.6f, 0.45f).Turbulence(0.1f, 0.2f).External().Ps;
+            .Fade(0.3f, 0.6f, 0.34f).Turbulence(0.1f, 0.2f).External().Ps;
         var floorFog = new Fx(root, "FloorFog", o + new Vector3(0f, 0.22f, 0.4f), Quaternion.identity, gasMat, 300)
             .Box(new Vector3(5f, 0.25f, 5f)).Life(7f, 10f).Speed(0.02f, 0.08f).Size(1.3f, 2.4f).Spin(8f)
             .Gravity(0.01f).Collide(floor, 0f, 0f).Fade(0.3f, 0.6f, 0.5f).External().Ps;
@@ -518,7 +563,7 @@ public static class ChamberVfxBuilder
         var hoodAt = hoodBounds.HasValue ? new Vector3(hoodBounds.Value.center.x, hoodBounds.Value.min.y, hoodBounds.Value.center.z) : o + new Vector3(1.5f, 2.8f, 1.9f);
         var hoodField = ForceField(root, "HoodField", hoodAt, 5.5f);
         var purgeThump = new Fx(root, "PurgeThump", centre + Vector3.up * 1.2f, Quaternion.identity, ShockwaveMaterial(), 6)
-            .Life(1f, 1f).Size(6f, 6f).Fade(0.02f, 0.4f, 1f).Ps;
+            .Sphere(WaveSphere()).Life(1f, 1f).Size(9f, 9f).Grow(0.05f, 1f, 3f).Fade(0.02f, 0.25f, 1f).Ps;
 
         // SCP-106: fumes off it, ooze where it goes through the floor, the tar drip.
         var subject = Find(chamber, "Scp106");
@@ -585,11 +630,13 @@ public static class ChamberVfxBuilder
     static readonly Quaternion Up = Quaternion.LookRotation(Vector3.up, Vector3.forward);
 
     /// <summary>The rig's root, its driver, and what every chamber has: dust in the air, sparks for a breach, the subject's shell.</summary>
-    static T Begin<T>(Transform chamber, ExperimentController experiment, Vector3 size, string shell) where T : ChamberVfx
+    static T Begin<T>(Transform chamber, Camera feed, ExperimentController experiment, Vector3 size, string shell) where T : ChamberVfx
     {
         var textures = VfxTextureBuilder.Generate();
         noiseTex = textures.noise;
         flowTex = textures.flow;
+        decayTex = textures.decay;
+        crystalTex = textures.crystal;
         if (!AssetDatabase.IsValidFolder(MaterialDir)) AssetDatabase.CreateFolder("Assets/_Project/Materials", "VFX");
         var old = chamber.Find("ChamberVfx");
         if (old != null) Object.DestroyImmediate(old.gameObject);
@@ -628,7 +675,109 @@ public static class ChamberVfxBuilder
         }
 
         if (shell != null) Set(rig, "shellMaterial", ShellMaterial(shell));
+
+        var surfaces = go.AddComponent<ChamberSurfaces>();
+        surfaces.Configure(
+            FeedQuad(feed, "ChamberSurface", Mat("VFX_ChamberSurface", "SCP/VFX/ChamberSurface", m => m.SetFloat("_Reach", Mathf.Max(size.x, size.z)))),
+            FeedQuad(feed, "FeedLens", Mat("VFX_FeedLens", "SCP/VFX/Lens", null)));
+        EditorUtility.SetDirty(surfaces);
+        Set(rig, "surfaces", surfaces);
         return rig;
+    }
+
+    /// <summary>A quad right in front of the feed camera; its shader spreads it over the whole picture.</summary>
+    static Renderer FeedQuad(Camera feed, string name, Material material)
+    {
+        var old = feed.transform.Find(name);
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var go = new GameObject(name);
+        go.transform.SetParent(feed.transform, false);
+        go.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(feed.nearClipPlane * 2f, 0.06f));
+        go.transform.localScale = Vector3.one * 0.05f;
+        go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        var r = Bare(go.AddComponent<MeshRenderer>(), material);
+        r.enabled = false;
+        return r;
+    }
+
+    static Renderer Bare(Renderer r, Material material)
+    {
+        r.sharedMaterial = material;
+        r.shadowCastingMode = ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        r.lightProbeUsage = LightProbeUsage.Off;
+        r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        return r;
+    }
+
+    /// <summary>A flame standing on something: the Fire shader's card, turned to the camera by it.</summary>
+    static Renderer FlameCard(Transform root, string name, Vector3 at, float width, float height, Material material)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(root, false);
+        go.transform.position = at;
+        go.transform.localScale = new Vector3(width, height, width);
+        go.AddComponent<MeshFilter>().sharedMesh = FlameMesh();
+        var r = Bare(go.AddComponent<MeshRenderer>(), material);
+        r.enabled = false;
+        return r;
+    }
+
+    /// <summary>A strip from the foot (v 0) to the tip (v 1), with rows enough for it to sway.</summary>
+    static Mesh FlameMesh()
+    {
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(FlamePath);
+        if (mesh != null) return mesh;
+        const int rows = 14;
+        var vertices = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var triangles = new List<int>();
+        for (int i = 0; i <= rows; i++)
+            for (int k = 0; k < 2; k++)
+            {
+                vertices.Add(new Vector3(k - 0.5f, i / (float)rows, 0f));
+                uvs.Add(new Vector2(k, i / (float)rows));
+                if (i < rows && k == 0) triangles.AddRange(new[] { i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3 });
+            }
+        mesh = new Mesh { name = "VFX_FlameCard" };
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(triangles, 0);
+        mesh.bounds = new Bounds(new Vector3(0f, 0.55f, 0f), new Vector3(1.6f, 1.3f, 1.6f));
+        AssetDatabase.CreateAsset(mesh, FlamePath);
+        return mesh;
+    }
+
+    /// <summary>A sphere 1 across, round enough that a front filling the room shows no corners.</summary>
+    static Mesh WaveSphere()
+    {
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(SpherePath);
+        if (mesh != null) return mesh;
+        const int around = 48, down = 24;
+        var vertices = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var triangles = new List<int>();
+        for (int i = 0; i <= down; i++)
+            for (int k = 0; k <= around; k++)
+            {
+                float a = k / (float)around * Mathf.PI * 2f, b = i / (float)down * Mathf.PI;
+                var n = new Vector3(Mathf.Sin(b) * Mathf.Cos(a), Mathf.Cos(b), Mathf.Sin(b) * Mathf.Sin(a));
+                vertices.Add(n * 0.5f);
+                normals.Add(n);
+                uvs.Add(new Vector2(k / (float)around, i / (float)down));
+                if (i == down || k == around) continue;
+                int at = i * (around + 1) + k, below = at + around + 1;
+                triangles.AddRange(new[] { at, at + 1, below, at + 1, below + 1, below });
+            }
+        mesh = new Mesh { name = "VFX_WaveSphere" };
+        mesh.SetVertices(vertices);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateBounds();
+        AssetDatabase.CreateAsset(mesh, SpherePath);
+        return mesh;
     }
 
     static Transform FloorPlane(Transform root, float y)
@@ -745,6 +894,8 @@ public static class ChamberVfxBuilder
         mat.shader = s;
         if (mat.HasProperty("_NoiseTex")) mat.SetTexture("_NoiseTex", noiseTex);
         if (mat.HasProperty("_FlowTex")) mat.SetTexture("_FlowTex", flowTex);
+        if (mat.HasProperty("_DecayTex")) mat.SetTexture("_DecayTex", decayTex);
+        if (mat.HasProperty("_CrystalTex")) mat.SetTexture("_CrystalTex", crystalTex);
         setup?.Invoke(mat);
         EditorUtility.SetDirty(mat);
         return mat;
@@ -752,6 +903,18 @@ public static class ChamberVfxBuilder
 
     static Material Smoke(string name, System.Action<Material> setup) => Mat(name, "SCP/VFX/Smoke", setup);
     static Material Glow(string name, System.Action<Material> setup) => Mat(name, "SCP/VFX/Glow", setup);
+    static Material Fire(string name, System.Action<Material> setup) => Mat(name, "SCP/VFX/Fire", setup);
+
+    /// <summary>A pressure front: how much it bends the room behind it, into how many colours, its crests, how thin its rim is.</summary>
+    static Material Wavefront(string name, float strength, float dispersion, float crests, float rim, float glow) => Mat(name, "SCP/VFX/Wavefront", m =>
+    {
+        m.SetFloat("_Strength", strength);
+        m.SetFloat("_Dispersion", dispersion);
+        m.SetFloat("_Crests", crests);
+        m.SetFloat("_Rim", rim);
+        m.SetFloat("_Glow", glow);
+    });
+
     static Material Distortion(string name, System.Action<Material> setup) => Mat(name, "SCP/VFX/Distortion", setup);
     static Material BeamMaterial(string name, System.Action<Material> setup) => Mat(name, "SCP/VFX/Beam", setup);
 
@@ -782,16 +945,7 @@ public static class ChamberVfxBuilder
         m.SetColor("_Tint", new Color(0.06f, 0.02f, 0.005f));
     });
 
-    static Material ShockwaveMaterial() => Distortion("VFX_Shockwave", m =>
-    {
-        m.SetFloat("_Polar", 1f);
-        m.SetFloat("_Strength", 0.12f);
-        m.SetFloat("_RingFrequency", 1.5f);
-        m.SetFloat("_RingWidth", 0.12f);
-        m.SetFloat("_Dispersion", 1.5f);
-        m.SetFloat("_EdgePower", 0.5f);
-        m.SetColor("_Tint", new Color(0.5f, 0.6f, 0.7f));
-    });
+    static Material ShockwaveMaterial() => Wavefront("VFX_Shockwave", 0.2f, 2.2f, 1f, 4f, 1.1f);
 
     // ---------------------------------------------------------------- scene lookups
 
@@ -906,6 +1060,15 @@ public static class ChamberVfxBuilder
         public Fx Life(float min, float max) { var m = Ps.main; m.startLifetime = new ParticleSystem.MinMaxCurve(min, max); return this; }
         public Fx Speed(float min, float max) { var m = Ps.main; m.startSpeed = new ParticleSystem.MinMaxCurve(min, max); return this; }
         public Fx Size(float min, float max) { var m = Ps.main; m.startSize = new ParticleSystem.MinMaxCurve(min, max); return this; }
+        /// <summary>Upright and this many times as tall as it is wide: tongues of flame.</summary>
+        public Fx Tall(float min, float max, float ratio)
+        {
+            var m = Ps.main;
+            m.startSize3D = true;
+            m.startSizeX = m.startSizeZ = new ParticleSystem.MinMaxCurve(min, max);
+            m.startSizeY = new ParticleSystem.MinMaxCurve(min * ratio, max * ratio);
+            return this;
+        }
         public Fx Gravity(float g) { var m = Ps.main; m.gravityModifier = g; return this; }
         public Fx Prewarm() { var m = Ps.main; m.prewarm = true; return this; }
 
@@ -1023,6 +1186,18 @@ public static class ChamberVfxBuilder
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = velocityScale;
             r.lengthScale = lengthScale;
+            return this;
+        }
+
+        /// <summary>Spheres instead of billboards; the size is how wide each one gets.</summary>
+        public Fx Sphere(Mesh sphere)
+        {
+            var r = Ps.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Mesh;
+            r.mesh = sphere;
+            r.alignment = ParticleSystemRenderSpace.World;
+            r.maxParticleSize = 100f;
+            r.SetActiveVertexStreams(MeshStreams);
             return this;
         }
 

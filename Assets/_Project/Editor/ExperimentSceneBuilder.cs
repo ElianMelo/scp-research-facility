@@ -116,7 +116,7 @@ public static class ExperimentSceneBuilder
         var experiment = room.Experiment<ThermalExperiment>(Protocol.Thermal, Find(room.Chamber, "SCP-939"));
         experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_TubeCold"), Light(room.Chamber, "Light_HeatLamp"), Light(room.Chamber, "Light_Fill"));
-        ChamberVfxBuilder.Thermal(room.Chamber, experiment);
+        ChamberVfxBuilder.Thermal(room.Chamber, room.Feed, experiment);
         return Finish(room, path, report);
     }
 
@@ -160,7 +160,7 @@ public static class ExperimentSceneBuilder
         speaker.spatialBlend = 0.5f;
         speaker.volume = 0.6f;
         experiment.ConfigureChamber(speaker, Light(room.Chamber, "Light_ExamLamp"));
-        ChamberVfxBuilder.Phonetic(room.Chamber, experiment);
+        ChamberVfxBuilder.Phonetic(room.Chamber, room.Feed, experiment);
         return Finish(room, path, report);
     }
 
@@ -192,7 +192,7 @@ public static class ExperimentSceneBuilder
         var experiment = room.Experiment<RadiologicalExperiment>(Protocol.Radiological, Find(room.Chamber, "Statue650"));
         experiment.ConfigureControls(emissions, tuning, intensity, key, burst);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_Uv"), Light(room.Chamber, "Light_Ir"), Light(room.Chamber, "Light_Beacon"));
-        ChamberVfxBuilder.Radiological(room.Chamber, experiment);
+        ChamberVfxBuilder.Radiological(room.Chamber, room.Feed, experiment);
         return Finish(room, path, report);
     }
 
@@ -216,7 +216,7 @@ public static class ExperimentSceneBuilder
         var experiment = room.Experiment<ChemicalExperiment>(Protocol.Chemical, Find(room.Chamber, "Scp106"));
         experiment.ConfigureControls(agents, mode, dispersion, flow, strip, purge);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_Gas"));
-        ChamberVfxBuilder.Chemical(room.Chamber, experiment);
+        ChamberVfxBuilder.Chemical(room.Chamber, room.Feed, experiment);
         return Finish(room, path, report);
     }
 

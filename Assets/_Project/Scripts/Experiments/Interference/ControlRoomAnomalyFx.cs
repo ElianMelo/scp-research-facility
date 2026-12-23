@@ -15,13 +15,16 @@ using UnityEngine.UI;
 /// </summary>
 public class ControlRoomAnomalyFx : MonoBehaviour
 {
-    static readonly int AmountId = Shader.PropertyToID("_Amount");
     static readonly int ColorId = Shader.PropertyToID("_Color");
     static readonly int HazeId = Shader.PropertyToID("_Haze");
     static readonly int HazeColorId = Shader.PropertyToID("_HazeColor");
     static readonly int DoubleId = Shader.PropertyToID("_Double");
     static readonly int DarkId = Shader.PropertyToID("_Dark");
     static readonly int BlackId = Shader.PropertyToID("_Black");
+    static readonly int SwimId = Shader.PropertyToID("_Swim");
+    static readonly int BloodId = Shader.PropertyToID("_Blood");
+    static readonly int SpecksId = Shader.PropertyToID("_Specks");
+    static readonly int SpeckColorId = Shader.PropertyToID("_SpeckColor");
     static readonly int SnowId = Shader.PropertyToID("_Snow");
     static readonly int TearId = Shader.PropertyToID("_Tear");
     static readonly int GhostId = Shader.PropertyToID("_Ghost");
@@ -51,17 +54,19 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     [SerializeField] Office office;
 
     [Header("Surfaces")]
-    [SerializeField] Renderer wallMelt;
-    [SerializeField] Renderer screenHaze;
+    [Tooltip("The room turning into something else.")]
+    [SerializeField] RoomMelt roomMelt;
+    [SerializeField] OperatorSight sight;
     [SerializeField] RawImage feed;
     [SerializeField] ParticleSystem dust;
+    ParticleSystem veils;
 
     public void Configure(ContainmentInterference interference, OperatorInteraction view, TerminalScreen terminal,
         Light[] room, Light glow, Renderer[] tubes, Light[] chamber, Transform caster, Office layout,
-        Renderer melt, Renderer haze, RawImage feedImage, ParticleSystem ceilingDust)
+        RoomMelt melt, OperatorSight eyes, RawImage feedImage, ParticleSystem ceilingDust)
     {
         director = interference; operatorView = view; screen = terminal; roomLights = room; crtGlow = glow; fixtures = tubes;
-        chamberLights = chamber; shadowCaster = caster; office = layout; wallMelt = melt; screenHaze = haze;
+        chamberLights = chamber; shadowCaster = caster; office = layout; roomMelt = melt; sight = eyes;
         feed = feedImage; dust = ceilingDust;
     }
 
@@ -89,7 +94,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         public float room, crt, chamber, flicker, surge, chamberOutages;
         public float tremor, roll, sway;
         public float shadow, melt, hideSubject;
-        public float haze, doubled, dark, black;
+        public float haze, doubled, dark, black, swim, blood, specks;
         public Color hazeColor;
         public float snow, tear, ghost, decay;
         public float corrupt, amnesia;
@@ -131,7 +136,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     Dimmer glowDimmer;
     Color[] fixtureEmission;
     MaterialPropertyBlock block;
-    Material meltMat, hazeMat, feedMat;
+    Material hazeMat, feedMat;
     Light radiance;
     Renderer[] subjectRenderers;
     SubjectMotion subjectMotion;
@@ -190,8 +195,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 fixtureEmission[i] = m != null && m.HasProperty(EmissionId) ? m.GetColor(EmissionId) : Color.black;
             }
         }
-        if (wallMelt != null) { meltMat = wallMelt.material; meltMat.SetFloat(AmountId, 0f); wallMelt.enabled = false; }
-        if (screenHaze != null) { hazeMat = screenHaze.material; screenHaze.enabled = false; }
+        if (sight != null) hazeMat = sight.Look;
         if (feed != null && feed.material != null && feed.material.shader.name == "SCP/Anomaly/FeedCorrupt") feedMat = feed.material = new Material(feed.material);
 
         var view = operatorView != null ? operatorView.transform.position : new Vector3(0f, 1.4f, -0.4f);
@@ -332,6 +336,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         // Each stage arrives with a jolt: the lights stutter and the room shudders.
         Pulse(0.15f, 0.35f);
         impulse = Mathf.Max(impulse, 0.5f);
+        if (roomMelt != null) roomMelt.Surge(1f);
         impactSource.transform.position = Strike();
         impactSource.PlayOneShot(AnomalyAudio.Thud(7), 0.45f);
     }
@@ -374,6 +379,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         {
             // It answers back.
             impulse = Mathf.Max(impulse, 0.8f);
+            if (roomMelt != null) roomMelt.Surge(1f);
             Pulse(0.1f, 0.5f);
             impactSource.transform.position = Strike();
             impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.8f);
@@ -417,7 +423,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         Scale(ref c, presence);
         if (lost) Takeover(ref c);
         // The haze is over the operator's eyes, not over the lenses of the hijack.
-        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = 0f;
+        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = c.swim = c.blood = c.specks = 0f;
 
         ApplyView(c, dt);
         ApplyLights(c, dt);
@@ -467,9 +473,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.doubled = 0.15f + 0.85f * late;
                 c.dark = 0.1f + 0.35f * s;
                 c.sway = 0.4f + 1.8f * s;
+                c.swim = 0.25f + 0.75f * s;
+                c.blood = 0.35f * late;
                 c.amnesia = st >= 2 ? 0.25f + 0.5f * late : 0.08f;
                 c.clock = st >= 2 ? TerminalScreen.ClockMode.Jumping : TerminalScreen.ClockMode.Normal;
-                c.melt = 0.5f * late;
+                c.melt = 0.12f + 0.3f * s + 0.45f * late;
                 c.room = 1f - 0.25f * s;
                 c.voiceRate = Mathf.Lerp(1f / 9f, 1f / 4f, s);
                 c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper;
@@ -507,8 +515,12 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.haze = 0.1f + 0.35f * s;
                 c.hazeColor = new Color(0.78f, 0.5f, 0.45f);
                 c.doubled = st >= 3 ? 0.5f : 0f;
+                // The Pestilence as it sees it: the walls are ill too.
+                c.melt = 0.1f * s + 0.5f * late;
                 c.dark = 0.15f + 0.3f * s;
                 c.sway = st >= 2 ? 0.7f * s : 0f;
+                c.blood = 0.2f + 0.8f * s;
+                c.swim = 0.5f * late;
                 c.bed = AnomalyAudio.Hiss();
                 c.bedVolume = 0.1f + 0.1f * s;
                 c.drone = st >= 3 ? 0.35f : 0f;
@@ -574,8 +586,12 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.glow = 0.4f + 2.8f * s;
                 c.glowColor = director != null && director.Experiment is RadiologicalExperiment r ? r.BeamColor : new Color(0.6f, 1f, 0.6f);
                 c.snow = 0.15f + 0.6f * s;
-                c.haze = 0.1f + 0.35f * s;
+                c.haze = 0.08f + 0.2f * s;
                 c.hazeColor = new Color(0.92f, 0.96f, 0.88f);
+                // The walls split, and it shines through them.
+                c.melt = 0.14f + 0.6f * s;
+                c.specks = 0.15f + 0.85f * s;
+                c.swim = 0.35f * late;
                 c.ticks = Mathf.Lerp(2f, 40f, s);
                 c.bed = AnomalyAudio.Hum();
                 c.bedVolume = 0.12f + 0.35f * s;
@@ -588,7 +604,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             // ------------------------------------------------------ SCP-106
             case Anomaly.Corrosion:
                 // The back wall rots through: black residue seeps out and runs down it.
-                c.melt = 0.15f + 0.85f * s;
+                c.melt = 0.28f + 0.72f * s;
                 c.bed = AnomalyAudio.Sizzle();
                 c.bedVolume = 0.25f + 0.5f * s;
                 c.dark = 0.1f + 0.3f * s;
@@ -607,7 +623,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.impactRate = Mathf.Lerp(1f / 6f, 1f / 1.6f, s);
                 c.impact = Impact.Roaming;
                 c.shadow = st >= 2 ? 1f : 0f;
-                c.melt = 0.1f + 0.25f * s;
+                c.melt = 0.14f + 0.42f * s;
                 c.room = Mathf.Lerp(0.9f, 0.3f, s);
                 c.flicker = 0.2f + 0.4f * s;
                 c.tremor = 0.12f * s;
@@ -627,9 +643,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.haze = 0.1f + 0.3f * s;
                 c.hazeColor = new Color(0.36f, 0.42f, 0.3f);
                 c.doubled = 0.15f + 0.3f * s;
+                c.swim = 0.3f + 0.7f * s;
                 c.dark = 0.2f + 0.5f * s;
                 c.room = 1f - 0.4f * s;
-                c.melt = st >= 3 ? 0.45f : 0f;
+                c.melt = 0.12f + 0.68f * s;
                 c.bed = AnomalyAudio.Rumble();
                 c.bedVolume = 0.15f * s;
                 c.drone = 0.3f + 0.5f * s;
@@ -649,7 +666,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         c.shadow = k > 0.5f ? c.shadow : 0f;
         c.hideSubject = k > 0.5f ? c.hideSubject : 0f;
         c.melt *= k;
-        c.haze *= k; c.doubled *= k; c.dark *= k;
+        c.haze *= k; c.doubled *= k; c.dark *= k; c.swim *= k; c.blood *= k; c.specks *= k;
         c.snow *= k; c.tear *= k; c.ghost *= k; c.decay *= k;
         c.corrupt *= k; c.amnesia *= k;
         c.glow *= k; c.glitch *= k;
@@ -918,15 +935,17 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     void ApplySurfaces(in Channels c)
     {
-        if (meltMat != null)
+        if (roomMelt != null)
         {
-            wallMelt.enabled = c.melt > 0.002f;
-            meltMat.SetFloat(AmountId, c.melt);
+            // Whatever it was, a room that is lost goes over altogether in its last second.
+            bool lost = director != null && director.Lost;
+            roomMelt.Drive(lost ? 1f : c.melt, lost);
+            if (c.melt > 0f && c.glow > 0f) roomMelt.Tint(c.glowColor);
         }
         if (hazeMat != null)
         {
-            bool on = c.haze + c.doubled + c.dark + c.black > 0.002f;
-            screenHaze.enabled = on;
+            bool on = c.haze + c.doubled + c.dark + c.black + c.swim + c.blood + c.specks > 0.002f;
+            sight.Troubled = on;
             if (on)
             {
                 hazeMat.SetFloat(HazeId, c.haze);
@@ -934,6 +953,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 hazeMat.SetFloat(DoubleId, c.doubled);
                 hazeMat.SetFloat(DarkId, c.dark);
                 hazeMat.SetFloat(BlackId, c.black);
+                hazeMat.SetFloat(SwimId, c.swim);
+                hazeMat.SetFloat(BloodId, c.blood);
+                hazeMat.SetFloat(SpecksId, c.specks);
+                hazeMat.SetColor(SpeckColorId, Color.Lerp(c.glowColor, Color.white, 0.45f));
             }
         }
         if (feedMat != null)
@@ -1009,7 +1032,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         impactSource.PlayOneShot(door ? AnomalyAudio.Bang(impactSeed++ % 4) : AnomalyAudio.Thud(impactSeed++ % 5), Mathf.Clamp01((door ? 0.55f : 0.35f) + 0.45f * severity));
         impulse = Mathf.Max(impulse, strength * (door ? 1f : 0.8f));
         Pulse(Random.Range(0.05f, 0.4f), 0.12f + 0.1f * severity);
-        if (dust != null) dust.Emit(Mathf.RoundToInt(12 + 30 * severity));
+        Shed(at, strength);
     }
 
     void Hit(Impact kind)
@@ -1058,7 +1081,34 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         impactSource.PlayOneShot(clip, Mathf.Clamp01(0.55f + 0.45f * severity));
         impulse = Mathf.Max(impulse, strength);
         Pulse(Random.Range(0.05f, 0.4f), 0.12f + 0.1f * severity);
-        if (dust != null && kind != Impact.Creak) dust.Emit(Mathf.RoundToInt(12 + 30 * severity));
+        if (kind != Impact.Creak) Shed(at, strength);
+    }
+
+    /// <summary>
+    /// What a blow shakes loose: grit and slow veils of dust off the ceiling, and a cloud of it from
+    /// where it struck. The veils are the dust's child (soft, lit by whatever lamps still burn).
+    /// </summary>
+    void Shed(Vector3 at, float strength)
+    {
+        if (dust == null) return;
+        dust.Emit(Mathf.RoundToInt(16 + 44 * severity));
+        if (veils == null) veils = dust.transform.childCount > 0 ? dust.transform.GetChild(0).GetComponent<ParticleSystem>() : null;
+        if (veils == null) return;
+        veils.Emit(Mathf.RoundToInt(3 + 6 * strength));
+        var view = operatorView != null ? operatorView.transform.position : at + Vector3.back;
+        var way = view - at; way.y = 0f;
+        if (way.sqrMagnitude < 0.5f) return; // under the feet or right behind: it would only fill the view
+        way.Normalize();
+        var puff = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+        for (int i = Mathf.RoundToInt(5 + 9 * strength); i > 0; i--)
+        {
+            var side = Random.insideUnitSphere;
+            puff.position = at + way * 0.12f + new Vector3(side.x * 0.45f, side.y * 0.6f, side.z * 0.45f);
+            puff.velocity = way * Random.Range(0.2f, 1.1f) * strength + side * 0.35f;
+            puff.startSize = Random.Range(0.18f, 0.5f);
+            puff.startLifetime = Random.Range(1.2f, 2.8f);
+            veils.Emit(puff, 1);
+        }
     }
 
     /// <summary>The lights stutter once: down to a level for a moment.</summary>

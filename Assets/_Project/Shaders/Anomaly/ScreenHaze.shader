@@ -1,101 +1,165 @@
-// What an anomaly does to the operator's own eyes, drawn on a quad just in front of the operator's
-// camera: SCP-939's amnestic breath (milky wisps drifting across the view and a doubled, wobbling
-// image as the eyes fail to settle), the pocket dimension's rot (a brown murk closing in), and the
-// dark closing in from the edges. Layers, composited premultiplied over the frame:
-//   ghost  the scene (opaque texture) offset and wobbling, laid over itself: double vision.
-//   haze   panning noise wisps in _HazeColor.
-//   dark   a vignette that closes towards the centre, and a full blackout.
+// What an anomaly does to the operator's own eyes: the finished view, with everything in it, passed
+// through this on its way to the lens effects (OperatorSight). Layers:
+//   swim      the picture pushed about by a flow map, more towards the edges (UV distortion).
+//   double    the eyes drift apart: two more copies of it, and its edges split into colours
+//             (spectral dispersion) the further they are from where one looks.
+//   haze      vapour between the eye and the room, marched through the world so that it stays where
+//             it is when the head turns: panning noise in three planes, thicker with distance (depth
+//             gradient) and up by the ducts, lit by the light that is behind it.
+//   blood     the capillaries of the eye standing out from the edges, with the pulse.
+//   specks    hard flashes where a ray goes through the retina.
+//   dark      a vignette with a ragged, breathing edge that closes in, and a full blackout.
 Shader "SCP/Anomaly/ScreenHaze"
 {
     Properties
     {
         [NoScaleOffset] _NoiseTex ("Noise", 2D) = "gray" {}
+        [NoScaleOffset] _FlowTex ("Flow map", 2D) = "gray" {}
+        [NoScaleOffset] _CrystalTex ("Ferns, cracks, blisters, specks", 2D) = "black" {}
         _Haze ("Haze", Range(0, 1)) = 0
         _HazeColor ("Haze colour", Color) = (0.62, 0.68, 0.64, 1)
         _Double ("Double vision", Range(0, 1)) = 0
+        _Swim ("Swimming", Range(0, 1)) = 0
+        _Blood ("Capillaries", Range(0, 1)) = 0
+        _Specks ("Specks", Range(0, 1)) = 0
+        _SpeckColor ("Speck colour", Color) = (0.8, 1, 0.85, 1)
         _Dark ("Vignette", Range(0, 1)) = 0
         _Black ("Blackout", Range(0, 1)) = 0
     }
 
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "Queue" = "Overlay" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderPipeline" = "UniversalPipeline" }
 
         Pass
         {
             Name "ScreenHaze"
-            Tags { "LightMode" = "UniversalForward" }
-            Blend One OneMinusSrcAlpha
+            Blend Off
             ZWrite Off
             ZTest Always
             Cull Off
 
             HLSLPROGRAM
-            #pragma vertex vert
+            #pragma target 4.5
+            #pragma vertex Vert
             #pragma fragment frag
 
             #include "../VFX/VfxCore.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
-            CBUFFER_START(UnityPerMaterial)
-                half _Haze, _Double, _Dark, _Black;
-                half4 _HazeColor;
-            CBUFFER_END
+            half _Haze, _Double, _Swim, _Blood, _Specks, _Dark, _Black;
+            half4 _HazeColor, _SpeckColor;
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float4 screenPos : TEXCOORD1; };
+            half3 Seen(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb; }
 
-            Varyings vert(Attributes input)
+            half Vapour(float3 p)
             {
-                Varyings o;
-                // Drawn over the whole view whatever the quad's size or place: its uv is the screen.
-                // (_ProjectionParams.x is -1 when the camera renders flipped into a texture.)
-                o.positionCS = float4(input.uv.x * 2.0 - 1.0, (input.uv.y * 2.0 - 1.0) * _ProjectionParams.x, 0.5, 1.0);
-                o.uv = input.uv;
-                o.screenPos = ComputeScreenPos(o.positionCS);
-                return o;
+                float t = _Time.y;
+                half2 a = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, p.xz * 0.19 + float2(0.011, 0.017) * t + p.y * 0.07, 0).rg;
+                half2 b = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(p.x + p.z * 0.6, p.y) * float2(0.31, 0.4) + float2(-0.016, 0.03) * t + a.g * 0.08, 0).gr;
+                half2 c = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(p.z - p.x * 0.4, p.y * 1.2) * 0.83 + float2(0.03, 0.02) * t + b.g * 0.1, 0).rg;
+                return smoothstep(0.34, 0.8, a.r * 0.45 + b.r * 0.35 + c.r * 0.2);
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                float2 screenUV = i.screenPos.xy / i.screenPos.w;
+                float2 uv = i.texcoord;
+                float2 centred = uv * 2.0 - 1.0;
+                half out01 = saturate(dot(centred, centred) * 0.6);
                 float t = _Time.y;
-                half3 c = 0;
-                half a = 0;
+                float aspect = _ScaledScreenParams.x / _ScaledScreenParams.y;
 
-                // Double vision: the eyes drift apart and back.
+                // ---- the picture itself
+                float2 at = uv;
+                if (_Swim > 0.001)
+                {
+                    float2 flow = FlowVectorLod(uv * float2(0.13 * aspect, 0.13) + float2(0.004, 0.007) * t).xy;
+                    at += flow * (0.003 + 0.016 * out01) * _Swim;
+                    at = 0.5 + (at - 0.5) * (1.0 - 0.012 * _Swim * (1.0 + sin(t * 1.3)));
+                }
+                half3 seen = Seen(at);
+                half split = max(_Double, _Swim * 0.6);
+                if (split > 0.001)
+                {
+                    // Each wavelength a little further out: only where one isn't looking.
+                    float2 pull = centred * (0.0015 + 0.007 * out01) * split;
+                    half3 sum = 0, weight = 0;
+                    [unroll] for (int k = 0; k < 5; k++)
+                    {
+                        half w = k / 4.0;
+                        half3 c = SpectrumColor(w) + 0.05;
+                        sum += Seen(at + pull * (w * 2.0 - 1.0)) * c;
+                        weight += c;
+                    }
+                    seen = sum / weight;
+                }
                 if (_Double > 0.001)
                 {
-                    float2 drift = float2(sin(t * 0.71) + sin(t * 1.93) * 0.35, cos(t * 0.53) * 0.6) * 0.016 * _Double;
-                    half3 ghost = SampleSceneColor(saturate(screenUV + drift));
-                    half ga = 0.5 * _Double;
-                    c = ghost * ga;
-                    a = ga;
+                    float2 drift = float2(sin(t * 0.71) + sin(t * 1.93) * 0.35, cos(t * 0.53) * 0.6) * 0.017 * _Double;
+                    half3 left = Seen(at + drift), right = Seen(at - drift * 0.8);
+                    seen = lerp(seen, (left + right) * 0.5, 0.52 * _Double);
                 }
 
-                // Wisps of breath, thicker towards the edges of the view.
+                // ---- vapour
                 if (_Haze > 0.001)
                 {
-                    float2 uv = i.uv * float2(1.6, 0.9);
-                    // Soft banks of it, rolling through each other, with only a hint of thread in them.
-                    float2 roll = DistortionVector(uv, float4(0.22, 0.22, 0.011, -0.017), 0.9) * 0.16;
-                    half bank = NoiseLayer(uv + roll, float4(0.34, 0.42, 0.021, 0.013), half4(1, 0, 0, 0), 1.7);
-                    half puff = NoiseLayer(uv - roll * 0.7, float4(0.8, 0.95, -0.034, 0.022), half4(0, 1, 0, 0), 3.1);
-                    half thread = NoiseLayer(uv + roll * 1.6, float4(0.7, 0.8, -0.02, 0.03), half4(0, 0, 0, 1), 2.3);
-                    half wisps = smoothstep(0.18, 0.95, bank * 0.62 + puff * 0.38) * (0.88 + thread * 0.22);
-                    float2 centred = i.uv * 2.0 - 1.0;
-                    half edge = saturate(dot(centred, centred) * 0.85 + 0.12);
-                    half ha = saturate(_Haze * (wisps * 1.4 - 0.1) * edge);
-                    c = c * (1.0 - ha) + _HazeColor.rgb * ha;
-                    a = a + ha * (1.0 - a);
+                    float raw;
+                    float3 far = ScenePosition(uv, raw);
+                    float3 to = far - _WorldSpaceCameraPos;
+                    float reach = min(length(to), 6.0);
+                    float3 dir = normalize(to);
+                    half thick = 0;
+                    float jitter = Hash2(i.positionCS.xy + frac(t) * 61.0);
+                    [unroll] for (int s = 0; s < 6; s++)
+                    {
+                        float d = (s + jitter) / 6.0 * reach;
+                        float3 p = _WorldSpaceCameraPos + dir * d;
+                        thick += Vapour(p) * (0.55 + 0.3 * saturate(p.y - 1.2)) * smoothstep(0.15, 0.9, d);
+                    }
+                    thick *= reach / 6.0;
+                    half veil = 1.0 - exp(-thick * _Haze * 1.15);
+                    // What light there is comes from behind it: the picture, very blurred.
+                    half3 behind = 0;
+                    [unroll] for (int b = 0; b < 8; b++)
+                    {
+                        float angle = (b + jitter) * 0.7854, r = 0.03 + 0.1 * frac(b * 0.618 + jitter);
+                        behind += Seen(saturate(uv + float2(cos(angle), sin(angle) * aspect) * r));
+                    }
+                    behind = min(behind / 8.0, 1.0);
+                    half3 vapour = _HazeColor.rgb * (0.05 + 1.15 * Luma(behind)) + behind * 0.35;
+                    seen = lerp(seen, vapour, min(veil, 0.8));
                 }
 
-                // Dark closing in.
-                float2 v = i.uv * 2.0 - 1.0;
-                half vignette = saturate(length(v * float2(0.85, 1.0)) * 1.1 - (1.0 - _Dark) * 0.9);
-                half da = saturate(vignette * _Dark * 1.4 + _Black);
-                c *= 1.0 - da;
-                a = a + da * (1.0 - a);
-                return half4(c, a);
+                // ---- blood
+                half pulse = pow(saturate(sin(t * 6.6) * 0.5 + 0.5), 6.0) + 0.6 * pow(saturate(sin(t * 6.6 - 1.15) * 0.5 + 0.5), 8.0);
+                if (_Blood > 0.001)
+                {
+                    // Branching inwards from the rim.
+                    float2 polar = float2(atan2(centred.y, centred.x) * 0.55, length(centred) * 0.42);
+                    polar += DistortionVectorLod(polar, float4(0.9, 0.9, 0, 0), 0.4) * 0.035;
+                    half vessel = SAMPLE_TEXTURE2D_LOD(_CrystalTex, sampler_CrystalTex, polar * float2(1.0, 0.8), 1).g;
+                    half rim = smoothstep(1.25 - 0.55 * _Blood, 1.6 - 0.2 * _Blood, length(centred));
+                    half shows = smoothstep(0.3, 0.75, vessel) * rim * _Blood;
+                    seen = lerp(seen, seen * half3(0.75, 0.16, 0.13) + half3(0.09, 0.004, 0.003), shows * (0.55 + 0.35 * pulse));
+                    seen = lerp(seen, seen * half3(1.0, 0.5, 0.46), rim * _Blood * (0.3 + 0.25 * pulse));
+                }
+
+                // ---- specks
+                if (_Specks > 0.001)
+                {
+                    float beat = floor(t * 14.0);
+                    float2 cell = uv * float2(aspect, 1.0) * 1.1 + float2(Hash1(beat), Hash1(beat + 7.7));
+                    half4 hit = SAMPLE_TEXTURE2D_LOD(_CrystalTex, sampler_CrystalTex, cell, 0);
+                    half lot = step(1.0 - 0.045 * _Specks, Hash2(floor(cell * 40.0) + beat));
+                    seen += _SpeckColor.rgb * hit.a * lot * 1.6;
+                }
+
+                // ---- dark
+                half2 ragged = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, centred * 0.21 + float2(0.01, -0.013) * t, 0).rg;
+                half closing = length(centred * float2(0.85, 1.0)) * 1.1 + (ragged.r - 0.5) * 0.55 - (1.0 - _Dark) * 0.95 - 0.22 + pulse * 0.035 * _Blood;
+                half da = saturate(closing * _Dark * 1.35);
+                seen *= (1.0 - da) * (1.0 - da * 0.35) * (1.0 - _Black);
+                return half4(max(seen, 0.0), 1.0);
             }
             ENDHLSL
         }

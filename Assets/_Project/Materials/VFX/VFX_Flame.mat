@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VFX_Flame
-  m_Shader: {fileID: 4800000, guid: fadf8c603f483a849b058a23db9f6197, type: 3}
+  m_Shader: {fileID: 4800000, guid: 1997f7dfd13c10b449fa407a5c310ae3, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -34,6 +34,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Additive: 1
+    - _Bend: 0.22
+    - _Card: 0
     - _Density: 1.6
     - _DepthGradient: 0
     - _DepthRange: 1.5
@@ -47,9 +49,13 @@ Material:
     - _FlowTiling: 0.45
     - _LightInfluence: 0.1
     - _NearFade: 0.25
+    - _Power: 1
+    - _Rise: 0.9
     - _SelfShadow: 0.45
     - _SoftDistance: 0.5
+    - _Soot: 0.55
     m_Colors:
+    - _Boost: {r: 2.4, g: 2.2, b: 2, a: 1}
     - _Color: {r: 1, g: 0.55, b: 0.2, a: 1}
     - _DistortNoise: {r: 0.6, g: 0.6, b: 0.02, a: 0.04}
     - _EdgeColor: {r: 1, g: 0.35, b: 0.08, a: 1}
@@ -58,5 +64,6 @@ Material:
     - _NoiseB: {r: 1.4, g: 1.4, b: 0, a: -0.6}
     - _PanChannel: {r: 0, g: 1, b: 0, a: 0}
     - _ShadowColor: {r: 0.39999998, g: 0.41999996, b: 0.45999992, a: 1}
+    - _Tongues: {r: 0.42, g: 0.3, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

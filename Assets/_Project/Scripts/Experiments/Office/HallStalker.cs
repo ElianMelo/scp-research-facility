@@ -108,6 +108,7 @@ public class HallStalker : MonoBehaviour
         // Lit by the halls' lamps and by whatever the operator points at it.
         figure = StaringFigure.Copy(experiment.Subject, transform, 0, 3u | FaceLayer);
         figure.Glints = true;
+        RoomMelt.Spare(figure.Root);
         faceLight = new GameObject("FaceLight").AddComponent<Light>();
         faceLight.transform.SetParent(transform, false);
         faceLight.type = LightType.Spot;

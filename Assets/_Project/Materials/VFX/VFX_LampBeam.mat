@@ -23,6 +23,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _CrystalTex:
+        m_Texture: {fileID: 2800000, guid: ee2f0d3b7d20b244b92176a891cc3cae, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _NoiseTex:
         m_Texture: {fileID: 2800000, guid: b32d3c206f4ccc34b98fca95e108e244, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -38,8 +42,10 @@ Material:
     - _PulseAmount: 0
     - _PulseFrequency: 12
     - _PulseSpeed: 10
+    - _Rays: 0.55
     - _SoftDistance: 0.4
     - _SourceFade: 0.05
+    - _Specks: 0.6
     - _Wobble: 0
     m_Colors:
     - _Color: {r: 0.5, g: 0.47, b: 0.4, a: 0.5}

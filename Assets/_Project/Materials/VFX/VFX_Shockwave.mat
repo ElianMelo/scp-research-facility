@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VFX_Shockwave
-  m_Shader: {fileID: 4800000, guid: 77319f07d8163584c92399260aa196ad, type: 3}
+  m_Shader: {fileID: 4800000, guid: be8e61e061e2c664aaa601fcce899749, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -33,15 +33,19 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Dispersion: 1.5
+    - _Crests: 1
+    - _Dispersion: 2.2
     - _EdgePower: 0.5
     - _FlowSpeed: 0.6
     - _FlowStrength: 0.35
+    - _Glow: 1.1
     - _Polar: 1
+    - _Rim: 4
     - _RingFrequency: 1.5
     - _RingWidth: 0.12
+    - _Shake: 0.02
     - _SoftDistance: 0.3
-    - _Strength: 0.12
+    - _Strength: 0.2
     m_Colors:
     - _NoiseA: {r: 1.2, g: 1.2, b: 0, a: -0.35}
     - _Tint: {r: 0.5, g: 0.6, b: 0.7, a: 1}

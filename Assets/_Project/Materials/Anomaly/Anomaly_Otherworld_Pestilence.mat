@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Anomaly_Otherworld_Pestilence
+  m_Shader: {fileID: 4800000, guid: 81db6796eb440e14e8ae276389059083, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CrystalTex:
+        m_Texture: {fileID: 2800000, guid: ee2f0d3b7d20b244b92176a891cc3cae, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DecayTex:
+        m_Texture: {fileID: 2800000, guid: ab6508c460feea04c9634ea65e9d7f85, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FlowTex:
+        m_Texture: {fileID: 2800000, guid: 01bd43560adefba48bbce69460d4fc42, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: b32d3c206f4ccc34b98fca95e108e244, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Amount: 0
+    - _Band: 2.1
+    - _Breathe: 0.5
+    - _EdgeWidth: 0.1
+    - _Flakes: 0.75
+    - _Gloss: 110
+    - _Grate: 0
+    - _Paint: 0.13
+    - _Reach: 6.5
+    - _Relief: 0.045
+    - _Rough: 1.8
+    - _RunSpeed: 0.055
+    - _Sinew: 0.6
+    - _Smear: 0.24
+    - _Tiling: 0.85
+    - _Veins: 1
+    - _Wetness: 0.6
+    m_Colors:
+    - _Deep: {r: 0.018, g: 0.017, b: 0.01, a: 1}
+    - _EdgeGlow: {r: 0.12, g: 0.14, b: 0.03, a: 1}
+    - _Fill: {r: 0.042, g: 0.04, b: 0.024, a: 1}
+    - _GrateGlow: {r: 0.7, g: 0.2, b: 0.05, a: 1}
+    - _High: {r: 0.38, g: 0.34, b: 0.18, a: 1}
+    - _Mid: {r: 0.15, g: 0.13, b: 0.055, a: 1}
+    - _Stain: {r: 0.66, g: 0.64, b: 0.34, a: 1}
+    - _VeinColor: {r: 0.035, g: 0.02, b: 0.05, a: 1}
+    - _VeinGlow: {r: 0.035, g: 0.012, b: 0.05, a: 1}
+    - _Wet: {r: 0.045, g: 0.045, b: 0.012, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

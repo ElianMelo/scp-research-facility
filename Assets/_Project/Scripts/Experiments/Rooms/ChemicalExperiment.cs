@@ -94,6 +94,7 @@ public class ChemicalExperiment : ExperimentController
     public float Flow => flowSlider.Normalized;
     public float Dispersion => dispersionSlider.Normalized;
     public Color AgentColor => Current.Color;
+    public string AgentName => Current.Name;
     public float AgentToxicity => Current.Toxicity;
     /// <summary>Injection switched on (true) or off.</summary>
     public event System.Action<bool> InjectionChanged;

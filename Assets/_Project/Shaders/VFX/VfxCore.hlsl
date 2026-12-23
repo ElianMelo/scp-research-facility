@@ -20,10 +20,20 @@
 //                      edges, so frost and corrosion start on edges first, as they do on real metal.
 //   vertex displacement sampled in the vertex stage (LOD 0) and pushed along the normal.
 //   spectral dispersion refraction split across seven wavelengths, each with its own offset and
-//                      spectral colour, instead of a three-tap RGB split.
+//                      spectral colour, instead of a three-tap RGB split; and thin film, the bands of
+//                      colour a layer of oil or solvent gives off as it changes thickness.
+//   projection         a full-screen quad that finds, from the depth texture, the point of the room
+//                      behind each pixel, and paints on it. What it paints lies on the real walls and
+//                      furniture, whatever their meshes and UVs (Otherworld, ChamberSurface).
+//   puff lighting      each particle lit as a ball of vapour, not a card: lamps wrap round a normal
+//                      made from its UVs, and shine through it when they are behind it.
 //
-// The chamber is seen through a 320x240 CCTV feed at 12 fps: everything here favours big, slow
-// shapes and value contrast over fine detail.
+// The chamber is seen through a 480x360 CCTV feed at 12 fps: everything drawn in it favours big,
+// slow shapes and value contrast over fine detail. The control room is seen at full resolution.
+//
+// Lights have rendering layers here (the subject has lamps of its own, the halls have theirs), so
+// every shader that loops over lights needs  #pragma multi_compile_fragment _ _LIGHT_LAYERS  or it
+// takes light that was never meant for it.
 
 #ifndef SCP_VFX_CORE_INCLUDED
 #define SCP_VFX_CORE_INCLUDED
@@ -32,9 +42,31 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
 
 TEXTURE2D(_NoiseTex);   SAMPLER(sampler_NoiseTex);   // R, G: decorrelated fbm  B: cellular  A: fine wisps
 TEXTURE2D(_FlowTex);    SAMPLER(sampler_FlowTex);    // RG: curl-noise flow vectors (0.5 = still)  B: phase noise
+TEXTURE2D(_DecayTex);   SAMPLER(sampler_DecayTex);   // R: rust  G: sinew  B: number of each flake  A: distance from its edge
+TEXTURE2D(_CrystalTex); SAMPLER(sampler_CrystalTex); // R: frost ferns  G: cracks  B: blisters  A: specks
+
+/// The stencil bit of what an effect on the whole view must leave alone: the operator's arms, the
+/// monitor's glass, the lights of the controls, a subject that has its own shell.
+#define SCP_SPARED 64
+
+float Hash1(float p)
+{
+    p = frac(p * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return frac(p);
+}
+
+float Hash2(float2 p)
+{
+    float3 q = frac(float3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return frac((q.x + q.y) * q.z);
+}
 
 // ---------------------------------------------------------------- noise
 
@@ -86,6 +118,24 @@ half4 FlowNoise(float2 uv, float2 flow, float phaseOffset, float speed, float st
     half w = abs(p0 - 0.5) * 2.0; // 1 while layer A resets: show layer B
     half4 a = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, uv - flow * p0 * strength);
     half4 b = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, uv - flow * p1 * strength + 0.5);
+    return lerp(a, b, w);
+}
+
+/// The same two at the finest level, for the vertex stage and for heights whose slope is taken.
+float3 FlowVectorLod(float2 uv)
+{
+    half3 f = SAMPLE_TEXTURE2D_LOD(_FlowTex, sampler_FlowTex, uv, 0).rgb;
+    return float3(f.rg * 2.0 - 1.0, f.b);
+}
+
+half4 FlowNoiseLod(float2 uv, float2 flow, float phaseOffset, float speed, float strength)
+{
+    float t = _Time.y * speed + phaseOffset;
+    float p0 = frac(t);
+    float p1 = frac(t + 0.5);
+    half w = abs(p0 - 0.5) * 2.0;
+    half4 a = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, uv - flow * p0 * strength, 0);
+    half4 b = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, uv - flow * p1 * strength + 0.5, 0);
     return lerp(a, b, w);
 }
 
@@ -190,7 +240,117 @@ half DepthContact(float sceneEye, float fragEye, half width)
     return 1.0 - saturate(abs(sceneEye - fragEye) / max(width, 1e-4));
 }
 
+// ---------------------------------------------------------------- projection
+
+/// The point of the scene behind a pixel.
+float3 ScenePosition(float2 screenUV, out float rawDepth)
+{
+    rawDepth = SampleSceneDepth(screenUV);
+#if !UNITY_REVERSED_Z
+    rawDepth = lerp(UNITY_NEAR_CLIP_VALUE, 1, rawDepth);
+#endif
+    return ComputeWorldSpacePosition(screenUV, rawDepth, UNITY_MATRIX_I_VP);
+}
+
+bool IsSky(float rawDepth)
+{
+#if UNITY_REVERSED_Z
+    return rawDepth <= 1e-6;
+#else
+    return rawDepth >= 1.0 - 1e-6;
+#endif
+}
+
+/// Its normal, bumps and all, from the normals drawn for the ambient occlusion; from the slope of the
+/// depth where a shader didn't draw one.
+half3 SceneNormal(float2 screenUV, float3 positionWS)
+{
+    half3 n = SampleSceneNormals(screenUV);
+    if (dot(n, n) > 0.25) return normalize(n);
+    float3 slope = cross(ddy(positionWS), ddx(positionWS));
+    return normalize(slope * (dot(slope, _WorldSpaceCameraPos - positionWS) < 0 ? -1.0 : 1.0) + 1e-6);
+}
+
+/// Curvature mask of the scene itself: above 0 on edges that stick out, below 0 in corners and
+/// folds, read from how the normals open or close across a few pixels.
+half SceneCurvature(float2 screenUV, half pixels)
+{
+    float2 t = pixels / _ScaledScreenParams.xy;
+    float3x3 v = (float3x3)UNITY_MATRIX_V;
+    half right = mul(v, SampleSceneNormals(screenUV + float2(t.x, 0))).x - mul(v, SampleSceneNormals(screenUV - float2(t.x, 0))).x;
+    half up = mul(v, SampleSceneNormals(screenUV + float2(0, t.y))).y - mul(v, SampleSceneNormals(screenUV - float2(0, t.y))).y;
+#if UNITY_UV_STARTS_AT_TOP
+    up = -up;
+#endif
+    return clamp((right + up) * 0.5, -1.0, 1.0);
+}
+
+float2 WorldToScreen(float3 positionWS) { return ComputeNormalizedDeviceCoordinates(positionWS, UNITY_MATRIX_VP); }
+
+/// Metres on whichever of the world's planes a surface faces most, up the wall being up in them, and
+/// the two directions they run in, laid on the surface.
+float2 PlanarMetres(float3 positionWS, half3 normalWS, out float3 across, out float3 along)
+{
+    float3 a = abs(normalWS);
+    float2 uv;
+    if (a.y > 0.66) { across = float3(1, 0, 0); along = float3(0, 0, 1); uv = positionWS.xz; }
+    else if (a.x > a.z) { across = float3(0, 0, 1); along = float3(0, 1, 0); uv = positionWS.zy; }
+    else { across = float3(1, 0, 0); along = float3(0, 1, 0); uv = positionWS.xy; }
+    across = normalize(across - normalWS * dot(across, normalWS));
+    along = normalize(along - normalWS * dot(along, normalWS));
+    return uv;
+}
+
+/// A full-screen quad's vertex, from its uv. Only for the camera it hangs in front of (offset is the
+/// quad's own distance from it): any other camera that happens to see it draws nothing.
+float4 ScreenQuad(float2 uv)
+{
+    float3 at = float3(unity_ObjectToWorld._m03, unity_ObjectToWorld._m13, unity_ObjectToWorld._m23);
+    if (distance(at, _WorldSpaceCameraPos) > 1.0) return float4(2, 2, 2, 1);
+    return float4(uv.x * 2.0 - 1.0, (uv.y * 2.0 - 1.0) * _ProjectionParams.x, UNITY_NEAR_CLIP_VALUE, 1.0);
+}
+
+// ---------------------------------------------------------------- liquid
+
+/// Liquid running down a wall (uv in metres, up is up): columns of a width, each with a heavy round
+/// head that sticks and slips on its way down and a thinning trail above it. x: how thick it stands,
+/// 0 to 1; y: how far up its trail a point is, 0 at the head.
+half2 Runs(float2 uv, float width, float stretch, float speed, float seed)
+{
+    float wander = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(uv.x * 0.31 + seed, uv.y * 0.42), 0).r - 0.5;
+    float x = uv.x / width + wander * 1.1;
+    float column = floor(x);
+    float own = Hash1(column * 1.73 + seed * 31.7);
+    float side = (frac(x) - 0.5 - (own - 0.5) * 0.45) * width;
+    float t = _Time.y * speed * (0.45 + own) / stretch;
+    t += sin(t * 6.2832 + own * 20.0) * 0.13; // it sticks, then lets go
+    float y = uv.y / stretch + t + own * 7.0;
+    float up = frac(y);
+    float lot = Hash2(float2(column, floor(y)) + seed);
+    float size = width * lerp(0.13, 0.3, lot);
+    half head = saturate(1.0 - length(float2(side, (up * stretch - size * 1.2) * 0.62)) / size);
+    float reach = lerp(0.35, 0.95, lot);
+    float thin = size * 0.62 * saturate(1.0 - up / reach);
+    half trail = saturate(1.0 - abs(side) / max(thin, 1e-4)) * step(size / stretch, up) * saturate((reach - up) * 6.0);
+    return half2(max(sqrt(head), sqrt(trail) * 0.62) * step(0.22, lot), up);
+}
+
 // ---------------------------------------------------------------- colour
+
+/// The colour of something glowing with heat: t = 0 cold, through red and orange, to 1 white.
+half3 Blackbody(half t)
+{
+    half3 c = saturate(half3(t * 2.6, t * 2.1 - 0.42, t * 2.4 - 1.35));
+    return c * c * (0.4 + t * 1.6);
+}
+
+/// Thin film: what a layer some hundreds of nanometres thick sends back, wavelength by wavelength.
+/// thickness 0 to 1 runs through about three orders of colour.
+half3 ThinFilm(half thickness, half facing)
+{
+    half path = (0.25 + thickness * 1.6) * (0.6 + 0.4 * facing);
+    return 0.5 - 0.5 * cos(6.2832 * path * half3(1.0 / 0.65, 1.0 / 0.54, 1.0 / 0.44));
+}
 
 /// Approximate colour of light across the visible spectrum: t = 0 red (long), 1 violet (short).
 half3 SpectrumColor(half t)
@@ -222,6 +382,16 @@ half Luma(half3 c) { return dot(c, half3(0.299, 0.587, 0.114)); }
 
 // ---------------------------------------------------------------- lighting
 
+/// Whether a lamp is on this renderer's rendering layers.
+half OnLayer(Light l)
+{
+#ifdef _LIGHT_LAYERS
+    return IsMatchingLightLayer(l.layerMask, GetMeshRenderingLayer()) ? 1.0 : 0.0;
+#else
+    return 1.0;
+#endif
+}
+
 /// Light reaching a point inside a volume (no surface normal): ambient plus every light's colour
 /// times its distance and spot attenuation. Smoke and gas take on the chamber's lamps this way.
 half3 VolumeLighting(float3 positionWS, float2 screenUV)
@@ -237,10 +407,51 @@ half3 VolumeLighting(float3 positionWS, float2 screenUV)
     uint lightCount = GetAdditionalLightsCount();
     LIGHT_LOOP_BEGIN(lightCount)
         Light l = GetAdditionalLight(lightIndex, positionWS);
-        light += l.color * l.distanceAttenuation;
+        light += l.color * l.distanceAttenuation * OnLayer(l);
     LIGHT_LOOP_END
 #endif
     return light;
+}
+
+/// A normal for a particle's card, as if it were a ball of vapour: round at the rim, facing the eye in
+/// the middle, and dented by its own density.
+half3 PuffNormal(float2 uv, float2 dent, half strength)
+{
+    float2 c = uv * 2.0 - 1.0 + dent * strength;
+    float z = sqrt(saturate(1.0 - dot(c, c))) + 0.25;
+    float3 n = UNITY_MATRIX_V[0].xyz * c.x + UNITY_MATRIX_V[1].xyz * c.y + UNITY_MATRIX_V[2].xyz * z;
+    return normalize(n);
+}
+
+/// Light on a puff: wrapped round its normal, and shining through it (thin is how little of it there
+/// is to get through) when the lamp is behind.
+half3 PuffLighting(float3 positionWS, float2 screenUV, half3 normalWS, half3 viewWS, half thin)
+{
+    half3 light = SampleSH(normalWS);
+    Light mainLight = GetMainLight();
+    light += mainLight.color * mainLight.distanceAttenuation * OnLayer(mainLight) * (dot(normalWS, mainLight.direction) * 0.45 + 0.55);
+
+#if defined(_ADDITIONAL_LIGHTS)
+    InputData inputData = (InputData)0;
+    inputData.positionWS = positionWS;
+    inputData.normalizedScreenSpaceUV = screenUV;
+    uint lightCount = GetAdditionalLightsCount();
+    LIGHT_LOOP_BEGIN(lightCount)
+        Light l = GetAdditionalLight(lightIndex, positionWS);
+        half wrap = dot(normalWS, l.direction) * 0.5 + 0.5;
+        half behind = saturate(dot(-l.direction, viewWS));
+        half through = behind * behind * behind * thin * 1.6;
+        light += l.color * l.distanceAttenuation * OnLayer(l) * (wrap * wrap * 1.25 + 0.08 + through);
+    LIGHT_LOOP_END
+#endif
+    return light;
+}
+
+/// Brings light down as it gets strong, so that nothing near a lamp whites out, and keeps its hue.
+half3 Roll(half3 light, half limit)
+{
+    half most = max(light.r, max(light.g, light.b));
+    return light / (1.0 + most / limit);
 }
 
 #endif

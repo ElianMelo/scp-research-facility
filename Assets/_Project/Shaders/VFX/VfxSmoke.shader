@@ -35,6 +35,10 @@ Shader "SCP/VFX/Smoke"
         _DepthGradient ("Depth gradient strength", Range(0, 1)) = 0.55
         _LightInfluence ("Light influence", Range(0, 2)) = 1
         _SelfShadow ("Self shadow", Range(0, 1)) = 0.45
+        _Round ("Roundness of a puff", Range(0, 2)) = 0.9
+        _Through ("Light through it", Range(0, 2)) = 0.8
+        _Sheen ("Oil film colours", Range(0, 2)) = 0
+        _Limit ("Brightest it gets", Range(0.3, 4)) = 1.4
         _Additive ("Blend: 0 alpha, 1 additive", Range(0, 1)) = 0
     }
 
@@ -55,6 +59,7 @@ Shader "SCP/VFX/Smoke"
             #pragma fragment frag
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
 
             #include "VfxCore.hlsl"
 
@@ -66,6 +71,7 @@ Shader "SCP/VFX/Smoke"
                 half _EdgeBend, _EdgePower, _Density, _ErosionMix, _ErosionSoft;
                 half _SoftDistance, _NearFade, _DepthRange, _DepthGradient;
                 half _LightInfluence, _SelfShadow, _Additive;
+                half _Round, _Through, _Sheen, _Limit;
             CBUFFER_END
 
             struct Attributes
@@ -114,10 +120,12 @@ Shader "SCP/VFX/Smoke"
                 half density = saturate(flowNoise * (0.6 + pan * 0.8));
 
                 half falloff = EdgeFalloffRadial(uv, bend * _EdgeBend, _EdgePower);
+                // Never a hard rim, however dense it is.
+                falloff *= smoothstep(1.0, 0.62, length(uv * 2.0 - 1.0));
                 half shape = saturate(density * falloff * _Density);
 
                 // Opacity mask: the particle's alpha is the erosion threshold.
-                half eroded = Erode(shape, 1.0 - i.color.a, _ErosionSoft) * saturate(shape * 2.0);
+                half eroded = Erode(shape, 1.0 - i.color.a, _ErosionSoft) * saturate(shape * 1.6);
                 half alpha = lerp(shape * i.color.a, eroded, _ErosionMix);
 
                 float sceneEye = SceneEyeDepth(screenUV);
@@ -127,8 +135,17 @@ Shader "SCP/VFX/Smoke"
 
                 half3 albedo = i.color.rgb * lerp(_EdgeColor.rgb, _Color.rgb, thick);
                 half3 shade = lerp(half3(1, 1, 1), _ShadowColor.rgb, shape * _SelfShadow);
-                half3 light = min(VolumeLighting(i.positionWS, screenUV), 2.5);
+                // Lit as a round thing with its own dents, and shining through where it is thin.
+                half3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
+                half3 normal = PuffNormal(uv, bend + (density - 0.5) * (uv * 2.0 - 1.0), 0.55 * _Round);
+                normal = normalize(lerp(viewDir, normal, saturate(_Round)));
+                half3 light = Roll(PuffLighting(i.positionWS, screenUV, normal, viewDir, (1.0 - shape) * _Through), _Limit);
                 half3 rgb = albedo * shade * lerp(half3(1, 1, 1), light, _LightInfluence) + _Emission.rgb * shape;
+                if (_Sheen > 0.001)
+                {
+                    half3 film = ThinFilm(density * 1.3 + flow.z * 0.6 + uv.y * 0.3, saturate(dot(normal, viewDir)));
+                    rgb += film * film * light * _Sheen * shape * 0.6;
+                }
 
                 alpha = saturate(alpha);
                 return half4(rgb * alpha, alpha * (1.0 - _Additive));
