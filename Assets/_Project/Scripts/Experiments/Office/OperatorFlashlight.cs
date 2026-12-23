@@ -22,6 +22,9 @@ public class OperatorFlashlight : MonoBehaviour
 
     public bool On => on && level > 0.15f;
     public float Charge => charge;
+    /// <summary>How brightly it burns now, 0 to 1, and the lamp itself.</summary>
+    public float Level => level;
+    public Light Beam => beam;
     /// <summary>Something near it makes it fail: 0 to 1.</summary>
     public float Trouble { get; set; }
     /// <summary>Holds it on without the key, for tests.</summary>

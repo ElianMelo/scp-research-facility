@@ -65,6 +65,7 @@ Material:
     - _GrateGlow: {r: 0.85, g: 0.25, b: 0.05, a: 1}
     - _High: {r: 0.44, g: 0.21, b: 0.085, a: 1}
     - _Mid: {r: 0.19, g: 0.078, b: 0.028, a: 1}
+    - _Share: {r: 1, g: 1, b: 1, a: 1}
     - _Stain: {r: 0.56, g: 0.44, b: 0.27, a: 1}
     - _VeinColor: {r: 0.02, g: 0.012, b: 0.008, a: 1}
     - _VeinGlow: {r: 0, g: 0, b: 0, a: 1}

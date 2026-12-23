@@ -554,7 +554,67 @@ public static class InterferenceRigBuilder
             m.SetColor("_Pool", new Color(0.4f, 0.3f, 0.21f));
             m.SetColor("_Flash", new Color(0.55f, 0.58f, 0.5f));
         }, ResourceDir);
+        RoomMaterials();
         Mat("HijackGlint", "Universal Render Pipeline/Unlit", null, m => m.SetColor("_BaseColor", new Color(0.95f, 0.98f, 1f)), ResourceDir);
+    }
+
+    // ---------------------------------------------------------------- the room afflicted
+
+    /// <summary>
+    /// What an interference may do to the control room besides melting it (RoomAfflictions, which is made at run
+    /// time and loads them by name): the walls gone cold, hot or to glass, the dark, and the sparks off the hot ones.
+    /// </summary>
+    [MenuItem("Tools/Experiments/Build Room Affliction Materials")]
+    public static void RoomMaterials()
+    {
+        Texture2D noise;
+        (noise, flowTex, decayTex, crystalTex) = VfxTextureBuilder.Generate();
+        // Their looks are the shaders' own; only what differs is set here.
+        void Look(string name, System.Action<Material> setup = null) => Mat(name, "SCP/Anomaly/" + name, noise, m => { m.SetFloat("_Amount", 0f); setup?.Invoke(m); }, ResourceDir);
+        Look("ColdWalls");
+        Look("HotWalls");
+        Look("GlassWalls");
+        Look("Darkness");
+        Look("StitchedWalls");
+        Look("BreathingWalls");
+        Look("RecordedWalls");
+        Look("Flood");
+        Look("Upward");
+        Mat("Traces", "SCP/Anomaly/Traces", noise, null, ResourceDir);
+        Mat("ExtraDoorway", "SCP/Anomaly/ExtraDoorway", noise, null, ResourceDir);
+        Mat("WrongWindow", "SCP/Anomaly/WrongWindow", noise, null, ResourceDir);
+        // What rises: water, grit and paper; and the coat of whoever sits in the wrong window.
+        Mat("RisingDrop", "SCP/VFX/Flake", noise, m =>
+        {
+            m.SetColor("_Color", new Color(0.32f, 0.33f, 0.3f));
+            m.SetColor("_BackColor", new Color(0.16f, 0.16f, 0.14f));
+            m.SetColor("_EdgeGlow", Color.black);
+            m.SetFloat("_LightInfluence", 1.6f);
+            m.SetFloat("_Torn", 0f);
+        }, ResourceDir);
+        Mat("RisingGrit", "SCP/VFX/Flake", noise, m =>
+        {
+            m.SetColor("_Color", new Color(0.4f, 0.38f, 0.33f));
+            m.SetColor("_BackColor", new Color(0.22f, 0.21f, 0.18f));
+            m.SetColor("_EdgeGlow", Color.black);
+            m.SetFloat("_LightInfluence", 1f);
+            m.SetFloat("_Torn", 1f);
+        }, ResourceDir);
+        foreach (var (name, rough) in new[] { ("RisingPaper", 0.05f), ("SeatedCloth", 0.1f) })
+            Mat(name, "Universal Render Pipeline/Lit", null, m =>
+            {
+                m.SetColor("_BaseColor", Color.white);
+                m.SetFloat("_Smoothness", rough);
+                m.SetFloat("_Metallic", 0f);
+            }, ResourceDir);
+        Mat("RoomEmber", "SCP/VFX/Flake", noise, m =>
+        {
+            m.SetColor("_Color", new Color(4.5f, 1.5f, 0.3f));
+            m.SetColor("_BackColor", new Color(3.2f, 0.8f, 0.12f));
+            m.SetColor("_EdgeGlow", new Color(3f, 0.7f, 0.1f));
+            m.SetFloat("_LightInfluence", 0f);
+            m.SetFloat("_Torn", 0.6f);
+        }, ResourceDir);
     }
 
     // ---------------------------------------------------------------- dust

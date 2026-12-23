@@ -178,7 +178,7 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
-- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **the whole room melts** (below); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **something happens to the room itself**, drawn at random (see "What happens to the room"); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
 
 ### No jumpscare while the run is on
 
@@ -187,8 +187,8 @@ The user's correction, and a hard rule: **nothing jumps out while a run is on.**
 - **While a run is on, never:** a picture of the subject over the screen or in its middle, a sting or scream, a jerk of the view, anything that appears at once.
 - **Instead, strange things around the operator:** on the walls beside what they are looking at, in the halls, on the glass, and quiet sounds from one side.
 - **In the world, not on the screen** (the user's correction, after a blurred ghost at the screen's edge "looked bad"): every effect of a run lies on the room's real surfaces and stays there when the head turns. A **shadow**, never a picture of the model. What is done to the operator's own eyes (double sight, tunnel, blood, specks) is cut to a trace (`ControlRoomAnomalyFx.Eyes`); don't add to it.
-- `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in three ways. Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes when it is looked straight at. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
-- **Mix and match** (asked for): `Oddities` makes something happen beside the operator every 3 to 8 s, the more often the worse it is, never the same twice running: the shadow or the body first, else a surge of the melt, claws, something leaning on the wall, the lamps sinking. Each interference also borrows something small from another from stage 2 on (`Borrow`, `Lend`), so that no two are quite alike.
+- `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in four ways (the fourth: behind them, where they have turned to glass). Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes when it is looked straight at. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
+- **Mix and match** (asked for): `Oddities` makes something happen beside the operator every 3 to 8 s, the more often the worse it is, never the same twice running: the shadow or the body first, else a surge of whatever the room is going through, claws, something leaning on the wall, the lamps sinking. Each interference also borrows something small from another from stage 2 on (`Borrow`, `Lend`), so that no two are quite alike.
 - The monitor's picture sinks, not snaps, before 650 is seen in its glass.
 
 ### Endings
@@ -257,21 +257,60 @@ Asked for in place of a dial of answers and a button: getting rid of an interfer
 
 Asked for because these six had only lights, shadows and sound. *Game additions*, on top of what each file says. They come from the active interference and close up when it is cleared.
 
-- **`RoomMarks`** (shader `Anomaly/RoomMarks`, a full-screen quad like the melt's, drawn under it): dents, claw marks, the broken wall round a door, blood on the floor, dust on the desk. It paints on the real surfaces, so it works in every room. It keeps off windows, doorways and wall controls.
+- **`RoomMarks`** (shader `Anomaly/RoomMarks`, a full-screen quad like the melt's, drawn under what happens to the room): dents, the broken wall round a door, blood on the floor, dust on the desk. It paints on the real surfaces, so it works in every room. It keeps off windows, doorways and wall controls.
 - **`VoiceWaves`** measures how loud the intercom is and sends it out through the glass, the dust and the mouths. Windows are marked through `OfficeGlass` (`Speak`, `Star`, `Score`).
 - **`WallFigure`** prints the statue on the wall when the lights trip (see "No jumpscare while the run is on").
 - **`MonitorReflection`** is a true mirror in the monitor's glass, drawn larger than life. It is faint while the picture is on, because **the experiment must stay easy to see**, and clear only when the picture goes out for a moment. It also shows a subject that has got into the room.
 - 650 stands to one side of the chair during Behind You, or the operator's own head would hide it in the glass.
 
-### The room melts
+### What happens to the room
 
-Asked for by name (*Silent Hill*), and it must be **unmistakable**: paint blisters, runs and peels off every surface in view, with what is under it showing, and heals when the interference is cleared.
+The user's correction: every interference melted the walls, so they were all alike. **What happens to the room is now drawn at random** from a pool, whichever interference it is, and melting is only one of it (`RoomAfflictions`). The countermeasure station is what puts the room right, whatever was drawn.
 
-- `RoomMelt` drives it from the interference's stage. **Every interference melts the room a little**, some a lot. It grows from the corners inwards and from round the countermeasure station, where the operator will be standing, surges when a stage begins or the station's handle slips, and takes the whole room when containment is lost.
+| Affliction | What is seen |
+|---|---|
+| Melt | Paint blisters, runs and peels off every surface, with what is under it showing (below) |
+| Cold walls | Ferns of frost and thick ice from the corners, icicles, fog off the walls, the operator's breath, frosted windows |
+| Hot walls | The air swims, paint scorches to a black crust with a glow in its cracks, embers, sooted windows |
+| Glass walls | The paint clears off and the walls are panes: studs, pipes and a wet, badly lit space behind them, with **the subject walking in it**. Looked at for more than a moment, the lamps there go out and it is gone |
+| Darkness | About 90 % of the light goes, the halls first. The monitor and the controls' own lights stay, and the flashlight holds it off |
+| Stitched walls | The walls split open and are sewn shut with thick thread, which pulls tighter |
+| Breathing walls | The room swells and sinks, slowly, with ribs showing through the paint; it is heard |
+| The room is a recording | The walls are low-resolution, stuttering footage of the room, a moment behind what is happening |
+| Flooded floor | Black water rises round the desk. **In its reflection somebody stands in the room who isn't there** |
+| Things fall upward | Dust, drips and papers go up to the ceiling, and loose things float |
+
+- **The draw:** each interference leans a little towards what suits its lore (`Lean`), but anything can come; the last one drawn is very unlikely to come again. Only 106's Corrosion always melts, because rotting walls are what it is.
+- **Mixed:** in about two interferences out of three a second one joins, at stage 2 or 3. They share the room by where they come in, with a ragged border between them; the darkness covers all of it and leaves the walls to the other.
+- They come in as the melt always did: from the corners and from round the station, surging when a stage begins or the handle slips, all at once when containment is lost, drawing back as the station comes right. `Shaders/Anomaly/Arrival.hlsl` works that out for all of them, and `Walls.hlsl` finds the surfaces.
+- **Each must be unmistakable**, and must leave the monitor, the controls, the station, the arms and the subject clear (stencil bit 64, or `RoomMelt.Spare`).
+- Windows write no depth and their glass is drawn over the walls: what should show on a pane needs a second quad after it (`AfterPanes`).
+- **To add one:** a shader on `Walls.hlsl`, its material in `InterferenceRigBuilder.RoomMaterials` (Tools → Experiments → Build Room Affliction Materials, and Build All), an entry in `Affliction` and `RoomAfflictions` with its terminal line, sound and light.
+- Darkness, the flood and the upward fall take no walls (`RoomAfflictions.Over`), so they go over any of the others.
+- **Whoever isn't there** is `UnseenGuest`: a copy of the subject on a layer that the operator's camera doesn't draw, seen only by the water's mirror and by the wrong window. It never changes place while it is watched.
+- A second camera (the flood, the recording, the wrong window) must stand more than 1 m from the operator's eye, or it films the full-screen effects too.
+- F1 → ROOM ANOMALY picks one for the next interference, or leaves it to chance.
+
+**The melt** (asked for by name, *Silent Hill*), driven by `RoomMelt`:
+
 - **Each subject has its own look**, in whichever room it is loaded: 106 rust, grating and black runs; 939 sinew and blood; 049 jaundiced plaster with dark veins; 650 stone that splits and glows in the beam's colour.
-- `Otherworld` paints on the real surfaces from their depth; `WallMelt` is the liquid over the windows, which write no depth; flakes rise off the front, drips fall from the ceiling.
-- **The monitor's picture, the controls' lights, the operator's arms and the subject stay clear of it.** Anything new that must stay clear writes stencil bit 64 or is passed to `RoomMelt.Spare`.
-- What clouds the operator's eyes (`ScreenHaze`) is drawn over the finished picture by `OperatorSight`. Don't sample the opaque texture for that: it holds none of the melt.
+- `Otherworld` paints on the real surfaces from their depth; `WallMelt` is the liquid over the windows; flakes rise off the front, drips fall from the ceiling.
+- What clouds the operator's eyes (`ScreenHaze`) is drawn over the finished picture by `OperatorSight`. Don't sample the opaque texture for that: it holds nothing of what happens to the room.
+
+### Beside the operator
+
+Asked for with the five above: small things that `Oddities` mixes with anything (`ControlRoomAnomalyFx.Odd`; each subject has those that suit it, `Suits`). They follow "No jumpscare while the run is on": they come out of view, or slowly.
+
+| What | Where it is | What is seen |
+|---|---|---|
+| Claws | `RoomMarks` cuts them, `Traces` draws them | **They go through whatever is on the wall**: gouges in ice, glowing cuts in a burnt crust, scratches on glass. They come in all three of 939's interferences (the user hadn't noticed them: they were rare, and drawn under the melt) |
+| Footprints | `RoomTraces.Walk` | Wet prints, one at a time and heard, from a door to behind the chair, or up a wall and over the ceiling: boots, paws, bare feet. 650's come in pairs, only while nobody looks |
+| Writing | `RoomTraces.Write` | Scratched into the paint a stroke at a time, in words that suit the subject. 650 only writes unwatched |
+| An extra door | `ExtraDoor` | Ajar where there was none, with somebody at the end of a corridor; gone when looked back at. Where no wall has room for it (radiological, chemical) it is a **hatch in the ceiling**, with somebody leaning over the edge |
+| The wrong window | `WrongWindow` | A window shows this same room from behind, with the operator in the chair, who turns their head a moment late |
+
+- They are placed on bare wall by `RoomMarks.Plain`, `Blank` and `BareCeiling`, clear of controls, windows and props.
+- F1 → BESIDE YOU sets one off, or leaves it to chance.
 
 ### SCP-049-2 in "The Cured"
 
@@ -349,7 +388,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow`, `ControlLegend` and `ControlSpill` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, the materials of what else can happen to the room, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.

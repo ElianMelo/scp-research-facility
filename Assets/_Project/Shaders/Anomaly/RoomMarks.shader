@@ -4,13 +4,13 @@
 //   dents     something throws itself at the wall: it swells into the room, the picture of the paint
 //             stretched over it (UV distortion), its slope relit by the room's own lamps, cracks running
 //             out from the blow and the plaster gone in the middle of it.
-//   claws     four gouges torn along the wall as they are watched, their lips turned up, wet inside.
 //   doorway   the wall round a door breaking up outwards from the frame, and falling off it in pieces.
 //   blood     coming in under the door and over the floor: a thick edge, the room mirrored in it.
 //   dust      on the desk, gathered by a voice into the figure it makes (Chladni), and jumping.
 //
 // All of it is set by RoomMarks (the script), in metres in the world. What is spared by the melt is
-// spared here too.
+// spared here too. What is cut into the walls (claws, words) or left on them (footprints) lies over whatever else has
+// become of them, and is in Traces.
 Shader "SCP/Anomaly/RoomMarks"
 {
     Properties
@@ -21,8 +21,6 @@ Shader "SCP/Anomaly/RoomMarks"
         [NoScaleOffset] _CrystalTex ("Ferns, cracks, blisters, specks", 2D) = "black" {}
         _Deep ("Deep in it", Color) = (0.016, 0.012, 0.01, 1)
         _Rubble ("What is under the paint", Color) = (0.34, 0.3, 0.25, 1)
-        _Lip ("Fresh edge", Color) = (0.62, 0.59, 0.52, 1)
-        _Flesh ("In the gouges", Color) = (0.2, 0.012, 0.01, 1)
         _Blood ("Blood, thick", Color) = (0.15, 0.004, 0.003, 1)
         _Thin ("Blood, thin", Color) = (0.42, 0.014, 0.008, 1)
         _Dust ("Dust", Color) = (0.74, 0.78, 0.7, 1)
@@ -54,18 +52,14 @@ Shader "SCP/Anomaly/RoomMarks"
             #include "Marks.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Deep, _Rubble, _Lip, _Flesh, _Blood, _Thin, _Dust;
+                half4 _Deep, _Rubble, _Blood, _Thin, _Dust;
                 half _Paint;
             CBUFFER_END
 
             #define DENTS 8
-            #define CLAWS 8
             #define DOORS 2
             float4 _Dents[DENTS];     // where; w: how far it has come in, 0 to 1
             float4 _DentShape[DENTS]; // out of the wall; w: radius (m)
-            float4 _Claws[CLAWS];     // where they went in; w: how much of the stroke is made, 0 to 1
-            float4 _ClawWay[CLAWS];   // all of the stroke (m); w: how wet
-            float4 _ClawSide[CLAWS];  // across it, as wide as the paw (m); w: a number of its own
             float4 _DoorAt[DOORS];    // the middle of the doorway on the floor, at the wall's face; w: how broken
             float4 _DoorOut[DOORS];   // into the room; w: how far the blood has come (m)
             float4 _DustMode;         // the figure (n, m), the one it was before (n, m)
@@ -148,7 +142,7 @@ Shader "SCP/Anomaly/RoomMarks"
 
                 float3 slope = 0;   // of the surface now: metres up per metre along it
                 float3 pull = 0;    // to where the paint here came from (m)
-                half crack = 0, gone = 0, cut = 0, lip = 0, wet = 0, dust = 0;
+                half crack = 0, gone = 0, dust = 0;
 
                 // ------------------------------------------------ what throws itself at the wall
                 [loop] for (int k = 0; k < DENTS; k++)
@@ -172,36 +166,6 @@ Shader "SCP/Anomaly/RoomMarks"
                     slope += side * tip.x + cross(side, n) * tip.y;
                     half4 flake = Decay(uv * 1.9 + k * 0.21, 1.9);
                     gone = max(gone, smoothstep(0.0, 0.03, amount * 0.52 - r - (flake.b - 0.5) * 0.42));
-                }
-
-                // ------------------------------------------------ claws
-                [loop] for (int c = 0; c < CLAWS; c++)
-                {
-                    half made = _Claws[c].w;
-                    if (made <= 0.001) continue;
-                    float len = length(_ClawWay[c].xyz), span = length(_ClawSide[c].xyz);
-                    float3 dir = _ClawWay[c].xyz / len, side = _ClawSide[c].xyz / span, n = cross(dir, side);
-                    float3 d = p - _Claws[c].xyz;
-                    if (abs(dot(d, n)) > 0.07 || abs(dot(normal, n)) < 0.4) continue;
-                    float s = dot(d, dir) / len, t = dot(d, side) / span, own = _ClawSide[c].w;
-                    if (s < -0.02 || s > 1.02 || abs(t) > 0.85) continue;
-                    t += sin(s * 2.6 + own * 6.0) * 0.08 + (Soft(float2(s * 0.5, own)) - 0.5) * 0.16;
-                    [unroll] for (int f = 0; f < 4; f++)
-                    {
-                        float h = Hash1(f * 3.1 + own * 17.0), e = Hash1(f * 5.7 + own * 9.0);
-                        float begin = h * 0.13, end = made * (1.0 - 0.24 * e);
-                        half taper = sqrt(saturate((s - begin) * 7.0)) * sqrt(saturate((end - s) * 4.5));
-                        if (taper <= 0.001) continue;
-                        float ragged = Soft(uv * 7.0 + f * 0.31) - 0.5, tooth = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, uv * 5.0 + f * 0.17, 0).a - 0.5;
-                        float wide = span * (0.05 + 0.03 * e) * taper * (1.0 + ragged * 0.9 + tooth * 0.7);
-                        float x = (t - (f - 1.5) * 0.27 - (h - 0.5) * 0.09) * span, a = abs(x);
-                        half deep = saturate(1.0 - a / max(wide, 1e-4));
-                        half edge = smoothstep(wide * (2.1 + ragged * 1.6), wide, a) * (1.0 - step(a, wide * 0.92)) * taper;
-                        cut = max(cut, smoothstep(0.0, 0.25, deep));
-                        lip = max(lip, edge);
-                        slope += side * (sign(x) * (deep > 0.0 ? a / max(wide, 1e-4) * 2.0 : -edge * 1.1));
-                        wet = max(wet, smoothstep(0.15, 0.8, deep) * _ClawWay[c].w);
-                    }
                 }
 
                 // ------------------------------------------------ the doorway
@@ -261,7 +225,7 @@ Shader "SCP/Anomaly/RoomMarks"
                     }
                 }
 
-                half all = max(max(max(crack, gone), max(cut, lip)), max(blood, dust));
+                half all = max(max(crack, gone), max(blood, dust));
                 if (all + dot(slope, slope) * 20.0 < 0.004) discard;
 
                 // ------------------------------------------------ light
@@ -283,7 +247,7 @@ Shader "SCP/Anomaly/RoomMarks"
 
                 half before = 0.05, after = 0.05;
                 half3 glint = 0;
-                half shiny = max(blood, wet);
+                half shiny = blood;
             #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
                 inputData.positionWS = p;
@@ -307,9 +271,6 @@ Shader "SCP/Anomaly/RoomMarks"
                 half2 course = Bricks(uv);
                 half3 rubble = lerp(_Deep.rgb, _Rubble.rgb * lerp(course.x, 0.38, course.y), smoothstep(0.05, 0.75, rough));
                 colour = lerp(colour, rubble * light * lerp(1.0, relit, 0.7), gone);
-                colour = lerp(colour, _Lip.rgb * light * relit * (0.6 + 0.6 * rough), lip * (1.0 - cut) * 0.85);
-                half3 gouged = lerp(_Deep.rgb, _Flesh.rgb, wet) * (light * relit + 0.05);
-                colour = lerp(colour, gouged, cut);
                 colour = lerp(colour, _Deep.rgb * light * 0.5, crack * (1.0 - gone * 0.6));
                 if (blood > 0.001)
                 {

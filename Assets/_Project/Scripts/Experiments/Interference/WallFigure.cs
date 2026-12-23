@@ -7,7 +7,9 @@ using UnityEngine.Rendering.Universal;
 /// surfaces, beside whatever the operator is looking at:
 ///   its shadow    walks in along the wall from the side, stops, leans towards what they are doing;
 ///   its body      presses through the wall from the other side, the wall stretched over it;
-///   its print     what a flash has left of it on the paint, bleached round a black shape (SCP-650).
+///   its print     what a flash has left of it on the paint, bleached round a black shape (SCP-650);
+///   beyond        where the walls have turned to glass (the GlassWalls shader draws it): a black shape in the haze behind
+///                 them, that walks up, stops and turns round to the room.
 /// It never comes suddenly and never to the middle of the view, and it goes when it is looked straight at.
 /// All three are one copy of the subject on a stage of its own far below the facility, filmed black on white
 /// from where the lamp would stand (or square on, for its body) and put on the walls through the film's own
@@ -18,13 +20,14 @@ public class WallFigure : MonoBehaviour
 {
     public static WallFigure Current { get; private set; }
 
-    public enum Act { Shadow, Print, Body }
+    public enum Act { Shadow, Print, Body, Beyond }
 
     const uint LampLayer = 1u << 7;
     const int Size = 512;
     static readonly Vector3 Stage = new Vector3(160f, -900f, 0f);
     static readonly int FilmId = Shader.PropertyToID("_WallFilm"), ToId = Shader.PropertyToID("_WallTo"), LampId = Shader.PropertyToID("_WallLamp"),
-        ShadeId = Shader.PropertyToID("_WallShade"), TanId = Shader.PropertyToID("_WallTan"), OutId = Shader.PropertyToID("_WallOut"), FromId = Shader.PropertyToID("_WallFrom");
+        ShadeId = Shader.PropertyToID("_WallShade"), TanId = Shader.PropertyToID("_WallTan"), OutId = Shader.PropertyToID("_WallOut"), FromId = Shader.PropertyToID("_WallFrom"),
+        BeyondToId = Shader.PropertyToID("_BeyondTo"), BeyondPlaneId = Shader.PropertyToID("_BeyondPlane"), BeyondShadeId = Shader.PropertyToID("_BeyondShade");
 
     ExperimentController experiment;
     Camera eye;
@@ -36,7 +39,7 @@ public class WallFigure : MonoBehaviour
     Material look;
     AudioSource breath;
     bool failed, leaving, noticed, hang, walking, close;
-    float level, strength, left, seed, side, offset, tall, looked, age, lasts;
+    float level, strength, left, seed, side, offset, tall, looked, age, lasts, depth;
     Vector3 at, inward, along;
     Vector2 head;
 
@@ -51,12 +54,14 @@ public class WallFigure : MonoBehaviour
     public void Configure(ExperimentController room, Camera sees)
     {
         experiment = room; eye = sees;
+        Shader.SetGlobalVector(BeyondShadeId, Vector4.zero);
         Current = this;
     }
 
     void OnDestroy()
     {
         if (Current == this) Current = null;
+        Shader.SetGlobalVector(BeyondShadeId, Vector4.zero);
         if (stage != null) Destroy(stage);
         if (paint != null) Destroy(paint.gameObject);
         if (look != null) Destroy(look);
@@ -133,7 +138,15 @@ public class WallFigure : MonoBehaviour
     public bool Come(Act act, float strong, float seconds, float size = 1f, bool found = false)
     {
         var marks = RoomMarks.Current;
-        if (Here || marks == null || !Prepare() || !marks.Aside(act == Act.Body ? 0.26f : 0.16f, out at, out inward)
+        if (act == Act.Beyond)
+        {
+            // Only where there is glass to see it through.
+            bool through = false;
+            for (int i = 0; i < 5 && !through && !Here && marks != null && Prepare(); i++)
+                through = marks.Aside(0.05f, out at, out inward) && RoomAfflictions.Current != null && RoomAfflictions.Current.Open(at);
+            if (!through) return false;
+        }
+        else if (Here || marks == null || !Prepare() || !marks.Aside(act == Act.Body ? 0.26f : 0.16f, out at, out inward)
             && !marks.Aside(act == Act.Body ? 0.12f : 0f, out at, out inward)
             && !((found || act == Act.Print) && marks.Aside(0f, out at, out inward, true))) return false;
         Here = true;
@@ -148,18 +161,19 @@ public class WallFigure : MonoBehaviour
         // Which way along the wall the middle of the view is.
         side = Vector3.Dot(ahead - at, along) >= 0f ? 1f : -1f;
         hang = figure.Style == SubjectMotion.Style.Phaser && act == Act.Shadow;
-        close = Vector3.Distance(eye.transform.position, at) < 1.8f;
+        close = act != Act.Beyond && Vector3.Distance(eye.transform.position, at) < 1.8f;
         // On all fours along the floor, or up against the wall when that is all that can be seen of it.
         bool up = figure.Style == SubjectMotion.Style.Prowler && (act == Act.Body || close);
         tall = figure.Style switch { SubjectMotion.Style.Prowler => up ? 1.5f : 0.95f, SubjectMotion.Style.Walker => 1.95f, _ => 1.75f } * (close ? Mathf.Min(size, 1f) * 0.78f : size);
         figure.Rear = up ? 62f : 0f;
         head = Vector2.positiveInfinity;
-        walking = act == Act.Shadow && figure.Moves;
-        offset = walking ? close ? 0.6f : 1.15f : 0f;
+        walking = (act == Act.Shadow || act == Act.Beyond) && figure.Moves;
+        offset = walking ? act == Act.Beyond ? 1.7f : close ? 0.6f : 1.15f : 0f;
+        depth = figure.Moves ? 1.7f : 0.75f;
         figure.Visible = true;
         if (walking) figure.Perform(hang ? "Creep" : "Walking", hang ? 0.7f : 0.75f, 0f);
         else if (act == Act.Body && figure.Moves) figure.Perform(figure.Style == SubjectMotion.Style.Phaser ? "StandGrasp" : figure.Style == SubjectMotion.Style.Walker ? "Beckon" : "Idle", 0.35f, 0f);
-        paint.enabled = true;
+        paint.enabled = act != Act.Beyond;
         cam.enabled = true;
         breath.transform.position = at + inward * 0.15f + Vector3.up * 0.2f;
         Breathe();
@@ -177,6 +191,7 @@ public class WallFigure : MonoBehaviour
         figure.Visible = false;
         cam.enabled = false;
         paint.enabled = false;
+        Shader.SetGlobalVector(BeyondShadeId, Vector4.zero);
         breath.Stop();
     }
 
@@ -216,7 +231,8 @@ public class WallFigure : MonoBehaviour
         // Looked straight at, it is gone before one is sure; a print is only paint and stays.
         var to = at + Vector3.up * (tall * 0.55f - at.y) - eye.transform.position;
         looked = Vector3.Dot(to.normalized, eye.transform.forward) > 0.985f ? looked + dt : 0f;
-        if (Doing != Act.Print && looked > 0.35f) noticed = leaving = true;
+        // Behind the glass it is let be seen a little longer: then the lamps there fail.
+        if (Doing != Act.Print && looked > (Doing == Act.Beyond ? 1.3f : 0.35f)) noticed = leaving = true;
         left -= dt;
         if (left <= 0f) leaving = true;
 
@@ -248,6 +264,7 @@ public class WallFigure : MonoBehaviour
             }
         }
         if (Doing == Act.Body) Press(shown * much);
+        else if (Doing == Act.Beyond) Stand(shown * much, dt);
         else Throw(shown, much);
     }
 
@@ -303,6 +320,34 @@ public class WallFigure : MonoBehaviour
         var d = (figure.HeadPoint() - centre) * (tall / figure.Height);
         var now = new Vector2(Vector3.Dot(d, along), d.y);
         head = float.IsInfinity(head.x) ? now : Vector2.Lerp(head, now, 1f - Mathf.Exp(-1.2f * Time.deltaTime));
+    }
+
+    /// <summary>It is behind the glass, on the floor there: it comes along it, stops, turns round, and then stands nearer.</summary>
+    void Stand(float much, float dt)
+    {
+        if (figure.Moves && !walking && !leaving) depth = Mathf.MoveTowards(depth, 0.5f, dt * 0.16f);
+        if (figure.Style == SubjectMotion.Style.Prowler && !walking)
+        {
+            // On all fours what stands along the wall would hide it: it gets up to look in, as it does at the windows.
+            figure.Rear = Mathf.MoveTowards(figure.Rear, 62f, dt * 38f);
+            tall = Mathf.Lerp(0.95f, 1.3f, Mathf.SmoothStep(0f, 1f, figure.Rear / 62f));
+        }
+        var middle = new Vector3(at.x, tall * 0.5f - 0.03f, at.z) - inward * depth - along * (side * offset);
+        float scale = tall / figure.Height;
+        var centre = Stage + Vector3.up * (figure.Height * 0.5f);
+        var m = Matrix4x4.TRS(centre, Quaternion.identity, Vector3.one / scale) * Matrix4x4.Translate(-middle);
+        figure.Place(Stage);
+        var sees = m.MultiplyPoint3x4(eye.transform.position);
+        if (figure.Moves) figure.Stare(walking ? figure.Root.position + along * (side * 3f) + Vector3.up * figure.Height * 0.8f : sees, walking ? 0.2f : 0.7f, walking ? 0.1f : 0.6f, walking ? along * side : inward);
+        else figure.Face(figure.Root.position + inward * 5f);
+        float reach = figure.Height * (figure.Style == SubjectMotion.Style.Prowler ? 1.5f : 0.72f);
+        cam.orthographic = true;
+        cam.orthographicSize = reach;
+        cam.transform.SetPositionAndRotation(centre + inward * 6f, Quaternion.LookRotation(-inward, Vector3.up));
+        Shader.SetGlobalMatrix(BeyondToId, cam.projectionMatrix * cam.worldToCameraMatrix * m);
+        Shader.SetGlobalVector(BeyondPlaneId, new Vector4(inward.x, inward.y, inward.z, Vector3.Dot(middle, inward)));
+        // Seen, it is gone with the lamps, and they come back without it.
+        Shader.SetGlobalVector(BeyondShadeId, new Vector4(much, noticed ? Mathf.Clamp01(level * 3f) : 0f, 0f, 0f));
     }
 
     /// <summary>It leans on the wall from the other side.</summary>

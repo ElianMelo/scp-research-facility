@@ -6,7 +6,8 @@ using UnityEngine.UI;
 /// ContainmentInterference: its anomaly, how far it has gone, and whether it has taken the room.
 /// Channels: the operator's view shakes, rolls and sways; the room's lights flicker, dim, fail or
 /// surge; the chamber's lights fail; a shadow of the subject is cast on the wall the layout keeps
-/// for it (Office) by an emergency lamp (an invisible, shadow-only copy of its model); the walls rot and drip;
+/// for it (Office) by an emergency lamp (an invisible, shadow-only copy of its model); the room melts, freezes,
+/// burns, turns to glass or goes dark, one or two of those drawn anew each time (RoomAfflictions);
 /// the operator's sight hazes, doubles and darkens; the CCTV feed snows, tears, ghosts and decays;
 /// the terminal's log garbles, loses entries and its clock jumps or runs backwards; the desk glows
 /// with re-emitted radiation; and the room is full of sound: voices on the intercom, impacts on the
@@ -65,6 +66,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     [Header("Surfaces")]
     [Tooltip("The room turning into something else.")]
     [SerializeField] RoomMelt roomMelt;
+    RoomAfflictions afflictions;
+    RoomTraces traces;
+    ExtraDoor extraDoor;
+    WrongWindow wrongWindow;
     [Tooltip("What is done to its walls, its doorways and the dust on its desk.")]
     [SerializeField] RoomMarks marks;
     [SerializeField] OperatorSight sight;
@@ -109,7 +114,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     {
         public float room, crt, chamber, flicker, surge, chamberOutages;
         public float tremor, roll, sway;
-        public float shadow, melt, hideSubject;
+        public float shadow, walls, hideSubject;
         public float haze, doubled, dark, black, swim, blood, specks;
         public Color hazeColor;
         public float snow, tear, ghost, decay;
@@ -255,6 +260,19 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         waves.Configure(voice, dust, office, operatorView);
         mirror = gameObject.AddComponent<MonitorReflection>();
         figure = gameObject.AddComponent<WallFigure>();
+        afflictions = gameObject.AddComponent<RoomAfflictions>();
+        afflictions.Configure(director, roomMelt, office, operatorView != null ? operatorView.transform : null, dust);
+        if (operatorView != null)
+        {
+            var sees = operatorView.GetComponent<Camera>();
+            var room = director != null ? director.Experiment : null;
+            traces = gameObject.AddComponent<RoomTraces>();
+            traces.Configure(room, office, marks, sees);
+            extraDoor = gameObject.AddComponent<ExtraDoor>();
+            extraDoor.Configure(room, office, marks, sees);
+            wrongWindow = gameObject.AddComponent<WrongWindow>();
+            wrongWindow.Configure(office, sees, afflictions.Guest);
+        }
         if (screen != null && operatorView != null) mirror.Configure(screen.Glass, operatorView.GetComponent<Camera>());
         // The operator's arms are drawn with the same veins and noise as everything else.
         Shader.SetGlobalVector(BlightId, Vector4.zero);
@@ -377,6 +395,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         nextClaws = Time.time + Random.Range(1.5f, 3f);
         nextOdd = Time.time + Random.Range(4f, 6f);
         figure.Prepare();
+        afflictions.Begin(a);
         Borrow(a);
         heart = 0f;
         if (a == Anomaly.ManyVoices) waves.Place();
@@ -392,7 +411,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         Pulse(0.4f, 0.5f);
         impulse = Mathf.Max(impulse, 0.22f);
         nextOdd = Time.time + Random.Range(0.7f, 1.6f);
-        if (roomMelt != null) roomMelt.Surge(1f);
+        afflictions.Stage(s);
         impactSource.transform.position = Strike();
         impactSource.PlayOneShot(OfficeAudio.Groan(s % 2), 0.5f);
         // Something is wrong with the operator's hands.
@@ -442,7 +461,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     void OnSlipped(Anomaly a)
     {
         impulse = Mathf.Max(impulse, 0.4f);
-        if (roomMelt != null) roomMelt.Surge(1f);
+        afflictions.Surge(1f);
         Pulse(0.3f, 0.5f);
         impactSource.transform.position = Strike();
         impactSource.PlayOneShot(AnomalyAudio.Thud(11), 0.4f);
@@ -509,12 +528,23 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
     // ---------------------------------------------------------------- odd things beside the operator
 
-    enum Odd { None, Shadow, Body, Melt, Claws, Lean, Sag }
+    /// <summary>What can happen beside them; the O5 override can ask for one of them.</summary>
+    public enum Odd { None, Shadow, Body, Walls, Claws, Lean, Sag, Footprints, Writing, Door, Window }
+    const int Odds = 11;
+    public static Odd ForcedOdd { get; set; }
+    static readonly Odd[][] Suits =
+    {
+        new[] { Odd.Claws, Odd.Footprints, Odd.Writing }, // 939
+        new[] { Odd.Writing, Odd.Door, Odd.Footprints },  // 049
+        new[] { Odd.Window, Odd.Footprints, Odd.Door },   // 650
+        new[] { Odd.Door, Odd.Footprints, Odd.Writing },  // 106
+    };
 
     /// <summary>
     /// Between everything else, something happens beside whatever the operator is looking at, at the desk or at the
-    /// station: a shadow walks in along the wall, a body presses through it, the paint lets go all at once, something
-    /// is dragged along the wall or leans on it from the other side. Never the same twice running, never in the
+    /// station: a shadow walks in along the wall, a body presses through it (or stands behind it, where it is glass),
+    /// whatever has the walls gives a start, something is dragged along the wall or leans on it from the other side, wet feet cross the
+    /// floor, words are scratched in the paint, there is a door where there was none, a window looks into the wrong room. Never the same twice running, never in the
     /// middle of the view, never at once. The worse it gets, the more often; held back by the station's handle, never.
     /// </summary>
     void Oddities(bool wanted)
@@ -527,8 +557,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         bool figureLast = lastOdd is Odd.Shadow or Odd.Body;
         for (int k = 0; k < 9 && !did; k++)
         {
-            var odd = k == 0 && !figureLast && Random.value < 0.75f ? stage > 1 && Random.value < 0.4f ? Odd.Body : Odd.Shadow : (Odd)Random.Range(1, 7);
-            if (odd == lastOdd) continue;
+            var odd = k == 0 && !figureLast && Random.value < 0.55f ? stage > 1 && Random.value < 0.4f ? Odd.Body : Odd.Shadow : (Odd)Random.Range(1, Odds);
+            if (k == 1 && Random.value < 0.6f && director != null) { var own = Suits[(int)director.Experiment.Profile.Id]; odd = own[Random.Range(0, own.Length)]; }
+            if (ForcedOdd != Odd.None && k < 2) odd = ForcedOdd;
+            else if (odd == lastOdd) continue;
             did = Happen(odd);
             if (did) lastOdd = odd;
         }
@@ -541,22 +573,20 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         switch (odd)
         {
             case Odd.Shadow:
+                if (afflictions.Of(Affliction.Glass) > 0.15f && figure.Come(WallFigure.Act.Beyond, 1f, Random.Range(9f, 13f))) return true;
                 // Its shadow is on the layout's own wall already, or it leaves prints instead (Burn).
                 if (shadowShown && operatorView != null && operatorView.Seated || showing == Anomaly.LostSight) return false;
                 return figure.Come(WallFigure.Act.Shadow, stage switch { 1 => 0.75f, 2 => 0.88f, _ => 0.96f }, Random.Range(6f, 9f), 0.9f + 0.12f * stage);
             case Odd.Body:
+                if (afflictions.Of(Affliction.Glass) > 0.15f && figure.Come(WallFigure.Act.Beyond, 1f, Random.Range(9f, 13f))) return true;
                 if (stage < 2 || !figure.Come(WallFigure.Act.Body, stage == 2 ? 0.8f : 1f, Random.Range(4.5f, 7f))) return false;
                 OfficeAmbience.At(figure.Place + Vector3.up * 0.2f, OfficeAudio.Groan(Random.Range(0, 2)), 0.35f, 1.25f);
                 return true;
-            case Odd.Melt:
-                if (roomMelt == null) return false;
-                roomMelt.Surge(1f);
-                var wet = marks != null ? marks.InSight() : null;
-                if (wet.HasValue) OfficeAmbience.At(wet.Value, style == SubjectMotion.Style.Phaser ? AnomalyAudio.Sizzle() : OfficeAudio.Drip(Random.Range(0, 9)), 0.4f, 0.7f);
-                return true;
+            case Odd.Walls:
+                return afflictions.Stir(marks != null ? marks.InSight() : null);
             case Odd.Claws:
                 // 049 has no claws, and the statue doesn't move while it is watched.
-                if (stage < 2 || marks == null || style == SubjectMotion.Style.Walker || style == SubjectMotion.Style.Statue) return false;
+                if (stage < 2 && style != SubjectMotion.Style.Prowler || marks == null || style == SubjectMotion.Style.Walker || style == SubjectMotion.Style.Statue) return false;
                 var torn = marks.Tear(0.6f);
                 if (torn.HasValue) OfficeAmbience.At(torn.Value, AnomalyAudio.Screech(), 0.2f, Random.Range(0.8f, 1f), 9f);
                 return torn.HasValue;
@@ -568,6 +598,10 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 marks.Strike(at.Value, 0.12f);
                 OfficeAmbience.At(at.Value, AnomalyAudio.Thud(20 + Random.Range(0, 3)), 0.3f, 0.75f);
                 return true;
+            case Odd.Footprints: return traces != null && traces.Walk();
+            case Odd.Writing: return traces != null && traces.Write();
+            case Odd.Door: return extraDoor != null && extraDoor.Come();
+            case Odd.Window: return wrongWindow != null && wrongWindow.Come();
             default:
                 // The lamps sink and come back; the statue is somewhere else when they do.
                 Pulse(0.45f, 0.7f);
@@ -597,8 +631,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     void Lend(float s, int st, ref Channels c)
     {
         if (showing == Anomaly.None) return;
-        // Whatever it is, the room begins to go: from the corners, and from round the station.
-        c.melt = Mathf.Max(c.melt, 0.1f + 0.3f * s);
+        // Whatever it is, something happens to the room, from the corners and from round the station. What: RoomAfflictions.
+        c.walls = Mathf.Max(c.walls, 0.2f + 0.5f * s);
         if (st < 2) return;
         switch (loan)
         {
@@ -639,10 +673,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.waves = 0.55f + 0.45f * s;
                 c.dust = 0.65f + 0.35f * s;
                 c.mouths = st == 1 ? 1 : st == 2 ? 3 : 5;
+                c.claws = Mathf.Lerp(1f / 10f, 1f / 4.5f, s);
                 c.dark = 0.1f + 0.2f * s;
                 break;
             case Anomaly.AmnesticBreath:
-                // AMN-C227 in the duct: the operator's sight swims, minutes go missing, the walls run (a hallucination).
+                // AMN-C227 in the duct: the operator's sight swims, minutes go missing (whatever becomes of the walls is worse than it is).
                 c.haze = 0.15f + 0.5f * s;
                 c.hazeColor = new Color(0.6f, 0.68f, 0.6f);
                 c.doubled = 0.15f + 0.85f * late;
@@ -651,8 +686,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.swim = 0.25f + 0.75f * s;
                 c.blood = 0.35f * late;
                 c.amnesia = st >= 2 ? 0.25f + 0.5f * late : 0.08f;
+                c.claws = Mathf.Lerp(1f / 12f, 1f / 5f, s);
                 c.clock = st >= 2 ? TerminalScreen.ClockMode.Jumping : TerminalScreen.ClockMode.Normal;
-                c.melt = 0.12f + 0.3f * s + 0.45f * late;
+                c.walls = 0.12f + 0.3f * s + 0.45f * late;
                 c.room = 1f - 0.25f * s;
                 c.voiceRate = Mathf.Lerp(1f / 9f, 1f / 4f, s);
                 c.voiceStyle = AnomalyAudio.VoiceStyle.Whisper;
@@ -692,8 +728,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.haze = 0.1f + 0.35f * s;
                 c.hazeColor = new Color(0.78f, 0.5f, 0.45f);
                 c.doubled = st >= 3 ? 0.5f : 0f;
-                // The Pestilence as it sees it: the walls are ill too.
-                c.melt = 0.1f * s + 0.5f * late;
+                c.walls = 0.1f * s + 0.5f * late;
                 c.dark = 0.15f + 0.3f * s;
                 c.sway = st >= 2 ? 0.7f * s : 0f;
                 c.blood = 0.2f + 0.8f * s;
@@ -772,8 +807,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.snow = 0.15f + 0.6f * s;
                 c.haze = 0.08f + 0.2f * s;
                 c.hazeColor = new Color(0.92f, 0.96f, 0.88f);
-                // The walls split, and it shines through them.
-                c.melt = 0.14f + 0.6f * s;
+                c.walls = 0.14f + 0.6f * s;
                 c.specks = 0.15f + 0.85f * s;
                 c.swim = 0.35f * late;
                 c.ticks = Mathf.Lerp(2f, 40f, s);
@@ -787,8 +821,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
 
             // ------------------------------------------------------ SCP-106
             case Anomaly.Corrosion:
-                // The back wall rots through: black residue seeps out and runs down it.
-                c.melt = 0.28f + 0.72f * s;
+                // The walls rot through: black residue seeps out and runs down them.
+                c.walls = 0.28f + 0.72f * s;
                 c.bed = AnomalyAudio.Sizzle();
                 c.bedVolume = 0.25f + 0.5f * s;
                 c.dark = 0.1f + 0.3f * s;
@@ -807,7 +841,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.impactRate = Mathf.Lerp(1f / 6f, 1f / 1.6f, s);
                 c.impact = Impact.Roaming;
                 c.shadow = st >= 2 ? 1f : 0f;
-                c.melt = 0.14f + 0.42f * s;
+                c.walls = 0.14f + 0.42f * s;
                 c.room = Mathf.Lerp(0.9f, 0.3f, s);
                 c.flicker = 0.2f + 0.4f * s;
                 c.tremor = 0.12f * s;
@@ -830,7 +864,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 c.swim = 0.3f + 0.7f * s;
                 c.dark = 0.2f + 0.5f * s;
                 c.room = 1f - 0.4f * s;
-                c.melt = 0.12f + 0.68f * s;
+                c.walls = 0.12f + 0.68f * s;
                 c.bed = AnomalyAudio.Rumble();
                 c.bedVolume = 0.15f * s;
                 c.drone = 0.3f + 0.5f * s;
@@ -849,7 +883,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         c.tremor *= k; c.roll *= k; c.sway *= k;
         c.shadow = k > 0.5f ? c.shadow : 0f;
         c.hideSubject = k > 0.5f ? c.hideSubject : 0f;
-        c.melt *= k;
+        c.walls *= k;
         c.haze *= k; c.doubled *= k; c.dark *= k; c.swim *= k; c.blood *= k; c.specks *= k;
         c.snow *= k; c.tear *= k; c.ghost *= k; c.decay *= k;
         c.corrupt *= k; c.amnesia *= k;
@@ -903,7 +937,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             dropUntil = t + Random.Range(0.04f, 0.22f);
             dropLevel = Random.Range(0.02f, 0.45f);
         }
-        float mult = c.room * (t < dropUntil ? dropLevel : 1f);
+        float mult = c.room * afflictions.Light * (t < dropUntil ? dropLevel : 1f);
         if (c.surge > 0f) mult *= 1f + c.surge * Mathf.Max(0f, Mathf.Sin(t * 7.3f) * Mathf.Sin(t * 2.1f)) * 1.5f;
 
         // 650 behind you: the room's lights blink, and its shape has moved when they come back.
@@ -1100,8 +1134,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (roomMelt != null)
         {
             // Lost, whatever had the walls is gone from them in a moment: what is left to happen is the ending's.
-            roomMelt.Drive(c.melt, director != null && director.Lost);
-            if (c.melt > 0f && c.glow > 0f) roomMelt.Tint(c.glowColor);
+            afflictions.Drive(c.walls, director != null && director.Lost, c.walls > 0f && c.glow > 0f ? c.glowColor : (Color?)null);
         }
         if (hazeMat != null)
         {
@@ -1303,6 +1336,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         waves.Speaking = c.mouths;
         mirror.Amount = Mathf.Max(c.reflect, HallStalker.InRoom.HasValue ? 0.6f : 0f);
 
+        if (traces != null) traces.Holding = holding;
+        if (extraDoor != null) extraDoor.Holding = holding;
+        if (wrongWindow != null) wrongWindow.Holding = holding;
         if (marks != null)
         {
             if (marks.Holding && !holding) foreach (var pane in office.Panes) pane.Mend();

@@ -224,6 +224,58 @@ public class OperatorWalk : MonoBehaviour
         path.Clear();
     }
 
+    /// <summary>The operator's chair, and where it stands when they are in it.</summary>
+    public Transform Chair => chair;
+    public Vector3 ChairRest => chairRest;
+
+    /// <summary>Whether a piece of furniture stands on a point of the floor, or so near to it.</summary>
+    public bool Blocked(Vector3 p, float margin)
+    {
+        foreach (var f in furniture) if (f.Covers(Flat(p), margin)) return true;
+        return false;
+    }
+
+    /// <summary>The way over the open floor between two places, corner by corner, for something else that walks it; null if there is none.</summary>
+    public List<Vector3> Way(Vector3 a, Vector3 b)
+    {
+        Map();
+        var way = open.Length > 0 && Nearest(Flat(a), out var from) && Nearest(Flat(b), out var to) ? Search(from, to) : null;
+        if (way == null) return null;
+        var pulled = new List<Vector3>();
+        foreach (var p in Tight(way)) pulled.Add(new Vector3(p.x, 0f, p.y));
+        return pulled;
+    }
+
+    /// <summary>The open floor nearest to a place, if there is any within a long step of it.</summary>
+    bool Nearest(Vector2 p, out Vector2 at)
+    {
+        at = p;
+        if (Free(p, false)) return true;
+        for (float r = Cell; r < 1.3f; r += Cell)
+            for (int k = 0; k < 16; k++)
+            {
+                float a = k * Mathf.PI / 8f;
+                at = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                if (Free(at, false)) return true;
+            }
+        return false;
+    }
+
+    /// <summary>Pulled tight: each leg as long as nothing is in it.</summary>
+    List<Vector2> Tight(List<Vector2> way)
+    {
+        var legs = new List<Vector2> { way[0] };
+        int at = 0;
+        while (at < way.Count - 1)
+        {
+            int next = way.Count - 1;
+            while (next > at + 1 && !Straight(way[at], way[next])) next--;
+            legs.Add(way[next]);
+            at = next;
+        }
+        return legs;
+    }
+
     /// <summary>The shortest way over the open floor, pulled straight; straight there when there is none.</summary>
     void Find(Vector2 to)
     {
@@ -231,20 +283,8 @@ public class OperatorWalk : MonoBehaviour
         path.Clear();
         gone = 0f;
         var way = open.Length > 0 ? Search(from, to) : null;
-        path.Add(from);
-        if (way != null)
-        {
-            // Pulled tight: each leg as long as nothing is in it.
-            int at = 0;
-            while (at < way.Count - 1)
-            {
-                int next = way.Count - 1;
-                while (next > at + 1 && !Straight(way[at], way[next])) next--;
-                path.Add(way[next]);
-                at = next;
-            }
-        }
-        else path.Add(to);
+        if (way != null) path.AddRange(Tight(way));
+        else { path.Add(from); path.Add(to); }
         length = 0f;
         for (int i = 1; i < path.Count; i++) length += (path[i] - path[i - 1]).magnitude;
         if (length < 0.02f && !toSeat) path.Clear();

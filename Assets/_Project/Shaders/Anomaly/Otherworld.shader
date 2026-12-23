@@ -7,7 +7,7 @@
 // room is found from the depth texture, so it lies on the real surfaces and no mesh has to be made for
 // it. The glass has no depth: WallMelt hangs over the windows and does those.
 //
-//   arrival         how far a point is from where it came in (_RoomSeeds), bent by panning noise. Behind
+//   arrival         how far a point is from where it came in (Arrival.hlsl), bent by panning noise. Behind
 //                   the front a point ages: cracks and veins, then the paint runs, then it falls.
 //   the paint runs  the room's own picture (opaque texture) read from further up the wall, column by
 //                   column, so its real tiles and stripes smear down it (UV distortion by a flow map).
@@ -33,6 +33,7 @@ Shader "SCP/Anomaly/Otherworld"
         _Reach ("Reach at full amount (m)", Float) = 6.5
         _Band ("From crack to bare (m)", Float) = 1.5
         _Rough ("Raggedness of the front (m)", Range(0, 4)) = 1.8
+        _Share ("Which of the four places it comes in by are its own", Vector) = (1, 1, 1, 1)
 
         [Header(The paint)]
         _Stain ("Stain ahead of it", Color) = (0.62, 0.5, 0.36, 1)
@@ -89,20 +90,15 @@ Shader "SCP/Anomaly/Otherworld"
             #pragma multi_compile_fragment _ _LIGHT_LAYERS
 
             #include "../VFX/VfxCore.hlsl"
+            #include "Arrival.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _Share;
                 half _Amount, _Reach, _Band, _Rough;
                 half4 _Stain, _VeinColor, _EdgeGlow, _VeinGlow, _Deep, _Mid, _High, _GrateGlow, _Wet, _Fill;
                 half _Veins, _Smear, _Flakes, _EdgeWidth, _Sinew, _Tiling, _Relief, _Breathe, _Grate;
                 half _Wetness, _RunSpeed, _Gloss, _Paint;
             CBUFFER_END
-
-            // Of the room it is in, set for all by RoomMelt.
-            float4 _RoomSeeds[4];    // where it comes in; w: metres it is held back there
-            float4 _RoomWalls[10];   // the room's walls as planes facing out (xyz normal, w distance)
-            float _RoomWallCount;
-            float4 _DeskCentre, _DeskHalf;   // the desk and monitor, reached late (w metres)
-            float4 _WorkCentre, _WorkHalf;   // the desktop with its controls, never bared
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; };
@@ -122,21 +118,6 @@ Shader "SCP/Anomaly/Otherworld"
             static float texels;
             half4 Decay(float2 p, float perMetre) { return SAMPLE_TEXTURE2D_LOD(_DecayTex, sampler_DecayTex, p, max(0, log2(texels * perMetre))); }
             half4 Crystal(float2 p, float perMetre) { return SAMPLE_TEXTURE2D_LOD(_CrystalTex, sampler_CrystalTex, p, max(0, log2(texels * perMetre))); }
-
-            /// 1 inside a box, falling to 0 over soft metres outside it.
-            half Box(float3 p, float3 centre, float3 extent, half soft)
-            {
-                float3 d = max(abs(p - centre) - extent, 0);
-                return 1.0 - smoothstep(0.0, soft, length(d));
-            }
-
-            /// Metres outside the room's walls (below 0: in the room).
-            float Outside(float3 p)
-            {
-                float d = -10;
-                for (int i = 0; i < (int)_RoomWallCount; i++) d = max(d, dot(p, _RoomWalls[i].xyz) - _RoomWalls[i].w);
-                return d;
-            }
 
             /// Height of what is underneath: rust, or sinew where there is more of that, breathing.
             half Under(float2 uv, half sinew, half breath)
@@ -165,13 +146,8 @@ Shader "SCP/Anomaly/Otherworld"
                 half ground = smoothstep(0.5, 0.8, normal.y);
 
                 // ------------------------------------------------ where it has got to
-                float arrive = 100;
-                for (int k = 0; k < 4; k++)
-                {
-                    float3 d = (p - _RoomSeeds[k].xyz) * float3(1, 0.75, 1); // quicker down than along
-                    arrive = min(arrive, length(d) + _RoomSeeds[k].w);
-                }
                 half wide = Fbm(uv * 0.13 + 0.17), near = Soft(uv * 0.46 + float2(0.003, -0.006) * _Time.y);
+                float arrive = Arrive(p, _Share, (near - 0.5) * 1.4);
                 arrive += (wide - 0.5) * _Rough * 1.6 + (near - 0.5) * _Rough;
                 half desk = Box(p, _DeskCentre.xyz, _DeskHalf.xyz, 0.12);
                 arrive += desk * _DeskCentre.w;

@@ -5,8 +5,8 @@ using Random = UnityEngine.Random;
 /// <summary>
 /// What is done to the control room from the other side of its walls (the RoomMarks shader, a full-screen
 /// quad in front of the operator's camera that paints on the real surfaces): the wall swelling and
-/// breaking where something throws itself at it, claws torn along it, the wall giving round a door, blood
-/// coming in under it, and the dust on the desk gathered by a voice. Everything is in metres in the world,
+/// breaking where something throws itself at it, the wall giving round a door, blood
+/// coming in under it, and the dust on the desk gathered by a voice; and claws torn along the walls, which RoomTraces draws. Everything is in metres in the world,
 /// stays where it was put for as long as the interference lasts, and closes up again when it is cleared.
 /// </summary>
 public class RoomMarks : MonoBehaviour
@@ -15,6 +15,9 @@ public class RoomMarks : MonoBehaviour
 
     static readonly int DentsId = Shader.PropertyToID("_Dents");
     static readonly int DentShapeId = Shader.PropertyToID("_DentShape");
+    // The same for all: ice and glass break where the paint would dent.
+    static readonly int RoomDentsId = Shader.PropertyToID("_RoomDents");
+    static readonly int RoomDentShapeId = Shader.PropertyToID("_RoomDentShape");
     static readonly int ClawsId = Shader.PropertyToID("_Claws");
     static readonly int ClawWayId = Shader.PropertyToID("_ClawWay");
     static readonly int ClawSideId = Shader.PropertyToID("_ClawSide");
@@ -43,6 +46,7 @@ public class RoomMarks : MonoBehaviour
     float dustTurn = 1f, dust, gather;
     int nextDent, nextClaw;
     readonly List<Vector3> controls = new List<Vector3>();
+    readonly List<Bounds> hung = new List<Bounds>(), overhead = new List<Bounds>();
     Material material;
     Transform eye;
     bool any;
@@ -56,6 +60,8 @@ public class RoomMarks : MonoBehaviour
     public float Gather { get; set; }
 
     public float Ceiling => ceiling;
+    /// <summary>There are claw marks on the walls (drawn by RoomTraces, over whatever else is on them).</summary>
+    public bool Clawed { get; private set; }
 
     public void Configure(Office layout, Renderer quad, ParticleSystem pieces, Bounds desktop, float top)
     {
@@ -69,6 +75,16 @@ public class RoomMarks : MonoBehaviour
         material = paint.material;
         eye = paint.transform.parent;
         paint.enabled = false;
+        Shader.SetGlobalVectorArray(RoomDentsId, dents);
+        Shader.SetGlobalVectorArray(RoomDentShapeId, dentShape);
+        SendClaws();
+    }
+
+    void SendClaws()
+    {
+        Shader.SetGlobalVectorArray(ClawsId, claws);
+        Shader.SetGlobalVectorArray(ClawWayId, clawWay);
+        Shader.SetGlobalVectorArray(ClawSideId, clawSide);
     }
 
     void Start()
@@ -84,6 +100,16 @@ public class RoomMarks : MonoBehaviour
         }
         // What has to be read or worked is left alone.
         foreach (var c in FindObjectsByType<PanelControl>(FindObjectsInactive.Include, FindObjectsSortMode.None)) controls.Add(c.transform.position);
+        // What hangs on the walls or stands against them, for Plain: not the walls themselves, which are one mesh.
+        foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        {
+            var b = r.bounds;
+            // What runs along the ceiling, however long it is: lamps, pipes, ducts.
+            if (b.max.y > ceiling - 0.25f && b.size.y < 0.9f && Mathf.Min(b.size.x, b.size.z) < 0.7f) overhead.Add(b);
+            if (b.size.x > 2.4f || b.size.y > 2.4f || b.size.z > 2.4f || b.size.magnitude < 0.06f || !office.Inside(new Vector2(b.center.x, b.center.z), -0.1f)) continue;
+            b.Expand(0.04f);
+            hung.Add(b);
+        }
     }
 
     void OnDestroy()
@@ -140,6 +166,29 @@ public class RoomMarks : MonoBehaviour
         {
             var d = at - door.transform.position;
             if (Mathf.Abs(Vector3.Dot(d, door.transform.forward)) < 0.3f && Mathf.Abs(Vector3.Dot(d, door.transform.right)) < 0.6f + margin && at.y < 2.4f) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Whether there is bare wall for so far (m) to each side of a point of it, and above and below.</summary>
+    public bool Plain(Vector3 at, Vector3 inward, float wide, float high, float clear = 0f)
+    {
+        if (!enabled) return false;
+        var along = Vector3.Cross(Vector3.up, inward);
+        int across = Mathf.Max(1, Mathf.CeilToInt(wide / 0.16f)), up = Mathf.Max(1, Mathf.CeilToInt(high / 0.2f));
+        for (int x = -across; x <= across; x++)
+        {
+            var p = at + along * (wide * x / across);
+            var before = p + inward * 0.06f;
+            // Still the same wall, and not round its corner.
+            if (!office.Inside(new Vector2(before.x, before.z)) || !Wall(p, out var on, out var n) || Vector3.Dot(n, inward) < 0.9f || (on - p).sqrMagnitude > 0.0025f) return false;
+            for (int y = -up; y <= up; y++)
+            {
+                var q = p + Vector3.up * (high * y / up);
+                if (!Solid(q, clear)) return false;
+                q += inward * 0.05f;
+                foreach (var b in hung) if (b.Contains(q)) return false;
+            }
         }
         return true;
     }
@@ -228,6 +277,72 @@ public class RoomMarks : MonoBehaviour
         dentGoal[i] = Mathf.Min(1f, dentGoal[i] + 0.3f + 0.4f * force);
         dentShape[i].w = Mathf.Min(0.72f, dentShape[i].w + 0.05f * force);
         Throw(at, n, 0.16f, Mathf.RoundToInt(10 + 22 * force), 0.7f + force);
+    }
+
+    /// <summary>Whether the ceiling is bare for so far (m) round a point, and nothing is in the way for so far under it.</summary>
+    public bool BareCeiling(Vector3 at, float half, float under)
+    {
+        if (!enabled) return false;
+        foreach (var c in controls) if (c.y > ceiling - 1.1f && Vector3.ProjectOnPlane(c - at, Vector3.up).magnitude < half + 0.35f) return false;
+        for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++)
+                if (!office.Inside(new Vector2(at.x + x * half, at.z + z * half), 0.08f)) return false;
+        var room = new Bounds(new Vector3(at.x, ceiling - under * 0.5f, at.z), new Vector3(half * 2f, under, half * 2f));
+        foreach (var b in overhead) if (b.Intersects(room)) return false;
+        foreach (var b in hung) if (b.Intersects(room)) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Bare wall for so far (m) to each side of a point and above and below it, that the operator can see, at the side of what
+    /// they are looking at rather than in the middle, and not where claws have been; failing that, a window with room for it.
+    /// </summary>
+    public bool Blank(float wide, float high, out Vector3 at, out Vector3 inward)
+    {
+        at = inward = Vector3.zero;
+        var plan = office != null ? office.Floor : null;
+        if (!enabled || plan == null || plan.Length < 3) return false;
+        float best = 0f;
+        for (int k = 0; k < 110; k++)
+        {
+            int i = Random.Range(0, plan.Length);
+            Vector2 a = plan[i], b = plan[(i + 1) % plan.Length];
+            float length = Vector2.Distance(a, b);
+            if (length < wide * 2f) continue;
+            var q = Vector2.Lerp(a, b, Random.Range(wide, length - wide) / length);
+            var p = new Vector3(q.x, Random.Range(0.75f + high, 2.2f - high), q.y);
+            if (!Wall(p, out var on, out var n)) continue;
+            float score = Beside(on, n);
+            if (score <= best || ClawedAt(on, 0.3f + wide * 0.5f) || !HallStalker.Clear(eye.position, on + n * 0.12f) || !Plain(on, n, wide, high)) continue;
+            best = score; at = on; inward = n;
+        }
+        if (best > 0f) return true;
+        foreach (var pane in office.Panes)
+        {
+            if (pane.Size.x < wide * 2f + 0.1f || pane.Size.y < high * 2f + 0.1f) continue;
+            var p = pane.Centre + pane.Along * (Random.Range(-0.5f, 0.5f) * (pane.Size.x - wide * 2f - 0.1f)) + Vector3.up * (0.4f * (pane.Size.y - high * 2f - 0.1f));
+            float score = Beside(p, pane.Inward) + Random.value * 0.2f;
+            if (score <= best || !HallStalker.Clear(eye.position, p + pane.Inward * 0.12f)) continue;
+            best = score; at = OnWall(p, pane.Inward); inward = pane.Inward;
+        }
+        return best > 0f;
+    }
+
+    /// <summary>How well a place on a wall does for something beside the operator: 0 or less straight ahead of them, or seen along its own wall.</summary>
+    float Beside(Vector3 at, Vector3 inward)
+    {
+        var to = at - eye.position;
+        float square = Vector3.Dot(-to.normalized, inward), off = Vector3.Angle(eye.forward, to);
+        if (square < 0.25f || off < 14f) return 0f;
+        return 1f - Mathf.Abs(off - 32f) / 160f + square * 0.3f + Random.value * 0.25f - Mathf.Max(0f, to.magnitude - 2.6f) * 0.3f;
+    }
+
+    /// <summary>Whether claws have been dragged over that part of a wall.</summary>
+    public bool ClawedAt(Vector3 at, float within)
+    {
+        for (int i = 0; i < Claws; i++)
+            if (claws[i].w > 0f && ((Vector3)claws[i] + (Vector3)clawWay[i] * 0.5f - at).sqrMagnitude < within * within) return true;
+        return false;
     }
 
     /// <summary>Claws go in somewhere the operator can see and are dragged along the wall. Where, or null if there is no wall to be seen.</summary>
@@ -327,6 +442,8 @@ public class RoomMarks : MonoBehaviour
             dents[i].w = Holding ? Mathf.Lerp(dents[i].w, want, 1f - Mathf.Exp(-22f * dt)) : Mathf.MoveTowards(dents[i].w, 0f, dt * 0.4f);
             any |= dents[i].w > 0f;
         }
+        bool clawed = Clawed;
+        Clawed = false;
         for (int i = 0; i < Claws; i++)
         {
             if (claws[i].w <= 0f) continue;
@@ -344,8 +461,9 @@ public class RoomMarks : MonoBehaviour
             }
             // They close up from the end they were left at.
             else claws[i].w = Mathf.MoveTowards(claws[i].w, 0f, dt * 0.45f);
-            any |= claws[i].w > 0f;
+            Clawed |= claws[i].w > 0f;
         }
+        if (Clawed || clawed) SendClaws();
         for (int i = 0; i < Doors; i++)
         {
             if (!Holding) broken[i] = 0f;
@@ -363,9 +481,8 @@ public class RoomMarks : MonoBehaviour
         if (!any) return;
         material.SetVectorArray(DentsId, dents);
         material.SetVectorArray(DentShapeId, dentShape);
-        material.SetVectorArray(ClawsId, claws);
-        material.SetVectorArray(ClawWayId, clawWay);
-        material.SetVectorArray(ClawSideId, clawSide);
+        Shader.SetGlobalVectorArray(RoomDentsId, dents);
+        Shader.SetGlobalVectorArray(RoomDentShapeId, dentShape);
         material.SetVectorArray(DoorAtId, doorAt);
         material.SetVectorArray(DoorOutId, doorOut);
         material.SetVector(DustModeId, dustMode);

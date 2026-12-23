@@ -11,6 +11,8 @@ using Random = UnityEngine.Random;
 /// ceiling, floor, furniture, the halls outside); the WallMelt shader, liquid hanging over the windows,
 /// which have no depth to paint on; and what falls, floats and glows: flakes, ash, drips and two lamps
 /// at the places it comes in by. Each subject has a look of its own, picked when the room loads.
+/// It is one of the things an interference may do to the room (RoomAfflictions draws which, and shares the
+/// room out when there are two); the places they all come in by are laid out here.
 /// </summary>
 [DefaultExecutionOrder(-500)]
 public class RoomMelt : MonoBehaviour
@@ -31,6 +33,8 @@ public class RoomMelt : MonoBehaviour
     }
 
     static readonly int AmountId = Shader.PropertyToID("_Amount");
+    static readonly int ShareId = Shader.PropertyToID("_Share");
+    static readonly int TopId = Shader.PropertyToID("_RoomTop");
     static readonly int SeedsId = Shader.PropertyToID("_RoomSeeds");
     static readonly int WallsId = Shader.PropertyToID("_RoomWalls");
     static readonly int WallCountId = Shader.PropertyToID("_RoomWallCount");
@@ -69,6 +73,7 @@ public class RoomMelt : MonoBehaviour
     float reach = 6.5f, band = 1.5f;
     Transform eye, station;
     readonly Vector4[] seeds = new Vector4[4];
+    Vector4 share = Vector4.one;
     readonly Vector4[] walls = new Vector4[MaxWalls];
     Vector2[] plan;
     float[] edges;
@@ -155,6 +160,7 @@ public class RoomMelt : MonoBehaviour
         Shader.SetGlobalVectorArray(SeedsId, seeds);
         Shader.SetGlobalVectorArray(WallsId, walls);
         Shader.SetGlobalFloat(WallCountId, count);
+        Shader.SetGlobalFloat(TopId, ceiling);
         Shader.SetGlobalVector(DeskCentreId, With(desk.center, 1.6f));
         Shader.SetGlobalVector(DeskHalfId, desk.extents);
         Shader.SetGlobalVector(WorkCentreId, work.center);
@@ -204,6 +210,42 @@ public class RoomMelt : MonoBehaviour
         rush = rushing;
     }
 
+    /// <summary>The four places whatever takes the room comes in by; w: metres it is held back there.</summary>
+    public Vector4[] Seeds => seeds;
+    public float Ceiling => ceiling;
+
+    /// <summary>Which of the four are its own, 1 or 0 each: the rest belong to something else that is in the room.</summary>
+    public void Share(Vector4 own)
+    {
+        share = own;
+        if (paintMat != null) paintMat.SetVector(ShareId, own);
+    }
+
+    /// <summary>A copy of what comes off the walls, for something else to come off them.</summary>
+    public ParticleSystem Shedding(Material material, Transform root)
+    {
+        if (flakes == null || material == null) return null;
+        var other = Instantiate(flakes, root);
+        other.Clear();
+        other.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
+        return other;
+    }
+
+    /// <summary>The same drops as drip from its ceiling, of something else.</summary>
+    public ParticleSystem Dripping(Material material, Transform root)
+    {
+        if (drips == null || material == null) return null;
+        var other = Instantiate(drips, root);
+        other.Clear();
+        other.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
+        return other;
+    }
+
+    /// <summary>How far it has got from its places (m), over how many metres it comes on, and which places are its own.</summary>
+    public float Got => Amount * reach;
+    public float Band => band;
+    public Vector4 Owned => share;
+
     /// <summary>It jumps ahead: a stage begun, a blow landed, the station's handle slipped.</summary>
     public void Surge(float strength) => surge = Mathf.Max(surge, strength);
 
@@ -242,7 +284,8 @@ public class RoomMelt : MonoBehaviour
         if (paint != null && paintMat != null) { paint.enabled = on; if (on) paintMat.SetFloat(AmountId, Amount); }
         if (goo != null && gooMat != null)
         {
-            float hanging = Amount * look.hang;
+            // It hangs over all the windows, thinner when only some of the room is its own.
+            float hanging = Amount * look.hang * Mathf.Lerp(0.35f, 1f, Vector4.Dot(share, Vector4.one) * 0.25f);
             goo.enabled = hanging > 0.002f;
             if (goo.enabled) gooMat.SetFloat(AmountId, hanging);
         }
@@ -291,18 +334,26 @@ public class RoomMelt : MonoBehaviour
 
     float Arrive(Vector3 p)
     {
-        float best = 100f;
-        foreach (var s in seeds)
+        return Arrive(p, share);
+    }
+
+    /// <summary>How far a point is from where it comes in, for something that has these of the four places (Arrival.hlsl); far off where another's is nearer.</summary>
+    public float Arrive(Vector3 p, Vector4 owned)
+    {
+        float own = 100f, other = 100f;
+        for (int i = 0; i < seeds.Length; i++)
         {
-            var d = p - (Vector3)s;
+            var d = p - (Vector3)seeds[i];
             d.y *= 0.75f;
-            best = Mathf.Min(best, d.magnitude + s.w);
+            float metres = d.magnitude + seeds[i].w;
+            if (owned[i] > 0.5f) own = Mathf.Min(own, metres);
+            else other = Mathf.Min(other, metres);
         }
-        return best;
+        return own + (own > other ? 9f : 0f);
     }
 
     /// <summary>Before the face of the countermeasure station, where nothing may drift across what is being worked.</summary>
-    bool InTheWay(Vector3 at)
+    public bool InTheWay(Vector3 at)
     {
         if (station == null) return false;
         var p = station.InverseTransformPoint(at);
@@ -310,7 +361,10 @@ public class RoomMelt : MonoBehaviour
     }
 
     /// <summary>A point of the walls, the ceiling or the floor where the paint is coming off now.</summary>
-    bool Front(out Vector3 at, out Vector3 normal)
+    bool Front(out Vector3 at, out Vector3 normal) => Front(Amount * reach, band, share, out at, out normal);
+
+    /// <summary>A point where something is just coming through that has got so far (m) from the places that are its own.</summary>
+    public bool Front(float got, float across, Vector4 owned, out Vector3 at, out Vector3 normal)
     {
         at = normal = Vector3.zero;
         if (plan.Length < 3) return false;
@@ -334,7 +388,7 @@ public class RoomMelt : MonoBehaviour
                 at = new Vector3(p.x, top ? ceiling - 0.04f : 0.04f, p.y);
                 normal = top ? Vector3.down : Vector3.up;
             }
-            float age = (Amount * reach - Arrive(at)) / band;
+            float age = (got - Arrive(at, owned)) / across;
             if (age < 0.05f || age > 1.25f) continue;
             // Mostly where it is seen.
             if (eye != null && Vector3.Dot((at - eye.position).normalized, eye.forward) < 0.25f && Random.value < 0.7f) continue;

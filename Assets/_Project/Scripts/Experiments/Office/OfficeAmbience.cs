@@ -278,8 +278,12 @@ public class OfficeAmbience : MonoBehaviour
     }
 
     /// <summary>Moves one loose thing once it has been out of sight a while.</summary>
+    /// <summary>Something else has the loose things now (RoomRise), and puts them back itself.</summary>
+    public static bool Adrift { get; set; }
+
     void ShiftThings(float dt)
     {
+        if (Adrift) return;
         var loose = office.LooseThings;
         for (int i = 0; i < loose.Length; i++)
         {
@@ -295,6 +299,9 @@ public class OfficeAmbience : MonoBehaviour
             Quaternion.Euler(0f, shifted[pick] ? loose[pick].turn : 0f, 0f) * looseTurn[pick]);
         if (Random.value < 0.6f) At(looseRest[pick], OfficeAudio.Scrape(Random.Range(0, 3)), 0.4f, 1f, 9f);
     }
+
+    /// <summary>The same for whoever has no ambience at hand; no, when there is none.</summary>
+    public static bool InView(Vector3 point, float margin = 0f) => current != null && current.Sees(point, margin);
 
     /// <summary>Whether a point is in the operator's view (not whether anything is in the way).</summary>
     public bool Sees(Vector3 point, float margin = 0f)
