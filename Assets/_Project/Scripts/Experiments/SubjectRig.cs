@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// The bones of a subject's model that are moved on top of its animation clips: it turns its head to
 /// something, breathes, shakes and opens its jaw. SubjectMotion uses it in the chamber and
-/// StaringFigure in the hijack, always after the animator has written the frame's pose.
+/// StaringFigure in the halls and the endings, always after the animator has written the frame's pose.
 /// It finds the bones by name, so it works for any of the rigs: 939's long neck, the baked humanoids
 /// of 049 and 106, and 650's.
 /// </summary>

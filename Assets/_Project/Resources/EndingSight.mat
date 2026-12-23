@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: HijackPicture
-  m_Shader: {fileID: 4800000, guid: e2dcb2538a00b6c43abffe8e40ccc0b5, type: 3}
+  m_Name: EndingSight
+  m_Shader: {fileID: 4800000, guid: 86f64fc66c523344fa1d9f04fa4f9499, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -29,15 +29,19 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Blur: 0
     - _Break: 0
-    - _Contrast: 1.15
-    - _Crush: 0.012
-    - _Grain: 0.05
+    - _Cctv: 0
+    - _Double: 0
+    - _Dry: 0
+    - _Fade: 0
     - _Level: 1
-    - _Saturation: 0.5
-    - _Split: 0.0009
-    - _Vignette: 0.85
+    - _Lids: 0
+    - _Rise: -0.3
+    - _Rot: 0
+    - _Tunnel: 0
+    - _Veil: 0
     m_Colors:
-    - _Color: {r: 0.93, g: 1, b: 0.98, a: 1}
+    - _RotAt: {r: 0.5, g: 0.5, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

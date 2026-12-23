@@ -873,7 +873,7 @@ public static class ExperimentSceneBuilder
     /// <summary>
     /// How the operator's eye takes the room in: lamps bloom in the damp air, the edges of the view
     /// fall into the dark, the blacks sink a little cold, and there is film grain in it. Only the
-    /// operator's camera has it: the CCTV and the hijack have their own pictures.
+    /// operator's camera has it: the CCTV has its own picture.
     /// </summary>
     static void Look(Room room)
     {

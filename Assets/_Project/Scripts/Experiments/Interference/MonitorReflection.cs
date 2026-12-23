@@ -52,8 +52,8 @@ public class MonitorReflection : MonoBehaviour
         mirror.backgroundColor = Color.black;
         mirror.farClipPlane = 14f;
         mirror.depth = eye.depth - 2f;
-        // Not the screens' own canvases.
-        mirror.cullingMask = eye.cullingMask & ~(1 << LayerMask.NameToLayer("UI"));
+        // Not the screens' own canvases. (The operator's own camera draws nothing while an ending plays.)
+        mirror.cullingMask = (eye.cullingMask != 0 ? eye.cullingMask : ~0) & ~(1 << LayerMask.NameToLayer("UI"));
         var data = mirror.GetUniversalAdditionalCameraData();
         data.renderPostProcessing = false;
         data.renderShadows = false;

@@ -113,7 +113,7 @@ public class CuredVisit : MonoBehaviour
     {
         float t = Time.time, dt = Time.deltaTime;
         bool cured = director.Active == Anomaly.TheCured;
-        bool covered = HijackFeed.Current != null && HijackFeed.Current.Covering;
+        bool covered = Ending.Current != null;
         if (cured && !running) Begin();
         else if (!cured && running && !(director.Lost && !covered)) End(covered);
         if (running && cured) Send(director.Stage, director.Severity);

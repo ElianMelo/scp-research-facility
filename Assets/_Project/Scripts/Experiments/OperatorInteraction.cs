@@ -200,6 +200,32 @@ public class OperatorInteraction : MonoBehaviour
         if (hoverLabel != null) hoverLabel.text = "";
     }
 
+    /// <summary>
+    /// The operator is out of it (Ending): their hands come off the desk, they are in the chair, and from here on
+    /// whatever has their eyes says where those are (See).
+    /// </summary>
+    public void Possess()
+    {
+        LetGo();
+        Forget();
+        leanOnArrival = leaning = false;
+        locked = true;
+        if (hovered != null) { hovered.SetHover(false); hovered = null; }
+        if (hoverLabel != null) hoverLabel.text = "";
+        if (walk != null) walk.Drop(true);
+        ShowCursor(true);
+        enabled = false;
+    }
+
+    /// <summary>Where a possessed operator's eyes are and which way they look: the shoulders and the ears go with them.</summary>
+    public void See(Vector3 eyes, Quaternion look)
+    {
+        transform.SetPositionAndRotation(eyes, look);
+        Head = eyes;
+        var level = Vector3.ProjectOnPlane(look * Vector3.forward, Vector3.up);
+        if (level.sqrMagnitude > 1e-4f) Body = Quaternion.LookRotation(level.normalized, Vector3.up);
+    }
+
     /// <summary>The seat facing the desk: where the head rests, in world space, before anything turns it.</summary>
     public Vector3 HomePosition => transform.parent != null ? transform.parent.TransformPoint(restPosition) : restPosition;
     public Quaternion HomeRotation => transform.parent != null ? transform.parent.rotation * restRotation : restRotation;

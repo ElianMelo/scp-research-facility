@@ -10,10 +10,8 @@ using UnityEngine;
 /// every time (CountermeasureStation). Found, the subject's own countermeasure takes hold, it is cleared and
 /// the experiment may resume; a handle that is forced and slips makes it worse. Ignored, it escalates
 /// through three stages, faster while the experiment keeps running, and
-/// then it takes the room: containment is lost, the run ends, and it takes over the whole screen: one
-/// or two impossible cameras at a time, in the dark, with it staring into the lens, ending on its face
-/// (HijackFeed). A glimpse of one of those shots flashes up at each worse stage. The control room's
-/// effects are ControlRoomAnomalyFx.
+/// then it takes the room: containment is lost, and the operator dies of it in the way the subject's file
+/// has it (Ending). The control room's effects are ControlRoomAnomalyFx.
 /// </summary>
 public class ContainmentInterference : MonoBehaviour
 {
@@ -40,8 +38,6 @@ public class ContainmentInterference : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float stoppedRate = 0.38f;
     [Tooltip("Seconds of escalation a handle that slipped adds.")]
     [SerializeField] float slipPenalty = 3.5f;
-    [Tooltip("Seconds from losing containment to the run report.")]
-    [SerializeField] float takeoverSeconds = 11f;
 
     Anomaly[] options = new Anomaly[0];
     float[] charge = new float[0];
@@ -55,7 +51,6 @@ public class ContainmentInterference : MonoBehaviour
     bool lost;
     float tolerance;
     RunController run;
-    HijackFeed hijack;
 
     /// <summary>The interference in the control room now, or None.</summary>
     public Anomaly Active => active;
@@ -105,8 +100,6 @@ public class ContainmentInterference : MonoBehaviour
         limit = UnityEngine.Random.Range(threshold.x, threshold.y);
         graceLeft = graceSeconds;
         run = FindFirstObjectByType<RunController>();
-        hijack = GetComponent<HijackFeed>();
-        if (hijack == null) hijack = gameObject.AddComponent<HijackFeed>();
         if (station == null) return;
         station.Interlock = Interlock;
         station.Solved += OnSolved;
@@ -209,7 +202,6 @@ public class ContainmentInterference : MonoBehaviour
         if (station != null && Started == 1) Screen.Log($"{station.Procedure} station: {station.Task}.", TerminalScreen.White);
         Say(info.Stages[0][0], TerminalScreen.Amber);
         nextLine = Time.time + 3.5f;
-        if (hijack != null) hijack.Warm();
         Began?.Invoke(anomaly);
         StageChanged?.Invoke(anomaly, 1);
     }
@@ -316,9 +308,20 @@ public class ContainmentInterference : MonoBehaviour
         var anomaly = active;
         string cause = $"CONTAINMENT LOST: {AnomalyInfo.Of(anomaly).Title}";
         experiment.LoseContainment(cause);
-        if (run != null) run.BeginEnding(cause, takeoverSeconds);
-        if (hijack != null) hijack.BeginTakeover(takeoverSeconds);
         TookOver?.Invoke(anomaly);
+        // The ending says when it is over; without one the report comes by itself.
+        bool shown = Ending.Begin(experiment, run, cause);
+        if (run != null) run.BeginEnding(cause, shown ? 600f : 1.5f);
+    }
+
+    /// <summary>Containment is lost now, to this interference or to one of the subject's own (the O5 override's game over rows).</summary>
+    public bool LoseNow(Anomaly anomaly = Anomaly.None)
+    {
+        if (options.Length == 0 || lost || RunOver) return false;
+        if (active == Anomaly.None) Begin(anomaly == Anomaly.None ? options[UnityEngine.Random.Range(0, options.Length)] : anomaly);
+        severity = 1f;
+        TakeOver();
+        return true;
     }
 
     // ---------------------------------------------------------------- terminal
@@ -326,7 +329,7 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>The operator's next step while an interference lasts, for the terminal; null with none.</summary>
     public string Objective()
     {
-        if (lost) return $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>";
+        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>> Stay in your seat. Relief is on its way.</color>" : $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>";
         if (active == Anomaly.None) return null;
         string what = Identified ? AnomalyInfo.Of(active).Title : "INTERFERENCE";
         if (experiment.IsRunning) return $"<color={TerminalScreen.Red}>> {what}. STOP THE EXPERIMENT.</color>";
@@ -338,7 +341,7 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>The status panel's word for the interference, or null with none.</summary>
     public string StatusWord()
     {
-        if (lost) return $"<color={TerminalScreen.Red}>CONTAINMENT LOST</color>";
+        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>CONTAINED</color>" : $"<color={TerminalScreen.Red}>CONTAINMENT LOST</color>";
         if (active == Anomaly.None) return null;
         return $"<color={(stage >= 3 ? TerminalScreen.Red : TerminalScreen.Amber)}>INTERFERENCE {new string('!', stage)}</color>";
     }

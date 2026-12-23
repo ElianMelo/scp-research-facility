@@ -67,8 +67,8 @@ public class RunController : MonoBehaviour
     public bool Over => mode == Mode.Ending || mode == Mode.Report;
 
     /// <summary>
-    /// Ends the run after a while, with a cause for the report (containment lost: the close-up plays
-    /// out first). A pause in progress is closed.
+    /// Ends the run after a while, with a cause for the report (containment lost: the ending plays
+    /// out first, and calls FinishEnding). A pause in progress is closed.
     /// </summary>
     public void BeginEnding(string why, float delay)
     {
@@ -83,6 +83,12 @@ public class RunController : MonoBehaviour
         mode = Mode.Ending;
         endingAt = Time.unscaledTime + delay;
         cause = why;
+    }
+
+    /// <summary>What was playing out has played out: the report comes now.</summary>
+    public void FinishEnding()
+    {
+        if (mode == Mode.Ending) endingAt = Time.unscaledTime;
     }
 
     void OnCredited(int raw, int total) { rawData += raw; credited += total; }

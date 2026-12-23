@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// A copy of the subject that can be stood anywhere and turned to stare into one camera. The hijack
-/// (HijackFeed) shows one in each of its views, each looking into its own lens. Each subject is posed
-/// the way it moves, in one of its own clips with its bones turned on top (SubjectRig): 939 swings its
-/// neck round to the lens and opens its jaw, 049 turns and tilts its head as if examining whoever is
-/// watching, 106 lolls its head at it (or hangs upside down, as it does), and 650 is in another pose
-/// each time it is seen. When it comes at the lens it reaches for it. It is lit only by lights on the
-/// hijack's own rendering layer, so with none of them on it is a hole in the dark; where a subject has
-/// eyes, two points of light stay in the sockets.
+/// A copy of the subject that can be stood anywhere: in the halls (HallStalker), on the walls (WallFigure)
+/// and in the endings (EndingActor). Each subject is posed the way it moves, in one of its own clips with
+/// its bones turned on top (SubjectRig): 939 swings its neck round and opens its jaw, 049 turns and tilts
+/// its head as if examining whoever is watching, 106 lolls its head (or hangs upside down, as it does),
+/// and 650 is in another pose each time it is seen. It is lit only by lights on the rendering layers it is
+/// given, so with none of them on it is a hole in the dark; where a subject has eyes, two points of light
+/// stay in the sockets.
 /// </summary>
 public class StaringFigure
 {
@@ -24,6 +23,9 @@ public class StaringFigure
     public float Rear { get; set; }
     /// <summary>Whether it moves while it is watched (650 never does).</summary>
     public bool Moves => Style != SubjectMotion.Style.Statue;
+
+    public Animator Animator => animator;
+    public SubjectRig Rig => rig;
 
     readonly float yawOffset;
     readonly Quaternion tilt;
@@ -72,7 +74,7 @@ public class StaringFigure
         foreach (var r in clone.GetComponentsInChildren<Renderer>(true))
         {
             r.enabled = true;
-            // Only the hijack's lights reach it: not the room's lamps, its ambient light or its sky.
+            // Only the lights it is meant for reach it: not the room's lamps, its ambient light or its sky.
             r.renderingLayerMask = renderingLayers;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             r.receiveShadows = true;

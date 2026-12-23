@@ -88,6 +88,8 @@ public class ControlGlow : MonoBehaviour
 
     /// <summary>Tells what to show, for a light that has no control of its own.</summary>
     public Func<GlowSignal> Source { get; set; }
+    /// <summary>How bright a scene that has the room (Ending) wants it, whatever its control is doing. Null: as usual.</summary>
+    public float? Held { get; set; }
     public Color Colour => colour;
     /// <summary>How bright it is right now, flicker and all.</summary>
     public float Shown => shownLevel;
@@ -134,6 +136,13 @@ public class ControlGlow : MonoBehaviour
         if (away) return;
 
         float dt = Time.deltaTime, time = Time.time;
+        if (Held.HasValue)
+        {
+            level = Mathf.MoveTowards(level, Held.Value, dt * 5f);
+            fail = 0f;
+            Show(level, 2f, 0f, colour);
+            return;
+        }
         var signal = Source != null ? Source() : control != null && control.Signal != null ? control.Signal() : Unprompted();
         float goal = signal.Level;
         if (control != null)

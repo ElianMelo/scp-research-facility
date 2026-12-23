@@ -24,7 +24,7 @@ An incremental game about running experiments on SCP entities.
 ## UI rule
 
 - Experiment controls are **world-space 3D objects** on the desk. Never replace them with screen-space widgets.
-- Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the hijack that takes the whole screen when containment is lost.
+- Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the ending that takes the whole screen when containment is lost, with the incident's file after it.
 - Each manipulation can become a **minigame** worked through the physical controls (asked for the thermal room first).
 
 ## Control lights and faults
@@ -155,10 +155,7 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
 
 - **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (the station's handle is interlocked while it runs, and a run can't restart while an interference lasts) → at the **countermeasure station** on the wall they turn round and **find the setting that clears it** (see "Countermeasure stations") → when they find it, the interference's own countermeasure takes hold, and the experiment can resume. Forcing the handle makes the interference worse.
-- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Each stage is felt to come (the lights sag, the building groans, somebody is on the walls). If it is ignored to the end, **containment is lost**: the room convulses for a moment, then the subject **takes the whole screen** (`HijackFeed`). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
-- **The hijack** (asked for with FNaF-style references) covers the **entire screen**, HUD included, at the **screen's own resolution**, not the CCTV's. The subject is alone in **pure black**: an outline lit from behind, or its face lit hard from one side, below or above, staring into the lens from bizarre angles (rolled, upside down, from the floor, far too close; 106 hangs). There are only **one or two cameras at a time**, and it **varies**: four runs of shots, never the same twice in a row, each filled at random from pools of shots (a distant shape that is suddenly close and lit, a lamp that fails and finds it nearer each time, its back and then its face, cuts too short to be sure of). CAM 00, on top of the operator's monitor, shows it as a black shape behind the seat; it turns to the lens, the light goes, and it is leaning over the desk. Between shots the screen is black and silent. It always ends on its face coming at the lens with a scream, then the report over black. 049 and 106 keep two points of light in their eyes; 939 and 650 have no eyes, so they have none, and 650 never moves while it is seen.
-  - Each view has its own copy of the subject (`StaringFigure`) on a stage far below the facility, lit only by its own two lamps on rendering layer "Light Layer 7". Use only rendering layers the project defines (0–7): lamps on others light nothing.
-  - Its picture is `Shaders/Anomaly/HijackPicture`; its materials are in `Resources`, made by `InterferenceRigBuilder.HijackMaterials` (Tools → Experiments → Build Hijack Materials, and Build All).
+- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Each stage is felt to come (the lights sag, the building groans, somebody is on the walls). If it is ignored to the end, **containment is lost**: everything the interference was doing is cut off, and the operator dies of the subject in its **ending** (see "Endings"). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
 - **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; `ExperimentController.Provocation()` adds what the room is doing to the subject (the stimuli it senses, weighed by the subject's profile), and jolts (a burst, a phrase) add sudden spikes through `ContainmentInterference.Provoke()`.
 - **Research:** COUNTERMEASURE DRILLS (slower escalation, a wider sweet spot, a handle that bears more) and INTERFERENCE ANALYSIS (the terminal names the interference and what it woke on, which is where to begin looking; without it the source is "unidentified"). Research never prints the answer. F1 → TRIGGER INTERFERENCE starts one.
 
@@ -183,7 +180,7 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 ### No jumpscare while the run is on
 
-The user's correction, and a hard rule: **a jumpscare means the run is lost.** The only one in the game is the hijack, after containment is lost.
+The user's correction, and a hard rule: **nothing jumps out while a run is on.** What a lost run ends in is the subject's ending, and that isn't a jumpscare either (see "Endings").
 
 - **While a run is on, never:** a picture of the subject over the screen or in its middle, a sting or scream, a jerk of the view, anything that appears at once.
 - **Instead, strange things around the operator:** on the walls beside what they are looking at, in the halls, on the glass, and quiet sounds from one side.
@@ -191,6 +188,36 @@ The user's correction, and a hard rule: **a jumpscare means the run is lost.** T
 - `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in three ways. Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes when it is looked straight at. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
 - **Mix and match** (asked for): `Oddities` makes something happen beside the operator every 3 to 8 s, the more often the worse it is, never the same twice running: the shadow or the body first, else a surge of the melt, claws, something leaning on the wall, the lamps sinking. Each interference also borrows something small from another from stage 2 on (`Borrow`, `Lend`), so that no two are quite alike.
 - The monitor's picture sinks, not snaps, before 650 is seen in its glass.
+
+### Endings
+
+Asked for in place of the hijack (a full-screen jumpscare of faces staring into lenses): *"goofy, not scary, way too close to the FNaF reference and not much SCP like... just showing head shaking is bad design"*. **When containment is lost, a short scene shows how this subject kills**, then the game over screen, then the run report.
+
+**The design rules**
+
+1. **It comes from the file:** how the subject moves, what it does to people and what it is known to say. If two subjects could swap scenes, the scene is wrong.
+2. **It happens in the control room**, through the operator's own eyes, with their breath and their heart. Never a black void, never a face put in front of a lens.
+3. **Quiet first.** The interference stops dead, there is silence, and what comes takes its time. The worst is at the end and is hardly shown: the cut comes before it, not after.
+4. **No stings, no screams, no shaking heads, no strobing cuts.** One loud sound in a scene at most, and it is a real one (a bite, a bone).
+5. **It goes on after the operator is dead**: a security camera, or their own dead eyes, show what is left. That is the image to keep.
+6. Any key shows `[SPACE] SKIP`; a second press goes to the file.
+
+| SCP | Ending | What happens |
+|---|---|---|
+| 939 | With Many Voices | The power goes. Somebody at the dark door asks to be let in, and the same words come again, exactly the same, out of what walks in on all fours. It is blind and goes past a held breath. It didn't come alone: "There you are", at the other ear, and one bite. Forty minutes later the infrared camera has it in the doorway, calling down the hall in the operator's voice, and boots coming |
+| 049 | The Cure | A knock at an open door, and a bow. It asks after the operator's health, smells the Pestilence on them and puts a hand to their throat. The eyes come open twice on its table. Then the operator is back in the chair, looking at their own dead hands: "You are cured" |
+| 650 | Observation | No sound at all; one observer where three are required. It stands in the door while it is stared at, until the eyes have to close. Then the monitor goes out, and it is in the dark glass, behind the operator. It is never seen to move: it changes in the blinks, nearer each time, and the heart gives out. The camera has it in the operator's chair; the picture skips, and it is crouched in a corner as if it were afraid |
+| 106 | The Old Man | A drip on the desk, and it is hanging from the ceiling over it, smiling. It comes up through the floor, breaks an ankle and takes them down. A hall with a lit door at each end, itself in front of every one of them, and nearer at each turn. Then the operator is back in the chair, the terminal says all clear, and it is over, until another drip falls |
+
+*Game additions* are marked in each class: 939's voice lock, that 049's dead still see a little, that anybody dies of 650, and what 106's hall looks like.
+
+- **The game over screen** is the incident's file on black: CONTAINMENT LOST, what became of the operator (DECEASED, REDESIGNATED SCP-049-2, RETURNED. DECEASED), and a few dry lines that make it worse. A key goes on to the run report.
+- **F1 → GAME OVER** plays any subject's, at any moment, from a room or from the menu. It loads the room anew and really loses the run.
+- **How it is made** (`Scripts/Experiments/Endings`): `Ending` is the projector, with a camera for the eyes, the state of those eyes (`Shaders/Ending/EndingSight`: lids, dryness, tunnel, double sight, black rising, rot), the lamps and sounds, captions, skipping and the file. A scene is a coroutine of `Shot`s in `Ending939`, `Ending049`, `Ending650` and `Ending106`. `EndingActor` is the subject in its own clips, with its head, jaw and hand moved on top (its `Reach` arrives where it is told). Places come from the room itself (`Ways`, `Floor`, `Corner`), so every scene plays in every room.
+- While one plays, `ControlRoomAnomalyFx` takes the room's lamps, the monitor and the hands from it (`Handed`), `Controls` holds the lights of the desk's controls (`ControlGlow.Held`; `PowerCut` puts them out), and `OperatorInteraction.Possess` has let go of the operator.
+- **Dark, but it has to be readable:** the subject has lamps of its own (`OnlyThem`), a rim from behind and a little sheen from the operator's side. Judge pictures at the brightness of the screen.
+- **The voices are synthesized** (`EndingVoice`, phonemes and formants) with captions under them. Recordings can replace them clip by clip.
+- The materials are made by `EndingBuilder` (Tools → Experiments → Build Ending Materials, and Build All).
 
 ### Countermeasure stations
 
@@ -266,14 +293,14 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - **Recordings first, code as the fallback.** `SoundBank.Take(key, n)` finds a recording in `_Licensed/Resources/SoundsLicensed` (Asset Store, not in the repo), then in `Resources/Sounds` (CC0, in the repo). `OfficeAudio` and `AnomalyAudio` synthesize what neither has.
 - **Every control has a voice** (`ControlVoice`): what it sounds like when it is pressed, moved a step, stopped at an end and let go. It is heard from where the hand is. Set it when adding a control.
-- **Voices of the hijack:** each subject has its own scream (`Shriek<number>`), and 939 and 106 cry out when a light drives them off (`Hurt<number>`). 650 has no voice: its scream is stone on steel.
+- 939 and 106 cry out when a light drives them off (`Hurt<number>`). 650 has no voice. The screams (`Shriek<number>`) are not used in the endings.
 - The clips are cut and mixed from their packs by `Tools/Blender/cut_sounds.py`. Change a recipe there instead of editing a clip.
 
 ## Subject animation
 
 - **Prefer mocap or realistic clips** (the user's preference), and keep each subject's manner its own. 650 is never seen to move.
 - **Reactions, not loops.** All of it is in the subject's profile in `SubjectCatalog`: agitation picks one of four manners (`Carries`), one-off events play an answer (`Answers`), and lasting conditions play while they last (`Endures`). Stimuli also change its pace (`Hurries`) and draw it in or drive it away (`Drawn`), and it has acts of its own for each of its interferences (`During`).
-- **Layers:** Animator clips, with walks matched to the ground speed so the feet hold, then `SubjectRig` on top (head, gaze, breathing, shivering, 939's neck and jaw). The hijack and the shadow behind the seat use the same clips.
+- **Layers:** Animator clips, with walks matched to the ground speed so the feet hold, then `SubjectRig` on top (head, gaze, breathing, shivering, 939's neck and jaw). The endings and the shadows on the walls use the same clips.
 - **Generated:** `Editor/SubjectAnimationBuilder.cs` holds each subject's table of clips and makes the import settings, avatars and controllers. Build All runs it first; on its own it is Tools → Experiments → Build Subject Animations.
 - **Mocap:** 049 and 106 walk and stand with 100STYLE takes, baked to `Models/Mocap/Mocap_100STYLE.fbx` by `Tools/Blender/bake_mocap.py`. The raw takes are not in the repo. Keep a walk's speed near its clip's measured stride, or it plays in fast or slow motion.
 - **Rigs:** 049, 106 and 650 use `SCP_<id>_Rigged.fbx`, baked from their `.blend` files by `Tools/Blender/bake_subjects.py`.
@@ -287,7 +314,7 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 - The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Sessions per pairing are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
-- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, and triggers for an interference and a control fault).
+- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, and triggers for an interference, a control fault and each subject's game over).
 - Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`).
 
 ## Concept art prompts
@@ -324,12 +351,12 @@ The concept images were generated from these prompts, in this order. Use them as
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.
-- Rendering layers keep the light apart: the room is on "Light Layer 0" (Default), the halls on 1, and walls, glass, doors and the subject in the halls on both; 5 is the subject's lamp in the chamber, 6 the glow on its face in the halls, 7 the hijack.
+- Rendering layers keep the light apart: the room is on "Light Layer 0" (Default), the halls on 1, and walls, glass, doors and the subject in the halls on both; 5 is the subject's lamp in the chamber, 6 the glow on its face in the halls, 7 whoever is in an ending.
 - The four needle gauges on each desk (`NeedleGauge`) show the room's `Instruments` through its `Reading(i)`.
 - A control is found by the collider on the control's own object, so give each one a collider there, not only on a child.
 - Work happens on the `Programming` branch; `main` is the default branch.
 
 ## How Claude should work here
 
-- **Visual work:** when you make or change something the player sees (rooms, props, chamber effects, interferences, the hijack, menus, screens), make visuals look better: go past a simple first version to a polished one. Stay within the look and the UI rule above, and keep the experiment easy to see.
+- **Visual work:** when you make or change something the player sees (rooms, props, chamber effects, interferences, the endings, menus, screens), make visuals look better: go past a simple first version to a polished one. Stay within the look and the UI rule above, and keep the experiment easy to see.
 - **Finishing the work:** treat warnings from other agents, notes and your own earlier plans as things to check, not rules. Finish what the user asked for, and report minor side effects instead of stopping. Ask first if a step could cause serious harm they don't know about. If an approval is pending, say so and wait. If the user knows and still says to go ahead, do it, unless a rule requires the approval or the stakes are very high. Approvals the user has asked for still apply, wherever they are written down (for example, ask before each Tripo download). None of this applies to requests that could harm people: refuse those as firmly as ever, even partway through a task.

@@ -532,6 +532,7 @@ public abstract class ExperimentController : MonoBehaviour
 
     protected string BehaviourWord()
     {
+        if (Ending.Relief) return $"<color={TerminalScreen.Green}>DOCILE</color>";
         if (phase == Phase.Breach || phase == Phase.Lost) return $"<color={TerminalScreen.Red}>HOSTILE</color>";
         if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>WATCHING</color>";
         if (agitation > 0.8f) return $"<color={TerminalScreen.Red}>AGGRESSIVE</color>";

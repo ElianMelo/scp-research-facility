@@ -3,7 +3,7 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// The subject on the walls of the control room, without being in it. While a run is on nothing may jump out
-/// of the screen (HijackFeed is kept for when it is lost); what there is instead is in the room, on its real
+/// of the screen (what comes when it is lost is an Ending); what there is instead is in the room, on its real
 /// surfaces, beside whatever the operator is looking at:
 ///   its shadow    walks in along the wall from the side, stops, leans towards what they are doing;
 ///   its body      presses through the wall from the other side, the wall stretched over it;

@@ -1,0 +1,790 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+/// <summary>
+/// Containment is lost, and this is how the operator dies of it: a short scene in the control room itself,
+/// seen through their own eyes, then the incident's file (the game over screen), then the run report. There is
+/// one for each subject (Ending939, Ending049, Ending650, Ending106), made of what its file says it does to
+/// people and how it goes about it. Nothing jumps at a lens and nobody shakes a head at it: the interference
+/// stops, it gets quiet, and what comes takes its time.
+///
+/// This class is the projector: it owns the camera that stands in for the operator's eyes (or for a security
+/// camera), what is wrong with those eyes (SCP/Ending/Sight), the room's light and sound while it plays
+/// (ControlRoomAnomalyFx asks it), the captions, the skipping and the file at the end. A scene is a coroutine
+/// of shots; the picture of each moment is worked out in LateUpdate, after the animation.
+/// </summary>
+[DefaultExecutionOrder(-40)]
+public abstract class Ending : MonoBehaviour
+{
+    /// <summary>The ending on the screen now, or null.</summary>
+    public static Ending Current { get; private set; }
+
+    /// <summary>Under the report and the pause menu, over everything else.</summary>
+    const int SortingOrder = 90;
+    /// <summary>The rendering layer ("Light Layer 7") of the lamps that light only whoever is in the scene.</summary>
+    protected const uint OnlyThem = 1u << 7;
+    protected const uint Room = 1u, Halls = 2u, Everything = Room | Halls | OnlyThem;
+
+    // ---------------------------------------------------------------- the room, for ControlRoomAnomalyFx
+
+    /// <summary>The room's lamps and the monitor's glow (1 as usual), and how badly the lamps stutter.</summary>
+    public float RoomLight { get; protected set; } = 1f;
+    public float ScreenLight { get; protected set; } = 1f;
+    public float Flicker { get; protected set; }
+    /// <summary>The monitor has no power: dark glass.</summary>
+    public bool ScreenOut { get; protected set; }
+    /// <summary>What is behind the operator is seen in the monitor's glass (MonitorReflection).</summary>
+    public float Reflect { get; protected set; }
+    /// <summary>The terminal says that all is well again (Ending106, which knows better).</summary>
+    public static bool Relief => Current != null && Current.relieved;
+    protected bool relieved;
+    /// <summary>Black veins on the operator's own hands.</summary>
+    public float Veins { get; protected set; }
+    /// <summary>The hands are shaking.</summary>
+    public float Shaking { get; protected set; }
+
+    // ---------------------------------------------------------------- the eyes
+
+    protected Vector3 eye;
+    protected float yaw, pitch, roll, fov = 60f;
+    /// <summary>Levels of what is wrong with the eyes: see the Sight shader.</summary>
+    protected float level = 1f, lids, dry, tunnel, fade, blur, twice, rise = -0.3f, rot, veil, tear;
+    protected Vector2 rotAt = new Vector2(0.5f, 0.5f);
+    protected bool camera00;
+    /// <summary>How much a living head moves: 1 sitting still, more when they are frightened, 0 dead or a camera.</summary>
+    protected float unsteady = 1f;
+    float yawSpeed, pitchSpeed, rollSpeed, fovSpeed;
+    Vector3 eyeSpeed;
+    float blink = -1f, blinkShut;
+    Action whileShut;
+
+    // ---------------------------------------------------------------- everything else
+
+    protected ExperimentController experiment;
+    protected OperatorInteraction body;
+    protected OperatorWalk legs;
+    protected OperatorHands hands;
+    protected Office office;
+    protected Vector3 seat, ahead;
+    protected float floorY, ceilingY;
+    protected Transform stage;
+    protected SubjectMotion motion;
+    RunController run;
+    Camera own, operatorCam;
+    int operatorMask;
+    RenderTexture picture;
+    Material sight;
+    RectTransform canvas;
+    RawImage image;
+    TextMeshProUGUI caption, label, hint;
+    readonly List<Renderer> handLook = new List<Renderer>();
+    readonly List<AudioSource> voices = new List<AudioSource>();
+    AudioSource bed;
+    AudioLowPassFilter muffler;
+    float world = 1f, worldGoal = 1f, worldRate = 1f, muffled, muffledGoal, bedGoal;
+    protected float heartRate, heartVolume = 0.6f, breathRate, breathVolume = 0.35f;
+    float heartAt, breathAt, beat;
+    bool breathIn;
+    float captionUntil;
+
+    Action<float, float> frame;
+    float shotTime, shotBefore, shotLength;
+    bool telling, onFile, skipped, over;
+    float hintUntil;
+    Color skyLight, equatorLight, groundLight;
+    float skyAmount, mirrored;
+    string cause;
+
+    // ---------------------------------------------------------------- starting
+
+    /// <summary>Plays the subject's ending. False if there is no way to: the report comes by itself then.</summary>
+    public static bool Begin(ExperimentController experiment, RunController run, string cause)
+    {
+        if (Current != null || experiment == null || experiment.Subject == null) return false;
+        var go = new GameObject("Ending");
+        Ending ending = experiment.Profile.Id switch
+        {
+            SubjectId.Scp939 => go.AddComponent<Ending939>(),
+            SubjectId.Scp049 => go.AddComponent<Ending049>(),
+            SubjectId.Scp650 => go.AddComponent<Ending650>(),
+            _ => go.AddComponent<Ending106>(),
+        };
+        ending.experiment = experiment;
+        ending.run = run;
+        ending.cause = cause;
+        if (!ending.Prepare()) { Destroy(go); return false; }
+        Current = ending;
+        ending.StartCoroutine(ending.Play());
+        return true;
+    }
+
+    bool Prepare()
+    {
+        var look = Resources.Load<Material>("EndingSight");
+        body = FindFirstObjectByType<OperatorInteraction>();
+        office = Office.Current;
+        if (look == null || body == null || office == null) return false;
+        legs = FindFirstObjectByType<OperatorWalk>();
+        hands = FindFirstObjectByType<OperatorHands>();
+        motion = experiment.Subject.GetComponent<SubjectMotion>();
+        operatorCam = body.GetComponent<Camera>();
+        stage = new GameObject("Stage").transform;
+        stage.SetParent(transform, false);
+
+        // The room, as it is built: the seat, the way it faces, the floor and the ceiling.
+        seat = body.HomePosition;
+        ahead = Vector3.ProjectOnPlane(body.HomeRotation * Vector3.forward, Vector3.up).normalized;
+        floorY = 0f;
+        ceilingY = Cast(new Vector3(office.Behind.x, seat.y, office.Behind.z), Vector3.up, 3f, out var top) ? top.point.y : 2.5f;
+
+        // Whoever was up is in the chair again; from here on the eyes are the scene's.
+        body.Possess();
+        if (hands != null) handLook.AddRange(hands.GetComponentsInChildren<Renderer>(true));
+
+        // The scene's own camera, a copy of the operator's, drawing into the picture the shader looks at.
+        float scale = Mathf.Min(1f, 1440f / Mathf.Max(1, Screen.height));
+        picture = new RenderTexture(Mathf.Max(64, Mathf.RoundToInt(Screen.width * scale)), Mathf.Max(64, Mathf.RoundToInt(Screen.height * scale)), 24, RenderTextureFormat.ARGB32)
+            { name = "Ending", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, antiAliasing = 4 };
+        picture.Create();
+        own = new GameObject("EndingCam").AddComponent<Camera>();
+        own.transform.SetParent(transform, false);
+        own.CopyFrom(operatorCam);
+        own.targetTexture = picture;
+        own.nearClipPlane = 0.02f;
+        own.clearFlags = CameraClearFlags.SolidColor;
+        own.backgroundColor = Color.black;
+        own.depth = operatorCam.depth - 1f;
+        var from = operatorCam.GetUniversalAdditionalCameraData();
+        var data = own.GetUniversalAdditionalCameraData();
+        data.renderPostProcessing = from.renderPostProcessing;
+        data.volumeLayerMask = from.volumeLayerMask;
+        data.volumeTrigger = from.volumeTrigger;
+        data.antialiasing = from.antialiasing;
+        data.antialiasingQuality = from.antialiasingQuality;
+        data.renderShadows = true;
+        data.requiresColorOption = from.requiresColorOption;
+        data.requiresDepthOption = CameraOverrideOption.On;
+        operatorMask = operatorCam.cullingMask;
+        operatorCam.cullingMask = 0;
+
+        canvas = FacilityUi.Canvas("EndingCanvas", SortingOrder, transform);
+        var black = FacilityUi.Stretch(FacilityUi.Panel(canvas, "Black", 0, 0, 0, 0, Color.black, false));
+        image = new GameObject("Sight", typeof(RectTransform)).AddComponent<RawImage>();
+        image.rectTransform.SetParent(canvas, false);
+        FacilityUi.Stretch(image.rectTransform);
+        image.texture = picture;
+        image.material = sight = new Material(look);
+        image.raycastTarget = false;
+        label = FacilityUi.Text(canvas, "Label", 64, 48, 1200, 120, 34, TextAlignmentOptions.TopLeft);
+        label.color = new Color(0.78f, 0.9f, 0.82f, 0.85f);
+        caption = FacilityUi.Text(canvas, "Caption", 260, 880, 1400, 110, 40, TextAlignmentOptions.Center);
+        caption.color = new Color(0.86f, 0.9f, 0.86f, 0.95f);
+        caption.textWrappingMode = TextWrappingModes.Normal;
+        hint = FacilityUi.Text(canvas, "Hint", 1356, 1016, 500, 36, 26, TextAlignmentOptions.TopRight);
+        hint.color = FacilityUi.Dim;
+
+        for (int i = 0; i < 12; i++)
+        {
+            var a = new GameObject("Voice" + i).AddComponent<AudioSource>();
+            a.transform.SetParent(transform, false);
+            a.playOnAwake = false;
+            a.dopplerLevel = 0f;
+            a.rolloffMode = AudioRolloffMode.Linear;
+            a.minDistance = 0.4f;
+            // The world can be hushed without hushing the scene.
+            a.ignoreListenerVolume = true;
+            voices.Add(a);
+        }
+        bed = new GameObject("Bed").AddComponent<AudioSource>();
+        bed.transform.SetParent(transform, false);
+        bed.loop = true;
+        bed.playOnAwake = false;
+        bed.volume = 0f;
+        bed.ignoreListenerVolume = true;
+        var ears = FindFirstObjectByType<AudioListener>();
+        if (ears != null)
+        {
+            muffler = ears.gameObject.GetComponent<AudioLowPassFilter>();
+            if (muffler == null) muffler = ears.gameObject.AddComponent<AudioLowPassFilter>();
+            muffler.cutoffFrequency = 22000f;
+        }
+        skyLight = RenderSettings.ambientSkyColor;
+        equatorLight = RenderSettings.ambientEquatorColor;
+        groundLight = RenderSettings.ambientGroundColor;
+        skyAmount = RenderSettings.ambientIntensity;
+        mirrored = RenderSettings.reflectionIntensity;
+        Cursor.visible = false;
+        level = 0f;
+        Sit();
+        return true;
+    }
+
+    /// <summary>The light that is everywhere goes with the lamps: with the power gone the room is really dark.</summary>
+    void Surroundings(float amount)
+    {
+        RenderSettings.ambientSkyColor = skyLight * amount;
+        RenderSettings.ambientEquatorColor = equatorLight * amount;
+        RenderSettings.ambientGroundColor = groundLight * amount;
+        RenderSettings.ambientIntensity = skyAmount * amount;
+        RenderSettings.reflectionIntensity = mirrored * amount;
+    }
+
+    void OnDestroy()
+    {
+        if (Current == this) Current = null;
+        if (sight != null) Surroundings(1f);
+        AudioListener.volume = 1f;
+        if (muffler != null) Destroy(muffler);
+        if (operatorCam != null && operatorCam.cullingMask == 0) operatorCam.cullingMask = operatorMask;
+        if (picture != null) picture.Release();
+        if (sight != null) Destroy(sight);
+        Cursor.visible = true;
+    }
+
+    // ---------------------------------------------------------------- the run of it
+
+    /// <summary>The scene.</summary>
+    protected abstract IEnumerator Story();
+
+    /// <summary>What is filed about it: a number, the verdict on the operator, and the lines under it.</summary>
+    protected abstract (string number, string verdict, string[] lines) File { get; }
+
+    IEnumerator Play()
+    {
+        // Everything the interference was doing is cut off, in the middle.
+        World(0f, 20f);
+        Sound(AnomalyAudio.Clunk(), 0.8f, 0.8f);
+        telling = true;
+        Controls(0.22f);
+        var story = StartCoroutine(Tell());
+        while (telling && !skipped) yield return null;
+        if (skipped) StopCoroutine(story);
+        telling = false;
+        yield return Filing();
+        over = true;
+        Cursor.visible = true;
+        World(1f, 1f);
+        image.enabled = false;
+        own.enabled = false;
+        if (run != null) run.FinishEnding();
+    }
+
+    IEnumerator Tell()
+    {
+        yield return Story();
+        telling = false;
+    }
+
+    /// <summary>Black, and nothing to be heard but what is asked for.</summary>
+    protected IEnumerator Black(float seconds, Action<float> also = null)
+    {
+        Clear();
+        yield return Shot(seconds, (t, u) => { level = 0f; also?.Invoke(t); });
+        level = 1f;
+    }
+
+    /// <summary>A shot: what is seen at each moment of it, t in seconds and u from 0 to 1.</summary>
+    protected IEnumerator Shot(float seconds, Action<float, float> picture)
+    {
+        frame = picture;
+        shotTime = 0f;
+        shotBefore = -1f;
+        shotLength = seconds;
+        while (shotTime < shotLength) yield return null;
+    }
+
+    /// <summary>True in the one frame of a shot that passes this moment.</summary>
+    protected bool At(float when) => shotBefore < when && shotTime >= when;
+
+    protected static float Smooth(float from, float to, float t) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, t));
+
+    /// <summary>The eyes as good as new, and the head level.</summary>
+    protected void Clear()
+    {
+        lids = dry = tunnel = fade = blur = twice = rot = veil = tear = roll = 0f;
+        rise = -0.3f;
+        level = 1f;
+        unsteady = 1f;
+        fov = BaseFov;
+        fovSpeed = rollSpeed = 0f;
+        blink = -1f;
+        if (camera00) { camera00 = false; label.text = ""; }
+        Hands(true);
+    }
+
+    protected float BaseFov => operatorCam != null ? Mathf.Clamp(operatorCam.fieldOfView, 50f, 70f) : 60f;
+
+    // ---------------------------------------------------------------- moving the head
+
+    /// <summary>In the chair, facing the monitor.</summary>
+    protected void Sit()
+    {
+        eye = seat;
+        eyeSpeed = Vector3.zero;
+        LookNow(Monitor);
+    }
+
+    protected Vector3 Monitor => experiment.Screen != null && experiment.Screen.Glass != null ? experiment.Screen.Glass.transform.position : seat + ahead;
+
+    static (float yaw, float pitch) Towards(Vector3 from, Vector3 to)
+    {
+        var d = to - from;
+        return (Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+    }
+
+    protected void LookNow(Vector3 point)
+    {
+        (yaw, pitch) = Towards(eye, point);
+        yawSpeed = pitchSpeed = 0f;
+    }
+
+    /// <summary>The head comes round to a point, as heads do: off slowly, then onto it. time: roughly how long.</summary>
+    protected void Look(Vector3 point, float time)
+    {
+        var (y, p) = Towards(eye, point);
+        yaw = Mathf.SmoothDampAngle(yaw, y, ref yawSpeed, time * 0.4f);
+        pitch = Mathf.SmoothDampAngle(pitch, p, ref pitchSpeed, time * 0.4f);
+    }
+
+    /// <summary>The head goes to a place, in about that time.</summary>
+    protected void Move(Vector3 point, float time) => eye = Vector3.SmoothDamp(eye, point, ref eyeSpeed, time * 0.4f);
+
+    protected void Roll(float degrees, float time) => roll = Mathf.SmoothDamp(roll, degrees, ref rollSpeed, time * 0.4f);
+
+    protected void Zoom(float degrees, float time) => fov = Mathf.SmoothDamp(fov, degrees, ref fovSpeed, time * 0.4f);
+
+    protected Quaternion Gaze => Quaternion.Euler(pitch, yaw, roll);
+
+    /// <summary>A blink; whatever is given happens while the eyes are shut.</summary>
+    protected void Blink(Action shut = null, float shutFor = 0.07f)
+    {
+        if (blink >= 0f) return;
+        blink = 0f;
+        blinkShut = shutFor;
+        whileShut = shut;
+    }
+
+    float Blinking(float dt)
+    {
+        if (blink < 0f) return 0f;
+        const float close = 0.075f, open = 0.13f;
+        blink += dt;
+        if (blink < close) return blink / close;
+        if (whileShut != null) { var now = whileShut; whileShut = null; now(); }
+        if (blink < close + blinkShut) return 1f;
+        float k = 1f - (blink - close - blinkShut) / open;
+        if (k <= 0f) { blink = -1f; return 0f; }
+        return k;
+    }
+
+    // ---------------------------------------------------------------- places
+
+    protected bool Cast(Vector3 from, Vector3 dir, float distance, out RaycastHit nearest)
+    {
+        nearest = default;
+        bool any = false;
+        foreach (var h in Physics.RaycastAll(from, dir, distance, ~0, QueryTriggerInteraction.Ignore))
+            if (!any || h.distance < nearest.distance) { nearest = h; any = true; }
+        return any;
+    }
+
+    /// <summary>A way in: the doorway, on the floor, the way in through it, and a place out in the hall.</summary>
+    protected struct Way
+    {
+        public OfficeDoor door;
+        public Vector3 frame, inward, hall;
+        public Vector3 In(float metres) => frame + inward * metres;
+    }
+
+    protected Way[] Ways()
+    {
+        var all = new List<Way>();
+        foreach (var door in office.Doors)
+        {
+            if (door == null) continue;
+            var at = door.Threshold;
+            at.y = floorY;
+            var inward = -Vector3.ProjectOnPlane(at - seat, Vector3.up).normalized;
+            float best = -1f;
+            foreach (var d in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+            {
+                var p = at + d * 0.75f;
+                if (!office.Inside(new Vector2(p.x, p.z), 0.02f)) continue;
+                float straight = Vector3.Dot(d, inward);
+                if (straight > best) { best = straight; inward = d; }
+            }
+            // To the wall itself: the first of the room's own floor.
+            var frame = at;
+            for (float s = 0f; s < 0.8f; s += 0.05f)
+            {
+                frame = at + inward * s;
+                if (office.Inside(new Vector2(frame.x, frame.z))) break;
+            }
+            door.Raise();
+            all.Add(new Way { door = door, frame = frame, inward = inward, hall = at - inward * 1.3f });
+        }
+        return all.ToArray();
+    }
+
+    /// <summary>One of the two doors.</summary>
+    protected Way AnyWay()
+    {
+        var ways = Ways();
+        return ways.Length > 0 ? ways[UnityEngine.Random.Range(0, ways.Length)] : new Way { frame = seat - ahead * 1.6f, inward = ahead, hall = seat - ahead * 3f };
+    }
+
+    /// <summary>A place on the floor nobody would be standing in the furniture at.</summary>
+    protected Vector3 Floor(Vector3 near, float within = 0.7f)
+    {
+        near.y = floorY;
+        return legs != null ? legs.Near(near, within) ?? near : near;
+    }
+
+    /// <summary>Up under the ceiling in the corner from which the most is seen of two points.</summary>
+    protected Vector3 Corner(Vector3 a, Vector3 b)
+    {
+        var plan = office.Floor;
+        var middle = Vector2.zero;
+        foreach (var p in plan) middle += p / Mathf.Max(1, plan.Length);
+        var best = new Vector3(seat.x, ceilingY - 0.3f, seat.z + 0.6f);
+        float most = float.MinValue;
+        foreach (var p in plan)
+        {
+            var q = p + (middle - p).normalized * 0.4f;
+            var c = new Vector3(q.x, ceilingY - 0.22f, q.y);
+            float score = Mathf.Min(3.6f, (c - a).magnitude) + Mathf.Min(3f, (c - b).magnitude) * 0.6f;
+            // Both of them in one picture, and nothing in the way.
+            score -= Vector3.Angle(a - c, b - c) * 0.03f;
+            foreach (var target in new[] { a, b })
+                if (Cast(c, (target - c).normalized, (target - c).magnitude - 0.35f, out _)) score -= 2f;
+            if (score > most) { most = score; best = c; }
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------- who is in it, and what lights them
+
+    protected EndingActor Actor(uint layers = Everything) => new EndingActor(experiment.Subject, stage, layers);
+
+    /// <summary>A lamp of the scene's own. layers: whom it lights.</summary>
+    protected Light Lamp(string name, Vector3 at, Color colour, float range, float intensity, uint layers, Vector3? aim = null, float angle = 60f, bool shadows = false)
+    {
+        var l = new GameObject(name).AddComponent<Light>();
+        l.transform.SetParent(stage, false);
+        l.transform.position = at;
+        l.type = aim.HasValue ? LightType.Spot : LightType.Point;
+        if (aim.HasValue)
+        {
+            l.transform.rotation = Quaternion.LookRotation(aim.Value - at, Mathf.Abs((aim.Value - at).normalized.y) > 0.97f ? Vector3.forward : Vector3.up);
+            l.spotAngle = angle;
+            l.innerSpotAngle = angle * 0.45f;
+        }
+        l.color = colour;
+        l.range = range;
+        l.intensity = intensity;
+        l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+        l.shadowNearPlane = 0.1f;
+        l.shadowBias = 0.02f;
+        l.shadowNormalBias = 0.2f;
+        l.renderingLayerMask = (int)layers;
+        l.GetUniversalAdditionalLightData().renderingLayers = layers;
+        return l;
+    }
+
+    // ---------------------------------------------------------------- sound
+
+    AudioSource Free()
+    {
+        foreach (var v in voices) if (!v.isPlaying) return v;
+        var last = voices[0];
+        voices.RemoveAt(0);
+        voices.Add(last);
+        return last;
+    }
+
+    /// <summary>In the operator's own head.</summary>
+    protected AudioSource Sound(AudioClip clip, float volume, float speed = 1f, float pan = 0f)
+    {
+        var v = Free();
+        v.spatialBlend = 0f;
+        v.panStereo = pan;
+        return Fire(v, clip, volume, speed);
+    }
+
+    /// <summary>Somewhere in the room.</summary>
+    protected AudioSource Sound(Vector3 at, AudioClip clip, float volume, float speed = 1f, float reach = 14f)
+    {
+        var v = Free();
+        v.transform.position = at;
+        v.spatialBlend = 0.92f;
+        v.panStereo = 0f;
+        v.maxDistance = reach;
+        return Fire(v, clip, volume, speed);
+    }
+
+    static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed)
+    {
+        v.Stop();
+        v.clip = clip;
+        v.volume = volume;
+        v.pitch = speed;
+        if (clip != null) v.Play();
+        return v;
+    }
+
+    /// <summary>What is said, and the words under the picture for as long as it lasts.</summary>
+    protected AudioSource Say(AudioClip clip, string words, float volume, Vector3? at = null, float speed = 1f, float linger = 0.7f)
+    {
+        Write(words, (clip != null ? clip.length / Mathf.Max(0.1f, speed) : 1.5f) + linger);
+        return at.HasValue ? Sound(at.Value, clip, volume, speed, 16f) : Sound(clip, volume, speed);
+    }
+
+    protected void Write(string words, float seconds)
+    {
+        caption.text = words;
+        captionUntil = Time.time + seconds;
+    }
+
+    /// <summary>Everything that is not the scene's own (the room, the halls, the desk): 1 as usual, 0 silence.</summary>
+    protected void World(float volume, float rate = 1.5f) { worldGoal = volume; worldRate = rate; }
+
+    /// <summary>As if under water, 0 to 1.</summary>
+    protected void Muffle(float amount) => muffledGoal = amount;
+
+    /// <summary>A loop under it all, or none.</summary>
+    protected void Under(AudioClip clip, float volume)
+    {
+        if (clip != null && bed.clip != clip) { bed.clip = clip; bed.Play(); }
+        bedGoal = volume;
+    }
+
+    protected void Quiet()
+    {
+        foreach (var v in voices) v.Stop();
+        heartRate = breathRate = 0f;
+        bed.volume = bedGoal = 0f;
+    }
+
+    void Hear(float dt)
+    {
+        world = Mathf.MoveTowards(world, worldGoal, dt * worldRate);
+        AudioListener.volume = world;
+        muffled = Mathf.MoveTowards(muffled, muffledGoal, dt * 3f);
+        if (muffler != null) muffler.cutoffFrequency = Mathf.Lerp(22000f, 420f, Mathf.Sqrt(muffled));
+        bed.volume = Mathf.MoveTowards(bed.volume, bedGoal, dt * 0.8f);
+        if (heartRate > 0f)
+        {
+            heartAt -= dt;
+            if (heartAt <= 0f) { heartAt += 60f / heartRate; if (heartAt < 0f) heartAt = 60f / heartRate; Beat(heartVolume); }
+        }
+        else heartAt = 0f;
+        beat = Mathf.MoveTowards(beat, 0f, dt * 3.2f);
+        if (breathRate > 0f)
+        {
+            breathAt -= dt;
+            if (breathAt <= 0f)
+            {
+                breathIn = !breathIn;
+                breathAt = 60f / breathRate * (breathIn ? 0.42f : 0.58f);
+                Sound(EndingAudio.Breath(breathIn, UnityEngine.Random.Range(0, 3)), breathVolume, Mathf.Clamp(breathRate / 26f, 0.8f, 1.5f));
+            }
+        }
+        else breathAt = 0f;
+    }
+
+    /// <summary>The operator's heart, once.</summary>
+    protected void Beat(float volume, float speed = 1f)
+    {
+        Sound(OfficeAudio.Heartbeat(), volume, speed);
+        beat = 1f;
+    }
+
+    // ---------------------------------------------------------------- each frame
+
+    void Update()
+    {
+        var keyboard = Keyboard.current;
+        if (over || keyboard == null) return;
+        if (telling)
+        {
+            if (keyboard.spaceKey.wasPressedThisFrame && Time.unscaledTime < hintUntil) skipped = true;
+            else if (keyboard.anyKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) hintUntil = Time.unscaledTime + 3f;
+            hint.text = Time.unscaledTime < hintUntil ? "[SPACE]  SKIP" : "";
+        }
+    }
+
+    void LateUpdate()
+    {
+        float dt = Time.deltaTime;
+        if (over)
+        {
+            // The room is heard again under the report.
+            world = Mathf.MoveTowards(world, 1f, Time.unscaledDeltaTime);
+            AudioListener.volume = world;
+            return;
+        }
+        if (!onFile)
+        {
+            frame?.Invoke(shotTime, Mathf.Clamp01(shotTime / Mathf.Max(0.01f, shotLength)));
+            shotBefore = shotTime;
+            shotTime += dt;
+        }
+        Surroundings(Mathf.Lerp(0.14f, 1f, RoomLight));
+        Hear(dt);
+        if (captionUntil > 0f && Time.time > captionUntil) { caption.text = ""; captionUntil = 0f; }
+
+        // A head is never quite still, less so the more there is to be afraid of.
+        float t = Time.time, much = camera00 ? 0f : unsteady;
+        var sway = new Vector3(Wander(t * 0.45f, 1f) * 0.9f + Wander(t * 7f, 4f) * 0.10f * much, Wander(t * 0.38f, 2f) * 0.9f + Wander(t * 6f, 5f) * 0.10f * much, Wander(t * 0.31f, 3f) * 0.6f) * much;
+        var shift = new Vector3(Wander(t * 0.6f, 6f) * 0.004f, Mathf.Sin(t * 1.5f) * 0.004f, 0f) * much;
+        var turn = Quaternion.Euler(pitch, yaw, roll) * Quaternion.Euler(sway);
+        var at = eye + turn * shift;
+        own.transform.SetPositionAndRotation(at, turn);
+        own.fieldOfView = fov - beat * 0.35f * much;
+        body.See(at, turn);
+
+        sight.SetFloat(LevelId, onFile ? 0f : level);
+        sight.SetFloat(LidsId, Mathf.Max(lids, Blinking(dt)));
+        sight.SetFloat(DryId, dry);
+        sight.SetFloat(TunnelId, Mathf.Clamp01(tunnel + beat * 0.06f * Mathf.Clamp01(tunnel * 4f)));
+        sight.SetFloat(FadeId, fade);
+        sight.SetFloat(BlurId, blur);
+        sight.SetFloat(DoubleId, twice);
+        sight.SetFloat(RiseId, rise);
+        sight.SetFloat(RotId, rot);
+        sight.SetVector(RotAtId, rotAt);
+        sight.SetFloat(VeilId, veil);
+        sight.SetFloat(CctvId, camera00 ? 1f : 0f);
+        sight.SetFloat(BreakId, tear);
+        if (camera00) tear = Mathf.MoveTowards(tear, 0.02f, dt * 1.6f);
+    }
+
+    static float Wander(float x, float seed) => Mathf.PerlinNoise(x, seed * 13.7f) * 2f - 1f;
+
+    static readonly int LevelId = Shader.PropertyToID("_Level"), LidsId = Shader.PropertyToID("_Lids"), DryId = Shader.PropertyToID("_Dry"), TunnelId = Shader.PropertyToID("_Tunnel"),
+        FadeId = Shader.PropertyToID("_Fade"), BlurId = Shader.PropertyToID("_Blur"), DoubleId = Shader.PropertyToID("_Double"), RiseId = Shader.PropertyToID("_Rise"),
+        RotId = Shader.PropertyToID("_Rot"), RotAtId = Shader.PropertyToID("_RotAt"), VeilId = Shader.PropertyToID("_Veil"), CctvId = Shader.PropertyToID("_Cctv"), BreakId = Shader.PropertyToID("_Break");
+
+    /// <summary>Whether the operator's own arms are drawn.</summary>
+    protected void Hands(bool shown)
+    {
+        foreach (var r in handLook) if (r != null) r.forceRenderingOff = !shown;
+    }
+
+    /// <summary>From here the picture is a security camera's: where it hangs, what it looks at, and what is written on it.</summary>
+    protected void Camera00(Vector3 from, Vector3 at, string text, float lens = 74f)
+    {
+        Clear();
+        camera00 = true;
+        Hands(false);
+        eye = from;
+        LookNow(at);
+        fov = lens;
+        tear = 1f;
+        label.text = text;
+        Sound(AnomalyAudio.Static(), 0.22f);
+    }
+
+    /// <summary>No power: the lamps on the desk and the walls go out with the rest.</summary>
+    protected void PowerCut()
+    {
+        ScreenOut = true;
+        Controls(0f);
+    }
+
+    /// <summary>How bright the lights in the controls are, all of them: 0 without power.</summary>
+    protected static void Controls(float bright)
+    {
+        foreach (var glow in FindObjectsByType<ControlGlow>(FindObjectsSortMode.None)) glow.Held = bright;
+    }
+
+    /// <summary>The same, framed on two things: as close as it can be with both of them in the picture.</summary>
+    protected void Camera00(Vector3 from, Vector3 a, Vector3 b, string text)
+    {
+        var aim = ((a - from).normalized + (b - from).normalized).normalized;
+        Camera00(from, from + aim, text, Mathf.Clamp(Vector3.Angle(a - from, b - from) * 0.62f + 30f, 38f, 74f));
+    }
+
+    protected void Label(string text) => label.text = text;
+
+    // ---------------------------------------------------------------- the file on it: the game over screen
+
+    IEnumerator Filing()
+    {
+        Quiet();
+        World(0f, 20f);
+        Muffle(0f);
+        onFile = true;
+        camera00 = false;
+        image.enabled = false;
+        caption.text = label.text = hint.text = "";
+        Hands(false);
+        foreach (Transform t in stage) t.gameObject.SetActive(false);
+        yield return new WaitForSeconds(0.9f);
+
+        var (number, verdict, lines) = File;
+        var root = FacilityUi.Panel(canvas, "File", 360, 0, 1200, 1080, new Color(0f, 0f, 0f, 0f), false);
+        TextMeshProUGUI Line(float y, float size, Color colour, float height = 60f)
+        {
+            var text = FacilityUi.Text(root, "Line", 0, y, 1200, height, size, TextAlignmentOptions.TopLeft);
+            text.color = colour;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            return text;
+        }
+        var head = Line(212, 30, FacilityUi.Dim);
+        var title = Line(252, 96, FacilityUi.Red, 120f);
+        FacilityUi.Rule(root, 0, 372, 1200);
+        var under = Line(392, 34, FacilityUi.Amber);
+        var text = Line(456, 36, FacilityUi.Green, 420f);
+        text.lineSpacing = 6f;
+        var foot = Line(900, 30, FacilityUi.Dim);
+        var scan = FacilityUi.ScanlineOverlay(canvas, 0.4f);
+
+        head.text = $"<b>SCP</b> FOUNDATION  //  INCIDENT {number}  //  {experiment.ChamberName}";
+        Sound(OfficeAudio.Switch(), 0.5f);
+        yield return new WaitForSeconds(0.45f);
+        title.text = "CONTAINMENT LOST";
+        Sound(AnomalyAudio.Clunk(), 0.55f, 0.7f);
+        yield return new WaitForSeconds(0.7f);
+        under.text = $"OPERATOR ON DUTY:  <color={FacilityUi.RedHex}>{verdict}</color>";
+        Sound(OfficeAudio.Switch(), 0.4f);
+        yield return new WaitForSeconds(0.5f);
+
+        // Typed out, a line at a time; a key finishes it, and another goes on to the report.
+        var all = string.Join("\n", lines);
+        text.text = all;
+        text.maxVisibleCharacters = 0;
+        float shown = 0f, since = 0f, tick = 0f;
+        while (true)
+        {
+            FacilityUi.ScrollScanlines(scan);
+            float dt = Time.unscaledDeltaTime;
+            bool done = shown >= all.Length;
+            if (!done)
+            {
+                shown += dt * 62f;
+                tick -= dt;
+                if (tick <= 0f) { tick = 0.055f; Sound(AnomalyAudio.Tick(), 0.10f, UnityEngine.Random.Range(1.3f, 1.6f)); }
+                text.maxVisibleCharacters = Mathf.FloorToInt(shown);
+            }
+            else since += dt;
+            foot.text = since > 0.6f ? $"[SPACE]  RUN REPORT{FacilityUi.Caret}" : "";
+            var keyboard = Keyboard.current;
+            var mouse = Mouse.current;
+            bool go = keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+                || mouse != null && mouse.leftButton.wasPressedThisFrame && !FacilityUi.PointerCaptured(mouse.position.ReadValue());
+            if (go && !done) { shown = all.Length; text.maxVisibleCharacters = all.Length; }
+            else if (go || since > 60f) break;
+            yield return null;
+        }
+        Destroy(root.gameObject);
+        Destroy(scan.gameObject);
+    }
+}

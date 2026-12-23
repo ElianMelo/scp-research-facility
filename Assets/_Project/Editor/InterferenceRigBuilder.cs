@@ -57,7 +57,8 @@ public static class InterferenceRigBuilder
         rig.Haze = ScreenHaze(op, noise);
         rig.Feed = FeedImage(terminal, noise);
         rig.Dust = CeilingDust(root, noise, ceiling);
-        HijackMaterials();
+        FigureMaterials();
+        EndingBuilder.Build();
 
         // The haze shows the operator's view doubled: it reads the frame drawn so far.
         var data = op.GetUniversalAdditionalCameraData();
@@ -537,21 +538,15 @@ public static class InterferenceRigBuilder
         return image;
     }
 
-    // ---------------------------------------------------------------- the hijack
+    // ---------------------------------------------------------------- copies of the subject
 
     /// <summary>
-    /// The looks of the hijacked screen (HijackFeed, which is made at run time and loads them by name):
-    /// its picture, and the points of light in the eyes of the copies.
+    /// The looks of the copies of the subject (StaringFigure, WallFigure), which are made at run time and load them
+    /// by name: the shape on the walls, and the points of light in their eyes.
     /// </summary>
-    [MenuItem("Tools/Experiments/Build Hijack Materials")]
-    public static void HijackMaterials()
+    [MenuItem("Tools/Experiments/Build Figure Materials")]
+    public static void FigureMaterials()
     {
-        Mat("HijackPicture", "SCP/Anomaly/HijackPicture", null, m =>
-        {
-            m.SetColor("_Color", new Color(0.93f, 1f, 0.98f));
-            m.SetFloat("_Level", 1f);
-            m.SetFloat("_Break", 0f);
-        }, ResourceDir);
         // Its shadow, or what a flash leaves of it, on the walls of the control room while a run is on (WallFigure).
         Mat("WallFigure", "SCP/Anomaly/WallFigure", VfxTextureBuilder.Generate().Item1, m =>
         {

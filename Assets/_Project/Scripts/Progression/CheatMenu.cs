@@ -1,11 +1,13 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
 /// F1 opens the O5 override, a debug panel in every scene: credit knowledge in steps, refill the
-/// desk's power, authorize the whole research grid, or wipe the facility's progress (click twice).
+/// desk's power, authorize the whole research grid, play any subject's game over (its ending, the incident's
+/// file and the report), or wipe the facility's progress (click twice).
 /// It lives across scene loads and takes the mouse while the pointer is over it.
 /// </summary>
 public class CheatMenu : MonoBehaviour
@@ -18,7 +20,7 @@ public class CheatMenu : MonoBehaviour
     RectTransform canvas, panel;
     TextMeshProUGUI status, log;
     RawImage scanlines;
-    FacilityUi.Row[] rows;
+    FacilityUi.Row[] rows, endingRows;
     FacilityUi.Row refillRow, interferenceRow, faultRow, authorizeRow, wipeRow, closeRow;
     float wipeArmedUntil;
     float logAge = 99f;
@@ -112,6 +114,12 @@ public class CheatMenu : MonoBehaviour
             Say("A CONTROL HAS LOST CONTACT.", FacilityUi.RedHex);
             UiSounds.Chime();
         }
+        else if (System.Array.IndexOf(endingRows, row) is int ending and >= 0)
+        {
+            Toggle();
+            StopAllCoroutines();
+            StartCoroutine(GameOver((SubjectId)ending));
+        }
         else if (row == authorizeRow)
         {
             ResearchProgress.AuthorizeAll();
@@ -136,6 +144,32 @@ public class CheatMenu : MonoBehaviour
         else if (row == closeRow) Toggle();
     }
 
+    /// <summary>
+    /// Loses containment to a subject and plays all that follows: its ending, the incident's file, the run report. In
+    /// this room, or from the menu in the subject's own. The room is loaded anew, so it can be done again and again, at
+    /// any moment; what a run in progress had gathered is archived first.
+    /// </summary>
+    System.Collections.IEnumerator GameOver(SubjectId who)
+    {
+        var room = FindFirstObjectByType<ExperimentController>();
+        if (room != null && !room.ContainmentLost) room.ArchiveBeforeLeaving();
+        var partner = SubjectCatalog.Of(who).Partner;
+        string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
+        Loadout.Chosen = who;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        SceneManager.LoadScene(scene);
+        yield return null;
+        ContainmentInterference director = null;
+        for (float until = Time.unscaledTime + 8f; Time.unscaledTime < until; )
+        {
+            director = FindFirstObjectByType<ContainmentInterference>();
+            if (director != null && director.Options.Length > 0 && Time.timeSinceLevelLoad > 0.6f) break;
+            yield return null;
+        }
+        if (director != null) director.LoseNow();
+    }
+
     void Say(string text, string color)
     {
         log.text = $"<color={color}>> {text}</color>";
@@ -146,7 +180,7 @@ public class CheatMenu : MonoBehaviour
     {
         canvas = FacilityUi.Canvas("O5OverrideCanvas", 1000, transform);
         const float w = 560f, rowH = 46f, gap = 8f;
-        float h = 150f + (Grants.Length + 6) * (rowH + gap) + 50f;
+        float h = 150f + (Grants.Length + 7) * (rowH + gap) + 34f + 50f;
         panel = FacilityUi.Panel(canvas, "Panel", 40, 40, w, h, new Color(0.012f, 0.028f, 0.02f, 0.97f), true);
         var title = FacilityUi.Text(panel, "Title", 24, 16, w - 48, 44, 40, TextAlignmentOptions.TopLeft);
         title.text = $"<color={FacilityUi.AmberHex}>O5 OVERRIDE</color>  <size=70%><color={FacilityUi.DimHex}>// DEBUG</color></size>";
@@ -166,6 +200,18 @@ public class CheatMenu : MonoBehaviour
         refillRow = FacilityUi.MakeRow(panel, "Row_Refill", 24, y, w - 48, rowH, 30, "REFILL DESK POWER"); y += rowH + gap;
         interferenceRow = FacilityUi.MakeRow(panel, "Row_Interference", 24, y, w - 48, rowH, 30, "TRIGGER INTERFERENCE"); y += rowH + gap;
         faultRow = FacilityUi.MakeRow(panel, "Row_Fault", 24, y, w - 48, rowH, 30, "TRIGGER CONTROL FAULT"); y += rowH + gap;
+        var over = FacilityUi.Text(panel, "Endings", 24, y + 2f, w - 48, 30, 24, TextAlignmentOptions.TopLeft);
+        over.text = "GAME OVER: PLAY THE ENDING OF SCP-";
+        over.color = FacilityUi.Dim;
+        y += 34f;
+        endingRows = new FacilityUi.Row[4];
+        for (int i = 0; i < 4; i++)
+        {
+            float each = (w - 48f - 3f * gap) / 4f;
+            endingRows[i] = FacilityUi.MakeRow(panel, "Row_Ending" + i, 24f + i * (each + gap), y, each, rowH, 30, SubjectCatalog.Of((SubjectId)i).Code);
+        }
+        list.AddRange(endingRows);
+        y += rowH + gap;
         authorizeRow = FacilityUi.MakeRow(panel, "Row_Authorize", 24, y, w - 48, rowH, 30, "AUTHORIZE ALL NODES"); y += rowH + gap;
         wipeRow = FacilityUi.MakeRow(panel, "Row_Wipe", 24, y, w - 48, rowH, 30, "WIPE PROGRESS"); y += rowH + gap;
         closeRow = FacilityUi.MakeRow(panel, "Row_Close", 24, y, w - 48, rowH, 30, "[F1]  CLOSE"); y += rowH + gap;

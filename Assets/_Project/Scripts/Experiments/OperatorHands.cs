@@ -78,6 +78,9 @@ public class OperatorHands : MonoBehaviour
     /// <summary>How far up they are to be looked at, 0 to 1.</summary>
     public float LookedAt => lookedAt;
 
+    /// <summary>They are held up for as long as this is set, whatever else is going on (Ending).</summary>
+    public bool Shown { get; set; }
+
     /// <summary>The operator holds up both hands and looks at them, unless there is something for them to do.</summary>
     public void LookAtThem(float seconds) => lookUntil = Mathf.Max(lookUntil, Time.time + seconds);
 
@@ -232,7 +235,7 @@ public class OperatorHands : MonoBehaviour
         }
 
         hang = Mathf.MoveTowards(hang, operatorView.Seated ? 0f : 1f, dt * 4f);
-        bool look = Time.time < lookUntil && control == null && !operatorView.Leaning && !operatorView.Locked && !operatorView.Walking;
+        bool look = Shown || Time.time < lookUntil && control == null && !operatorView.Leaning && !operatorView.Locked && !operatorView.Walking;
         lookedAt = Mathf.MoveTowards(lookedAt, look ? 1f : 0f, dt * (look ? 1.5f : 2.4f));
         float depth = 0f, miss = 0f;
         foreach (var arm in new[] { left, right })

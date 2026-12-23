@@ -214,9 +214,10 @@ public class OperatorWalk : MonoBehaviour
         Find(Flat(seat));
     }
 
-    /// <summary>Dragged back into the chair, in a moment (containment lost).</summary>
-    public void Drop()
+    /// <summary>Dragged back into the chair, in a moment (containment lost); in none at all, atOnce.</summary>
+    public void Drop(bool atOnce = false)
     {
+        if (atOnce) { if (!Seated) TakeSeat(); return; }
         if (Seated || dropped >= 0f) return;
         dropFrom = Eye;
         dropped = 0f;
@@ -369,6 +370,14 @@ public class OperatorWalk : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- the chair
+
+    /// <summary>The chair without anybody in it (an ending shows the room from outside): where on the floor, and how far it has been turned.</summary>
+    public void LeaveChair(bool shown, Vector3 at, float turned)
+    {
+        if (chair == null) return;
+        if (shown) chair.SetPositionAndRotation(new Vector3(at.x, chairRest.y, at.z), Quaternion.Euler(0f, 180f + turned, 0f));
+        ShowChair(shown);
+    }
 
     void ShowChair(bool on)
     {

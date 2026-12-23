@@ -164,8 +164,6 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     float presence, severity;
     float relief;
     int stage;
-    float takeoverTime = -1f;
-    bool cutOff;
 
     // Lights.
     float dropUntil, dropLevel = 1f, flashUntil, flashLevel = 1f;
@@ -390,7 +388,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     {
         if (s <= 1) return;
         // Each stage is felt to come: the lights sag, the building groans, and somebody is on the walls.
-        // Nothing jumps out while the run is on (HijackFeed is for when it is lost).
+        // Nothing jumps out while the run is on.
         Pulse(0.4f, 0.5f);
         impulse = Mathf.Max(impulse, 0.22f);
         nextOdd = Time.time + Random.Range(0.7f, 1.6f);
@@ -453,10 +451,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     void OnTookOver(Anomaly a)
     {
         showing = a;
-        takeoverTime = 0f;
         voice.Stop();
-        panel.PlayOneShot(AnomalyAudio.Stinger(), 1f);
-        impulse = 1f;
     }
 
     /// <summary>The panel refused: a buzzer.</summary>
@@ -470,7 +465,6 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         bool active = director != null && director.Active != Anomaly.None;
         bool lost = director != null && director.Lost;
         if (active) { showing = director.Active; stage = director.Stage; }
-        if (lost) takeoverTime += dt;
         presence = Mathf.MoveTowards(presence, active || lost ? 1f : 0f, dt * (active || lost ? 1.2f : 0.55f));
         severity = lost ? 1f : active ? Mathf.Lerp(severity, director.Severity, 1f - Mathf.Exp(-3f * dt)) : severity;
         if (presence <= 0f && !lost) showing = Anomaly.None;
@@ -482,12 +476,12 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         relief = Mathf.Lerp(relief, held, 1f - Mathf.Exp(-dt * (held > relief ? 9f : 4f)));
         Lend(severity, Mathf.Max(1, stage), ref c);
         Scale(ref c, presence * (1f - relief * 0.9f));
-        if (lost) Takeover(ref c);
-        // The haze is over the operator's eyes, not over the lenses of the hijack.
-        if (HijackFeed.Current != null && HijackFeed.Current.Covering) c.haze = c.doubled = c.dark = c.black = c.swim = c.blood = c.specks = c.tunnel = 0f;
+        // Lost, it lets go of the room all at once, and the room is the ending's.
+        var ending = Ending.Current;
+        if (ending != null) c = Handed(ending);
         else if (!lost) Eyes(ref c);
 
-        ApplySights(c, active || lost, dt);
+        ApplySights(c, active || lost && ending == null, dt);
         Oddities(active && !lost);
         ApplyView(c, dt);
         ApplyLights(c, dt);
@@ -867,47 +861,20 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (k < 0.5f) c.clock = TerminalScreen.ClockMode.Normal;
     }
 
-    /// <summary>Containment lost: a last violent second, then the room goes dark and the subject has the screen.</summary>
-    void Takeover(ref Channels c)
+    /// <summary>
+    /// The room while an ending plays (Ending): nothing of the interference is left in it, the chamber on the monitor
+    /// is empty, and its lamps are as bright as the scene wants them.
+    /// </summary>
+    static Channels Handed(Ending ending)
     {
-        float t = takeoverTime;
-        c.voiceRate = 0f;
-        c.impactRate = 0f;
-        c.claws = 0f;
-        c.drone = 0.8f;
-        c.bedVolume *= Mathf.Clamp01(1f - t);
-        c.ticks = 0f;
-        if (t < 1.1f)
-        {
-            c.flicker = 1f;
-            c.tremor = Mathf.Max(c.tremor, 0.6f);
-        }
-        else
-        {
-            c.room = 0f;
-            c.crt = 0.45f;
-            c.flicker = 0f;
-            c.surge = 0f;
-            c.shadow = 0f;
-            c.tremor = 0.08f;
-            c.dark = Mathf.Max(c.dark, 0.55f);
-            c.glow *= 0.3f;
-        }
-        // The hijack covers the whole screen (HijackFeed): the room falls silent under it.
-        var hijack = HijackFeed.Current;
-        if (hijack != null && hijack.Takeover && hijack.Covering)
-        {
-            c.drone = hijack.Cut ? 0f : 0.35f;
-            c.bedVolume = 0f;
-            if (!cutOff)
-            {
-                cutOff = true;
-                panel.Stop();
-                voice.Stop();
-                impactSource.Stop();
-                bed.volume = drone.volume = 0f;
-            }
-        }
+        var c = Default();
+        c.room = ending.RoomLight;
+        c.crt = ending.ScreenLight;
+        c.flicker = ending.Flicker;
+        c.blight = ending.Veins;
+        c.reflect = ending.Reflect;
+        c.hideSubject = 1f;
+        return c;
     }
 
     // ---------------------------------------------------------------- channels
@@ -1132,9 +1099,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     {
         if (roomMelt != null)
         {
-            // Whatever it was, a room that is lost goes over altogether in its last second.
-            bool lost = director != null && director.Lost;
-            roomMelt.Drive(lost ? 1f : c.melt, lost);
+            // Lost, whatever had the walls is gone from them in a moment: what is left to happen is the ending's.
+            roomMelt.Drive(c.melt, director != null && director.Lost);
             if (c.melt > 0f && c.glow > 0f) roomMelt.Tint(c.glowColor);
         }
         if (hazeMat != null)
@@ -1366,8 +1332,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             beat = Mathf.Clamp01(beat);
         }
         Shader.SetGlobalVector(BlightId, new Vector4(c.blight, beat, 0f, 0f));
-        if (hands == null && c.blight > 0f) hands = FindFirstObjectByType<OperatorHands>();
-        if (hands != null) hands.Tremble = c.blight;
+        float shaking = Ending.Current != null ? Ending.Current.Shaking : c.blight;
+        if (hands == null && shaking > 0f) hands = FindFirstObjectByType<OperatorHands>();
+        if (hands != null) hands.Tremble = shaking;
+        // With the power gone the monitor is dark glass.
+        if (Ending.Current != null && Ending.Current.ScreenOut && mirror != null) mirror.Blackout(0.1f);
     }
 
     /// <summary>The lights have gone with the statue in front of them: the flash has left it on the wall, somewhere it isn't, larger each time.</summary>
