@@ -5,7 +5,7 @@ using UnityEngine;
 /// A physical control on the operator's desk (button, knob, lever, slider, toggle). The operator
 /// works it by hand with the mouse: holding the left button grabs it (a button goes down while
 /// held), moving the mouse drags it (a slider slides, a lever throws, a knob turns), releasing
-/// lets go. The scroll wheel steps controls that accept it. See OperatorInteraction.
+/// lets go. The scroll wheel works it too, by itself or while the button holds it: the two add up. See OperatorInteraction.
 /// The subject can spoil its contacts (Fail, see ControlFaults): it then does nothing until the
 /// operator has worked it back to life by hand. Its light (ControlGlow) shows which state it is in.
 /// </summary>
@@ -78,6 +78,19 @@ public abstract class PanelControl : MonoBehaviour, IClickable
 
     /// <summary>How the hand takes hold of it.</summary>
     public virtual HandShape Shape => HandShape.Press;
+
+    /// <summary>
+    /// What there is of it to take hold of, at its real size, for an operator with their eyes here and the hand of
+    /// this side (-1 left, 1 right): the fingers close on that.
+    /// </summary>
+    public virtual Grip Grasp(Vector3 eye, float side)
+    {
+        var outward = Outward(eye);
+        return new Grip { shape = HandShape.Press, part = Touched, centre = HandPoint, outward = outward, axis = outward, radius = 0.01f };
+    }
+
+    /// <summary>The part a fingertip goes on.</summary>
+    protected virtual Transform Touched => transform;
 
     /// <summary>How far it has carried the hand round with it, from the middle of its travel.</summary>
     public virtual Quaternion HandTurn => Quaternion.identity;
@@ -175,8 +188,20 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>Twitches on its own while it is failing (0 to 1 of a small movement).</summary>
     public virtual void Twitch(float amount) { }
 
-    /// <summary>Whether the scroll wheel steps this control.</summary>
+    /// <summary>Whether the scroll wheel works this control.</summary>
     public virtual bool AcceptsScroll => true;
+
+    /// <summary>How long the hand stays on it after the wheel's last notch, when only the wheel holds it (seconds).</summary>
+    public virtual float RollHold => 0.5f;
+
+    /// <summary>
+    /// The scroll wheel went round so many notches (away from the operator: more) with the hand on the control. It
+    /// adds to what the mouse has dragged it, and dragging goes on from there.
+    /// </summary>
+    public virtual void Roll(int notches)
+    {
+        for (int i = 0; i < Mathf.Abs(notches); i++) Interact(notches > 0 ? 1 : -1);
+    }
 
     public void SetLabel(string text) => label = text;
 

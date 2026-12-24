@@ -22,10 +22,15 @@ public class SpringTap : PanelControl
     float heldUntil;
     bool captured;
 
-    public override bool AcceptsScroll => false;
+    /// <summary>Under the wheel it runs for as long as that is turned, and a notch lets a little through.</summary>
+    public override float RollHold => 0.16f;
+    public override void Roll(int notches) { }
     public override string Gesture => "HOLD";
     public override HandShape Shape => HandShape.Pinch;
     public override Vector3 HandPoint => TopOf(lever != null ? lever : transform);
+
+    // The ball on its lever, between thumb and finger from under and over: that is the way it is pulled.
+    public override Grip Grasp(Vector3 eye, float side) => Grip.OfPinch(lever != null ? lever : transform, transform.up, 0.0256f, Outward(eye));
 
     public void Configure(string text, Transform handle, Vector3 about, float angle)
     {

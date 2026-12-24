@@ -18,6 +18,8 @@ public class ReleaseHandle : PanelControl
     [SerializeField] float rest = -14f, over = 86f;
     [Tooltip("Where the hand takes hold, in the arm's space.")]
     [SerializeField] Vector3 grip = new Vector3(0f, 0.15f, -0.07f);
+    [Tooltip("The ball on it, and the stub that stands on: how thick each is (radius).")]
+    [SerializeField] float ball = 0.0225f, stub = 0.0085f;
     [Tooltip("Seconds for the whole turn, and against its stop before it slips.")]
     [SerializeField] float stroke = 0.75f, patience = 1.8f;
 
@@ -49,13 +51,16 @@ public class ReleaseHandle : PanelControl
     bool held, spent;
     string refused;
     float asked, shownBest, noteUntil, shake;
+    // How far round the mouse has it and what the wheel adds to that; and which way the wheel pulls.
+    float dragged, rolled;
+    int way;
     int notch;
     Vector2 startPointer;
     Quaternion restTurn, riderTurn;
 
-    public override bool AcceptsScroll => false;
+    public override float RollHold => 0.7f;
     public override string Gesture => "PULL ROUND";
-    public override HandShape Shape => HandShape.Fist;
+    public override HandShape Shape => HandShape.Ball;
     public override string Label => Strain > 0.45f && Pulling ? $"{label}: <color={TerminalScreen.Red}>STRAINING. LET GO</color>" : Time.time < noteUntil ? $"{label}: {Note}" : label;
 
     public void Configure(string text, Transform turning, Transform hand, float from, float to, Vector3 hold)
@@ -73,6 +78,10 @@ public class ReleaseHandle : PanelControl
 
     public override Vector3 HandPoint => arm.TransformPoint(grip);
     public override Vector3 Outward(Vector3 eye) => -transform.forward;
+    public override Grip Grasp(Vector3 eye, float side) => new Grip
+    {
+        shape = HandShape.Ball, part = arm, slips = true, centre = HandPoint, outward = -transform.forward, axis = -transform.forward, radius = ball, stem = transform.forward * 0.045f, stemRadius = stub,
+    };
     // The grip is a ball: it turns in the hand, and takes the wrist only a little way with it.
     public override Quaternion HandTurn => Quaternion.AngleAxis((Turn - 0.4f) * 42f, -transform.forward);
 
@@ -93,7 +102,8 @@ public class ReleaseHandle : PanelControl
         if (Sealed) return;
         held = true;
         spent = false;
-        asked = 0f;
+        asked = dragged = rolled = 0f;
+        way = 0;
         Strain = 0f;
         startPointer = pointer;
         notch = 0;
@@ -109,7 +119,17 @@ public class ReleaseHandle : PanelControl
         if (!held) return;
         // Along the line its grip travels: down, across, or round with it all do.
         var path = At(cam, 1f) - At(cam, 0f);
-        if (path.sqrMagnitude > 1f) asked = Mathf.Clamp01(Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude);
+        if (path.sqrMagnitude > 1f) dragged = Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
+        asked = Mathf.Clamp01(dragged + rolled);
+    }
+
+    /// <summary>The wheel pulls it round as well, whichever way it is turned first; turned back, it eases off.</summary>
+    public override void Roll(int notches)
+    {
+        if (!held || notches == 0) return;
+        if (way == 0) way = notches > 0 ? 1 : -1;
+        asked = Mathf.Clamp01(asked + notches * way * 0.09f);
+        rolled = asked - dragged;
     }
 
     public override void Release()

@@ -29,6 +29,7 @@ public class PushButton : PanelControl
 
     public override string Remedy => "HIT IT";
 
+    protected override Transform Touched => cap != null ? cap : transform;
     public override Vector3 HandPoint => cap != null ? TopOf(cap) : base.HandPoint;
 
     void Awake()

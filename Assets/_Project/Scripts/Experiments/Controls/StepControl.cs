@@ -59,6 +59,9 @@ public class StepControl : PanelControl
     // Drag state.
     DragStyle activeStyle;
     float dragT, startT;
+    // Notches of the wheel not taken in yet, and how far the part still is behind them.
+    int rolled;
+    float behind;
     bool held;
     int rubbed;
     Vector2 startPointer, lastPointer, screenFirst, screenLast, screenCentre;
@@ -70,19 +73,64 @@ public class StepControl : PanelControl
     {
         ControlVoice.Lever or ControlVoice.Breaker => HandShape.Fist,
         ControlVoice.Wheel => HandShape.Rim,
+        ControlVoice.Knob => HandShape.Knob,
         _ => HandShape.Pinch,
     };
 
-    float Travel => held ? dragT : Normalized;
+    public override Grip Grasp(Vector3 eye, float side)
+    {
+        Capture();
+        var outward = Outward(eye);
+        switch (Voice)
+        {
+            case ControlVoice.Lever:
+            case ControlVoice.Breaker:
+                var mf = moving.GetComponent<MeshFilter>();
+                return Grip.OfLever(moving, hasGrip || mf == null || mf.sharedMesh == null ? grip : TopIn(mf.sharedMesh), outward);
+            case ControlVoice.Wheel when rim > 0f:
+                return Grip.OfRim(moving, rim, (side < 0f ? 180f - rimAt : rimAt) + Turned, Resting(Vector3.right), Resting(Vector3.up), Resting(Vector3.forward));
+            case ControlVoice.Knob:
+                return Grip.OfKnob(moving);
+            // A bat is taken from before and behind, the way it is thrown; a slider's cap along its slot; a key by its flat sides.
+            case ControlVoice.Toggle:
+                return Grip.OfPinch(moving, Vector3.Cross(moving.TransformDirection(localAxis), moving.up), 0.016f, outward);
+            case ControlVoice.Slider:
+                var along = offsetLast - offsetFirst;
+                return Grip.OfPinch(moving, moving.parent != null ? moving.parent.TransformDirection(along) : along, 0.018f, outward);
+            default:
+                // By its flat sides or by its edges: whichever the arm of that side comes at the better. A key that is being turned stays as it was taken.
+                bool left = side < 0f;
+                if (!held && outward.y > 0.5f)
+                {
+                    var come = Quaternion.AngleAxis(-47f * side, Vector3.up) * Vector3.ProjectOnPlane(HandPoint - eye, Vector3.up);
+                    bool edges = Mathf.Abs(Vector3.Dot(come, moving.right)) > Mathf.Abs(Vector3.Dot(come, moving.forward));
+                    if (left) edgesLeft = edges; else edgesRight = edges;
+                }
+                return Grip.OfPinch(moving, (left ? edgesLeft : edgesRight) ? moving.right : moving.forward, 0.024f, outward);
+        }
+    }
 
-    /// <summary>A knob turns the hand that turns it, as far as a wrist goes.</summary>
+    // Whether a key is held by its edges, by either hand.
+    bool edgesLeft, edgesRight;
+
+    static Vector3 TopIn(Mesh mesh) => mesh.bounds.center + Vector3.up * mesh.bounds.extents.y;
+
+    /// <summary>How far a hand on a wheel's rim has gone round with it: a little way, then it lets go and takes hold again where it began.</summary>
+    float Turned => Mathf.Repeat(-Mathf.Lerp(angleFirst, angleLast, Travel) * Mathf.Sign(localAxis.z) + 32f, 64f) - 32f;
+
+    float Travel => held ? Mathf.Clamp01(dragT + behind) : Normalized;
+
+    /// <summary>
+    /// A knob turns the hand that turns it: from however the hand took hold of it, so that it never begins with a bent
+    /// wrist, as far as a wrist goes, and back to take hold again.
+    /// </summary>
     public override Quaternion HandTurn
     {
         get
         {
-            if (dragStyle != DragStyle.Turn || rim > 0f || moving == null) return Quaternion.identity;
-            float turned = Mathf.Lerp(angleFirst, angleLast, Travel) - (angleFirst + angleLast) * 0.5f;
-            return Quaternion.AngleAxis(Mathf.Clamp(turned, -48f, 48f), moving.TransformDirection(localAxis));
+            if (!held || dragStyle != DragStyle.Turn || rim > 0f || moving == null) return Quaternion.identity;
+            float turned = (angleLast - angleFirst) * (Travel - startT);
+            return Quaternion.AngleAxis(Mathf.Repeat(turned + 38f, 76f) - 38f, moving.TransformDirection(localAxis));
         }
     }
 
@@ -109,9 +157,7 @@ public class StepControl : PanelControl
             var part = moving != null ? moving : transform;
             if (rim > 0f)
             {
-                // Hand over hand: it goes round with the rim a little way, lets go and takes hold again where it began.
-                float turned = Mathf.Repeat(-Mathf.Lerp(angleFirst, angleLast, Travel) * Mathf.Sign(localAxis.z) + 32f, 64f) - 32f;
-                float a = (rimAt + turned) * Mathf.Deg2Rad;
+                float a = (rimAt + Turned) * Mathf.Deg2Rad;
                 return part.position + (Resting(Vector3.right) * Mathf.Cos(a) + Resting(Vector3.up) * Mathf.Sin(a)) * rim;
             }
             return hasGrip ? part.TransformPoint(grip) : TopOf(part);
@@ -184,6 +230,8 @@ public class StepControl : PanelControl
         held = true;
         dragT = startT = Normalized;
         rubbed = index;
+        rolled = 0;
+        behind = 0f;
         startPointer = lastPointer = pointer;
         activeStyle = dragStyle;
         Sight(cam);
@@ -231,10 +279,22 @@ public class StepControl : PanelControl
                 break;
         }
         lastPointer = pointer;
+        if (rolled != 0 && steps.Length > 1)
+        {
+            // From the position it is nearest to, one for each notch, wherever along its path the mouse has it.
+            // It stops at its ends as it does when it is dragged: a toggle isn't off again at the second notch, nor a lever back at nothing past full.
+            int last = steps.Length - 1;
+            float t = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(dragT) * last) + rolled, 0, last) / (float)last;
+            behind = Mathf.Clamp01(dragT + behind) - t;
+            if (activeStyle == DragStyle.Along) startT += t - dragT;
+            dragT = t;
+            rolled = 0;
+        }
+        behind *= Mathf.Exp(-20f * Time.deltaTime);
         dragT = Mathf.Clamp01(dragT);
         // On bad contacts it grates and sticks under the hand.
         float grate = Faulty ? (Mathf.PerlinNoise(dragT * 23f, Time.time * 5f) - 0.5f) * 0.05f : 0f;
-        Pose(Mathf.Clamp01(dragT + grate), out var rot, out var pos);
+        Pose(Mathf.Clamp01(dragT + behind + grate), out var rot, out var pos);
         moving.localRotation = rot;
         moving.localPosition = pos;
 
@@ -284,6 +344,12 @@ public class StepControl : PanelControl
         var top = hasGrip ? grip : mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center + Vector3.up * mf.sharedMesh.bounds.extents.y : Vector3.zero;
         var local = pos + rot * Vector3.Scale(moving.localScale, top);
         return moving.parent != null ? moving.parent.TransformPoint(local) : local;
+    }
+
+    public override void Roll(int notches)
+    {
+        if (held) rolled += notches;
+        else base.Roll(notches);
     }
 
     public override void Interact(int direction)

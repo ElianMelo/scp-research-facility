@@ -8,7 +8,8 @@ using UnityEngine.InputSystem;
 /// view tips up to the ceiling. S swings round to look behind, W comes back to the desk, Q and E lean
 /// out to see past something, C ducks. Whatever control is under the cursor is highlighted and named,
 /// and worked by hand: hold the left button to grab it (buttons go down while held) and move the
-/// mouse to drag it (sliders slide, levers throw, knobs turn); the scroll wheel steps it. For the back
+/// mouse to drag it (sliders slide, levers throw, knobs turn). The scroll wheel works it as well, whether
+/// the button holds it or not: the hand takes hold and stays for as long as the wheel is turned. For the back
 /// of the desk the operator leans in, and what they reach for stays under the cursor. A control that
 /// can't be reached from the chair is walked to (OperatorWalk): a click on it and they get up and go
 /// there, with the hand on it as they arrive if the button is still held. W, Space or a click on the
@@ -99,6 +100,14 @@ public class OperatorInteraction : MonoBehaviour
     PanelControl pending;
     bool tapped, crossing, leanOnArrival, squareUp;
     float tapUntil, pendingTime;
+    // The wheel: notches the control in hand hasn't had yet, a part of a notch, and when it last turned. rolling: it is only
+    // the wheel that holds the control, until then, with the pointer there; the button may take over from it.
+    int spun;
+    float wheelPart, wheelAt, rollUntil;
+    bool rolling;
+    Vector2 rollPointer, handOff, pointerNow;
+    // What the wheel last worked: it goes on working that until the pointer is moved, though the part has gone from under it.
+    PanelControl rolledLast;
     Quaternion heldTurn = Quaternion.identity;
     // Where the chair is turned to (degrees from the desk, up from level), and where it has got to.
     float yawGoal, pitchGoal, yawNow, pitchNow;
@@ -277,7 +286,7 @@ public class OperatorInteraction : MonoBehaviour
     {
         var mouse = Mouse.current;
         if (mouse == null) return;
-        var pointer = mouse.position.ReadValue();
+        var pointer = pointerNow = mouse.position.ReadValue();
         // A pause menu, the run report or the override panel under the pointer has the mouse.
         // Locked (containment lost), the hands are off the desk as well.
         bool captured = FacilityUi.PointerCaptured(pointer) || locked;
@@ -358,21 +367,46 @@ public class OperatorInteraction : MonoBehaviour
         transform.localRotation = view * Quaternion.Euler(shakeEuler + new Vector3(chestRise * 45f, 0f, 0f));
         cam.fieldOfView = Mathf.Lerp(sightsFov, watchView.z, watch);
 
+        int notches = Notches(mouse);
+        if (!captured && notches != 0) Wheel(notches, pointer);
         Arrive(mouse, pointer, dt);
 
-        // A held control keeps the hand until the button comes up, wherever the pointer goes.
+        // A held control keeps the hand until the button comes up, wherever the pointer goes; or, with no button, until
+        // the wheel has been still for a moment or the pointer goes away.
         if (grabbed != null)
         {
             leanUntil = Time.time + 0.8f;
-            bool keep = tapUntil > 0f ? Time.time < tapUntil : mouse.leftButton.isPressed;
+            if (rolling && mouse.leftButton.isPressed)
+            {
+                rolling = false;
+                handOff = rollPointer - pointer;
+            }
+            bool turned = spun != 0 && !captured;
+            if (turned)
+            {
+                grabbed.Roll(spun);
+                rollUntil = Time.time + grabbed.RollHold;
+                rolledLast = grabbed;
+            }
+            spun = 0;
+            bool gone = rolling && (pointer - rollPointer).magnitude > 0.03f * Screen.height;
+            if (gone) rolledLast = null;
+            bool keep = tapUntil > 0f ? Time.time < tapUntil : rolling ? Time.time < rollUntil && !gone : mouse.leftButton.isPressed;
+            if (!captured && tapUntil <= 0f && (keep || turned)) grabbed.Hold(sights, rolling ? rollPointer : pointer + handOff);
             if (captured || !keep) LetGo();
-            else if (tapUntil <= 0f) grabbed.Hold(sights, pointer);
         }
+        else if (pending == null) spun = 0;
         if (captured) Forget();
 
         var control = grabbed != null ? grabbed : captured || dragging ? null : ControlUnder(pointer, out toSeat);
         if (grabbed != null || captured || dragging || control != null) toSeat = false;
         if (pending != null && !captured) { control = pending; toSeat = false; }
+        if (rolledLast != null)
+        {
+            if (grabbed != null) rollPointer = rolling ? rollPointer : pointer;
+            else if (captured || dragging || stirring || pending != null && pending != rolledLast || (pointer - rollPointer).magnitude > 0.008f * Screen.height || !(leaning || HandFor(rolledLast))) rolledLast = null;
+            else { control = rolledLast; toSeat = false; }
+        }
         if (control != hovered)
         {
             if (hovered != null) hovered.SetHover(false);
@@ -388,19 +422,6 @@ public class OperatorInteraction : MonoBehaviour
                 var aim = pending != null ? ControlUnder(pointer, out toSeat) : hovered;
                 if (aim != null) { if (aim != pending) GoFor(aim, pointer); }
                 else if (toSeat) SitDown();
-            }
-            else if (pending == null)
-            {
-                // The wheel steps the control under the cursor; anywhere else it zooms.
-                float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f)
-                {
-                    int direction = scroll > 0 ? 1 : -1;
-                    // Not from across the room: a control out of reach has to be gone to.
-                    if (hovered != null && hovered.AcceptsScroll && (leaning || HandFor(hovered))) hovered.Interact(direction);
-                    else if (scrollZoom)
-                        zoom = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, direction), 1f, Mathf.Max(1f, maxZoom));
-                }
             }
         }
 
@@ -427,6 +448,47 @@ public class OperatorInteraction : MonoBehaviour
             }
             hoverLabel.rectTransform.position = beside;
         }
+    }
+
+    /// <summary>
+    /// How many notches the wheel has gone round since the last frame. A smooth wheel or a touchpad sends parts of
+    /// one, which add up; a wheel that is spun, several at once.
+    /// </summary>
+    int Notches(Mouse mouse)
+    {
+        float turned = mouse.scroll.ReadValue().y;
+        if (Mathf.Abs(turned) < 0.001f) return 0;
+        // One for a notch, unless it is in Windows' own units.
+        if (Mathf.Abs(turned) >= 100f || InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange) turned /= 120f;
+        if (Time.time > wheelAt + 0.4f || turned * wheelPart < 0f) wheelPart = 0f;
+        wheelAt = Time.time;
+        wheelPart += turned;
+        int whole = (int)(wheelPart + Mathf.Sign(wheelPart) * 0.01f);
+        wheelPart -= whole;
+        return Mathf.Clamp(whole, -6, 6);
+    }
+
+    /// <summary>
+    /// The wheel works what is in the hand or about to be, however it came there. Over a control with nothing in the hand, the
+    /// hand takes hold of it for as long as the wheel is turned. Anywhere else it zooms.
+    /// </summary>
+    void Wheel(int notches, Vector2 pointer)
+    {
+        if (grabbed != null || pending != null)
+        {
+            // Still on the way across the room there is nothing to turn yet.
+            if ((grabbed != null ? grabbed : pending).AcceptsScroll && !(pending != null && crossing)) spun += notches;
+            return;
+        }
+        if (dragging) return;
+        // Not from across the room: a control out of reach has to be gone to.
+        if (hovered != null && hovered.AcceptsScroll && !hovered.Sealed && (leaning || HandFor(hovered)))
+        {
+            spun = notches;
+            rollPointer = pointer;
+            GoFor(hovered, pointer, true);
+        }
+        else if (scrollZoom) zoom = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, notches), 1f, Mathf.Max(1f, maxZoom));
     }
 
     /// <summary>
@@ -530,9 +592,10 @@ public class OperatorInteraction : MonoBehaviour
         return p.z > HomePosition.z + 0.3f && OperatorHands.Short(HomePosition, HomeRotation, HomeRotation * Quaternion.Euler(12f, 0f, 0f), sightsFov * 0.5f, p, control.Shape) <= leanIn.x;
     }
 
-    /// <summary>The left button went down on a control: takes hold of it, leans in to it, or sets off for it.</summary>
-    void GoFor(PanelControl control, Vector2 pointer)
+    /// <summary>The left button went down on a control (or the wheel turned over it): takes hold of it, leans in to it, or sets off for it.</summary>
+    void GoFor(PanelControl control, Vector2 pointer, bool byWheel = false)
     {
+        rolling = byWheel;
         // The head stops where it is: from here on the control stays under the cursor.
         heldTurn = turnNow;
         if (leaning) { Take(control, pointer); return; }
@@ -581,7 +644,8 @@ public class OperatorInteraction : MonoBehaviour
         if (pending == null || grabbed != null) return;
         if (!pending.isActiveAndEnabled || pending.Sealed) { Forget(); return; }
         pendingTime += dt;
-        if (!mouse.leftButton.isPressed) tapped = true;
+        if (mouse.leftButton.isPressed) rolling = false;
+        else if (!rolling) tapped = true;
         if (crossing)
         {
             if (walk.Walking && (walk.Left > 0.12f || walk.Returning)) return;
@@ -595,6 +659,8 @@ public class OperatorInteraction : MonoBehaviour
         if (left > 0.05f && pendingTime < 0.34f) return;
         var control = pending;
         bool tap = tapped;
+        // Clicked and turned at once: the wheel has it.
+        if (tap && spun != 0 && !(control is PushButton)) { tap = false; rolling = true; rollPointer = pointer; }
         Forget();
         // Let go of on the way: a button still gets its press, and the hand stays by anything else.
         if (!tap) Take(control, pointer);
@@ -605,7 +671,10 @@ public class OperatorInteraction : MonoBehaviour
     void Take(PanelControl control, Vector2 pointer)
     {
         tapUntil = 0f;
+        handOff = Vector2.zero;
+        rollUntil = Time.time + control.RollHold;
         grabbed = control;
+        if (rolledLast != control) rolledLast = null;
         At(control);
         grabbed.Grab(sights, pointer);
     }
@@ -663,6 +732,9 @@ public class OperatorInteraction : MonoBehaviour
         grabbed.Release();
         grabbed = null;
         tapUntil = 0f;
+        rollPointer = pointerNow;
+        rolling = false;
+        spun = 0;
         ShowCursor(true);
         if (squareUp) { squareUp = false; if (Seated) FaceDesk(); }
     }
@@ -700,6 +772,9 @@ public class OperatorInteraction : MonoBehaviour
         return Aim(Quaternion.Inverse(Facing(yawNow, pitchNow) * turnNow) * (at - from), at - to);
     }
 
+    /// <summary>Which hand it is that is out for something on the desk: 1 the right, -1 the left, 0 for whichever is nearer (OperatorHands).</summary>
+    public float HandSide { get; set; }
+
     /// <summary>In towards what the hand is on or going to, for as much as the arm is short of it; and back when it has been let go of for a while.</summary>
     void LeanIn(Vector3 eyes, float dt)
     {
@@ -712,7 +787,7 @@ public class OperatorInteraction : MonoBehaviour
             // does: the operator sits back a little to watch, with the hand where it was.
             var view = Quaternion.Slerp(straight, ToWorldTurn(Quaternion.Euler(-watchView.y, watchView.x, 0f)), watch);
             float half = Mathf.Lerp(sightsFov, watchView.z, watch) * 0.5f;
-            float Left(Vector3 from) => OperatorHands.Short(from, Body, view, half, control.HandPoint, control.Shape);
+            float Left(Vector3 from) => OperatorHands.Short(from, Body, view, half, control.HandPoint, control.Shape, HandSide);
             float by = Mathf.Min(Left(eyes), most);
             if (by > 0.004f)
             {
@@ -734,13 +809,15 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>The body faces the way the head does, and partly round to what the hands are doing.</summary>
     void Square(float dt)
     {
-        var control = grabbed != null ? grabbed : Reaching;
+        var control = grabbed != null ? grabbed : Reaching != null || leaning || locked ? Reaching : hovered;
         float want = 0f;
         var facing = Quaternion.Euler(0f, yawNow, 0f);
-        if (control != null && !Seated)
+        if (control != null && (!Seated || HandFor(control)))
         {
             var to = ToLocal(control.HandPoint) - ToLocal(Head);
-            want = Mathf.Clamp(Mathf.DeltaAngle(yawNow, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg), -50f, 50f) * 0.7f;
+            float off = Mathf.Clamp(Mathf.DeltaAngle(yawNow, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg), -50f, 50f);
+            // In the chair only for what is well off to a side: there the shoulders come round, the seat doesn't.
+            want = Seated ? Mathf.Sign(off) * Mathf.Max(0f, Mathf.Abs(off) - 10f) * 0.9f : off * 0.7f;
         }
         bodyTurn = Mathf.Lerp(bodyTurn, want, 1f - Mathf.Exp(-8f * dt));
         var body = facing * Quaternion.Euler(0f, bodyTurn, 0f);

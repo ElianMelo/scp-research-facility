@@ -5,7 +5,7 @@ using UnityEngine;
 /// A control with no fixed positions: a hand wheel, a tuning knob or a shield on a slide that stops
 /// wherever the hand leaves it. Made for the countermeasure stations, where the place it has to be put is
 /// hidden and has to be felt for, so there are no detents and no number to remember. It has weight: it
-/// follows the hand no faster than it can be turned, and ticks as it goes. The scroll wheel moves it a hair.
+/// follows the hand no faster than it can be turned, and ticks as it goes. The scroll wheel moves it a hair, or a good way if it is spun.
 /// </summary>
 public class FreeControl : PanelControl
 {
@@ -48,10 +48,12 @@ public class FreeControl : PanelControl
     int tick;
     Vector2 lastPointer, startPointer;
     float startValue;
+    // Where the mouse has a slider, past its end or not; and when the wheel last moved it.
+    float dragged, rolledAt = -10f;
 
     public override string Label => low.Length > 0 ? $"{label}: {low} {TerminalScreen.Meter(value, 12, TerminalScreen.White)} {high}" : label;
     public override string Gesture => style == Style.Slide ? "DRAG" : "TURN";
-    public override HandShape Shape => style == Style.Wheel ? HandShape.Rim : HandShape.Pinch;
+    public override HandShape Shape => style == Style.Wheel ? HandShape.Rim : style == Style.Knob ? HandShape.Knob : HandShape.Pinch;
 
     public void Configure(string text, Style how, float start, string lowEnd, string highEnd)
     {
@@ -98,11 +100,21 @@ public class FreeControl : PanelControl
         {
             var part = moving != null ? moving : transform;
             if (style != Style.Wheel) return TopOf(part);
-            // Hand over hand: round with the rim a little way, and back to take hold again.
-            float turned = Mathf.Repeat(-Mathf.Lerp(first, last, value) + 32f, 64f) - 32f;
-            float a = (rimAt + turned) * Mathf.Deg2Rad;
+            float a = (rimAt + Turned) * Mathf.Deg2Rad;
             return part.position + (Resting(Vector3.right) * Mathf.Cos(a) + Resting(Vector3.up) * Mathf.Sin(a)) * rim;
         }
+    }
+
+    /// <summary>Hand over hand: round with the rim a little way, and back to take hold again.</summary>
+    float Turned => Mathf.Repeat(-Mathf.Lerp(first, last, value) + 32f, 64f) - 32f;
+
+    public override Grip Grasp(Vector3 eye, float side)
+    {
+        Capture();
+        if (style == Style.Wheel) return Grip.OfRim(moving, rim, (side < 0f ? 180f - rimAt : rimAt) + Turned, Resting(Vector3.right), Resting(Vector3.up), Resting(Vector3.forward));
+        if (style == Style.Knob) return Grip.OfKnob(moving);
+        var along = offsetLast - offsetFirst;
+        return Grip.OfPinch(moving, moving.parent != null ? moving.parent.TransformDirection(along) : along, 0.0135f, Outward(eye));
     }
 
     public override Quaternion HandTurn
@@ -130,7 +142,7 @@ public class FreeControl : PanelControl
         if (Sealed) return;
         Capture();
         Held = true;
-        asked = startValue = value;
+        asked = startValue = dragged = value;
         lastPointer = startPointer = pointer;
         lastAngle = Angle(cam, pointer, out _);
         Touch(ControlTouch.Down, value);
@@ -142,7 +154,7 @@ public class FreeControl : PanelControl
         if (style == Style.Slide)
         {
             var path = At(cam, 1f) - At(cam, 0f);
-            if (path.sqrMagnitude > 1f) asked = startValue + Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
+            if (path.sqrMagnitude > 1f) asked = dragged = startValue + Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
         }
         else
         {
@@ -159,14 +171,22 @@ public class FreeControl : PanelControl
     {
         if (!Held) return;
         Held = false;
-        asked = value;
+        // It stays where the hand leaves it, but for what the wheel has only just asked of it.
+        if (Time.time - rolledAt > 0.25f) asked = value;
         Touch(ControlTouch.Up, value);
     }
 
-    public override void Interact(int direction)
+    public override void Interact(int direction) => Roll(direction);
+
+    /// <summary>A notch at a time moves it a hair, to set it exactly; spun quickly the wheel takes it a good way.</summary>
+    public override void Roll(int notches)
     {
-        if (Sealed || Held) return;
-        asked = Mathf.Clamp01(asked + direction * hair);
+        if (Sealed || notches == 0) return;
+        float gap = (Time.time - rolledAt) / Mathf.Abs(notches);
+        rolledAt = Time.time;
+        float to = Mathf.Clamp01(asked + notches * Mathf.Lerp(Mathf.Max(hair, 0.032f), hair, Mathf.InverseLerp(0.05f, 0.24f, gap)));
+        if (Held && style == Style.Slide) { startValue += to - dragged; dragged = to; }
+        asked = to;
     }
 
     /// <summary>Puts it somewhere at once (tests).</summary>
