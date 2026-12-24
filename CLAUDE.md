@@ -519,6 +519,7 @@ The concept images were generated from these prompts, in this order. Use them as
 - **What shines in a control room reflects that room** (`OfficeKit.Reflections`, run by `Office.Reflect`): a probe takes the room as it loads, and again when the halls go dark or come back, in a quiet moment and never during an interference. It sinks with the room's lamps (`Office.RoomIs`), or the room stays lit when they fail. It needs Realtime Reflection Probes on in the quality settings; without a probe everything that shines has Unity's blue sky in it. A lit shader of our own needs `_REFLECTION_PROBE_BLENDING` and `_REFLECTION_PROBE_ATLAS` for the same reason. Whatever hangs before the operator's eyes, and their body, is kept out of it.
 - The four needle gauges on each desk (`NeedleGauge`) show the room's `Instruments` through its `Reading(i)`.
 - A control is found by the collider on the control's own object, so give each one a collider there, not only on a child.
+- **The game's icon** is the Foundation's emblem, drawn to its official shape by `Tools/Icon/make_icon.py`, each size for itself (small ones bolder); Tools → Experiments → Set Game Icon (`GameIconBuilder.cs`) puts it in the player settings. Windows builds go to `Builds/Windows`, which git ignores.
 - Work happens on the `Programming` branch; `main` is the default branch.
 
 ## How Claude should work here
