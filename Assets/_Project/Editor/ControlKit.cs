@@ -639,7 +639,7 @@ internal static class ControlKit
             for (int i = 0; i < 7; i++)
             {
                 float y = low + 0.06f + i * 0.021f;
-                c.At(new Vector3(-0.05f, y, front - 0.0115f), Upright).Plate(Hole, 0.3f, 0.011f, 0.0006f, 0.004f, 0.0002f);
+                c.At(new Vector3(-0.05f, y, front - 0.0115f), Upright).Plate(Hole, 0.3f, 0.011f, 0.0014f, 0.004f, 0.0002f);
                 c.At(new Vector3(-0.05f, y + 0.0045f, front - 0.0105f), Upright * Quaternion.Euler(28f, 0f, 0f)).Plate(Enamel, 0.3f, 0.012f, 0.0025f, 0.004f, 0.0008f);
             }
             foreach (float y in new[] { low + 0.05f, high - 0.05f }) c.At(0f, 0f, 0f).Rod(DarkSteel, new Vector3(-0.286f, y - 0.026f, front - 0.008f), new Vector3(-0.286f, y + 0.026f, front - 0.008f), 0.007f, 10);

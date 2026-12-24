@@ -1,19 +1,24 @@
 using UnityEngine;
 
 /// <summary>
-/// The operator's arms, in the sleeves of a lab coat. They hang from real shoulders, a hand's breadth
-/// under the head and as long as an arm is, so what can be reached is what a person standing there and
-/// leaning in could reach. The lean is the body's (OperatorInteraction.Head): the eyes don't go along, so the
-/// sleeve is drawn from wherever is just out of their view, up to the elbow (Hang).
+/// The operator's arms, in the sleeves of a lab coat, as they are seen from the operator's own eyes.
 ///
-/// A hand goes up for the control in the middle of the view (the right hand for what is right of the body)
+/// They hang from the shoulders of the body under those eyes (OperatorBody), and they are exactly as long as arms are:
+/// an upper arm and a forearm that never stretch, with an elbow between them. So wherever the operator looks while they
+/// hold something, the arm ends at a shoulder. What an arm can't get to from there can't be worked (Short): the operator
+/// has to stand closer. For the last of the way the shoulder comes along, and the chest turns after it.
+///
+/// The elbow is out to its own side and low, so that the forearm comes to a control from the side and the hand can be
+/// seen; it swings round the line from the shoulder to the hand to whatever way is clear and easy on the wrist (Lie).
+///
+/// A hand goes up for the control in the middle of the view (the right one, unless that arm would lie in something)
 /// and waits just short of it with its fingers ready; when the control is grabbed it takes hold in the
 /// way that control is held and rides along with it: the control says what there is to hold and how big it is
 /// (PanelControl.Grasp), the hand comes to it the way that is easiest on the wrist, and the fingers close until
-/// they meet it (HandSkeleton). Free hands rest out of sight.
+/// they meet it (HandSkeleton). A hand with nothing to do hangs at the operator's side.
 ///
-/// Nothing goes through the furniture. Each frame the arm feels for what is under it (rays straight
-/// down) and swings its elbow out, tips its wrist up and lifts its hand over whatever is there.
+/// Nothing goes through the furniture. The arm feels for what is under and beside it, and lies some other way or
+/// higher where there is something.
 /// </summary>
 [DefaultExecutionOrder(50)]
 public class OperatorHands : MonoBehaviour
@@ -23,13 +28,11 @@ public class OperatorHands : MonoBehaviour
     [SerializeField] Vector2 hover = new Vector2(0.05f, 0.05f);
     [Tooltip("How thick the sleeve is: what the arm keeps clear of the desk.")]
     [SerializeField] float sleeve = 0.058f;
-    [Tooltip("The bend past which a wrist doesn't go (degrees).")]
-    [SerializeField] float wristLimit = 58f;
     [SerializeField] float reachTime = 0.085f;
-    [Tooltip("At the desk, how far the elbow is out to its side, from hanging straight down (degrees).")]
-    [SerializeField] float elbowOut = 66f;
-    [Tooltip("At the desk, how far the wrist is from the shoulder: the less, the more the arm is bent (metres).")]
-    [SerializeField] float bentTo = 0.45f;
+    [Tooltip("Which way the elbow points from the line between the shoulder and the hand, in the body's own space and for the right arm: out to its side, and down.")]
+    [SerializeField] Vector3 elbowOut = new Vector3(0.8f, -0.6f, -0.05f);
+    [Tooltip("How long a hand takes to come up to a control from the operator's side, and to go down again (seconds).")]
+    [SerializeField] Vector2 comes = new Vector2(0.2f, 0.3f);
 
     // Degrees each joint is closed by, from the open hand the model is made with: thumb (across the palm at the
     // root, then the two joints), then index, middle, ring and little finger from the knuckle out.
@@ -46,6 +49,8 @@ public class OperatorHands : MonoBehaviour
 
     /// <summary>How far a pointing hand is tipped down from the line of its forearm at the desk (of a right angle). The finger does the rest of the way down, from its knuckle.</summary>
     static readonly float Dips = 0.1f;
+    /// <summary>The same at something upright, which a finger goes straight at.</summary>
+    static readonly float Pokes = 0.72f;
 
     class Joint
     {
@@ -58,14 +63,15 @@ public class OperatorHands : MonoBehaviour
     class Arm
     {
         public float side;
-        public Transform shoulder, upper, fore, twist, hand, indexTip;
-        /// <summary>Which of the upper arm's own directions runs down it.</summary>
-        public Vector3 down;
+        public Transform shoulder, upper, elbow, fore, hand, indexTip;
+        /// <summary>The bones that share out the turn of the hand, down the forearm.</summary>
+        public Transform[] twists;
+        public Quaternion[] twistBinds;
         public Joint[] joints;
         public HandSkeleton skeleton;
         public float upperLength, foreLength;
         // How each bone lay in the model: its rotation against the arm's own directions there.
-        public Quaternion upperBind, foreBind, handBind, twistBind;
+        public Quaternion upperBind, foreBind, handBind, elbowBind;
         /// <summary>The back of the hand as it lay in the model, seen from the forearm: there the sleeve isn't twisted.</summary>
         public Vector3 handUp;
         public readonly float[] curl = new float[HandSkeleton.Angles], wanted = new float[HandSkeleton.Angles];
@@ -73,14 +79,23 @@ public class OperatorHands : MonoBehaviour
         // Where it has got to, in the body's space so it comes round with the body.
         public Vector3 at, velocity;
         public Quaternion turn = Quaternion.identity;
-        public float swivel, swivelVelocity, hold, raised;
-        /// <summary>How far out the elbow is wanted at the desk (degrees), and when that was made out and for what.</summary>
-        public float outTo, laidAt;
+        public float hold, raised;
+        /// <summary>How far it is up: 0 hangs at the operator's side.</summary>
+        public float up;
+        /// <summary>How far the elbow is swung up and out from where it would like to be (degrees), how far it is wanted to be, and when that was made out and for what.</summary>
+        public float swing, swingVelocity, swingTo;
+        /// <summary>How far the shoulder has come after the hand, and how far it has gone with the chest when the other one has, in the body's space.</summary>
+        public Vector3 shift, along;
+        public float laidAt, lifted, drawnBack;
+        /// <summary>How far an arm that hangs is drawn in, in front of the body, because something stands close beside it (0 to 1).</summary>
+        public float tucked;
+        /// <summary>From the shoulder to the wrist, as it is drawn, for tests.</summary>
+        public float length;
         public PanelControl laidFor;
-        /// <summary>How far this shoulder has come forward (metres), and how the shoulder bone lies without that.</summary>
-        public float forward, forwardVelocity;
         public Vector3 rest;
-        public bool started;
+        /// <summary>The place on the hand that goes to what it is at, from the wrist.</summary>
+        public Vector3 contact;
+        public bool started, fresh;
         /// <summary>Where the fingers are on what is held, how firmly they are kept there (0 to 1), and whether that has been seen to since the hand got there.</summary>
         public readonly Fingerhold grasp = new Fingerhold();
         public float stuck, planned;
@@ -95,11 +110,11 @@ public class OperatorHands : MonoBehaviour
     Arm left, right, active;
     PanelControl last;
     float lastAt;
-    /// <summary>What a hand was last chosen for, and when.</summary>
+    /// <summary>What a hand was last chosen for.</summary>
     PanelControl chosenFor;
-    float chosenAt;
     readonly RaycastHit[] hits = new RaycastHit[16];
     PanelControl touching;
+    OperatorBody trunk;
 
     public void Configure(OperatorInteraction view) => operatorView = view;
 
@@ -116,17 +131,39 @@ public class OperatorHands : MonoBehaviour
     /// <summary>The operator holds up both hands and looks at them, unless there is something for them to do.</summary>
     public void LookAtThem(float seconds) => lookUntil = Mathf.Max(lookUntil, Time.time + seconds);
 
+    /// <summary>How far either hand is up (0 to 1), left and right, for tests.</summary>
+    public Vector2 Up => new Vector2(left.up, right.up);
+
+    /// <summary>How long the arm that is out is drawn from the shoulder round the elbow to the wrist, for tests (metres; an arm is 0.62).</summary>
+    public float Long => active.length;
+    /// <summary>How far that shoulder has come after the hand, for tests (metres).</summary>
+    public float Shifted => active.shift.magnitude;
+
     /// <summary>The hand that is out, for tests: how far its contact point is from where it should be, and how deep the arm is in anything.</summary>
     public (float miss, float depth) Fit { get; private set; }
 
     void Awake()
     {
         if (operatorView == null) operatorView = FindFirstObjectByType<OperatorInteraction>();
-        foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = true;
+        trunk = GetComponentInChildren<OperatorBody>(true);
+        skins = System.Array.FindAll(GetComponentsInChildren<SkinnedMeshRenderer>(), r => trunk == null || !r.transform.IsChildOf(trunk.transform));
+        foreach (var smr in skins) smr.updateWhenOffscreen = true;
         left = MakeArm("L", -1f);
         right = MakeArm("R", 1f);
         active = right;
         enabled = operatorView != null && left != null && right != null;
+        if (!enabled) return;
+        if (trunk != null && !trunk.Take(operatorView.GetComponent<Camera>(), skins)) trunk = null;
+    }
+
+    SkinnedMeshRenderer[] skins;
+
+    /// <summary>Without a body to hang from (an ending), an arm that isn't up is folded up into nothing.</summary>
+    static void Fold(Arm arm, bool away)
+    {
+        var size = away ? Vector3.zero : Vector3.one;
+        if (arm.shoulder.localScale == size) return;
+        arm.shoulder.localScale = arm.elbow.localScale = arm.fore.localScale = size;
     }
 
     /// <summary>The surfaces of everything there is to take hold of are made while the room starts.</summary>
@@ -149,13 +186,13 @@ public class OperatorHands : MonoBehaviour
     {
         var arm = new Arm
         {
-            side = side, shoulder = Bone("shoulder." + s), upper = Bone("upper_arm." + s), fore = Bone("forearm." + s), twist = Bone("forearm_twist." + s), hand = Bone("hand." + s),
+            side = side, shoulder = Bone("shoulder." + s), upper = Bone("upper_arm." + s), elbow = Bone("elbow." + s), fore = Bone("forearm." + s), hand = Bone("hand." + s),
             indexTip = Bone("f_index.tip." + s),
         };
         var index1 = Bone("f_index.01." + s);
         var middle1 = Bone("f_middle.01." + s);
         var little1 = Bone("f_pinky.01." + s);
-        if (arm.shoulder == null || arm.upper == null || arm.fore == null || arm.twist == null || arm.hand == null || arm.indexTip == null || index1 == null || middle1 == null || little1 == null) return null;
+        if (arm.shoulder == null || arm.upper == null || arm.elbow == null || arm.fore == null || arm.hand == null || arm.indexTip == null || index1 == null || middle1 == null || little1 == null) return null;
 
         Vector3 a = arm.upper.position, b = arm.fore.position, c = arm.hand.position;
         arm.upperLength = Vector3.Distance(a, b);
@@ -172,11 +209,16 @@ public class OperatorHands : MonoBehaviour
         var toHand = Quaternion.Inverse(lay);
         arm.handBind = toHand * arm.hand.rotation;
         arm.rest = arm.shoulder.localPosition;
-        // The sleeve over the upper arm is drawn out to the elbow by scaling that bone, which the forearm mustn't feel.
-        var runs = arm.upper.InverseTransformDirection(b - a);
-        arm.down = Mathf.Abs(runs.x) > Mathf.Abs(runs.y) && Mathf.Abs(runs.x) > Mathf.Abs(runs.z) ? Vector3.right : Mathf.Abs(runs.y) > Mathf.Abs(runs.z) ? Vector3.up : Vector3.forward;
         arm.fore.SetParent(arm.shoulder.parent, true);
-        arm.twistBind = arm.twist.localRotation;
+        arm.elbowBind = Quaternion.Inverse(Quaternion.Slerp(Quaternion.LookRotation(b - a, bend), Quaternion.LookRotation(c - b, bend), 0.5f)) * arm.elbow.rotation;
+        arm.twists = new Transform[4];
+        arm.twistBinds = new Quaternion[4];
+        for (int i = 0; i < 4; i++)
+        {
+            arm.twists[i] = Bone($"twist.0{i + 1}.{s}");
+            if (arm.twists[i] == null) return null;
+            arm.twistBinds[i] = arm.twists[i].localRotation;
+        }
         arm.handUp = Quaternion.Inverse(arm.fore.rotation) * back;
 
         arm.joints = new Joint[15];
@@ -215,70 +257,135 @@ public class OperatorHands : MonoBehaviour
         return n.sqrMagnitude > 1e-8f ? n.normalized : Vector3.up;
     }
 
-    // ---------------------------------------------------------------- the shoulders
+    // ---------------------------------------------------------------- how far they reach
 
-    /// <summary>The middle of the shoulders from the eyes, in the body's own space, and how far out each one is.</summary>
-    static readonly Vector3 Shoulders = new Vector3(0f, -0.27f, -0.05f);
-    const float Out = 0.19f;
-    /// <summary>How far a shoulder comes forward of itself, and what an arm spans from there to a control with a bend left in it.</summary>
-    const float MostForward = 0.2f;
-    static float Span(HandShape shape) => shape == HandShape.Press ? 0.71f : shape == HandShape.Pinch || shape == HandShape.Knob ? 0.665f : 0.65f;
+    /// <summary>The middle of the shoulders from the eyes, in the body's own space, and how far out each one is: the coat's, too (bake_operator_body.py).</summary>
+    static readonly Vector3 Shoulders = new Vector3(0f, -0.31f, -0.095f);
+    const float Out = 0.18f;
+    /// <summary>How far a shoulder comes after a hand, with the chest turning: for a stretch, and at the most.</summary>
+    const float Comes = 0.205f, MostComes = 0.27f;
+    /// <summary>What an arm spans from the shoulder to a control, all but straight.</summary>
+    static float Span(HandShape shape) => shape == HandShape.Press ? 0.755f : shape == HandShape.Pinch || shape == HandShape.Knob ? 0.715f : 0.7f;
 
-    /// <summary>Where a shoulder is under a head, having come forward by so much.</summary>
-    static Vector3 Shoulder(Vector3 head, Quaternion body, float side, float forward) =>
-        head + body * (Shoulders + new Vector3(side * Out, -0.25f * Mathf.Max(0f, forward), forward));
+    /// <summary>Where a shoulder is under a head, at rest.</summary>
+    static Vector3 Shoulder(Vector3 head, Quaternion body, float side) => head + body * (Shoulders + new Vector3(side * Out, 0f, 0f));
 
-    /// <summary>
-    /// Where the sleeve is drawn from. The operator never sees their own shoulder: as far as it would come up into
-    /// the view, for eyes that haven't leaned in with the body, it goes down and back instead.
-    /// </summary>
-    Vector3 Hang(Vector3 shoulder)
+    /// <summary>What a hand is still short of a point by, with the shoulder brought to it as far as it easily comes.</summary>
+    public static float Short(Vector3 head, Quaternion body, Vector3 point, HandShape shape)
     {
-        float h = operatorView.HalfView * Mathf.Deg2Rad;
-        var inwards = operatorView.transform.rotation * new Vector3(0f, Mathf.Cos(h), Mathf.Sin(h));
-        return shoulder - inwards * Mathf.Max(0f, Vector3.Dot(shoulder - operatorView.transform.position, inwards) + 0.125f);
+        float side = Vector3.Dot(point - head, body * Vector3.right) > -0.06f ? 1f : -1f;
+        return Mathf.Max(0f, Vector3.Distance(Shoulder(head, body, side), point) - Span(shape) - Comes);
     }
 
-    /// <summary>The upper arm from where it hangs to an elbow, however far that is.</summary>
-    void Sleeve(Arm arm, Vector3 elbow, Vector3 bend)
+    /// <summary>How far a shoulder has to come for its hand to get to a place: only for what the arm falls short of.</summary>
+    static Vector3 Shift(Arm arm, Vector3 shoulder, Vector3 wrist)
     {
-        var from = Hang(arm.upper.position);
+        var way = wrist - shoulder;
+        float reach = (arm.upperLength + arm.foreLength) * 0.985f, over = way.sqrMagnitude - reach * reach;
+        if (over <= 0f) return Vector3.zero;
+        // Forward sooner than down.
+        var to = new Vector3(way.x, way.y < 0f ? way.y * 0.5f : way.y, way.z).normalized;
+        float along = Vector3.Dot(way, to);
+        return to * Mathf.Min(along - Mathf.Sqrt(Mathf.Max(0f, along * along - over)), MostComes);
+    }
+
+    /// <summary>What the body does for a shoulder that has come forward: how far the chest turns with it (degrees), and how far the trunk leans, under a head that stays where it is (metres): hardly, or the operator would see their own neck.</summary>
+    static float Turned(Vector3 shift) => Mathf.Asin(Mathf.Clamp(shift.z * 0.6f / Out, 0f, 0.6f)) * Mathf.Rad2Deg;
+    static float Leant(Vector3 shift) => Mathf.Clamp(shift.z * 0.1f, 0f, 0.018f);
+
+    /// <summary>Where the other shoulder goes with the chest that turns and leans, from where it is at rest.</summary>
+    static Vector3 Along(float side, float turned, float leant)
+    {
+        var out_ = new Vector3(side * Out, 0f, 0f);
+        return Quaternion.Euler(0f, turned, 0f) * out_ - out_ + new Vector3(0f, 0f, leant);
+    }
+
+    // ---------------------------------------------------------------- how they bend
+
+    /// <summary>
+    /// Where the elbow is between a shoulder and a wrist, with both halves of the arm as long as they are. aside: which way
+    /// it points, swing: how far it is turned up from there about the line between the two (degrees), lifted: how much
+    /// higher it has to be (metres).
+    /// </summary>
+    static Vector3 Elbow(Arm arm, Vector3 shoulder, Vector3 wrist, Vector3 aside, float swing, float lifted)
+    {
+        var way = wrist - shoulder;
+        float a = arm.upperLength, b = arm.foreLength, far = Mathf.Clamp(way.magnitude, 0.08f, (a + b) * 0.9995f);
+        way = way.normalized;
+        float along = (far * far + a * a - b * b) / (2f * far), off = Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
+        var pole = Quaternion.AngleAxis(swing * arm.side, way) * Vector3.ProjectOnPlane(aside, way).normalized;
+        if (lifted > 0.0005f) pole = (pole * Mathf.Max(off, 0.01f) + Vector3.ProjectOnPlane(Vector3.up, way) * lifted).normalized;
+        return shoulder + way * along + pole * off;
+    }
+
+    /// <summary>Which way an elbow points: out to its side and low, or behind an arm that hangs.</summary>
+    Vector3 ElbowOut(Arm arm, Quaternion body, float up) =>
+        body * Vector3.Slerp(new Vector3(arm.side * 0.45f, 0f, -1f), new Vector3(arm.side * elbowOut.x, elbowOut.y, elbowOut.z), up);
+
+    /// <summary>
+    /// Which way the forearm comes to a control with the elbow swung so far: the hand turns with the forearm, which puts the
+    /// wrist somewhere else, which moves the elbow, so it is gone round a few times.
+    /// </summary>
+    Vector3 Come(Arm arm, in Grip grip, Vector3 point, Vector3 eyes, Quaternion body, float swing, out Vector3 shoulder, out Vector3 elbow, out Vector3 wrist, out Quaternion turn)
+    {
+        var rest = Shoulder(eyes, body, arm.side);
+        var aside = ElbowOut(arm, body, 1f);
+        var contact = grip.shape == HandShape.Press ? arm.skeleton.Pointing(PressPose) : arm.skeleton.Contact(grip);
+        var come = (point - Elbow(arm, rest, point, aside, swing, 0f)).normalized;
+        for (int i = 0; ; i++)
+        {
+            turn = Laid(arm, grip, come, body);
+            wrist = point - turn * contact;
+            shoulder = rest + Shift(arm, rest, wrist);
+            elbow = Elbow(arm, shoulder, wrist, aside, swing, 0f);
+            if (i == 3) return come;
+            come = Vector3.Slerp(come, (wrist - elbow).normalized, 0.75f);
+        }
+    }
+
+    /// <summary>The bones of an arm from the shoulder to the wrist.</summary>
+    static void Sleeve(Arm arm, Vector3 from, Vector3 elbow, Vector3 wrist, Quaternion body)
+    {
+        // The way round it is in the model, whichever way it bends; and still so when it is as good as straight.
+        var way = (wrist - from).normalized;
+        var bent = Vector3.ProjectOnPlane(elbow - from, way) + body * new Vector3(arm.side * 0.03f, -0.02f, 0f);
+        var bend = Vector3.Cross(bent, way).normalized;
+        arm.shoulder.localPosition = arm.rest;
         arm.shoulder.position += from - arm.upper.position;
-        arm.upper.rotation = Quaternion.LookRotation(elbow - from, bend) * arm.upperBind;
-        float drawn = Vector3.Distance(from, elbow) / arm.upperLength;
-        arm.upper.localScale = Vector3.one + arm.down * (drawn - 1f);
+        Quaternion upper = Quaternion.LookRotation(elbow - from, bend), fore = Quaternion.LookRotation(wrist - elbow, bend);
+        arm.upper.rotation = upper * arm.upperBind;
+        arm.fore.SetPositionAndRotation(elbow, fore * arm.foreBind);
+        // The cloth over the elbow bends half as far as the arm, so that it stays round.
+        arm.elbow.SetPositionAndRotation(elbow, Quaternion.Slerp(upper, fore, 0.5f) * arm.elbowBind);
+        arm.length = Vector3.Distance(from, elbow) + Vector3.Distance(elbow, wrist);
     }
 
-    /// <summary>How far forward the shoulder comes for a point: only as far as the arm is short of it.</summary>
-    static float Forward(Vector3 head, Quaternion body, float side, Vector3 point, HandShape shape) =>
-        Mathf.Clamp(Vector3.Distance(Shoulder(head, body, side, 0f), point) - Span(shape) + 0.04f, 0f, MostForward);
-
-    /// <summary>How far forward a shoulder can come for the sake of a bent arm: further than it does to reach something.</summary>
-    const float MostBent = 0.235f;
-    /// <summary>From the wrist to what the hand has hold of.</summary>
-    const float HandLength = 0.135f;
-
-    /// <summary>
-    /// How far forward the shoulder comes for a point on the desk: until the arm has a good bend in it, with the elbow
-    /// out to its side and the hand coming in from there. Then neither hides what the hand is at.
-    /// </summary>
-    static float Bent(Vector3 head, Quaternion body, float side, Vector3 point, float span)
+    /// <summary>Where the wrist of an arm that hangs is, and how its hand is turned; the arms swing a little against the legs.</summary>
+    (Vector3 wrist, Quaternion turn) Hanging(Arm arm, Vector3 head, Quaternion body)
     {
-        var wrist = point - body * (Sideways(side) * HandLength);
-        float forward = 0f;
-        for (int i = 0; i < 4; i++) forward = Mathf.Clamp(forward + (Vector3.Distance(Shoulder(head, body, side, forward), wrist) - span) * 1.15f, 0f, MostBent);
-        return forward;
+        float swung = trunk != null && trunk.Shown ? trunk.Striding * arm.side * 0.09f : 0f;
+        return (Shoulder(head, body, arm.side) + body * (arm.along * 0.6f + new Vector3(arm.side * Mathf.Lerp(0.085f, -0.07f, arm.tucked), -0.585f + Mathf.Abs(swung) * 0.3f + arm.tucked * 0.04f, Mathf.Lerp(0.07f + swung, 0.24f, arm.tucked))),
+            body * Quaternion.LookRotation(new Vector3(arm.side * -0.06f, -1f, 0.18f + swung), new Vector3(arm.side, 0f, 0.12f)));
     }
 
-    /// <summary>About the way a forearm lies at the desk with its elbow out, in the body's own space.</summary>
-    static Vector3 Sideways(float side) => new Vector3(-side * 0.72f, -0.12f, 0.68f);
-
-    /// <summary>What a hand is still short of a point by with the shoulder brought forward: what the body has to lean in for.</summary>
-    public static float Short(Vector3 head, Quaternion body, Vector3 point, HandShape shape, float side = 0f)
+    /// <summary>Whether there is room for an arm to hang at the operator's side: a wall or a cabinet close by, and it is held in front instead.</summary>
+    void Tuck(Arm arm, Vector3 head, Quaternion body, float dt)
     {
-        if (side == 0f) side = Vector3.Dot(point - head, body * Vector3.right) > -0.06f ? 1f : -1f;
-        float forward = Forward(head, body, side, point, shape);
-        return Mathf.Max(0f, Vector3.Distance(Shoulder(head, body, side, forward), point) - Span(shape));
+        var from = head + body * new Vector3(0f, -0.8f, Shoulders.z);
+        const float needs = 0.34f;
+        float free = Physics.SphereCast(from, 0.06f, body * new Vector3(arm.side, 0f, 0.1f), out var hit, needs - 0.06f, ~0, QueryTriggerInteraction.Ignore) ? hit.distance + 0.06f : needs;
+        arm.tucked = Mathf.MoveTowards(arm.tucked, Mathf.InverseLerp(needs, 0.22f, free), dt * 4f);
+    }
+
+    /// <summary>On its way up from the operator's side, or back down: close to the body first, then out over what is in front of it.</summary>
+    Vector3 Rising(Vector3 low, Vector3 high, float k)
+    {
+        if (k >= 1f) return high;
+        var over = Vector3.Lerp(low, high, 0.25f);
+        over.y = Mathf.Max(low.y, high.y) + 0.06f;
+        var at = Vector3.Lerp(Vector3.Lerp(low, over, k), Vector3.Lerp(over, high, k), k);
+        if (k > 0.35f) at.y = Mathf.Max(at.y, Ground(at) + 0.05f);
+        return at;
     }
 
     // ---------------------------------------------------------------- running
@@ -295,82 +402,91 @@ public class OperatorHands : MonoBehaviour
         var control = operatorView.Locked ? null : operatorView.HandOn;
         if (control != null) { last = control; lastAt = Time.time; }
         else if (last != null && last.isActiveAndEnabled && !last.Sealed && !operatorView.Locked && Time.time - lastAt < 0.22f && operatorView.HandFor(last)) control = last;
+        if (control == null) chosenFor = null;
         bool holding = control != null && operatorView.Grabbed == control;
         touching = control;
 
-        var point = Vector3.zero;
         var grip = default(Grip);
         if (control != null)
         {
-            float x = (toBody * (control.HandPoint - head)).x;
-            // The right hand by choice; a dead band, so that it doesn't change hands on the spot.
-            if (!holding && active.hold < 0.2f && (control != chosenFor || Time.time > chosenAt + 0.15f))
+            // Made out once for each thing, for the body as it will be when it has turned to that, so that the hands don't change over on the way.
+            if (control != chosenFor && (!holding || active.up <= 0f || active.held == null))
             {
                 chosenFor = control;
-                chosenAt = Time.time;
-                var was = active;
-                active = x > (active == right ? -0.09f : -0.03f) ? right : left;
-                // The other one when this arm would lie across the corner of the desk, or in what stands beside the control.
-                var other = active == right ? left : right;
-                if (InTheWay(active, control, head, body) > InTheWay(other, control, head, body) + (other == was ? 0.003f : 0.01f)) active = other;
+                var to = Vector3.ProjectOnPlane(control.HandPoint - head, Vector3.up);
+                var facing = to.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(to) : body;
+                // The right hand by choice; the other one where that arm would lie in what stands beside the control.
+                active = InTheWay(right, control, head, facing) > InTheWay(left, control, head, facing) + (active == left ? 0.004f : 0.01f) ? left : right;
             }
             grip = control.Grasp(head, active.side);
-            point = grip.centre;
-            operatorView.HandSide = grip.outward.y > 0.5f ? active.side : 0f;
         }
 
-        // The shoulders: under the head, the one that reaches coming forward and the other going back.
         transform.SetPositionAndRotation(head + body * Shoulders, body);
-        foreach (var arm in new[] { left, right })
-        {
-            float want = 0f;
-            if (control != null && arm == active)
-            {
-                want = Forward(head, body, arm.side, point, control.Shape);
-                if (grip.outward.y > 0.5f) want = Mathf.Max(want, Bent(head, body, arm.side, point, bentTo));
-            }
-            else if (control != null) want = -0.09f;
-            arm.forward = Mathf.SmoothDamp(arm.forward, want, ref arm.forwardVelocity, 0.09f, 10f, dt);
-            arm.shoulder.localPosition = arm.rest;
-            arm.shoulder.position += Shoulder(head, body, arm.side, arm.forward) - arm.upper.position;
-        }
 
         bool look = Shown || Time.time < lookUntil && control == null && !operatorView.Locked;
         lookedAt = Mathf.MoveTowards(lookedAt, look ? 1f : 0f, dt * (look ? 1.5f : 2.4f));
+        bool bodied = trunk != null && !operatorView.Locked;
+        if (trunk != null && trunk.Shown != bodied) trunk.Show(bodied);
         float depth = 0f, miss = 0f;
+        // The chest turns with a shoulder that comes forward, and the other shoulder goes back.
+        left.along = Along(-1f, -Turned(right.shift), Leant(right.shift));
+        right.along = Along(1f, Turned(left.shift), Leant(left.shift));
         foreach (var arm in new[] { left, right })
         {
             bool reaching = control != null && arm == active;
-            Solve(arm, reaching, holding && reaching, control, grip, head, body, dt, ref miss, ref depth);
+            // Quick to a control; slow when they are only held up to be looked at.
+            float takes = reaching ? comes.x : look ? 0.67f : lookedAt > 0f ? 0.42f : comes.y;
+            arm.up = Mathf.MoveTowards(arm.up, reaching || look ? 1f : 0f, dt / takes);
+            Fold(arm, arm.up <= 0f && !bodied);
+            Tuck(arm, head, body, dt);
+            if (arm.up > 0f) { Solve(arm, reaching, holding && reaching, control, grip, head, body, dt, ref miss, ref depth); continue; }
+            // It hangs, and begins afresh from there the next time.
+            arm.shift = Vector3.zero;
+            if (bodied) Hang(arm, head, body, dt);
+            arm.started = false;
+            arm.hold = arm.raised = arm.lifted = arm.drawnBack = arm.regrip = arm.stuck = 0f;
+            arm.held = null;
+            arm.laidFor = null;
+            arm.grasp.Drop();
         }
+        bool drawn = bodied || left.up > 0f || right.up > 0f;
+        foreach (var smr in skins) smr.enabled = drawn;
+        if (bodied) trunk.Pose(head, body, operatorView.Feet, Shoulder(head, body, -1f) + body * (left.along + left.shift), Shoulder(head, body, 1f) + body * (right.along + right.shift), Turned(left.shift) - Turned(right.shift), Mathf.Max(Leant(left.shift), Leant(right.shift)), dt);
         Fit = (miss, depth);
     }
 
-    /// <summary>How deep the sleeve of this arm would be in what it passes over with its hand on a control, at the best its elbow can do.</summary>
-    float InTheWay(Arm arm, PanelControl control, Vector3 head, Quaternion body)
+    /// <summary>An arm with nothing to do.</summary>
+    void Hang(Arm arm, Vector3 head, Quaternion body, float dt)
     {
-        var grip = control.Grasp(head, arm.side);
-        if (grip.outward.y > 0.5f)
-        {
-            float forward = Mathf.Max(Forward(head, body, arm.side, grip.centre, control.Shape), Bent(head, body, arm.side, grip.centre, bentTo));
-            var from = Shoulder(head, body, arm.side, forward);
-            // As it will be when the body has leaned in for it.
-            from += Vector3.ProjectOnPlane(grip.centre - from, Vector3.up).normalized * Mathf.Clamp(Vector3.Distance(from, grip.centre) - 0.62f, 0f, 0.44f);
-            float degrees = Lie(arm, grip, grip.centre, from, body, out float deep, out float bent);
-            // An arm that has to straighten or can't get there is the worse one too, and so is a hand that has to bend round to it.
-            return deep + Raised(degrees) * 0.0003f + Mathf.Max(0f, Vector3.Distance(from, grip.centre) - 0.66f) * 1.5f + Mathf.Max(0f, bent - 12f) * 0.002f;
-        }
-        var shoulder = Shoulder(head, body, arm.side, Forward(head, body, arm.side, grip.centre, control.Shape));
-        var wrist = grip.centre + grip.outward * 0.15f;
-        if (grip.shape != HandShape.Press) wrist = grip.centre - arm.skeleton.Turn(grip, (grip.centre - Elbowish(arm, shoulder, body)).normalized, body) * arm.skeleton.Contact(grip);
-        var swing = Swings(arm, shoulder, ref wrist, body);
-        float least = float.MaxValue;
-        for (int i = 0; i <= 8 && least > 0f; i++) least = Mathf.Min(least, Depth(shoulder, swing.At(i * 13f), wrist));
-        return least;
+        var (wrist, turn) = Hanging(arm, head, body);
+        var shoulder = Shoulder(head, body, arm.side) + body * arm.along;
+        Sleeve(arm, shoulder, Elbow(arm, shoulder, wrist, ElbowOut(arm, body, 0f), 0f, 0f), wrist, body);
+        arm.hand.rotation = turn * arm.handBind;
+        Twist(arm);
+        RestPose.CopyTo(arm.wanted, 0);
+        Fingers(arm, 12f, dt);
     }
 
-    /// <summary>About where an elbow is before it is known: what a hand comes from.</summary>
-    static Vector3 Elbowish(Arm arm, Vector3 shoulder, Quaternion body) => shoulder + body * new Vector3(arm.side * 0.07f, -0.24f, 0.06f);
+    /// <summary>The sleeve goes round with the hand at the cuff, and less and less up to the elbow, each bone a little more than the last: one alone would wring it narrow.</summary>
+    static void Twist(Arm arm)
+    {
+        for (int i = 0; i < arm.twists.Length; i++) arm.twists[i].localRotation = arm.twistBinds[i];
+        var axis = (arm.hand.position - arm.fore.position).normalized;
+        var thumbward = Vector3.ProjectOnPlane(arm.hand.rotation * Quaternion.Inverse(arm.handBind) * Vector3.up, axis);
+        var bound = Vector3.ProjectOnPlane(arm.fore.rotation * arm.handUp, axis);
+        if (thumbward.sqrMagnitude < 0.01f || bound.sqrMagnitude < 0.01f) return;
+        float round = Mathf.Clamp(Vector3.SignedAngle(bound, thumbward, axis), -120f, 120f) * 0.95f;
+        for (int i = 0; i < arm.twists.Length; i++) arm.twists[i].rotation = Quaternion.AngleAxis(round * (i + 1f) / arm.twists.Length, axis) * arm.twists[i].rotation;
+    }
+
+    /// <summary>How badly this arm would lie with its hand on a control, at the best it can do.</summary>
+    float InTheWay(Arm arm, PanelControl control, Vector3 eyes, Quaternion body)
+    {
+        var grip = control.Grasp(eyes, arm.side);
+        Lie(arm, grip, grip.centre, eyes, body, out float deep, out float bent);
+        // A hand that has to bend round to it is the worse one too.
+        return deep + Mathf.Max(0f, bent - 14f) * 0.002f;
+    }
 
     void Solve(Arm arm, bool reaching, bool holding, PanelControl control, in Grip grip, Vector3 head, Quaternion body, float dt, ref float miss, ref float depth)
     {
@@ -378,7 +494,6 @@ public class OperatorHands : MonoBehaviour
         Vector3 point = grip.centre, outward = grip.outward;
         // A fingertip is brought to where it goes; anything else is taken hold of, once the hand is there.
         bool grips = reaching && grip.shape != HandShape.Press;
-        // On the desk the elbow goes out to its side and the hand comes in from there.
         bool flat = reaching && outward.y > 0.5f;
         if (!grips)
         {
@@ -388,22 +503,19 @@ public class OperatorHands : MonoBehaviour
             arm.grasp.Drop();
         }
 
-        var shoulder = arm.upper.position;
         Vector3 goal, fingers, back;
         if (reaching)
         {
-            // From the elbow's side of things: how an arm would come at it.
-            // While it waits short of something further off, it is the arm's lie there that counts.
-            float waits = bentTo + 0.06f + HandLength;
-            var there = !holding && (point - shoulder).magnitude > waits ? shoulder + (point - shoulder).normalized * waits : point;
             // Tried out a few times a second: it is a good many ways to lie an arm.
-            if (flat && (arm.laidFor != control || Time.time > arm.laidAt + 0.1f))
+            if (arm.laidFor != control || Time.time > arm.laidAt + 0.1f)
             {
                 arm.laidFor = control;
                 arm.laidAt = Time.time;
-                arm.outTo = Lie(arm, grip, there, shoulder, body, out _, out _);
+                arm.swingTo = Lie(arm, grip, point, head, body, out _, out _);
+                if (!arm.started) { arm.swing = arm.swingTo; arm.swingVelocity = 0f; }
             }
-            var come = flat ? Coming(arm, grip, there, shoulder, body, arm.swivel, out _) : (point - Elbowish(arm, shoulder, body)).normalized;
+            arm.swing = Mathf.SmoothDamp(arm.swing, arm.swingTo, ref arm.swingVelocity, 0.09f, 900f, dt);
+            var come = Come(arm, grip, point, head, body, arm.swing, out _, out _, out _, out _);
             if (grips)
             {
                 var easiest = arm.skeleton.Turn(grip, come, body);
@@ -414,11 +526,11 @@ public class OperatorHands : MonoBehaviour
             }
             else
             {
-                fingers = Vector3.Slerp(come, -outward, flat ? Dips : 0.72f);
-                back = flat ? outward : Vector3.up;
+                fingers = Vector3.Slerp(come, -outward, flat ? Dips : Pokes);
+                back = Back(outward, body);
             }
             // It waits off to where it comes from: over a ball or a bar with the palm, outside a wheel's rim, before anything else.
-            var home = Vector3.ProjectOnPlane(shoulder - point, outward).normalized;
+            var home = Vector3.ProjectOnPlane(-come, outward).normalized;
             var off = grip.shape switch
             {
                 HandShape.Rim => outward * hover.x + grip.spoke.normalized * (hover.y + grip.radius),
@@ -426,29 +538,24 @@ public class OperatorHands : MonoBehaviour
                 _ => outward * hover.x + home * hover.y,
             };
             goal = point + (holding ? Vector3.zero : off);
-            // No further than the arm goes with a bend still in it.
-            float most = flat ? waits : (arm.upperLength + arm.foreLength) * 0.93f + 0.13f;
-            if (!holding && (goal - shoulder).magnitude > most) goal = shoulder + (goal - shoulder).normalized * most;
         }
         else
         {
-            // At the sides, or in the lap in the chair (an ending); let down out of sight when the head looks down for them, and back when it looks at the feet.
-            float down = Mathf.InverseLerp(4f, 26f, operatorView.LookingDown), hang = operatorView.Locked ? 0f : 1f;
-            float swing = Mathf.Sin(operatorView.Stride * Mathf.PI) * arm.side * 0.13f * operatorView.Pace;
-            var lap = Vector3.Lerp(new Vector3(arm.side * 0.17f, -0.65f, 0.27f), new Vector3(arm.side * 0.25f, -0.82f, 0f), down);
-            var hung = new Vector3(arm.side * 0.24f, -0.86f, 0.03f + swing - 0.4f * Mathf.InverseLerp(38f, 66f, operatorView.LookingDown));
-            goal = head + body * Vector3.Lerp(lap, hung, hang);
-            fingers = body * Vector3.Slerp(new Vector3(-arm.side * 0.25f, -0.3f, 0.9f), new Vector3(0f, -1f, 0.15f), Mathf.Max(hang, down));
-            back = body * Vector3.Slerp(new Vector3(arm.side * 0.5f, 0.85f, 0f), new Vector3(arm.side, 0f, 0.1f), Mathf.Max(hang, down));
+            // Let down: from wherever it was.
+            goal = arm.started ? head + body * arm.at : Hanging(arm, head, body).wrist;
+            fingers = body * arm.turn * Vector3.forward;
+            back = body * arm.turn * Vector3.up;
             if (lookedAt > 0.001f)
             {
                 // Up in front of the face, below what is on the monitor, and turned over slowly.
                 var view = operatorView.transform.rotation;
-                float k = Mathf.SmoothStep(0f, 1f, lookedAt), over = Mathf.Sin(Time.time * 0.9f + arm.side * 0.4f) * 24f;
-                goal = Vector3.Lerp(goal, operatorView.transform.position + view * new Vector3(arm.side * 0.135f, -0.15f + 0.012f * Mathf.Sin(Time.time * 1.3f + arm.side), 0.43f), k);
-                fingers = Vector3.Slerp(fingers, view * new Vector3(-arm.side * 0.3f, 0.75f, 0.6f), k);
-                back = Vector3.Slerp(back, view * Quaternion.AngleAxis(over * arm.side, Vector3.up) * new Vector3(arm.side * 0.25f, 0.5f, -0.85f), k);
+                float over = Mathf.Sin(Time.time * 0.9f + arm.side * 0.4f) * 24f;
+                goal = operatorView.transform.position + view * new Vector3(arm.side * 0.135f, -0.15f + 0.012f * Mathf.Sin(Time.time * 1.3f + arm.side), 0.43f);
+                fingers = view * new Vector3(-arm.side * 0.3f, 0.75f, 0.6f);
+                back = view * Quaternion.AngleAxis(over * arm.side, Vector3.up) * new Vector3(arm.side * 0.25f, 0.5f, -0.85f);
+                arm.swingTo = 0f;
             }
+            arm.swing = Mathf.SmoothDamp(arm.swing, arm.swingTo, ref arm.swingVelocity, 0.09f, 900f, dt);
         }
 
         // Hand over hand: where a wheel or a knob would have it somewhere else at once, it lets go, goes there and takes hold again.
@@ -470,11 +577,11 @@ public class OperatorHands : MonoBehaviour
 
         // The hand travels in the body's space, up and over what is in its way.
         var local = toBody * (goal - head);
-        if (!arm.started) { arm.at = local; arm.started = true; arm.turn = toBody * Quaternion.LookRotation(fingers, back); }
+        if (!arm.started) { arm.at = local; arm.velocity = Vector3.zero; arm.started = arm.fresh = true; arm.turn = toBody * Quaternion.LookRotation(fingers, back); }
         arm.at = Vector3.SmoothDamp(arm.at, local, ref arm.velocity, reaching ? reachTime : 0.16f, 12f, dt);
         arm.hold = Mathf.MoveTowards(arm.hold, holding ? 1f : 0f, dt / (holding ? 0.07f : 0.12f));
         var at = head + body * arm.at;
-        if (reaching || arm.at.z > 0.4f)
+        if (reaching)
         {
             // Higher the further it still has to go, and never lower than what is under it or just ahead.
             float left = Vector3.ProjectOnPlane(goal - at, Vector3.up).magnitude;
@@ -484,6 +591,10 @@ public class OperatorHands : MonoBehaviour
         }
         else arm.raised = Mathf.MoveTowards(arm.raised, 0f, dt * 0.6f);
         at += Vector3.up * (arm.raised * (1f - arm.hold));
+        // On its way from one thing to the next, never on the far side of what stands between: it is drawn back towards the eyes, past the front of it.
+        float before = reaching && arm.hold < 1f ? Before(head, at) : 0f;
+        arm.drawnBack = Mathf.MoveTowards(arm.drawnBack, before, dt * (before > arm.drawnBack ? 9f : 1.2f));
+        at -= (at - head).normalized * (arm.drawnBack * (1f - arm.hold));
         if (Tremble > 0.001f)
         {
             float t = Time.time * 11f + arm.side * 31f, much = 0.0055f * Tremble * (1f - arm.hold);
@@ -531,22 +642,34 @@ public class OperatorHands : MonoBehaviour
                 turn = Quaternion.AngleAxis(9f, turn * Vector3.right) * turn;
             }
 
-        // The arm, and again for where a wrist that won't bend that far leaves the hand.
-        for (int pass = 0; pass < 3; pass++)
+        // Where on the hand that is changes with what it is at: not all at once, unless it has hold of it.
+        arm.contact = arm.fresh ? contact : Vector3.Lerp(arm.contact, contact, 1f - Mathf.Exp(-14f * dt));
+        arm.fresh = false;
+
+        var wrist = at - turn * Vector3.Lerp(arm.contact, contact, arm.hold);
+        // Up from the operator's side, and back down to it.
+        if (arm.up < 1f)
         {
-            var wrist = at - turn * contact;
-            var elbow = Elbow(arm, shoulder, ref wrist, body, reaching, flat, flat ? arm.outTo : 0f, pass == 0, dt, out float deep);
-            if (reaching) depth = Mathf.Max(depth, deep);
-            var bend = Bend(shoulder, elbow, wrist);
-            // The same way round as in the model, whichever way the elbow has swung.
-            Sleeve(arm, elbow, bend);
-            arm.fore.SetPositionAndRotation(elbow, Quaternion.LookRotation(wrist - elbow, bend) * arm.foreBind);
-            var straight = (wrist - elbow).normalized;
-            float off = Vector3.Angle(straight, turn * Vector3.forward);
-            // What is held stays in the hand as it was taken for a little longer than a wrist is comfortable.
-            float limit = wristLimit + (grips ? 10f : 0f);
-            if (off > limit && pass < 2) turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(turn * Vector3.forward, straight), 1f - limit / off) * turn;
+            float k = Mathf.SmoothStep(0f, 1f, arm.up);
+            var (low, lowTurn) = Hanging(arm, head, body);
+            wrist = Rising(low, wrist, k);
+            turn = Quaternion.Slerp(lowTurn, turn, Mathf.Clamp01(k * 1.4f));
         }
+        // The shoulder comes with a hand that goes further than the arm is long, and the elbow is where it has to be between the two, up over what it would be in.
+        var rest = Shoulder(head, body, arm.side) + body * arm.along;
+        var shift = toBody * Shift(arm, rest, wrist);
+        arm.shift = arm.hold >= 1f || shift.sqrMagnitude > arm.shift.sqrMagnitude ? shift : Vector3.Lerp(arm.shift, shift, 1f - Mathf.Exp(-14f * dt));
+        var shoulder = rest + body * arm.shift;
+        var aside = ElbowOut(arm, body, Mathf.SmoothStep(0f, 1f, arm.up));
+        var elbow = Elbow(arm, shoulder, wrist, aside, arm.swing * arm.up, 0f);
+        float deep = reaching ? Depth(shoulder, elbow, wrist) : 0f;
+        arm.lifted = Mathf.MoveTowards(arm.lifted, deep, dt * (deep > arm.lifted ? 5f : 0.4f));
+        if (arm.lifted > 0.0005f)
+        {
+            elbow = Elbow(arm, shoulder, wrist, aside, arm.swing * arm.up, arm.lifted);
+            if (reaching) depth = Mathf.Max(depth, Depth(shoulder, elbow, wrist));
+        }
+        Sleeve(arm, shoulder, elbow, wrist, body);
         arm.hand.rotation = turn * arm.handBind;
         float pressed = 0f;
         if (grips) Grasp(arm, grip, turn, contact, Quaternion.Angle(arm.turn, toBody * goalTurn), holding, dt);
@@ -558,13 +681,7 @@ public class OperatorHands : MonoBehaviour
             Fingers(arm, 26f, dt, arm.stuck);
         }
 
-        // The cuff goes round with the hand, the rest of the sleeve less and less.
-        arm.twist.localRotation = arm.twistBind;
-        var axis = (arm.hand.position - arm.fore.position).normalized;
-        var thumbward = Vector3.ProjectOnPlane(arm.hand.rotation * Quaternion.Inverse(arm.handBind) * Vector3.up, axis);
-        var bound = Vector3.ProjectOnPlane(arm.fore.rotation * arm.handUp, axis);
-        if (thumbward.sqrMagnitude > 0.01f && bound.sqrMagnitude > 0.01f)
-            arm.twist.rotation = Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(bound, thumbward, axis), -110f, 110f) * 0.9f, axis) * arm.twist.rotation;
+        Twist(arm);
         if (reaching && holding)
         {
             miss = grips ? Vector3.Distance(arm.hand.position + turn * contact, point) : pressed;
@@ -679,138 +796,79 @@ public class OperatorHands : MonoBehaviour
 
     // ---------------------------------------------------------------- keeping clear
 
-    /// <summary>
-    /// The way the forearm comes at something on the desk with the elbow this far out: the hand goes on in the same
-    /// line, so it is the arm that bends round what the hand is at and not the wrist.
-    /// </summary>
-    static Vector3 Coming(Arm arm, in Grip grip, Vector3 point, Vector3 shoulder, Quaternion body, float degrees, out Vector3 wrist)
+    /// <summary>Where the back of a pointing hand is: up, but at something overhead towards the face.</summary>
+    static Vector3 Back(Vector3 outward, Quaternion body) => outward.y > 0.5f ? outward : outward.y < -0.5f ? body * Vector3.back : Vector3.up;
+
+    /// <summary>How the hand lies on something for a forearm that comes this way: z along the fingers, y out of its back.</summary>
+    static Quaternion Laid(Arm arm, in Grip grip, Vector3 come, Quaternion body)
     {
-        // How much the hand is tipped down to it, for its shape: a finger a little, a pinch from well above.
-        float tipped = grip.shape == HandShape.Press ? Dips : grip.shape == HandShape.Pinch || grip.shape == HandShape.Knob ? 0.45f : 0.1f;
-        var come = body * Sideways(arm.side);
-        for (int i = 0; ; i++)
-        {
-            wrist = point - Vector3.Slerp(come, -grip.outward, tipped) * HandLength;
-            if (i == 3) return come;
-            come = (wrist - Swings(arm, shoulder, ref wrist, body).At(degrees)).normalized;
-        }
+        if (grip.shape != HandShape.Press) return arm.skeleton.Turn(grip, come, body, true);
+        bool flat = grip.outward.y > 0.5f;
+        return Quaternion.LookRotation(Vector3.Slerp(come, -grip.outward, flat ? Dips : Pokes), Back(grip.outward, body));
     }
 
-    /// <summary>How far an elbow is from where it would like to be at the desk: worse when it is up, where it comes before the eyes.</summary>
-    float Raised(float degrees) => degrees > elbowOut ? (degrees - elbowOut) * 3f : elbowOut - degrees;
-
-    /// <summary>How the hand lies on something on the desk for a forearm that comes this way: z along the fingers, y out of its back.</summary>
-    static Quaternion Laid(Arm arm, in Grip grip, Vector3 come, Quaternion body) =>
-        grip.shape == HandShape.Press ? Quaternion.LookRotation(Vector3.Slerp(come, -grip.outward, Dips), grip.outward) : arm.skeleton.Turn(grip, come, body, true);
-
     /// <summary>
-    /// How far out the elbow goes for something on the desk (degrees from hanging down): as far as it would like to
-    /// be, or whatever is nearest to that with the sleeve clear of what stands about and the wrist not bent. Tries the arm
-    /// as it would really lie. deep: how far the sleeve still is in something; bent: how far the wrist is bent (degrees).
+    /// How far the elbow is swung for something the hand is at (degrees): not at all, or whatever is nearest to that with the
+    /// sleeve clear of what stands about and the wrist not bent. Tries the arm as it would really lie.
+    /// deep: how far the sleeve still is in something; bent: how far the wrist is bent (degrees).
     /// </summary>
-    float Lie(Arm arm, in Grip grip, Vector3 point, Vector3 shoulder, Quaternion body, out float deep, out float bent)
+    float Lie(Arm arm, in Grip grip, Vector3 point, Vector3 eyes, Quaternion body, out float deep, out float bent)
     {
-        float least = float.MaxValue, best = elbowOut;
+        float least = float.MaxValue, best = 0f;
         deep = bent = 0f;
-        var contact = grip.shape == HandShape.Press ? arm.skeleton.Pointing(PressPose) : arm.skeleton.Contact(grip);
-        // From tucked in to raised over something tall.
-        for (int i = -8; i <= 5; i++)
+        for (int i = -5; i <= 5; i++)
         {
-            float degrees = elbowOut + i * 12f;
-            var turn = Laid(arm, grip, Coming(arm, grip, point, shoulder, body, degrees, out _), body);
-            var wrist = point - turn * contact;
-            var elbow = Swings(arm, shoulder, ref wrist, body).At(degrees);
-            float into = Depth(shoulder, elbow, wrist, true), wrung = Vector3.Angle(turn * Vector3.forward, wrist - elbow);
-            float cost = into * 60f + Raised(degrees) * 0.004f + Mathf.Abs(degrees - arm.swivel) * 0.002f + Mathf.Max(0f, wrung - 12f) * 0.012f;
+            float swing = i * 14f;
+            Come(arm, grip, point, eyes, body, swing, out var shoulder, out var elbow, out var wrist, out var turn);
+            float into = Depth(shoulder, elbow, wrist) + Beside(elbow, wrist), wrung = Vector3.Angle(turn * Vector3.forward, wrist - elbow);
+            float cost = into * 60f + Mathf.Abs(i) * 0.05f + Mathf.Abs(swing - arm.swing) * (arm.started ? 0.002f : 0f) + Mathf.Max(0f, wrung - 12f) * 0.012f;
             if (cost >= least) continue;
             least = cost;
-            best = degrees;
+            best = swing;
             deep = into;
             bent = wrung;
         }
         return best;
     }
 
-    /// <summary>
-    /// Where the elbow goes for a wrist at a point: at the desk as far out as was made out for it (Lie); else down and a
-    /// little out as an arm hangs, swung further out and up for as long as the sleeve would be in something. Brings the
-    /// wrist in if it is out of reach.
-    /// </summary>
-    Vector3 Elbow(Arm arm, Vector3 shoulder, ref Vector3 wrist, Quaternion body, bool reaching, bool flat, float outTo, bool settle, float dt, out float deep)
+    readonly Collider[] beside = new Collider[8];
+
+    /// <summary>Whether the upper half of a forearm would be in something that stands there: a post, a cabinet, a wall.</summary>
+    float Beside(Vector3 elbow, Vector3 wrist)
     {
-        var swing = Swings(arm, shoulder, ref wrist, body);
-        deep = 0f;
-        if (settle)
-        {
-            float best = outTo;
-            if (reaching && !flat)
-            {
-                float least = float.MaxValue;
-                for (int i = 0; i <= 8; i++)
-                {
-                    float degrees = i * 13f;
-                    float cost = Depth(shoulder, swing.At(degrees), wrist) * 60f + degrees * 0.004f + Mathf.Abs(degrees - arm.swivel) * 0.002f;
-                    if (cost < least) { least = cost; best = degrees; }
-                }
-            }
-            float now = arm.swivel;
-            arm.swivel = Mathf.SmoothDamp(arm.swivel, best, ref arm.swivelVelocity, 0.09f, 900f, dt);
-            // On the way from one thing to the next the elbow gives way to what the sleeve would brush against.
-            if (flat && Depth(shoulder, swing.At(arm.swivel), wrist, true) > 0f)
-                for (int i = 1; i <= 14; i++)
-                {
-                    float off = (i + 1) / 2 * 8f * (i % 2 == 0 ? 1f : -1f);
-                    if (Depth(shoulder, swing.At(now + off), wrist, true) > 0f) continue;
-                    arm.swivel = Mathf.MoveTowards(now, now + off, 700f * dt);
-                    arm.swivelVelocity = 0f;
-                    break;
-                }
-        }
-        else if (reaching) deep = Depth(shoulder, swing.At(arm.swivel), wrist);
-        return swing.At(arm.swivel);
+        int n = Physics.OverlapCapsuleNonAlloc(elbow, Vector3.Lerp(elbow, wrist, 0.5f), sleeve * 0.8f, beside, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++) if (touching == null || !beside[i].transform.IsChildOf(touching.transform)) return 0.03f;
+        return 0f;
     }
 
-    /// <summary>The circle an elbow can swing round between a shoulder and a wrist.</summary>
-    struct Swing
-    {
-        public Vector3 middle, hangs, outwards;
-        public Vector3 At(float degrees) => middle + hangs * Mathf.Cos(degrees * Mathf.Deg2Rad) + outwards * Mathf.Sin(degrees * Mathf.Deg2Rad);
-    }
-
-    static Swing Swings(Arm arm, Vector3 shoulder, ref Vector3 wrist, Quaternion body)
-    {
-        float a = arm.upperLength, b = arm.foreLength;
-        var to = wrist - shoulder;
-        float d = Mathf.Clamp(to.magnitude, Mathf.Abs(a - b) + 0.05f, (a + b) * 0.995f);
-        var way = to.normalized;
-        wrist = shoulder + way * d;
-        float along = (a * a - b * b + d * d) / (2f * d), wide = Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
-        var hangs = Vector3.ProjectOnPlane(body * new Vector3(arm.side * 0.34f, -1f, -0.25f), way).normalized;
-        var outwards = Vector3.Cross(hangs, way) * arm.side;
-        if (Vector3.Dot(outwards, body * new Vector3(arm.side, 0.6f, 0f)) < 0f) outwards = -outwards;
-        return new Swing { middle = shoulder + way * along, hangs = hangs * wide, outwards = outwards * wide };
-    }
-
-    /// <summary>How far the sleeve is into what is under it, at the worst place along it. sides: also under both edges of the forearm, which lies across the desk when the elbow is out.</summary>
-    float Depth(Vector3 shoulder, Vector3 elbow, Vector3 wrist, bool sides = false)
+    /// <summary>How far the sleeve is into what is under it, at the worst place along it: from a little above the elbow to the wrist, and under both edges of the forearm.</summary>
+    float Depth(Vector3 shoulder, Vector3 elbow, Vector3 wrist)
     {
         float worst = 0f;
         for (int i = 0; i < 7; i++)
         {
-            var p = i < 2 ? Vector3.Lerp(shoulder, elbow, 0.6f + 0.4f * i) : Vector3.Lerp(elbow, wrist, 0.2f * (i - 1) - 0.03f);
+            var p = i < 2 ? Vector3.Lerp(elbow, shoulder, 0.14f * (i + 1)) : Vector3.Lerp(elbow, wrist, 0.2f * (i - 1) - 0.03f);
             worst = Mathf.Max(worst, Ground(p) + sleeve * (i < 5 ? 1f : 0.82f) - p.y);
         }
-        if (sides)
+        // Rounder there, so it reaches less far down.
+        var aside = Vector3.Cross(Vector3.up, wrist - elbow).normalized * (sleeve * 0.95f);
+        for (int i = 0; i < 6; i++)
         {
-            // Rounder there, so it reaches less far down.
-            var aside = Vector3.Cross(Vector3.up, wrist - elbow).normalized * (sleeve * 0.95f);
-            for (int i = 0; i < 6; i++)
-            {
-                var p = Vector3.Lerp(elbow, wrist, 0.05f + 0.35f * (i / 2)) + (i % 2 == 0 ? aside : -aside);
-                worst = Mathf.Max(worst, Ground(p) + sleeve * 0.3f - p.y);
-            }
+            var p = Vector3.Lerp(elbow, wrist, 0.05f + 0.35f * (i / 2)) + (i % 2 == 0 ? aside : -aside);
+            worst = Mathf.Max(worst, Ground(p) + sleeve * 0.3f - p.y);
         }
         return Mathf.Max(0f, worst);
+    }
+
+    /// <summary>How far a hand has to come back towards the eyes to be on this side of whatever is between them (metres).</summary>
+    float Before(Vector3 eyes, Vector3 at)
+    {
+        var to = at - eyes;
+        float far = to.magnitude, nearest = far + 0.03f;
+        int n = Physics.RaycastNonAlloc(eyes, to / far, hits, nearest, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            if (hits[i].distance < nearest && (touching == null || !hits[i].collider.transform.IsChildOf(touching.transform))) nearest = hits[i].distance;
+        return nearest > far ? 0f : Mathf.Min(far - nearest + 0.09f, far - 0.2f);
     }
 
     /// <summary>The height of whatever is under a point, or that it is a little way into; the control the hand is for doesn't count.</summary>

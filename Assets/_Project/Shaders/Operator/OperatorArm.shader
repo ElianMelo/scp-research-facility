@@ -3,6 +3,7 @@
 // where the light turns away, both of which plain PBR lacks up close. And the sleeve is drawn a few
 // centimetres nearer in the depth buffer than it is (Pull, by the mesh's vertex colour: none at the
 // fingers, all of it up the sleeve), so a fold of cloth that grazes a desk edge is never cut by it.
+// The operator's body (OperatorBody) has it too, with all of the pull, so that sleeves and coat stay together.
 // The same gradient carries the Pestilence up them (_ArmBlight, set for all by ControlRoomAnomalyFx):
 // black veins from the fingertips, the skin going grey and sallow round them, then a stain in the cuff.
 Shader "SCP/Operator/Arm"
@@ -19,7 +20,7 @@ Shader "SCP/Operator/Arm"
         _EdgePower ("Edge width", Range(0.5, 8)) = 3
         _Pull ("Pull towards the eye (metres)", Range(0, 0.1)) = 0.035
         _Soft ("Held back in strong light", Float) = 1.1
-        _White ("How white it stays in coloured light", Range(0, 1)) = 0
+        _White ("How far it keeps its own colours in coloured light", Range(0, 1)) = 0
     }
 
     SubShader
@@ -156,7 +157,9 @@ Shader "SCP/Operator/Arm"
                 half3 white = max(surface.albedo, 0.04);
                 lit += edge * _Edge.rgb * lit / white;
                 // White cloth a hand's breadth from the desk's lamps would burn out: the brighter, the more it is held back.
-                lit = lerp(lit, dot(lit, half3(0.3, 0.55, 0.15)) * half3(1.0, 1.0, 0.98), _White);
+                // Part of it in the cloth's own colours, as if the light on it had none.
+                const half3 bright = half3(0.3, 0.55, 0.15);
+                lit = lerp(lit, surface.albedo * (dot(lit, bright) / max(dot(surface.albedo, bright), 0.01)), _White);
                 lit /= 1.0 + _Soft * max(lit.r, max(lit.g, lit.b));
                 return half4(lit, 1.0);
             }

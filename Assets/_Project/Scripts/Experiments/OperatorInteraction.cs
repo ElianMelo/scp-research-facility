@@ -13,8 +13,8 @@ using UnityEngine.InputSystem;
 /// is in the middle of the view; the hand then stays on it for a while, so that the wheel goes on working it with the
 /// eyes elsewhere. While the right button is down the mouse moves the control and not the view.
 ///
-/// For something further off the body leans in, but only the shoulders and the arms show it (Head): the eyes stay
-/// where they are. Q and E lean out to see past something, C ducks. The wheel zooms where there is nothing to turn,
+/// What an arm is too short for can't be worked from there: they have to step closer. The arms are as long as arms are
+/// (OperatorHands). Q and E lean out to see past something, C ducks. The wheel zooms where there is nothing to turn,
 /// and Space or the middle button takes a closer look at whatever is in the middle of the view, and back.
 /// </summary>
 [RequireComponent(typeof(Camera))]
@@ -29,14 +29,14 @@ public class OperatorInteraction : MonoBehaviour
     [SerializeField] float sensitivity = 0.1f;
     [Tooltip("How far up and down the view goes (degrees).")]
     [SerializeField] Vector2 pitchLimits = new Vector2(80f, 72f);
-    [Tooltip("How far down they look as a run begins (degrees): the monitor, and the back of the desk under it.")]
-    [SerializeField] float firstLook = 9f;
+    [Tooltip("How far down they look as a run begins (degrees): at the monitor.")]
+    [SerializeField] float firstLook = 0f;
     [Tooltip("How far the head leans out to the side, and down when ducking (metres).")]
     [SerializeField] Vector2 leanOut = new Vector2(0.46f, 0.5f);
 
     [Header("Reaching")]
-    [Tooltip("How much further than an arm's length the body leans to reach something, over a desk and to a wall (metres).")]
-    [SerializeField] Vector2 leanIn = new Vector2(0.5f, 0.3f);
+    [Tooltip("How far short of something an arm may be and still get to it (metres). The sleeve gives by as much, so hardly anything.")]
+    [SerializeField] float giving = 0.06f;
     [SerializeField] OperatorWalk walk;
     [Tooltip("What hides a control behind it: the walls, the desk, the monitor.")]
     [SerializeField] Collider[] blockers;
@@ -70,9 +70,6 @@ public class OperatorInteraction : MonoBehaviour
     int spun;
     float wheelPart, wheelAt;
     float aimedFor;
-    // How far the body leans to what the hand is at.
-    Vector3 lean, leanVelocity;
-
     HashSet<Collider> solid;
     AudioSource audioSource;
     AudioClip clickClip;
@@ -88,22 +85,21 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>An ending has the operator.</summary>
     public bool Locked => locked;
     public float Pace => walk != null ? walk.Pace : 0f;
-    public float Stride => walk != null ? walk.Stride : 0f;
 
-    /// <summary>Where the head would be with the body leaning to what the hand is at: the shoulders hang from here. The eyes don't go along.</summary>
+    /// <summary>Where the eyes are, but for breathing and shaking: the arms hang from here.</summary>
     public Vector3 Head { get; private set; }
     /// <summary>Which way the body faces, upright.</summary>
     public Quaternion Body { get; private set; } = Quaternion.identity;
-    /// <summary>How far down the view is tipped (degrees).</summary>
-    public float LookingDown => Mathf.Asin(Mathf.Clamp(-transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
     /// <summary>Half the height of the view, in degrees.</summary>
     public float HalfView => cam.fieldOfView * 0.5f;
+    /// <summary>Half its width.</summary>
+    public float HalfWidth => Mathf.Atan(Mathf.Tan(HalfView * Mathf.Deg2Rad) * cam.aspect) * Mathf.Rad2Deg;
 
     /// <summary>The place at the desk: where the eyes are in the chair, and which way it faces.</summary>
     public Vector3 HomePosition => transform.parent != null ? transform.parent.TransformPoint(restPosition) : restPosition;
     public Quaternion HomeRotation => transform.parent != null ? transform.parent.rotation * restRotation : restRotation;
-    /// <summary>They stand about where the chair belongs, before the monitor.</summary>
-    public bool AtDesk => Vector3.ProjectOnPlane(Feet - HomePosition, Vector3.up).magnitude < 0.75f;
+    /// <summary>They stand before the monitor: anywhere from the desk's edge to about where the chair belongs.</summary>
+    public bool AtDesk => Vector3.ProjectOnPlane(Feet - HomePosition - HomeRotation * Vector3.forward * 0.25f, Vector3.up).magnitude < 0.75f;
 
     /// <summary>The floor under the operator, and right behind their back.</summary>
     public Vector3 Feet => walk != null ? walk.Feet : new Vector3(HomePosition.x, 0f, HomePosition.z);
@@ -199,7 +195,7 @@ public class OperatorInteraction : MonoBehaviour
 
     void Start()
     {
-        if (walk != null) walk.Settle(HomePosition);
+        if (walk != null) walk.Settle(HomePosition, HomeRotation * Vector3.forward);
         Place(0f);
     }
 
@@ -296,8 +292,8 @@ public class OperatorInteraction : MonoBehaviour
     // ---------------------------------------------------------------- the body
 
     /// <summary>
-    /// The body goes round with the head, but stays turned to what the hand is on, and leans to it for as much as the
-    /// arm is short of it. None of it moves the eyes: only the shoulders go along (OperatorHands).
+    /// The body goes round with the head, but stays turned to what the hand is on. None of it moves the eyes: it is
+    /// only where the arms come from (OperatorHands).
     /// </summary>
     void Reach(Vector3 eyes, float dt)
     {
@@ -311,40 +307,18 @@ public class OperatorInteraction : MonoBehaviour
         bodyYaw = dt > 0f ? Mathf.LerpAngle(bodyYaw, want, 1f - Mathf.Exp((control != null ? -10f : -18f) * dt)) : want;
         Body = Quaternion.Euler(0f, bodyYaw, 0f);
 
-        var goal = Vector3.zero;
-        if (control != null)
-        {
-            float most = MostLean(control);
-            float Left(Vector3 from) => OperatorHands.Short(from, Body, control.HandPoint, control.Shape, HandSide);
-            float far = Mathf.Min(Left(eyes), most);
-            if (far > 0.004f)
-            {
-                var way = (control.HandPoint - eyes + Vector3.up * 0.27f).normalized;
-                way.y = Mathf.Clamp(way.y, -0.35f, 0.3f);
-                way = way.normalized;
-                // The body doesn't move quite the way the arm points: a little more, for what that leaves.
-                for (int i = 0; i < 3; i++) far += Left(eyes + way * far);
-                goal = way * Mathf.Min(far + 0.01f, most + 0.12f);
-            }
-        }
-        if (dt > 0f) lean = Vector3.SmoothDamp(lean, goal, ref leanVelocity, control != null ? 0.075f : 0.16f, 6f, dt);
-        Head = eyes + lean;
+        Head = eyes;
     }
 
     static float Bearing(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
 
-    float MostLean(PanelControl control) => control.Outward(transform.position).y > 0.5f ? leanIn.x : leanIn.y;
-
-    /// <summary>Which hand it is that is out for something on the desk: 1 the right, -1 the left, 0 for whichever is nearer (OperatorHands).</summary>
-    public float HandSide { get; set; }
-
-    /// <summary>Whether a control can be worked from where the operator stands, leaning to it if need be.</summary>
+    /// <summary>Whether a control can be worked from where the operator stands.</summary>
     public bool HandFor(PanelControl control, float slack = 0f)
     {
         var eyes = Eyes();
         // With the body turned to it.
         var body = Quaternion.Euler(0f, Bearing(control.HandPoint - eyes), 0f);
-        return OperatorHands.Short(eyes, body, control.HandPoint, control.Shape) <= MostLean(control) + slack;
+        return OperatorHands.Short(eyes, body, control.HandPoint, control.Shape) <= giving + slack;
     }
 
     // ---------------------------------------------------------------- working the controls
@@ -379,7 +353,7 @@ public class OperatorInteraction : MonoBehaviour
     {
         if (grabbed == null) { spun = 0; return; }
         // Walked away from, it slips out of the hand.
-        if (menu || !grabbed.isActiveAndEnabled || grabbed.Sealed || !HandFor(grabbed, 0.14f)) { LetGo(); return; }
+        if (menu || !grabbed.isActiveAndEnabled || grabbed.Sealed || !HandFor(grabbed, 0.07f)) { LetGo(); return; }
         if (spun != 0)
         {
             grabbed.Roll(spun);

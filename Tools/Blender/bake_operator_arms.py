@@ -4,7 +4,7 @@ The hands, their skin weights and their textures come from SCP_Arms.blend in the
 Assets/_Project/ASSET_CREDITS.md), brought to the size of a real hand. The sleeves are the project's own: a fine tube of cloth
 with the folds of a bent arm laid over it, which becomes a light mesh to skin and the maps for it (folds, weave, hem and
 stitching, wear). A shirt cuff shows at the wrist. The rig is a plain one with
-real proportions (shoulder, elbow, wrist with a twist bone in the forearm, fingers) for OperatorHands to pose.
+real proportions (shoulder, elbow with a bone that bends half way, wrist with four bones that share the turn of the hand, fingers) for OperatorHands to pose.
 
     blender -b --factory-startup --python Tools/Blender/bake_operator_arms.py -- <project folder> [preview folder]
 
@@ -93,7 +93,7 @@ def tube(radius_at, seg, stations, flat=0.0):
 
 
 def sleeve_radius(s):
-    return np.interp(s / LENGTH, [0, 0.12, 0.3, ELBOW_S / LENGTH, 0.75, 1.0], [0.078, 0.074, 0.068, 0.061, 0.053, 0.0465])
+    return np.interp(s / LENGTH, [0, 0.12, 0.3, ELBOW_S / LENGTH, 0.75, 1.0], [0.065, 0.066, 0.064, 0.060, 0.053, 0.0465])
 
 
 def arm_radius(s):
@@ -260,7 +260,7 @@ def paint(high, low_smooth):
     # From here in metres on the cloth: v from the shoulder (0) to the hem, u round it.
     y = np.linspace(0, LENGTH + 0.03, h)[:, None]
     x = np.linspace(0, 1, TEX_W, endpoint=False)[None, :]
-    girth = 2 * math.pi * np.interp(y, [0, LENGTH], [0.078, 0.0465])
+    girth = 2 * math.pi * np.interp(y, [0, LENGTH], [0.065, 0.0465])
     from_hem = (LENGTH + 0.03) - y
     relief = np.zeros((h, TEX_W))
     # The hem: folded over twice and stitched, and a flat-felled seam up the underside.
@@ -384,11 +384,23 @@ class Build:
         self.mats.append(mat)
 
 
+TWISTS = 4
+
+
+def twist_weights(k):
+    """How far down the forearm's turn a place is (0 to 1), shared out among the bones that turn a little more each."""
+    k = float(np.clip(k, 0, 1)) * TWISTS
+    i = min(int(k), TWISTS - 1)
+    names = ["forearm"] + [f"twist.{n + 1:02d}" for n in range(TWISTS)]
+    return {names[i]: 1 - (k - i), names[i + 1]: k - i}
+
+
 def sleeve_weights(s):
-    """Upper arm to forearm across the elbow, then ever more of the twist bone down to the wrist."""
-    bend = float(smooth(ELBOW_S - 0.085, ELBOW_S + 0.085, s))
-    twist = float(smooth(ELBOW_S + 0.06, LENGTH - 0.03, s))
-    return {"upper_arm": 1 - bend, "forearm": bend * (1 - twist), "forearm_twist": bend * twist}
+    """Upper arm to forearm across the elbow, by way of a bone that bends half as far; then a little more of the hand's turn all the way down."""
+    bend = float(smooth(ELBOW_S - 0.085, ELBOW_S + 0.085, s)) * 2
+    if bend < 2:
+        return {"upper_arm": max(0.0, 1 - bend), "elbow": 1 - abs(bend - 1), "forearm": max(0.0, bend - 1)}
+    return twist_weights((s - ELBOW_S - 0.085) / (LENGTH - 0.02 - ELBOW_S - 0.085))
 
 
 def add_sleeve(b, low, stations):
@@ -443,7 +455,7 @@ def add_cuff(b, wrist_axes):
         # An overlap where it buttons, on the outside of the wrist.
         lap = 1 + 0.035 * np.exp(-((a - 3.6) / 0.35) ** 2)
         new = [b.add(centre + d * s + (wide * 0.0322 * math.cos(t) + thick * 0.0268 * math.sin(t)) * size * lap[j],
-                     {"forearm_twist": 0.8 if s > 0 else 1.0, "hand": 0.2 if s > 0 else 0.0}, 0.55) for j, t in enumerate(a)]
+                     {f"twist.{TWISTS:02d}": 0.8 if s > 0 else 1.0, "hand": 0.2 if s > 0 else 0.0}, 0.55) for j, t in enumerate(a)]
         if ring is not None:
             for j in range(seg):
                 k = (j + 1) % seg
@@ -476,7 +488,7 @@ def add_hand(b):
                 if g.weight < 0.004 or not n.endswith(".R"):
                     continue
                 n = n[:-2]
-                n = "forearm_twist" if n in ("forearm", "upper_arm") else "hand" if n.startswith("palm") or n == "hand.R" else n
+                n = f"twist.{TWISTS:02d}" if n in ("forearm", "upper_arm") else "hand" if n.startswith("palm") or n == "hand.R" else n
                 w[n] = w.get(n, 0) + g.weight
             total = sum(w.values()) or 1
             at = to_arm @ (o.matrix_world @ v.co)
@@ -540,7 +552,10 @@ def make_rig(joints):
         shoulder = bone("shoulder", Vector((0.03, 0, 0.01)), SHOULDER, root)
         upper = bone("upper_arm", SHOULDER, ELBOW, shoulder)
         fore = bone("forearm", ELBOW, WRIST, upper)
-        bone("forearm_twist", ELBOW + FORE_DIR * FORE * 0.55, WRIST, fore)
+        bone("elbow", ELBOW, ELBOW + (UPPER_DIR + FORE_DIR).normalized() * 0.06, root)
+        for k in range(TWISTS):
+            at = ELBOW + FORE_DIR * FORE * (0.30 + 0.70 * k / TWISTS)
+            bone(f"twist.{k + 1:02d}", at, at + FORE_DIR * 0.04, fore)
         hand = bone("hand", WRIST, WRIST + FORE_DIR * 0.06, fore)
         for first, j in joints.items():
             parent = hand
@@ -707,4 +722,5 @@ def main():
     print("DONE", OUT)
 
 
-main()
+if __name__ == "__main__":
+    main()

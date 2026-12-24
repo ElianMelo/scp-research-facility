@@ -50,7 +50,7 @@ public class OperatorWalk : MonoBehaviour
     [Tooltip("How quickly they get up to that, and come to a stand (metres per second, per second).")]
     [SerializeField] Vector2 quick = new Vector2(12f, 16f);
     [Tooltip("The height of the eyes standing up.")]
-    [SerializeField] float eyes = 1.66f;
+    [SerializeField] float eyes = 1.52f;
     [Tooltip("How much room they need round them.")]
     [SerializeField] float girth = 0.2f;
 
@@ -69,7 +69,7 @@ public class OperatorWalk : MonoBehaviour
     Renderer[] chairLook;
     bool parked;
 
-    /// <summary>Steps taken, and how fast they are going, 0 to 1: the arms swing with it.</summary>
+    /// <summary>Steps taken, and how fast they are going, 0 to 1.</summary>
     public float Stride { get; private set; }
     public float Pace { get; private set; }
 
@@ -83,12 +83,23 @@ public class OperatorWalk : MonoBehaviour
         office = plan; furniture = things; chair = seatChair;
     }
 
-    /// <summary>Told by OperatorInteraction where the eyes are in the chair: a run begins on their feet there, with the chair pushed aside.</summary>
-    public void Settle(Vector3 seatedEye)
+    /// <summary>
+    /// Told by OperatorInteraction where the eyes are in the chair and which way it faces: a run begins on their feet,
+    /// up against the desk, where an arm gets to everything on it, with the chair pushed aside.
+    /// </summary>
+    public void Settle(Vector3 seatedEye, Vector3 facing)
     {
         seat = seatedEye;
         feet = Flat(seat);
         if (Near(new Vector3(feet.x, 0f, feet.y)) is Vector3 clear) feet = Flat(clear);
+        var ahead = Flat(facing).normalized * 0.02f;
+        for (int i = 0; i < 40; i++)
+        {
+            // Straight at it, not sliding off along anything.
+            var next = Slide(feet, feet + ahead);
+            if ((next - feet - ahead).sqrMagnitude > 1e-6f) break;
+            feet = next;
+        }
         if (chair == null) return;
         chairRest = new Vector3(seat.x, chair.position.y, seat.z - 0.06f);
         chairLook = chair.GetComponentsInChildren<Renderer>();

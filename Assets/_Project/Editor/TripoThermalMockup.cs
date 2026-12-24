@@ -125,20 +125,22 @@ public static class TripoThermalMockup
         }
 
         // The emergency vent: a hand wheel on a riser down from the ceiling, up and to the right of
-        // the seat, out of the way until it is needed.
-        var riser = new Vector3(0.66f, 0f, 0.34f);
+        // the seat, out of the way until it is needed. It hangs over the desk's corner, not over the floor:
+        // from right under it an arm would go up past the eyes.
+        var riser = new Vector3(0.92f, 0f, 0.66f);
+        const float hang = 1.97f;
         float turn = FacingYaw(db, riser.x, riser.z);
         var body = Spawn("ValveBody", root, Vector3.zero);
         if (body != null)
         {
             body.name = "VentBody";
-            body.transform.SetPositionAndRotation(riser + Vector3.up * (2.13f - Height(body) * 0.5f), Quaternion.Euler(0f, turn, 0f));
+            body.transform.SetPositionAndRotation(riser + Vector3.up * (hang - Height(body) * 0.5f), Quaternion.Euler(0f, turn, 0f));
             var wheel = Spawn("ValveWheel", root, Vector3.zero);
             wheel.name = "VentWheel";
             wheel.transform.localScale *= 0.34f / Width(wheel);
-            wheel.transform.SetPositionAndRotation(riser + Vector3.up * (2.13f - Height(wheel) * 0.5f) + Quaternion.Euler(0f, turn, 0f) * Vector3.back * (Depth(body) * 0.5f + Depth(wheel) * 0.5f), Quaternion.Euler(0f, turn, 0f));
+            wheel.transform.SetPositionAndRotation(riser + Vector3.up * (hang - Height(wheel) * 0.5f) + Quaternion.Euler(0f, turn, 0f) * Vector3.back * (Depth(body) * 0.5f + Depth(wheel) * 0.5f), Quaternion.Euler(0f, turn, 0f));
         }
-        kit.Shell.Bar(kit.pipe, riser + Vector3.up * 2.22f, riser + Vector3.up * ceiling, 0.035f, 12);
+        kit.Shell.Bar(kit.pipe, riser + Vector3.up * (hang + 0.09f), riser + Vector3.up * ceiling, 0.035f, 12);
 
         // One tired tube over the desk: the corners of the room are left to the dark and to what comes
         // in through the glass.

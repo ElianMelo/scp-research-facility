@@ -936,8 +936,8 @@ public static class ExperimentSceneBuilder
         control.ConfigureMotion(hub, Vector3.back, 0f, -turn, Vector3.zero, Vector3.zero);
         control.ConfigureVoice(ControlVoice.Wheel);
         control.ConfigureDrag(StepControl.DragStyle.Turn);
-        // Taken by the rim, low on the operator's right.
-        control.ConfigureRim(across * 0.44f, -28f);
+        // Taken by the rim from below, a little to the side of the hand that comes up to it.
+        control.ConfigureRim(across * 0.44f, -55f);
         control.SetHighlightRenderers(wheel.GetComponentsInChildren<Renderer>());
         return control;
     }

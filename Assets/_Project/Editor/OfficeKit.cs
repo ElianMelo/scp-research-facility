@@ -64,7 +64,7 @@ internal sealed class OfficeKit
     internal float shadowIntensity = 5f;
 
     internal readonly Material hallWall, hallDado, hallFloor, hallCeiling, sill, frame, shutter, stripe, black, rubber, roomCeiling, tube, shaft, glass, pipe, roomFloor;
-    readonly Pile shell = new Pile(), hall = new Pile(), hallBare = new Pile();
+    readonly Pile shell = new Pile { proud = 0.0006f }, hall = new Pile(), hallBare = new Pile();
 
     internal OfficeKit(Transform controlRoom, RenderTexture picture, Style look)
     {
@@ -167,6 +167,8 @@ internal sealed class OfficeKit
         }
 
         readonly Dictionary<Material, Part> parts = new Dictionary<Material, Part>();
+        /// <summary>How far all its slats stand out past those of another pile that end on the same plane.</summary>
+        public float proud;
 
         Part Of(Material m)
         {
@@ -348,8 +350,14 @@ internal sealed class OfficeKit
     static void Slat(Pile pile, Material m, in Line w, float x0, float x1, float y0, float y1, float front, float back)
     {
         // front and back: how far its faces stand from the wall's face, out of it (positive) or into it.
-        pile.Box(m, w.At((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (front - back) * 0.5f), new Vector3(x1 - x0, y1 - y0, front + back), w.rot);
+        pile.Box(m, w.At((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (front - back) * 0.5f), new Vector3(x1 - x0, y1 - y0, front + back) + Vector3.one * (2f * (pile.proud + Over(m))), w.rot);
     }
+
+    /// <summary>
+    /// How far a slat of this material stands out past the others on every side. A wall, the frame on it and the paint
+    /// on that often end on one plane, as in the reveal of a doorway, where they would flicker through each other.
+    /// </summary>
+    static float Over(Material m) => m == Current.stripe ? 0.0036f : m == Current.black ? 0.0024f : m == Current.frame ? 0.0012f : 0f;
 
     /// <summary>A solid wall of the room: the layout's Tripo panels inside, hall wall on its other side.</summary>
     internal Line Solid(Vector2 a, Vector2 b)
@@ -517,7 +525,8 @@ internal sealed class OfficeKit
         int before = root.childCount;
         TileFloor(root, floorRole, new Vector3(b.center.x, 0f, b.center.y), b.width, b.height, tile);
         for (int i = before; i < root.childCount; i++) SetLayers(root.GetChild(i).gameObject, RoomLayer);
-        shell.Slab(roomFloor, plan.Select(p => new Vector3(p.x, -0.03f, p.y)).ToList(), true);
+        // Under the hollows of the tiles as well, which go down to 3 cm.
+        shell.Slab(roomFloor, plan.Select(p => new Vector3(p.x, -0.045f, p.y)).ToList(), true);
         // A little wider than the walls' faces, to close against them.
         var c = plan.Aggregate(Vector2.zero, (s, q) => s + q) / plan.Count;
         var lid = plan.Select(p => p + (p - c).normalized * 0.04f).ToList();
