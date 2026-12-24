@@ -10,11 +10,12 @@ using UnityEngine.UI;
 /// <summary>
 /// The experiment scheduler: pick a subject and a protocol, in any pairing the research grid has
 /// cleared, and open the protocol's chamber with that subject in it (Loadout). A terminal-styled
-/// screen: the subject column, the protocol column, the research grid and the exit; a still of the
-/// pairing from the chamber's camera, its file, and the cross-test record of sessions archived for
-/// every pairing. Mouse hover or the arrow keys move the cursor, left and right switch columns; a
+/// screen: the subject column, the protocol column, the research grid, the SCP files and the exit; a
+/// still of the pairing from the chamber's camera, its file, and the cross-test record of sessions
+/// archived for every pairing, with how much of each subject's file is open. Mouse hover or the arrow keys move the cursor, left and right switch columns; a
 /// click or Enter picks a subject, or picks a protocol and begins; 1-4 begin a protocol with the
-/// picked subject, Q and E step through the subjects, R opens the research grid, Esc quits.
+/// picked subject, Q and E step through the subjects, R opens the research grid, F the subject's file,
+/// Esc quits.
 /// Subjects and protocols not yet cleared are classified and can't be picked.
 /// Built by Tools → Experiments → Build Main Menu.
 /// </summary>
@@ -52,6 +53,7 @@ public class MainMenu : MonoBehaviour
     [Tooltip("A still of each pairing from its chamber's camera: protocol × 4 + subject.")]
     [SerializeField] Texture[] previews;
     [SerializeField] Row gridRow;
+    [SerializeField] Row filesRow;
     [SerializeField] Row quit;
     [SerializeField] RawImage preview;
     [SerializeField] TMP_Text previewOverlay;
@@ -68,6 +70,7 @@ public class MainMenu : MonoBehaviour
     bool leaving;
     Vector2 lastPointer;
     ResearchGridScreen grid;
+    ScpFileScreen files;
     int gridClosedFrame = -1;
     string notice;
     float noticeUntil;
@@ -75,11 +78,12 @@ public class MainMenu : MonoBehaviour
     int Subjects => subjectRows.Length;
     int Protocols => protocolRows.Length;
     int GridIndex => Subjects + Protocols;
-    int QuitIndex => GridIndex + 1;
+    int FilesIndex => GridIndex + 1;
+    int QuitIndex => GridIndex + 2;
     bool IsSubject(int row) => row >= 0 && row < Subjects;
     bool IsProtocol(int row) => row >= Subjects && row < GridIndex;
 
-    public void Configure(Row[] subjectList, Row[] protocolList, Texture[] pairingStills, Row researchRow, Row quitRow,
+    public void Configure(Row[] subjectList, Row[] protocolList, Texture[] pairingStills, Row researchRow, Row scpFilesRow, Row quitRow,
         RawImage previewImage, TMP_Text overlay, TMP_Text detailText, TMP_Text promptText, TMP_Text matrixText,
         TMP_Text clockText, TMP_Text footerText, RawImage scanlineImage)
     {
@@ -87,6 +91,7 @@ public class MainMenu : MonoBehaviour
         protocolRows = protocolList;
         previews = pairingStills;
         gridRow = researchRow;
+        filesRow = scpFilesRow;
         quit = quitRow;
         preview = previewImage;
         previewOverlay = overlay;
@@ -108,6 +113,9 @@ public class MainMenu : MonoBehaviour
         grid = GetComponent<ResearchGridScreen>();
         if (grid == null) grid = gameObject.AddComponent<ResearchGridScreen>();
         grid.Closed += OnGridClosed;
+        files = GetComponent<ScpFileScreen>();
+        if (files == null) files = gameObject.AddComponent<ScpFileScreen>();
+        files.Closed += OnGridClosed;
 
         subject = Loadout.Chosen.HasValue ? (int)Loadout.Chosen.Value : 0;
         if (!SubjectCatalog.Cleared((SubjectId)subject)) subject = 0;
@@ -124,12 +132,13 @@ public class MainMenu : MonoBehaviour
     void OnDestroy()
     {
         if (grid != null) grid.Closed -= OnGridClosed;
+        if (files != null) files.Closed -= OnGridClosed;
     }
 
     void OnGridClosed()
     {
         gridClosedFrame = Time.frameCount;
-        // Clearances may have changed: repaint.
+        // Clearances may have changed, and what is new in the files: repaint.
         Repaint();
     }
 
@@ -142,8 +151,12 @@ public class MainMenu : MonoBehaviour
         string badge = ready > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{ready} READY</color></size>" : "";
         string label = $"[R]  RESEARCH GRID{badge}";
         if (gridRow.label != label) { gridRow.label = label; Paint(gridRow, focus == GridIndex, false); }
+        int unread = 0;
+        foreach (var s in SubjectCatalog.Subjects) if (SubjectCatalog.Cleared(s.Id)) unread += ScpArchive.UnreadCount(s.Id);
+        string filesLabel = $"[F]  SCP FILES{(unread > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{unread} NEW</color></size>" : "")}";
+        if (filesRow.label != filesLabel) { filesRow.label = filesLabel; Paint(filesRow, focus == FilesIndex, false); }
 
-        if (grid != null && grid.IsOpen) return;
+        if (grid != null && grid.IsOpen || files != null && files.IsOpen) return;
         if (preview != null && preview.texture != null)
         {
             var (s, p) = Shown();
@@ -164,6 +177,7 @@ public class MainMenu : MonoBehaviour
         string caret = FacilityUi.Caret;
         if (focus == QuitIndex) return $"> PRESS ENTER TO CLOSE THE TERMINAL{caret}";
         if (focus == GridIndex) return $"> PRESS ENTER TO OPEN THE RESEARCH GRID{caret}";
+        if (focus == FilesIndex) return $"> PRESS ENTER TO READ THE FILE ON {SubjectCatalog.Of((SubjectId)subject).Designation}{caret}";
         if (IsSubject(focus))
             return SubjectCatalog.Cleared((SubjectId)focus) ? $"> PRESS ENTER TO ASSIGN THE SUBJECT{caret}" : $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>";
         var (s, p) = Shown();
@@ -198,18 +212,20 @@ public class MainMenu : MonoBehaviour
         if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Activate(focus);
         if (keyboard.escapeKey.wasPressedThisFrame) Activate(QuitIndex);
         if (keyboard.rKey.wasPressedThisFrame || keyboard.gKey.wasPressedThisFrame) Activate(GridIndex);
+        // The file of the subject the cursor is on, picked or not.
+        if (keyboard.fKey.wasPressedThisFrame && !leaving) files.Open(Shown().Item1);
         var digits = new[] { keyboard.digit1Key, keyboard.digit2Key, keyboard.digit3Key, keyboard.digit4Key };
         for (int i = 0; i < digits.Length && i < Protocols; i++)
             if (digits[i].wasPressedThisFrame) { Focus(Subjects + i); Activate(Subjects + i); }
     }
 
-    /// <summary>Up or down: within a column, then the research grid and the exit below both.</summary>
+    /// <summary>Up or down: within a column, then what lies under it (the grid or the files) and the exit below both.</summary>
     void Step(int direction)
     {
         int first = column == 0 ? 0 : Subjects, count = column == 0 ? Subjects : Protocols;
         var order = new int[count + 2];
         for (int i = 0; i < count; i++) order[i] = first + i;
-        order[count] = GridIndex;
+        order[count] = column == 0 ? GridIndex : FilesIndex;
         order[count + 1] = QuitIndex;
         int at = Array.IndexOf(order, focus);
         Focus(order[((at < 0 ? 0 : at + direction) + order.Length) % order.Length]);
@@ -218,6 +234,7 @@ public class MainMenu : MonoBehaviour
     /// <summary>Left or right: to the picked row of the other column.</summary>
     void Switch(int to)
     {
+        if (focus == GridIndex || focus == FilesIndex) { column = to; Focus(to == 0 ? GridIndex : FilesIndex); return; }
         if (!IsSubject(focus) && !IsProtocol(focus) || column == to) return;
         Focus(to == 0 ? subject : Subjects + protocol);
     }
@@ -242,6 +259,7 @@ public class MainMenu : MonoBehaviour
         for (int i = 0; i < Protocols; i++)
             if (RectTransformUtility.RectangleContainsScreenPoint(protocolRows[i].rect, screenPoint, null)) return Subjects + i;
         if (RectTransformUtility.RectangleContainsScreenPoint(gridRow.rect, screenPoint, null)) return GridIndex;
+        if (RectTransformUtility.RectangleContainsScreenPoint(filesRow.rect, screenPoint, null)) return FilesIndex;
         if (RectTransformUtility.RectangleContainsScreenPoint(quit.rect, screenPoint, null)) return QuitIndex;
         return -1;
     }
@@ -252,6 +270,7 @@ public class MainMenu : MonoBehaviour
         focus = row;
         if (IsSubject(row)) column = 0;
         else if (IsProtocol(row)) column = 1;
+        else if (row != QuitIndex) column = row == GridIndex ? 0 : 1;
         Repaint();
     }
 
@@ -260,6 +279,7 @@ public class MainMenu : MonoBehaviour
         if (leaving || row < 0) return;
         Focus(row);
         if (row == GridIndex) { OpenGrid(); return; }
+        if (row == FilesIndex) { files.Open((SubjectId)subject); return; }
         if (row == QuitIndex)
         {
             leaving = true;
@@ -339,6 +359,7 @@ public class MainMenu : MonoBehaviour
         for (int i = 0; i < Subjects; i++) Paint(subjectRows[i], focus == i, subject == i, SubjectLabel((SubjectId)i));
         for (int i = 0; i < Protocols; i++) Paint(protocolRows[i], focus == Subjects + i, protocol == i, ProtocolLabel((Protocol)i));
         Paint(gridRow, focus == GridIndex, false);
+        Paint(filesRow, focus == FilesIndex, false);
         Paint(quit, focus == QuitIndex, false);
         PaintMatrix();
         PaintPreview();
@@ -395,6 +416,19 @@ public class MainMenu : MonoBehaviour
         var (sid, pid) = Shown();
         var s = SubjectCatalog.Of(sid);
         var p = SubjectCatalog.Of(pid);
+        if (focus == FilesIndex)
+        {
+            int still = (int)pid * SubjectCatalog.SubjectCount + (int)sid;
+            preview.texture = previews != null && still < previews.Length ? previews[still] : null;
+            int waiting = ScpArchive.UnreadCount(sid);
+            previewOverlay.text = $"RECORDS AND INFORMATION SECURITY\n<size=80%><color=#{dim}>FILE ON {s.Designation}</color></size>";
+            detail.text =
+                $"<mspace=0.5em><color=#{dim}>FILE OPEN  </color></mspace>{ScpArchive.Percent(sid)}%  <color=#{dim}>{ScpArchive.Count(sid)} OF {ScpFile.Of(sid).Fragments.Count} FRAGMENTS</color>\n" +
+                $"<mspace=0.5em><color=#{dim}>EMOTIONS   </color></mspace>{ScpArchive.ConfirmedCount(sid)} / {EmotionCatalog.Count} CONFIRMED\n" +
+                $"<mspace=0.5em><color=#{dim}>UNREAD     </color></mspace>{(waiting > 0 ? $"<color={FacilityUi.AmberHex}>{waiting} NEW</color>" : "0")}\n\n" +
+                $"<color=#{dim}>Every experiment declassifies a little more of its subject's file: what it is, what each protocol does to it, and what its emotions are worth.</color>";
+            return;
+        }
         bool subjectCleared = SubjectCatalog.Cleared(sid), protocolCleared = SubjectCatalog.Cleared(pid);
         int index = (int)pid * SubjectCatalog.SubjectCount + (int)sid;
         preview.texture = previews != null && index < previews.Length ? previews[index] : null;
@@ -422,7 +456,7 @@ public class MainMenu : MonoBehaviour
         previewOverlay.text = $"{p.Cam} - {p.Chamber}\n<size=80%><color=#{dim}>LIVE FEED  //  {s.Designation}</color></size>";
         int sessions = ResearchProgress.Sessions(sid, pid);
         sb.AppendLine($"<mspace=0.5em><color=#{dim}>ON FILE    </color></mspace>" + (sessions > 0
-            ? $"{sessions} SESSION{(sessions == 1 ? "" : "S")}"
+            ? $"{sessions} SESSION{(sessions == 1 ? "" : "S")}  <color=#{dim}>FILE {ScpArchive.Percent(sid)}% OPEN</color>"
             : $"<color={FacilityUi.AmberHex}>NONE. NEW PAIRING: THE FIRST SESSION COUNTS DOUBLE</color>"));
         string text = sessions > 0 ? $"<color={FacilityUi.AmberHex}>FILE NOTE</color>  {s.Notes[(int)pid]}" : IsSubject(focus) ? s.File : p.Summary;
         sb.Append($"\n<color=#{dim}>{text}</color>");
@@ -431,7 +465,8 @@ public class MainMenu : MonoBehaviour
 
     /// <summary>
     /// The cross-test record: sessions archived for every pairing, NEW where a cleared pairing has
-    /// none yet, dashes where either side is classified; the shown pairing is bracketed.
+    /// none yet, dashes where either side is classified; the shown pairing is bracketed. The last
+    /// column is how much of the subject's file is open.
     /// </summary>
     void PaintMatrix()
     {
@@ -446,7 +481,7 @@ public class MainMenu : MonoBehaviour
         sb.Append($"<color={dim}>{"".PadRight(nameWidth)}");
         foreach (var p in SubjectCatalog.Protocols)
             sb.Append((SubjectCatalog.Cleared(p.Id) ? p.Short : "███").PadRight(cellWidth));
-        sb.Append("</color>\n");
+        sb.Append("FILE</color>\n");
         foreach (var s in SubjectCatalog.Subjects)
         {
             bool sCleared = SubjectCatalog.Cleared(s.Id);
@@ -461,6 +496,7 @@ public class MainMenu : MonoBehaviour
                 if (here) cell = $"[{cell}]";
                 sb.Append($"<color={color}>{cell}</color>{new string(' ', Mathf.Max(1, cellWidth - cell.Length))}");
             }
+            sb.Append(sCleared ? $"<color={(ScpArchive.UnreadCount(s.Id) > 0 ? FacilityUi.AmberHex : Bright)}>{ScpArchive.Percent(s.Id)}%</color>" : $"<color={dim}>---</color>");
             sb.Append('\n');
         }
         sb.Append("</mspace>");

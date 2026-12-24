@@ -198,7 +198,8 @@ public class SubjectMotion : MonoBehaviour
         }
         moving = false;
         speed = turning = 0f;
-        if (style == Style.Statue) Freeze(Another(Manner.Stands, playing));
+        if (style == Style.Statue) Freeze(nextPose ?? Another(Manner.Stands, playing));
+        nextPose = null;
         Stay();
     }
 
@@ -287,6 +288,26 @@ public class SubjectMotion : MonoBehaviour
             pendingAt = Time.time + r.Delay * Random.Range(0.85f, 1.2f);
         }
     }
+
+    /// <summary>It shows what it has just come to feel, unless something stronger has hold of it (SubjectEmotions).</summary>
+    public void Emote(string[] plays)
+    {
+        if (!started || plays == null || plays.Length == 0) return;
+        if (style == Style.Statue)
+        {
+            // Nobody saw it take the pose.
+            nextPose = Pick(plays);
+            wait = 0f;
+            return;
+        }
+        const int Priority = 3;
+        if (passage != Passage.Here || acting != null && actPriority > Priority || pending != null && pending.Priority > Priority) return;
+        pending = new Reaction { Plays = plays, Priority = Priority };
+        pendingAt = Time.time + Random.Range(0.1f, 0.4f);
+    }
+
+    /// <summary>The pose it is to be found in next, or null for any.</summary>
+    string nextPose;
 
     bool Experiment() => experiment != null && experiment.Mood > 0.01f;
 

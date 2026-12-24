@@ -9,7 +9,8 @@ using UnityEngine;
 /// collected while recording, the terminal overlay and log, and the subject twitching on camera as it
 /// gets agitated. Each room subclasses it with its controls and simulation, and reports what it does
 /// to the subject as stimuli (Sense, Jolt); the subject's profile (SubjectCatalog) turns them into
-/// agitation and into provocation of its interferences.
+/// agitation and into provocation of its interferences, and combinations of them into what it feels
+/// (SubjectEmotions).
 /// </summary>
 public abstract class ExperimentController : MonoBehaviour
 {
@@ -59,6 +60,7 @@ public abstract class ExperimentController : MonoBehaviour
 
     ContainmentInterference interference;
     ControlFaults faults;
+    SubjectEmotions emotions;
     SubjectProfile profile;
     // This frame's continuous stimuli (Sense), and agitation from one-offs (Jolt) not yet applied.
     readonly float[] levels = new float[SubjectCatalog.StimulusCount];
@@ -81,6 +83,8 @@ public abstract class ExperimentController : MonoBehaviour
     public ContainmentInterference Interference => interference;
     /// <summary>The desk's controls failing under the subject.</summary>
     public ControlFaults Faults => faults;
+    /// <summary>What the subject feels, and what that does to the run.</summary>
+    public SubjectEmotions Emotions => emotions;
     /// <summary>
     /// The controls the subject can spoil, a row of keys together: never what stops the experiment,
     /// makes the chamber safe or answers an interference.
@@ -133,6 +137,8 @@ public abstract class ExperimentController : MonoBehaviour
         faults = gameObject.AddComponent<ControlFaults>();
         faults.Configure(this);
         PlaceSubject(Loadout.For(protocol));
+        emotions = gameObject.AddComponent<SubjectEmotions>();
+        emotions.Configure(this);
     }
 
     /// <summary>
@@ -250,11 +256,13 @@ public abstract class ExperimentController : MonoBehaviour
                 float calm = agitation;
                 System.Array.Clear(levels, 0, levels.Length);
                 Simulate(dt);
+                emotions.Tick(dt, levels, recording);
                 React(dt);
                 agitation += pendingAgitation;
                 pendingAgitation = 0f;
-                // Sedatives slow every rise in agitation.
-                if (agitation > calm) agitation = calm + (agitation - calm) * agitationScale;
+                // Sedatives slow every rise in agitation; what it feels makes it quicker or slower to rise, and stirs or calms it by itself.
+                if (agitation > calm) agitation = calm + (agitation - calm) * agitationScale * emotions.Scale(EmotionMetric.Aggression);
+                agitation += emotions.Stirring * dt;
                 Remark(calm);
                 if (agitation >= 0.999f)
                 {
@@ -444,10 +452,10 @@ public abstract class ExperimentController : MonoBehaviour
         return $"{TerminalScreen.Meter(t, 6, color)} {values.Battery:0}/{values.MaxBattery:0}";
     }
 
-    /// <summary>Adds research data, if the session is running and recording: less while controls are out.</summary>
+    /// <summary>Adds research data, if the session is running and recording: less while controls are out, and by what the subject feels.</summary>
     protected void Collect(float amount)
     {
-        if (phase == Phase.Running && recording) data += amount * dataMultiplier * faults.DataScale;
+        if (phase == Phase.Running && recording) data += amount * dataMultiplier * faults.DataScale * emotions.Scale(EmotionMetric.Knowledge);
     }
 
     /// <summary>
@@ -498,11 +506,12 @@ public abstract class ExperimentController : MonoBehaviour
         var sb = new StringBuilder();
         sb.AppendLine($"<color={ClassColor()}>{subjectId} // {objectClass}</color>");
         sb.AppendLine($"<color={dim}>STATUS</color><pos=44%>{StatusWord()}{lockdown}");
-        sb.AppendLine($"<color={dim}>SESSION</color><pos=44%>{session}");
         sb.AppendLine($"<color={dim}>ELAPSED</color><pos=44%>{FormatTime(elapsed)}");
         sb.AppendLine($"<color={dim}>DATA</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>NOT REC</color>" : "")}{(faults.Count > 0 ? $" <color={TerminalScreen.Red}>x{faults.DataScale:0.0} FAULT</color>" : "")}");
         sb.AppendLine($"<color={dim}>POWER</color><pos=44%>{PowerValue()}");
-        sb.Append($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
+        sb.AppendLine($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
+        sb.AppendLine($"<color={dim}>EMOTION</color><pos=44%>{emotions.StatusWord()}");
+        sb.Append($"<color={dim}>FILE</color><pos=44%>{emotions.FileWord()}");
         screen.SetStatus(sb.ToString());
 
         string objective = (interference != null ? interference.Objective() : null) ?? (phase == Phase.Breach || phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
@@ -602,9 +611,11 @@ public abstract class ExperimentController : MonoBehaviour
         var p = Profile;
         pendingAgitation += p.Agitation[(int)stimulus] * amount * scale;
         Jolted?.Invoke(stimulus, amount);
+        emotions.Hit(stimulus, amount);
         if (interference == null) return;
+        float temper = emotions.Scale(EmotionMetric.Aggression);
         foreach (var (anomaly, s, weight) in p.Provocations)
-            if (s == stimulus && weight > 0f) interference.Provoke(anomaly, weight * amount * scale);
+            if (s == stimulus && weight > 0f) interference.Provoke(anomaly, weight * amount * scale * temper);
     }
 
     /// <summary>Agitation from something the operator did outside the simulation (a button), applied with the next frame's.</summary>
@@ -650,6 +661,6 @@ public abstract class ExperimentController : MonoBehaviour
         float total = 0f;
         foreach (var (a, s, weight) in Profile.Provocations)
             if (a == anomaly) total += weight * levels[(int)s];
-        return total;
+        return total * emotions.Scale(EmotionMetric.Aggression);
     }
 }

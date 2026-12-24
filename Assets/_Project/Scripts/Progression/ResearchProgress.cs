@@ -23,8 +23,8 @@ public enum PurchaseResult { Bought, Maxed, Classified, TooExpensive, Unknown }
 /// <summary>
 /// The facility's research record, kept between runs and between sessions of the game: knowledge,
 /// the levels bought in the research grid, the runs on file and the sessions archived for each
-/// pairing of subject and protocol (the cross-test record). Saved as JSON in the player's
-/// data folder after every change that matters.
+/// pairing of subject and protocol (the cross-test record), and each subject's file (ScpArchive).
+/// Saved as JSON in the player's data folder after every change that matters.
 /// </summary>
 public static class ResearchProgress
 {
@@ -38,6 +38,7 @@ public static class ResearchProgress
         public List<int> levels = new List<int>();
         public List<string> pairings = new List<string>();
         public List<int> pairingSessions = new List<int>();
+        public List<ScpArchive.Record> files = new List<ScpArchive.Record>();
     }
 
     static readonly Dictionary<string, int> levels = new Dictionary<string, int>();
@@ -189,11 +190,16 @@ public static class ResearchProgress
         Load();
         levels.Clear();
         pairings.Clear();
+        ScpArchive.Wipe();
         knowledge = lifetime = 0f;
         runs = 0;
         Save();
         Changed?.Invoke();
     }
+
+    /// <summary>For ScpArchive, whose records are kept in the same save.</summary>
+    public static void EnsureLoaded() => Load();
+    public static void SaveNow() { Load(); Save(); }
 
     static void Load()
     {
@@ -215,6 +221,7 @@ public static class ResearchProgress
                 if (UpgradeCatalog.Get(data.ids[i]) != null) levels[data.ids[i]] = data.levels[i];
             if (data.pairings != null && data.pairingSessions != null)
                 for (int i = 0; i < data.pairings.Count && i < data.pairingSessions.Count; i++) pairings[data.pairings[i]] = data.pairingSessions[i];
+            ScpArchive.Restore(data.files);
         }
         catch (Exception e)
         {
@@ -224,7 +231,7 @@ public static class ResearchProgress
 
     static void Save()
     {
-        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs };
+        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs, files = ScpArchive.Stored() };
         foreach (var pair in levels)
         {
             data.ids.Add(pair.Key);

@@ -8,10 +8,28 @@ Where the control rooms' controls, props and recorded sounds come from, and what
 | "Pro Sound Collection", Gamemaster Audio | Control, door, machine and ambience recordings | Unity Asset Store EULA (paid, one of the owner's packs) | No: `Assets/_Licensed/` |
 | CC0 packs from OpenGameArt (below) | The same sounds, for a copy of the project without the pack above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes: `Resources/Sounds/` |
 | SCP Unity asset pack, `Models/FPS Arms` | The operator's bare hands and their skin, adapted | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Yes: `Models/Hands/LabCoat/`, under the same licence |
+| "Special Elite", Astigmatic (Brian J. Bonislawsky) | The SCP file's typewriter | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Yes: `Fonts/ScpFile/`, with the licence |
+| "Oswald", The Oswald Project Authors; "Indie Flower", Kimberly Geswein | The SCP file's headings; Dr. C.'s handwriting | [SIL OFL 1.1](https://openfontlicense.org) | Yes: `Fonts/ScpFile/`, with the licence |
+| The SCP Foundation's emblem and setting, [SCP Wiki](https://scp-wiki.wikidot.com) | The mark on the SCP file (drawn anew by the project), what the four files are about (in the project's own words) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Yes: `Textures/ScpFile/Emblem.png`, `Scripts/Progression/ScpFile.cs`, under the same licence |
 
 The pack's credits don't name who made the arms: find out before a release. The lab coat, the shirt cuffs and the operator's body are the project's own (`Tools/Blender/bake_operator_arms.py`, `bake_operator_body.py`).
 
 The desks, side cabinets, gauges, keys, knobs, cartridges and name plates are modelled by the project itself (`Editor/ControlKit.cs`).
+
+## The SCP file
+
+Its pictures (`Textures/ScpFile/`, in the repo) are cut, toned and put together from these by `Tools/ScpFile/make_file.py`. All may be used commercially without payment. **CC BY asks for the author to be named wherever the game is given out, so those four belong in the game's own credits too.**
+
+| Source | Author | Licence | Used for, and what was changed |
+|---|---|---|---|
+| [Vintage paper texture](https://commons.wikimedia.org/wiki/File:Vintage_paper_texture_-_Flickr_-_pinkorchid_too_(Sandra).jpg) | pinkorchid_too (Sandra) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Two of the sheets: cropped, recoloured |
+| [Vintage Paper Texture](https://commons.wikimedia.org/wiki/File:Vintage_Paper_Texture_(9789792113).jpg) | James Puckett | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | The tabs; its creases on every sheet, on the folder and in the stamps' frames |
+| [Manila folder](https://commons.wikimedia.org/wiki/File:Manila_folder.jpg) | allispossible.org.uk | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | The folder (straightened, mirrored) and the paperclip (cut out) |
+| ["Restricted Data" stamp](https://commons.wikimedia.org/wiki/File:%22Restricted_Data%22_stamp_(6322624283).jpg) | RestrictedData | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | The letters of all four stamps, set in other words |
+| [Old paper sheet texture](https://opengameart.org/content/old-paper-sheet-texture) | Yael Atletl Bueno Rojas (810) | CC0 | One of the sheets: cropped, recoloured |
+| [Marble016](https://ambientcg.com/view?id=Marble016), [Tape005](https://ambientcg.com/view?id=Tape005), [Tape001](https://ambientcg.com/view?id=Tape001), [SurfaceImperfections006](https://ambientcg.com/view?id=SurfaceImperfections006) | ambientCG | CC0 | The desk, the paper tape, the warning tape, the coffee rings |
+
+The six masks of the emotions are modelled by the project (`Tools/Blender/bake_emotion_masks.py`). The barcode and the soft shadows are drawn by the same script as the rest. The subjects' photographs are taken of their models (`Editor/ScpFileBuilder.cs`).
 
 ## Asset Store packs
 

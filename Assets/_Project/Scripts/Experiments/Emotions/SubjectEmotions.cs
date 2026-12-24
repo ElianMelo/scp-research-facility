@@ -1,0 +1,174 @@
+using UnityEngine;
+
+/// <summary>
+/// What the subject in the chamber feels while a session runs. The room's stimuli go through
+/// EmotionSense; an emotion that takes hold is logged, acted out by the subject and counted in its
+/// file, and for as long as it lasts it multiplies what EmotionCatalog.Metrics lists: the data
+/// gathered, how fast the subject stirs, how fast the desk's power drains. The time run also
+/// declassifies the subject's file, a fragment at a time (ScpArchive).
+/// </summary>
+public class SubjectEmotions : MonoBehaviour
+{
+    /// <summary>Agitation a second from the mood itself, for each whole point its aggression is above or below 1.</summary>
+    const float Temper = 0.014f;
+
+    ExperimentController experiment;
+    SubjectProfile profile;
+    EmotionSense sense;
+    SubjectMotion motion;
+    bool explained, exhausted;
+    readonly int[] reached = new int[EmotionCatalog.Count];
+
+    /// <summary>What it feels now, or null; and what is building up in it, and how far (0 to 1).</summary>
+    public Response Felt => sense?.Felt;
+    public Response Rising => sense?.Rising;
+    public float RisingBy => sense != null ? sense.RisingBy : 0f;
+
+    /// <summary>An emotion took hold, and what was made of it.</summary>
+    public event System.Action<Response, ScpArchive.Observation> Reached;
+
+    // This run's, for the report.
+    public int FragmentsThisRun { get; private set; }
+    public int PercentAtStart { get; private set; }
+    public int ReachedThisRun(Emotion e) => reached[(int)e];
+
+    public void Configure(ExperimentController room)
+    {
+        experiment = room;
+        profile = room.Profile;
+        motion = room.Subject != null ? room.Subject.GetComponent<SubjectMotion>() : null;
+        sense = new EmotionSense(profile.Emotions, room.Protocol, SubjectCatalog.StimulusCount);
+        sense.Reached += OnReached;
+        sense.Faded += r => Log($"{EmotionCatalog.Name(r.Emotion)} subsiding.", TerminalScreen.Dim);
+        PercentAtStart = ScpArchive.Percent(profile.Id);
+        room.SessionStarted += Begin;
+        room.SessionStopped += End;
+        room.Breached += End;
+    }
+
+    void OnDestroy()
+    {
+        Drain(1f);
+        if (experiment == null) return;
+        experiment.SessionStarted -= Begin;
+        experiment.SessionStopped -= End;
+        experiment.Breached -= End;
+    }
+
+    void Begin()
+    {
+        sense.Clear();
+        exhausted = ScpArchive.Exhausted(profile.Id, experiment.Protocol);
+    }
+
+    void End()
+    {
+        sense.Clear();
+        Drain(1f);
+    }
+
+    /// <summary>What the emotion it feels multiplies a metric by: 1 when it feels nothing.</summary>
+    public float Scale(EmotionMetric metric) => Felt == null ? 1f : Felt.Of(metric, ScpArchive.Confirmed(profile.Id, Felt.Emotion));
+
+    /// <summary>What the mood itself does to its agitation, a second.</summary>
+    public float Stirring => (Scale(EmotionMetric.Aggression) - 1f) * Temper;
+
+    static void Drain(float scale)
+    {
+        if (GameManager.Instance != null) GameManager.Instance.DrainScale = scale;
+    }
+
+    public void Hit(Stimulus stimulus, float amount) => sense.Hit(stimulus, amount);
+
+    /// <summary>One frame of a running session, with the levels of everything the chamber is doing.</summary>
+    public void Tick(float dt, float[] levels, bool recording)
+    {
+        sense.Step(dt, levels);
+        Drain(Scale(EmotionMetric.Power));
+        // What isn't recorded teaches nobody anything.
+        if (!recording || exhausted) return;
+        var fragment = ScpArchive.Study(profile.Id, experiment.Protocol, dt * (Felt != null ? ScpArchive.StirredStudy : 1f));
+        if (fragment != null) Announce(fragment);
+    }
+
+    void Announce(Fragment fragment)
+    {
+        FragmentsThisRun++;
+        UiSounds.Teletype();
+        Log($"DECLASSIFIED: \"{fragment.Text}\"", TerminalScreen.White);
+        int percent = ScpArchive.Percent(profile.Id);
+        Log($"{profile.Designation} file {percent}% open.", TerminalScreen.Dim);
+        if (percent >= 100) Log($"{profile.Designation} FULLY RESEARCHED.", TerminalScreen.Green);
+        exhausted = ScpArchive.Exhausted(profile.Id, experiment.Protocol);
+        if (exhausted && percent < 100) Log($"{experiment.ProtocolName} has nothing more to add to the file. Other protocols do.", TerminalScreen.Amber);
+    }
+
+    void OnReached(Response response, Elicitation by)
+    {
+        reached[(int)response.Emotion]++;
+        var seen = ScpArchive.Observe(profile.Id, response.Emotion, by);
+        string name = EmotionCatalog.Name(response.Emotion);
+        Log(string.Format(response.Line, profile.Designation), TerminalScreen.White);
+        if (seen.ConfirmedNow)
+        {
+            UiSounds.Stamp();
+            Log($"{name} CONFIRMED after {seen.Times} observations. {Figures(response, true)}", TerminalScreen.Green);
+            if (ScpArchive.Percent(profile.Id) >= 100) Log($"{profile.Designation} FULLY RESEARCHED.", TerminalScreen.Green);
+        }
+        else if (ScpArchive.Confirmed(profile.Id, response.Emotion)) Log($"{name}. {Figures(response, true)}", TerminalScreen.Green);
+        else Log($"{name}. Observed {seen.Times}x. Its effect is not on file yet.", TerminalScreen.Amber);
+        if (seen.NewCombination) Log($"Elicited by {by.Caption}. Noted.", TerminalScreen.Dim);
+        if (!explained && !seen.ConfirmedNow && seen.Times == 1)
+        {
+            explained = true;
+            Log("Reach an emotion often enough and the file will show what it is worth.", TerminalScreen.Dim);
+        }
+        if (motion != null) motion.Emote(response.Plays);
+        Reached?.Invoke(response, seen);
+    }
+
+    /// <summary>Its multipliers in a line: "KNOWLEDGE x1.5  AGGRESSION x1.5  POWER USE x1.1".</summary>
+    static string Figures(Response r, bool confirmed)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var m in EmotionCatalog.Metrics) sb.Append(sb.Length > 0 ? "  " : "").Append(m.Name).Append(" x").Append(EmotionCatalog.Figure(r.Of(m.Id, confirmed)));
+        return sb.ToString();
+    }
+
+    void Log(string line, string color) { if (experiment.Screen != null) experiment.Screen.Log(line, color); }
+
+    // ---------------------------------------------------------------- the terminal
+
+    /// <summary>The status panel's word for it: the emotion and what it does to the data, or what is building up.</summary>
+    public string StatusWord()
+    {
+        if (Felt != null)
+        {
+            string color = Scale(EmotionMetric.Aggression) switch { > 1.4f => TerminalScreen.Red, > 1f => TerminalScreen.Amber, _ => TerminalScreen.Green };
+            string figure = ScpArchive.Confirmed(profile.Id, Felt.Emotion) ? "x" + EmotionCatalog.Figure(Scale(EmotionMetric.Knowledge)) : "x?";
+            return $"<color={color}>{EmotionCatalog.Name(Felt.Emotion)}</color> {figure}";
+        }
+        if (Rising != null) return TerminalScreen.Meter(RisingBy, 8, TerminalScreen.Amber);
+        return $"<color={TerminalScreen.Dim}>NONE</color>";
+    }
+
+    /// <summary>How much of the subject's file is open, and how near the next fragment is.</summary>
+    public string FileWord()
+    {
+        int percent = ScpArchive.Percent(profile.Id);
+        if (percent >= 100) return $"<color={TerminalScreen.Green}>100%</color>";
+        if (ScpArchive.Exhausted(profile.Id, experiment.Protocol)) return $"{percent}% <color={TerminalScreen.Dim}>NO MORE HERE</color>";
+        return $"{percent}% {TerminalScreen.Meter(ScpArchive.NextFragment(profile.Id, experiment.Protocol), 6)}";
+    }
+
+    // ---------------------------------------------------------------- the override panel
+
+    /// <summary>Brings an emotion on at once; false unless a session runs.</summary>
+    public bool Force(Emotion emotion)
+    {
+        if (!experiment.IsRunning) return false;
+        var response = System.Array.Find(profile.Emotions, r => r.Emotion == emotion);
+        if (response != null) sense.Force(response);
+        return response != null;
+    }
+}

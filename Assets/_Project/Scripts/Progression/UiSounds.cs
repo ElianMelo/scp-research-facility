@@ -8,7 +8,9 @@ using UnityEngine;
 public static class UiSounds
 {
     static AudioSource source;
-    static AudioClip tick, chime, buzz, clunk, open;
+    static AudioClip tick, chime, buzz, clunk, open, stamp, page;
+    static readonly AudioClip[] keys = new AudioClip[4];
+    static AudioClip teletype;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() => source = null;
@@ -18,6 +20,41 @@ public static class UiSounds
     public static void Buzz() => Play(ref buzz, () => Tone(new[] { (110f, 0.09f), (0f, 0.03f), (110f, 0.16f) }, 0.3f, true));
     public static void Clunk() => Play(ref clunk, () => Tone(new[] { (220f, 0.06f), (165f, 0.08f) }, 0.22f, false));
     public static void Open() => Play(ref open, () => Tone(new[] { (440f, 0.04f), (880f, 0.06f) }, 0.15f, false));
+
+    /// <summary>A rubber stamp coming down on a desk.</summary>
+    public static void Stamp() => Play(ref stamp, () => Paper(0.32f, (t, n) => n * Mathf.Exp(-t * 55f) * 0.5f + Mathf.Sin(2f * Mathf.PI * 78f * t) * Mathf.Exp(-t * 24f) * 0.8f, 0.5f));
+    /// <summary>A sheet turned over.</summary>
+    public static void Page() => Play(ref page, () => Paper(0.42f, (t, n) => n * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.42f)), 1.5f) * (0.55f + 0.45f * Mathf.Sin(t * 95f)), 0.16f));
+    /// <summary>One key of a typewriter, never quite the same twice.</summary>
+    public static void Key()
+    {
+        int i = Random.Range(0, keys.Length);
+        Play(ref keys[i], () => Paper(0.07f, (t, n) => n * Mathf.Exp(-t * 130f) + Mathf.Sin(2f * Mathf.PI * (620f + 90f * i) * t) * Mathf.Exp(-t * 85f) * 0.45f, 0.14f));
+    }
+    /// <summary>The records printer in the control room typing out a line.</summary>
+    public static void Teletype() => Play(ref teletype, () => Paper(0.62f, (t, n) =>
+    {
+        float k = Mathf.Repeat(t, 0.062f);
+        return (n * Mathf.Exp(-k * 160f) + Mathf.Sin(2f * Mathf.PI * 900f * t) * Mathf.Exp(-k * 110f) * 0.3f) * (Mathf.Floor(t / 0.062f) % 4f == 3f ? 0.35f : 1f);
+    }, 0.07f));
+
+    /// <summary>A sound shaped from noise: given the time and a noise value, one sample.</summary>
+    static AudioClip Paper(float seconds, System.Func<float, float, float> shape, float volume)
+    {
+        const int rate = 44100;
+        var data = new float[(int)(seconds * rate)];
+        var random = new System.Random(data.Length);
+        float soft = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            float t = i / (float)rate;
+            soft = Mathf.Lerp(soft, (float)random.NextDouble() * 2f - 1f, 0.45f);
+            data[i] = Mathf.Clamp(shape(t, soft) * Mathf.Clamp01((seconds - t) * 80f), -1f, 1f) * volume;
+        }
+        var clip = AudioClip.Create("UiPaper", data.Length, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
 
     static void Play(ref AudioClip clip, System.Func<AudioClip> make)
     {

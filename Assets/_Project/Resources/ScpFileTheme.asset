@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c0b01ecba366014389b6ae46c55ca3a, type: 3}
+  m_Name: ScpFileTheme
+  m_EditorClassIdentifier: Assembly-CSharp::ScpFileTheme
+  typewriter: {fileID: 11400000, guid: 544ac1a646acc444d87814dcb6d81861, type: 2}
+  heavy: {fileID: 11400000, guid: 5c018a2537cba494ab61bc56d4e73a65, type: 2}
+  hand: {fileID: 11400000, guid: 59094394526ae0f459f74a2773bc358d, type: 2}
+  papers:
+  - {fileID: 2800000, guid: 1b5829bffa6e6944cabecaa6df16bc49, type: 3}
+  - {fileID: 2800000, guid: d19e8ffab3631c74cb11b0d3cc5ccc00, type: 3}
+  - {fileID: 2800000, guid: 9b0c0d02f8587464387137e6cf00458b, type: 3}
+  folder: {fileID: 2800000, guid: bd372110842f3174b93d67eb9db268db, type: 3}
+  tab: {fileID: 2800000, guid: b22492f6a3a22d94b9393454547f4adb, type: 3}
+  desk: {fileID: 2800000, guid: 622d26a30aaeb28458cefdc55958e504, type: 3}
+  emblem: {fileID: 2800000, guid: f3ba5c83693671f4b9770833778f0b52, type: 3}
+  barcode: {fileID: 2800000, guid: e226f5a320a5b7f4db672f093b2f54c1, type: 3}
+  hazard: {fileID: 2800000, guid: ef3957ef62edc984e93c1290d624f2ce, type: 3}
+  shadow: {fileID: 2800000, guid: 5cefcf38422757a40821809cb7dbdca1, type: 3}
+  wear: {fileID: 2800000, guid: ff21b55383f6a7c44afa8585d733e9ab, type: 3}
+  paperclip: {fileID: 2800000, guid: 1f7bbccd1b91e494881909853f38f059, type: 3}
+  tape: {fileID: 2800000, guid: 3075ccc146b57f94bb6e6451e9ec61ed, type: 3}
+  classified: {fileID: 2800000, guid: 8f60170df359b8e4fb4d748b6f998bd1, type: 3}
+  confirmed: {fileID: 2800000, guid: 01a6d75b80a601f41bd28b1ba71bbce1, type: 3}
+  researched: {fileID: 2800000, guid: 680bb00341729144b8122637a83358ca, type: 3}
+  restricted: {fileID: 2800000, guid: cb100c1143f458242ad8588cd64cbc59, type: 3}
+  emotions:
+  - {fileID: 2800000, guid: dda708e4d70c5644ca34c36e01917af3, type: 3}
+  - {fileID: 2800000, guid: 8b5b27eadad23b744b8727144701f5b1, type: 3}
+  - {fileID: 2800000, guid: 34385bb5a20d50d4eb136a43855fb477, type: 3}
+  - {fileID: 2800000, guid: d7b0142ccfae0b34a9ccd511e04d2646, type: 3}
+  - {fileID: 2800000, guid: 49253bcc7f37e77438ef7b38e5eb267c, type: 3}
+  - {fileID: 2800000, guid: fc8381c292bf00542aba5416ce33d756, type: 3}
+  portraits:
+  - {fileID: 2800000, guid: 00c1cdfccec8d684da4a6e214f7a91f7, type: 3}
+  - {fileID: 2800000, guid: 3f0446ed6dccfaf488757d62515961b8, type: 3}
+  - {fileID: 2800000, guid: 52c0bd179331ed2429c7467d609c28b9, type: 3}
+  - {fileID: 2800000, guid: 97f9c8a33bb7c904e999c32743cc6ebe, type: 3}
+  stills:
+  - {fileID: 2800000, guid: 7133bd5d3e50d7441b820c29490ed290, type: 3}
+  - {fileID: 2800000, guid: 28b7f42ae55678f47aca3c5742ba3b2f, type: 3}
+  - {fileID: 2800000, guid: 5415dc3e5bb23b24ba94d928f0818212, type: 3}
+  - {fileID: 2800000, guid: d7a3bd979a22b8448bf756ac940a47fe, type: 3}
+  - {fileID: 2800000, guid: f28665c8f2cbdbf4b9f0e622452f9001, type: 3}
+  - {fileID: 2800000, guid: e7a2e76283aa80041949fd8bbae38dbf, type: 3}
+  - {fileID: 2800000, guid: f0e2a362fa9378c4c9185c09975e4e1b, type: 3}
+  - {fileID: 2800000, guid: a7f10d84f14b04a4cb29bf973e63485c, type: 3}
+  - {fileID: 2800000, guid: 7909e48b9216c1e4ca3f8cbc0935ce61, type: 3}
+  - {fileID: 2800000, guid: 6810141ace1a08e469efb31abf8aae48, type: 3}
+  - {fileID: 2800000, guid: 869b1b2286e1d6d46a0c8e005e0dce59, type: 3}
+  - {fileID: 2800000, guid: 6681c59413b12a44ca685fa407eac7e1, type: 3}
+  - {fileID: 2800000, guid: e5031014e884e3f4abbb90f95b45e8da, type: 3}
+  - {fileID: 2800000, guid: 7e514c6ec5a6b1c408a77325cd6f1d0e, type: 3}
+  - {fileID: 2800000, guid: 3ae8a37836ff8f147a6fdce554b599e6, type: 3}
+  - {fileID: 2800000, guid: 901b462724bb3fd40813cc72846e9a83, type: 3}

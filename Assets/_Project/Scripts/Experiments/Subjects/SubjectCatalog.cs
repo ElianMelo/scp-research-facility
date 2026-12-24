@@ -27,6 +27,8 @@ public enum Stimulus
     Silence,
     // One-off events.
     Voice, Question, Plea, Hostile, Fear, Shrill, Contact, Flash, Surge, Purge,
+    /// <summary>Phonetic: a joyful or a sorrowful inflection. Nothing answers them but the subject's emotions.</summary>
+    Joy, Sorrow,
 }
 
 /// <summary>A chamber and the protocol run in it.</summary>
@@ -145,6 +147,8 @@ public sealed class SubjectProfile
     public readonly float[] Draw = new float[SubjectCatalog.StimulusCount];
     /// <summary>What it does in the chamber while one of its interferences lasts.</summary>
     public readonly Dictionary<Anomaly, string[]> Meanwhile = new Dictionary<Anomaly, string[]>();
+    /// <summary>What it can be brought to feel, by Emotion: what brings each on, and what that does to the run (EmotionCatalog).</summary>
+    public Response[] Emotions = new Response[0];
     /// <summary>How hard the cold shakes it.</summary>
     public float Shivers;
     /// <summary>How brightly its own lamps have to light it to be made out on the feed (SubjectLamp): 650 is black.</summary>
@@ -260,6 +264,7 @@ public static class SubjectCatalog
         };
 
         subjects = new[] { Scp939(), Scp049(), Scp650(), Scp106() };
+        foreach (var s in subjects) s.Emotions = EmotionCatalog.Of(s.Id);
     }
 
     // ---------------------------------------------------------------- SCP-939

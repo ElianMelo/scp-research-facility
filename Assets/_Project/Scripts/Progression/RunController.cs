@@ -8,9 +8,9 @@ using UnityEngine.UI;
 /// <summary>
 /// One run in an experiment room: from entering the room until the desk's power is spent (it only
 /// drains while a session runs) or the operator ends it early with the red button on the desk
-/// (EndRunButton). Esc pauses the run, with the player's settings; the end of a run archives the session, pays the
-/// stipend, files the run and shows the run report, from which the operator opens the research grid, starts a new
-/// run or leaves.
+/// (EndRunButton). Esc pauses the run, with the subject's file to read and the player's settings; the end of a
+/// run archives the session, pays the stipend, files the run and shows the run report, from which the operator
+/// opens the file or the research grid, starts a new run or leaves.
 /// </summary>
 public class RunController : MonoBehaviour
 {
@@ -30,8 +30,10 @@ public class RunController : MonoBehaviour
     RawImage scanlines;
     Image dimmer;
     TextMeshProUGUI pauseStatus, pausePrompt, reportTitle, reportCause, reportLines, reportTotal, reportHint;
-    FacilityUi.Row resumeRow, gridRow, againRow, menuRow;
+    FacilityUi.Row resumeRow, fileRow, gridRow, againRow, menuRow, reportFileRow;
     SettingRows settings;
+    ScpFileScreen file;
+    int fileClosedFrame = -1;
     FacilityUi.Row[] pauseRows, reportRows;
     int selected;
     float reportAge;
@@ -122,6 +124,8 @@ public class RunController : MonoBehaviour
     void Update()
     {
         FacilityUi.ScrollScanlines(scanlines);
+        // The subject's file lies over the pause menu or the report while it is read.
+        if (file != null && file.IsOpen || Time.frameCount == fileClosedFrame) return;
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         Vector2 pointer = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
@@ -136,13 +140,18 @@ public class RunController : MonoBehaviour
                 if (Time.unscaledTime >= endingAt) EndRun();
                 break;
             case Mode.Paused:
-                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) { Resume(); return; }
+                if (keyboard != null)
+                {
+                    if (keyboard.escapeKey.wasPressedThisFrame) { Resume(); return; }
+                    if (keyboard.fKey.wasPressedThisFrame) { ReadFile(); return; }
+                }
                 if (Navigate(pauseRows, keyboard, pointer, click, out int pick))
                 {
                     if (pick == 0) { Resume(); return; }
-                    settings.Pick(pick - 1);
+                    if (pick == 1) { ReadFile(); return; }
+                    settings.Pick(pick - 2);
                 }
-                settings.Work(selected - 1, keyboard, mouse);
+                settings.Work(selected - 2, keyboard, mouse);
                 RefreshPause();
                 break;
             case Mode.Report:
@@ -150,12 +159,14 @@ public class RunController : MonoBehaviour
                 if (keyboard != null)
                 {
                     if (keyboard.rKey.wasPressedThisFrame) { Leave(SceneManager.GetActiveScene().name, false); return; }
+                    if (keyboard.fKey.wasPressedThisFrame) { ReadFile(); return; }
                     if (keyboard.mKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame) { Leave(ExperimentSceneSwitcher.MenuScene, false); return; }
                 }
                 if (Navigate(reportRows, keyboard, pointer, click, out pick))
                 {
                     if (pick == 0) Leave(ExperimentSceneSwitcher.MenuScene, true);
-                    else if (pick == 1) Leave(SceneManager.GetActiveScene().name, false);
+                    else if (pick == 1) ReadFile();
+                    else if (pick == 2) Leave(SceneManager.GetActiveScene().name, false);
                     else Leave(ExperimentSceneSwitcher.MenuScene, false);
                 }
                 break;
@@ -180,6 +191,31 @@ public class RunController : MonoBehaviour
         return pick >= 0;
     }
 
+    // ---------------------------------------------------------------- the subject's file
+
+    SubjectId Subject => experiment != null ? experiment.Profile.Id : SubjectId.Scp939;
+
+    void ReadFile()
+    {
+        if (experiment == null) return;
+        if (file == null)
+        {
+            file = gameObject.AddComponent<ScpFileScreen>();
+            file.Closed += () => { fileClosedFrame = Time.frameCount; PaintFileRows(); };
+        }
+        file.Open(Subject);
+    }
+
+    /// <summary>The rows that open the file say how much of it is open, and how much of that is new.</summary>
+    void PaintFileRows()
+    {
+        if (experiment == null) return;
+        int unread = ScpArchive.UnreadCount(Subject);
+        string label = $"[F]  READ THE FILE ON {experiment.SubjectId}  <size=70%><color={FacilityUi.DimHex}>{ScpArchive.Percent(Subject)}% OPEN</color>" +
+                       (unread > 0 ? $"  <color={FacilityUi.AmberHex}>{unread} NEW</color>" : "") + "</size>";
+        fileRow.Text = reportFileRow.Text = label;
+    }
+
     // ---------------------------------------------------------------- pause
 
     void Pause()
@@ -192,6 +228,7 @@ public class RunController : MonoBehaviour
         canvas.gameObject.SetActive(true);
         pausePanel.gameObject.SetActive(true);
         reportPanel.gameObject.SetActive(false);
+        PaintFileRows();
         RefreshPause();
         UiSounds.Open();
     }
@@ -216,7 +253,7 @@ public class RunController : MonoBehaviour
             $"<color={FacilityUi.DimHex}>POWER LEFT      </color>{power}\n" +
             $"<color={FacilityUi.DimHex}>SESSION DATA    </color>{unarchived:0.0} <color={FacilityUi.DimHex}>NOT YET ARCHIVED</color>\n" +
             $"<color={FacilityUi.DimHex}>THIS RUN        </color><color={FacilityUi.GreenHex}>+{credited}</color> <color={FacilityUi.DimHex}>KNOWLEDGE CREDITED</color>");
-        Set(pausePrompt, $"<color={FacilityUi.GreenHex}>> {(selected > 0 ? settings.About(selected - 1) : "THE CHAMBER IS HELD WHILE PAUSED")}{FacilityUi.Caret}</color>");
+        Set(pausePrompt, $"<color={FacilityUi.GreenHex}>> {(selected > 1 ? settings.About(selected - 2) : selected == 1 ? "WHAT IS KNOWN OF THE SUBJECT, AND WHAT ITS EMOTIONS ARE WORTH" : "THE CHAMBER IS HELD WHILE PAUSED")}{FacilityUi.Caret}</color>");
     }
 
     // ---------------------------------------------------------------- end of run
@@ -236,6 +273,7 @@ public class RunController : MonoBehaviour
         reportPanel.gameObject.SetActive(true);
         selected = 0;
         reportAge = 0f;
+        PaintFileRows();
 
         float bonus = ResearchProgress.Stat(UpgradeStat.KnowledgeBonus);
         string where = experiment != null ? $"{experiment.CamId}  //  {experiment.SubjectId}" : SceneManager.GetActiveScene().name;
@@ -254,6 +292,8 @@ public class RunController : MonoBehaviour
             $"<color={FacilityUi.DimHex}>SESSIONS RUN      </color>{sessions}",
             $"<color={FacilityUi.DimHex}>BREACHES          </color>{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}",
             $"<color={FacilityUi.DimHex}>INTERFERENCES     </color>{interferences}",
+            $"<color={FacilityUi.DimHex}>EMOTIONS REACHED  </color>{EmotionsReached()}",
+            $"<color={FacilityUi.DimHex}>SUBJECT FILE      </color>{FileProgress()}",
             $"<color={FacilityUi.DimHex}>DATA ARCHIVED     </color>{rawData}",
             $"<color={FacilityUi.DimHex}>KNOWLEDGE BONUS   </color>+{bonus * 100f:0}%",
             $"<color={FacilityUi.DimHex}>RUN STIPEND       </color>+{stipend}",
@@ -266,6 +306,31 @@ public class RunController : MonoBehaviour
         Set(reportHint, NextStepHint());
         reportHint.alpha = 0f;
         UiSounds.Open();
+    }
+
+    /// <summary>The emotions the subject was brought to in this run: "ANGER x2, FEAR".</summary>
+    string EmotionsReached()
+    {
+        var emotions = experiment != null ? experiment.Emotions : null;
+        if (emotions == null) return "--";
+        var list = new System.Collections.Generic.List<string>();
+        for (int i = 0; i < EmotionCatalog.Count; i++)
+        {
+            var e = (Emotion)i;
+            int n = emotions.ReachedThisRun(e);
+            if (n > 0) list.Add((ScpArchive.Confirmed(Subject, e) ? $"<color={FacilityUi.GreenHex}>{EmotionCatalog.Name(e)}</color>" : EmotionCatalog.Name(e)) + (n > 1 ? $" x{n}" : ""));
+        }
+        return list.Count == 0 ? "NONE" : list.Count > 3 ? $"<size=80%>{string.Join(", ", list)}</size>" : string.Join(", ", list);
+    }
+
+    /// <summary>What the run added to the subject's file.</summary>
+    string FileProgress()
+    {
+        var emotions = experiment != null ? experiment.Emotions : null;
+        if (emotions == null) return "--";
+        int now = ScpArchive.Percent(Subject);
+        string found = emotions.FragmentsThisRun == 0 ? "NOTHING NEW" : $"<color={FacilityUi.AmberHex}>+{emotions.FragmentsThisRun} FRAGMENT{(emotions.FragmentsThisRun == 1 ? "" : "S")}</color>";
+        return now >= 100 ? $"{found}  <color={FacilityUi.GreenHex}>FULLY RESEARCHED</color>" : $"{found}  {emotions.PercentAtStart}% <color={FacilityUi.DimHex}>TO</color> {now}%";
     }
 
     /// <summary>What the grid has for the operator now: how many nodes are affordable, or the cheapest one still out of reach.</summary>
@@ -323,7 +388,7 @@ public class RunController : MonoBehaviour
         dimmer = FacilityUi.Stretch(FacilityUi.Panel(canvas, "Dimmer", 0, 0, 0, 0, new Color(0f, 0.01f, 0.005f, 0.72f), false)).GetComponent<Image>();
 
         // Pause.
-        const float pw = 820f, ph = 614f;
+        const float pw = 820f, ph = 686f;
         pausePanel = FacilityUi.Panel(canvas, "Pause", (1920 - pw) / 2f, (1080 - ph) / 2f, pw, ph, FacilityUi.PanelColor, true);
         var title = FacilityUi.Text(pausePanel, "Title", 32, 24, pw - 64, 56, 54, TextAlignmentOptions.TopLeft);
         title.text = "RUN PAUSED";
@@ -334,16 +399,17 @@ public class RunController : MonoBehaviour
         pauseStatus = FacilityUi.Text(pausePanel, "Status", 32, 140, pw - 64, 110, 30, TextAlignmentOptions.TopLeft);
         pauseStatus.lineSpacing = -4f;
         resumeRow = FacilityUi.MakeRow(pausePanel, "Row_Resume", 32, 262, pw - 64, 62, 38, "[ESC]  RESUME RUN");
-        var heading = FacilityUi.Text(pausePanel, "Settings", 32, 344, pw - 64, 32, 28, TextAlignmentOptions.TopLeft);
+        fileRow = FacilityUi.MakeRow(pausePanel, "Row_File", 32, 334, pw - 64, 62, 38, "[F]  READ THE FILE");
+        var heading = FacilityUi.Text(pausePanel, "Settings", 32, 416, pw - 64, 32, 28, TextAlignmentOptions.TopLeft);
         heading.text = "SETTINGS";
         heading.color = FacilityUi.Dim;
-        FacilityUi.Rule(pausePanel, 32, 378, pw - 64);
-        settings = new SettingRows(pausePanel, 32, 392, pw - 64, 46, 8);
-        pauseRows = settings.Rows.Prepend(resumeRow).ToArray();
-        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 562, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
+        FacilityUi.Rule(pausePanel, 32, 450, pw - 64);
+        settings = new SettingRows(pausePanel, 32, 464, pw - 64, 46, 8);
+        pauseRows = settings.Rows.Prepend(fileRow).Prepend(resumeRow).ToArray();
+        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 634, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
 
         // Report.
-        const float rw = 980f, rh = 810f;
+        const float rw = 980f, rh = 936f;
         reportPanel = FacilityUi.Panel(canvas, "Report", (1920 - rw) / 2f, (1080 - rh) / 2f, rw, rh, FacilityUi.PanelColor, true);
         var header = FacilityUi.Text(reportPanel, "Org", 32, 20, rw - 64, 30, 26, TextAlignmentOptions.TopLeft);
         header.text = "<b>SCP</b> FOUNDATION  //  SITE-19 RESEARCH DIRECTORATE";
@@ -351,16 +417,17 @@ public class RunController : MonoBehaviour
         reportTitle = FacilityUi.Text(reportPanel, "Title", 32, 54, rw - 64, 60, 56, TextAlignmentOptions.TopLeft);
         reportCause = FacilityUi.Text(reportPanel, "Cause", 32, 116, rw - 64, 36, 32, TextAlignmentOptions.TopLeft);
         FacilityUi.Rule(reportPanel, 32, 160, rw - 64);
-        reportLines = FacilityUi.Text(reportPanel, "Lines", 32, 176, rw - 64, 300, 32, TextAlignmentOptions.TopLeft);
+        reportLines = FacilityUi.Text(reportPanel, "Lines", 32, 176, rw - 64, 374, 32, TextAlignmentOptions.TopLeft);
         reportLines.lineSpacing = -2f;
-        FacilityUi.Rule(reportPanel, 32, 486, rw - 64);
-        reportTotal = FacilityUi.Text(reportPanel, "Total", 32, 500, rw - 64, 96, 44, TextAlignmentOptions.TopLeft);
+        FacilityUi.Rule(reportPanel, 32, 560, rw - 64);
+        reportTotal = FacilityUi.Text(reportPanel, "Total", 32, 574, rw - 64, 96, 44, TextAlignmentOptions.TopLeft);
         reportTotal.lineSpacing = -6f;
-        reportHint = FacilityUi.Text(reportPanel, "Hint", 32, 598, rw - 64, 34, 28, TextAlignmentOptions.TopLeft);
-        gridRow = FacilityUi.MakeRow(reportPanel, "Row_Grid", 32, 646, rw - 64, 44, 32, "[ENTER]  OPEN RESEARCH GRID");
-        againRow = FacilityUi.MakeRow(reportPanel, "Row_Again", 32, 698, rw - 64, 44, 32, "[R]  NEW RUN IN THIS CHAMBER");
-        menuRow = FacilityUi.MakeRow(reportPanel, "Row_Menu", 32, 750, rw - 64, 44, 32, "[M]  EXPERIMENT SCHEDULER");
-        reportRows = new[] { gridRow, againRow, menuRow };
+        reportHint = FacilityUi.Text(reportPanel, "Hint", 32, 672, rw - 64, 34, 28, TextAlignmentOptions.TopLeft);
+        gridRow = FacilityUi.MakeRow(reportPanel, "Row_Grid", 32, 720, rw - 64, 44, 32, "[ENTER]  OPEN RESEARCH GRID");
+        reportFileRow = FacilityUi.MakeRow(reportPanel, "Row_File", 32, 772, rw - 64, 44, 32, "[F]  READ THE FILE");
+        againRow = FacilityUi.MakeRow(reportPanel, "Row_Again", 32, 824, rw - 64, 44, 32, "[R]  NEW RUN IN THIS CHAMBER");
+        menuRow = FacilityUi.MakeRow(reportPanel, "Row_Menu", 32, 876, rw - 64, 44, 32, "[M]  EXPERIMENT SCHEDULER");
+        reportRows = new[] { gridRow, reportFileRow, againRow, menuRow };
 
         scanlines = FacilityUi.ScanlineOverlay(canvas, 0.45f);
         canvas.gameObject.SetActive(false);

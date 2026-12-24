@@ -189,6 +189,48 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 - **650:** it never answers, but contact microphones pick up a carrier ringing in its surface, so only the frequency matters; it soaks up radiant heat as well as light; fog hides it from the camera, so it moves; the chemical agents barely mark it.
 - **106:** heat and damp speed its rot and cold slows it; darkness lets it roam the walls; fear, pleas and frightened voices draw it closer; pesticide enrages it; fluids confuse it.
 
+## Emotions and the SCP file
+
+Asked for together: *"Each SCP will trigger different emotions using different combinations of elements"*, and a file that is *"most part redacted, while you are running experiments the SCP lore will be revealing piece by piece"*. Both are kept for each subject, across runs.
+
+### Emotions
+
+Happiness, sadness, fear, anger, surprise and disgust (`Scripts/Experiments/Emotions`). While a subject feels one, it changes what the session is worth:
+
+| Metric | What it multiplies |
+|---|---|
+| Knowledge | the data that comes in |
+| Aggression | how fast agitation rises, and how much a jolt provokes an interference |
+| Power use | how fast the desk's power drains |
+
+- **Combinations, not single stimuli:** a recipe (`Elicitation`) belongs to one protocol and holds a few elements, mostly two or three: a stimulus that is there, one that is missing, a sudden one, or one that has just stopped. Every subject can be brought to all six in every protocol, each in its own way, following its file (939 is happy when its voices are answered and prey is near; 049 when somebody is well, or being cured; 650 likes being watched; 106 likes fear and rot). What a desk's basic tools can reach is two to five of them.
+- **One at a time:** a combination has to hold for about 3 s, then the emotion lasts 6 to 16 s, and the same one can't come straight back. The terminal names it (EMOTION), and the subject's animation and its log line show it.
+- **Confirming one:** each subject's emotion has to be reached **a number of times drawn at random between 5 and 15**. The file counts how often it has been reached but never says how often is needed. Until then the figures are under bars, though they already work. **Confirming it shows the figures and makes them better**: knowledge goes up, aggression and power use go down (anger's knowledge 1.2x becomes 1.5x).
+- Usual figures are in `EmotionCatalog.Metrics`, and a subject can have its own (`Worth`). The best payers are surprise, fear and anger; they are also what makes a session dangerous and dear. Happiness and sadness are the quiet ones.
+- **To add a metric** (a second coin was mentioned): a value in `EmotionMetric` and an entry in `EmotionCatalog.Metrics`. The file's table and the save make room for it by themselves; only `SubjectEmotions.Scale(metric)` has to be used where it counts.
+
+### The SCP file
+
+A folder on a dark desk (`ScpFileScreen`), after the user's pictures of SCP papers: typed sheets, black bars, stamps, a photograph under a clip, a highlighter, blue handwriting. It is a report, so it is flat (see "UI rule"). Opened from the menu (F), a paused run and the run report.
+
+| Pages | What is on them |
+|---|---|
+| 1–2 | Cover sheet (facts, warning, how much of each part is open), containment procedures, description |
+| 3–4 | The four test logs, each with a still of that pairing |
+| 5–6 | The emotions with their figures, what brings each one on (a combination is written down once it has been used), Dr. C.'s note |
+
+- **Everything starts under bars** but the sentences that hold it together. Running experiments declassifies one fragment after another (`ScpArchive.Study`): the general pages with any protocol, **a test log only with its own protocol**, so 100 % needs all four, and the emotions as well. Each fragment takes a little longer than the last; an emotion makes it go half as fast again, and a combination that is new gives a push.
+- What was declassified since the file was last read **comes out from under its bar while it is looked at**, with the highlighter over it.
+- A subject that isn't cleared has a file too, with nothing in it but bars.
+- The text is in `ScpFile.cs`, in our own words, following "SCP lore"; `[[double brackets]]` in it hold what is under bars. The game's own additions have to stay in line with "Any subject in any chamber".
+- **Real things, not drawn ones,** for the paper and what lies on it (the user's correction: the first set, drawn by a script, was "not great, search for CC0 or CC BY"): its paper, folder, clip, tape, stone desk and coffee rings are photographs and scans under CC0 or CC BY. Look for such a source before drawing anything for it, ask before downloading, and credit it in `ASSET_CREDITS.md`.
+- **The emotions are six theatre masks** (the user's correction, with pictures of masks, after photographs of real faces): one cracked plaster shell, six faces, eyes and mouth cut through, modelled in code by `Tools/Blender/bake_emotion_masks.py`. Change a face in its `FACES`.
+- **Coloured light falls on each mask from one side** (asked for with a photograph of a face half in red light): amber happiness, blue sadness, violet fear, red anger, teal surprise, green disgust. Blender lights the mask with that one lamp, and `make_file.py` uses the picture as the guide for painting the colour on (`LIGHT`). Use the same colours wherever an emotion gets one. A mask is hardly to be made out until its emotion has been seen once.
+- **Bars and marker are `TextBars`, pictures and rules `SoftImage`** (`PaperGraphics.cs`). Don't use TextMeshPro's `<mark>`: in these fonts it is see-through, and the lore could be read under it. What is under a bar is not drawn at all. The game blends in linear light, so a pale speck on black comes out far stronger than in a picture put together outside Unity: judge the pages in the game.
+- **The stamps are printed with the letters of one real stamp** (RESTRICTED DATA), so they can only say what those letters spell, F and L included: CLASSIFIED, CERTIFIED (an emotion's figures are known), DECLASSIFIED (100 %), ACCESS RESTRICTED (not cleared).
+- **Made by** `Tools/ScpFile/make_file.py` (the pictures; it lists every source, which are not in the repo) and `Editor/ScpFileBuilder.cs` (Tools → Experiments → Build SCP File, and with the main menu): fonts, the photographs of the subjects' models, the theme in `Resources`.
+- F1 brings the subject to an emotion, opens five fragments or opens the whole file.
+
 ## Interferences: the subject fights back
 
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
@@ -389,11 +431,11 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
 - The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
-- The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Sessions per pairing are saved with the rest of the progress.
+- The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Its last column is how much of each SCP file is open. Sessions per pairing, the files and the emotions are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
-- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, and triggers for an interference, a control fault and each subject's game over).
-- Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`).
+- F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, the SCP file, and triggers for an interference, a control fault, each emotion and each subject's game over).
+- Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`); the SCP file is the one made of paper.
 
 ## Concept art prompts
 

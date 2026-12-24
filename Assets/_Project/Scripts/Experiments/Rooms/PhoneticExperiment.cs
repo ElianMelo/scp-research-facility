@@ -13,7 +13,7 @@ using UnityEngine;
 public class PhoneticExperiment : ExperimentController
 {
     public static readonly string[] Phrases = { "Hello?", "How old are you?", "Please help!", "What is your name?", "What do you want?" };
-    public static readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
+    public static new readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
     public static readonly string[] Frequencies = { "110 Hz", "220 Hz", "432 Hz", "880 Hz", "1760 Hz", "3520 Hz" };
     static readonly float[] Hz = { 110f, 220f, 432f, 880f, 1760f, 3520f };
 
@@ -255,6 +255,8 @@ public class PhoneticExperiment : ExperimentController
         if (hostile) Jolt(Stimulus.Hostile, 1f, scale);
         if (emotion == 1 || emotion == 5) Jolt(Stimulus.Fear, 1f, scale);
         if (freq >= 4) Jolt(Stimulus.Shrill, 1f, scale);
+        if (emotion == 4) Jolt(Stimulus.Joy, 1f, scale);
+        if (emotion == 2) Jolt(Stimulus.Sorrow, 1f, scale);
         Jolt(Stimulus.Contact, match >= 0.95f ? 1f : match >= 0.6f ? 0.6f : 0f);
     }
 

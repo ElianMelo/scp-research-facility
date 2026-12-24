@@ -23,6 +23,9 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public bool DrainPaused { get; set; }
 
+    /// <summary>How fast a session uses power: more or less than 1 a second with what the subject feels (SubjectEmotions).</summary>
+    public float DrainScale { get; set; } = 1f;
+
     private void Awake()
     {
         Instance = this;
@@ -42,7 +45,7 @@ public class GameManager : MonoBehaviour
             while(GlobalValuesManager.Instance.Battery > 0)
             {
                 yield return new WaitForSeconds(1f);
-                if (!DrainPaused) GlobalValuesManager.Instance.RemoveBattery(1);
+                if (!DrainPaused) GlobalValuesManager.Instance.RemoveBattery(Mathf.Max(0f, DrainScale));
             }
             GlobalValuesManager.Instance.ResetBattery();
             ChangeGameState(GameState.Upgrade);

@@ -13,7 +13,8 @@ using UnityEngine.UI;
 /// Generates the main menu (an experiment scheduler in the CRT terminal style: a subject column, a
 /// protocol column, the cross-test record) and makes it the first scene in the build. Each pairing's
 /// preview is a still from its chamber's security camera with that subject switched on, so build the
-/// experiment rooms first. Tools → Experiments → Build Main Menu.
+/// experiment rooms first. Tools → Experiments → Build Main Menu. The SCP file is built with it
+/// (ScpFileBuilder), since its test logs show the same stills.
 /// </summary>
 public static class MainMenuBuilder
 {
@@ -32,11 +33,16 @@ public static class MainMenuBuilder
     [MenuItem("Tools/Experiments/Build Main Menu", priority = 20)]
     static void BuildMenuItem() => Debug.Log(Build());
 
-    public static string Build()
+    /// <summary>The menu from the stills there are, without opening the four rooms.</summary>
+    [MenuItem("Tools/Experiments/Build Main Menu (Keep Stills)", priority = 20)]
+    static void BuildQuick() => Debug.Log(Build(false));
+
+    public static string Build(bool capture = true)
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return "Cancelled.";
         Directory.CreateDirectory(GeneratedDir);
-        var previews = CapturePreviews();
+        var previews = capture ? CapturePreviews() : Previews();
+        ScpFileBuilder.Build(previews, capture);
         var scanlines = ScanlineTexture();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -82,7 +88,8 @@ public static class MainMenuBuilder
         var protocols = SubjectCatalog.Protocols.Select((pro, i) =>
             MakeRow(root, $"Row_Protocol_{pro.Id}", 72 + columnWidth + 12, rowTop + i * rowStep, columnWidth, rowHeight, 36, pro.Short)).ToArray();
         float below = rowTop + SubjectCatalog.SubjectCount * rowStep + 10;
-        var research = MakeRow(root, "Row_Research", 72, below, 820, 58, 32, "[R]  RESEARCH GRID");
+        var research = MakeRow(root, "Row_Research", 72, below, columnWidth, 58, 32, "[R]  RESEARCH GRID");
+        var files = MakeRow(root, "Row_Files", 72 + columnWidth + 12, below, columnWidth, 58, 32, "[F]  SCP FILES");
         var quit = MakeRow(root, "Row_Quit", 72, below + 68, 820, 58, 32, "[ESC]  CLOSE TERMINAL");
 
         // The cross-test record: sessions on file for every pairing.
@@ -108,7 +115,7 @@ public static class MainMenuBuilder
         Rule(root, 72, 962, 1776);
         var footer = Text(root, "Footer", 72, 978, 600, 40, 32, TextAlignmentOptions.TopLeft);
         var keys = Text(root, "Keys", 680, 982, 1168, 40, 26, TextAlignmentOptions.TopRight);
-        keys.text = "[ARROWS] SELECT   [ENTER] PICK / BEGIN   [Q E] SUBJECT   [1-4] BEGIN PROTOCOL   [R] RESEARCH GRID   [F1] OVERRIDE   [ESC] QUIT";
+        keys.text = "[ARROWS] SELECT   [ENTER] PICK / BEGIN   [Q E] SUBJECT   [1-4] BEGIN PROTOCOL   [R] GRID   [F] FILES   [F1] OVERRIDE   [ESC] QUIT";
         keys.color = Dim;
 
         // Scanlines over everything.
@@ -122,8 +129,9 @@ public static class MainMenuBuilder
         lines.raycastTarget = false;
 
         var menu = canvasGo.AddComponent<MainMenu>();
-        menu.Configure(subjects, protocols, previews, research, quit, preview, overlay, detail, prompt, matrix, clock, footer, lines);
+        menu.Configure(subjects, protocols, previews, research, files, quit, preview, overlay, detail, prompt, matrix, clock, footer, lines);
         canvasGo.AddComponent<ResearchGridScreen>();
+        canvasGo.AddComponent<ScpFileScreen>();
         BuildTheme();
 
         EditorSceneManager.SaveScene(scene, MenuScene);
@@ -150,6 +158,17 @@ public static class MainMenuBuilder
     }
 
     // ---------------------------------------------------------------- previews
+
+    /// <summary>The stills captured last.</summary>
+    public static Texture[] Previews()
+    {
+        var stills = new Texture[SubjectCatalog.ProtocolCount * SubjectCatalog.SubjectCount];
+        foreach (var protocol in SubjectCatalog.Protocols)
+            foreach (var subject in SubjectCatalog.Subjects)
+                stills[(int)protocol.Id * SubjectCatalog.SubjectCount + (int)subject.Id] =
+                    AssetDatabase.LoadAssetAtPath<Texture2D>($"{GeneratedDir}/MenuPreview_{protocol.Id}_{subject.Code}.png");
+        return stills;
+    }
 
     /// <summary>
     /// A still of every pairing, protocol × 4 + subject: each chamber's security camera with one
