@@ -67,7 +67,7 @@ public class StepControl : PanelControl
     int rubbed;
     Vector2 startPointer, lastPointer, screenFirst, screenLast;
 
-    public override string Gesture => steps.Length == 2 ? "CLICK" : ByWheel;
+    public override string Gesture => steps.Length == 2 ? Loc.T("CLICK") : ByWheel;
 
     public override HandShape Shape => Voice switch
     {

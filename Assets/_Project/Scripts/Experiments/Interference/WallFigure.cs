@@ -118,7 +118,7 @@ public class WallFigure : MonoBehaviour
         paint.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         paint.enabled = false;
 
-        breath = new GameObject("Audio_WallFigure").AddComponent<AudioSource>();
+        breath = AudioBuses.Route(new GameObject("Audio_WallFigure").AddComponent<AudioSource>(), AudioBus.Effects);
         breath.transform.SetParent(transform, false);
         breath.playOnAwake = false;
         breath.loop = true;

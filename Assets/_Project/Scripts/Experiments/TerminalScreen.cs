@@ -186,6 +186,7 @@ public class TerminalScreen : MonoBehaviour
     /// <summary>0 is a steady picture, 1 a badly breaking one.</summary>
     public void SetGlitch(float amount)
     {
+        if (GameSettings.CalmLights.On) amount *= 0.25f;
         if (crtScreen == null || Mathf.Abs(amount - glitch) < 0.01f) return;
         glitch = amount;
         block ??= new MaterialPropertyBlock();

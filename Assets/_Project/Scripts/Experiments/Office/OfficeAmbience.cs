@@ -38,7 +38,7 @@ public class OfficeAmbience : MonoBehaviour
     /// <summary>A sound source set up like the rest of the room's: heard from where it is, fading over a distance.</summary>
     public static AudioSource Source(GameObject go, float spatial, float reach)
     {
-        var a = go.AddComponent<AudioSource>();
+        var a = AudioBuses.Route(go.AddComponent<AudioSource>(), AudioBus.Effects);
         a.playOnAwake = false;
         a.spatialBlend = spatial;
         a.dopplerLevel = 0f;
@@ -73,7 +73,7 @@ public class OfficeAmbience : MonoBehaviour
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
-        var a = Source(go, spatial, reach);
+        var a = AudioBuses.Route(Source(go, spatial, reach), AudioBus.Ambience);
         a.loop = true;
         a.clip = clip;
         a.Play();

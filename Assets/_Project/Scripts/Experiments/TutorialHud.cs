@@ -1,7 +1,6 @@
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// The tutorial messages of a room, out of the way until they are asked for: one line in the corner, and H opens
@@ -10,13 +9,20 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class TutorialHud : MonoBehaviour
 {
-    const float Width = 520f, Margin = 24f, Pad = 20f, Line = 29f;
+    const float Width = 520f, Margin = 24f, Pad = 20f, Line = 29f, KeyWide = 112f;
 
-    static readonly (string key, string does)[] Keys =
+    /// <summary>The keys as the player has them (GameKeys), and what they do.</summary>
+    static (string key, string does)[] Keys => new[]
     {
-        ("MOUSE", "LOOK ABOUT"), ("WASD", "WALK"), ("LMB", "PRESS, OR HOLD ON TO"), ("WHEEL", "WORK WHAT IS HELD OR LOOKED AT"), ("RMB", "MOVE IT BY HAND"),
-        ("SPACE", "CLOSER LOOK"), ("Q E", "LEAN"), ("C", "DUCK"), ("F", "FLASHLIGHT"), ("ESC", "PAUSE AND SETTINGS"),
+        (Loc.T("MOUSE"), "LOOK ABOUT"),
+        (GameKeys.Name(GameKey.Forward) + Tie + GameKeys.Name(GameKey.Left) + Tie + GameKeys.Name(GameKey.Back) + Tie + GameKeys.Name(GameKey.Right), "WALK"),
+        (GameKeys.Name(GameKey.Grab), "PRESS, OR HOLD ON TO"), (Loc.T("WHEEL"), "WORK WHAT IS HELD OR LOOKED AT"), (GameKeys.Name(GameKey.ByHand), "MOVE IT BY HAND"),
+        (GameKeys.Name(GameKey.CloserLook), "CLOSER LOOK"), (GameKeys.Name(GameKey.LeanLeft) + " " + GameKeys.Name(GameKey.LeanRight), "LEAN"),
+        (GameKeys.Name(GameKey.Duck), "DUCK"), (GameKeys.Name(GameKey.Flashlight), "FLASHLIGHT"), ("ESC", "PAUSE AND SETTINGS"),
     };
+
+    /// <summary>Four letters stand together, WASD; longer names need room between them.</summary>
+    static string Tie => GameKeys.Name(GameKey.Forward).Length + GameKeys.Name(GameKey.Left).Length + GameKeys.Name(GameKey.Back).Length + GameKeys.Name(GameKey.Right).Length > 4 ? " " : "";
 
     // Opened once, it is still open in the next run.
     static bool open;
@@ -34,14 +40,29 @@ public class TutorialHud : MonoBehaviour
         run = FindFirstObjectByType<RunController>();
         Build();
         Refresh();
+        Loc.Changed += Rebuild;
+        GameKeys.Changed += Rebuild;
+    }
+
+    void OnDestroy()
+    {
+        Loc.Changed -= Rebuild;
+        GameKeys.Changed -= Rebuild;
+    }
+
+    /// <summary>Another language, or other keys.</summary>
+    void Rebuild()
+    {
+        Destroy(canvas.gameObject);
+        Build();
+        Refresh();
     }
 
     void Update()
     {
-        var keyboard = Keyboard.current;
         // Switched off and on again, it starts closed.
         if (!GameSettings.Tutorial) open = false;
-        else if (Wanted && keyboard != null && keyboard.hKey.wasPressedThisFrame)
+        else if (Wanted && GameKeys.Pressed(GameKey.Tutorial))
         {
             open = !open;
             if (open) UiSounds.Open(); else UiSounds.Tick();
@@ -70,35 +91,38 @@ public class TutorialHud : MonoBehaviour
         prompt = FacilityUi.Panel(canvas, "Prompt", 0, 0, 100, low, backing, false);
         var line = FacilityUi.Text(prompt, "Text", 12, 0, 400, low, 26, TextAlignmentOptions.Left);
         line.color = FacilityUi.Dim;
-        line.text = $"<color={FacilityUi.GreenHex}>[H]</color>  SHOW TUTORIAL";
+        line.text = $"<color={FacilityUi.GreenHex}>[{GameKeys.Name(GameKey.Tutorial)}]</color>  {Loc.T("SHOW TUTORIAL")}";
         Corner(prompt, line.preferredWidth + 24f, low);
 
         panel = FacilityUi.Panel(canvas, "Tutorial", 0, 0, Width, 100, FacilityUi.PanelColor, true);
         const float inside = Width - Pad * 2f;
         float y = 14f;
-        FacilityUi.Text(panel, "Title", Pad, y, inside, 36, 34, TextAlignmentOptions.Left).text = "TUTORIAL";
+        FacilityUi.Text(panel, "Title", Pad, y, inside, 36, 34, TextAlignmentOptions.Left).text = Loc.T("TUTORIAL");
         var close = FacilityUi.Text(panel, "Close", Pad, y, inside, 36, 26, TextAlignmentOptions.Right);
         close.color = FacilityUi.Dim;
-        close.text = $"<color={FacilityUi.GreenHex}>[H]</color>  HIDE";
+        close.text = $"<color={FacilityUi.GreenHex}>[{GameKeys.Name(GameKey.Tutorial)}]</color>  {Loc.T("HIDE")}";
         y += 44f;
         FacilityUi.Rule(panel, Pad, y, inside);
         y += 10f;
 
         foreach (var (key, does) in Keys)
         {
-            FacilityUi.Text(panel, "Key", Pad, y, 110, Line, 26, TextAlignmentOptions.Left).text = $"[{key}]";
-            var text = FacilityUi.Text(panel, "Does", Pad + 112, y, inside - 112, Line, 26, TextAlignmentOptions.Left);
+            var name = FacilityUi.Text(panel, "Key", Pad, y, KeyWide, Line, 26, TextAlignmentOptions.Left);
+            name.text = $"[{key}]";
+            Fit(name, KeyWide - 8f);
+            var text = FacilityUi.Text(panel, "Does", Pad + KeyWide, y, inside - KeyWide, Line, 26, TextAlignmentOptions.Left);
             text.color = FacilityUi.Dim;
-            text.text = does;
+            text.text = Loc.T(does);
+            Fit(text, inside - KeyWide);
             y += Line;
         }
 
         var notes = new StringBuilder();
         var threat = FindFirstObjectByType<ContainmentInterference>();
         if (threat != null && threat.Station != null)
-            notes.Append($"<color={FacilityUi.GreenHex}>{threat.Station.Procedure} STATION</color>  {threat.Station.Task.ToUpperInvariant()}. GREEN IS RIGHT.\n");
+            notes.Append($"<color={FacilityUi.GreenHex}>{threat.Station.Procedure}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
         if (FindFirstObjectByType<EndRunButton>() != null)
-            notes.Append($"<color={FacilityUi.GreenHex}>END THE RUN</color>  HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.");
+            notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("END THE RUN")}</color>  {Loc.T("HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.")}");
         if (notes.Length > 0)
         {
             y += 8f;
@@ -114,6 +138,13 @@ public class TutorialHud : MonoBehaviour
             y += tall;
         }
         Corner(panel, Width, y + 16f);
+    }
+
+    /// <summary>A long word still goes in its column, a little smaller.</summary>
+    static void Fit(TMP_Text text, float room)
+    {
+        float wide = text.GetPreferredValues(text.text).x;
+        if (wide > room) text.fontSize *= room / wide;
     }
 
     /// <summary>Stands a panel in the lower left corner of the screen, however tall that is.</summary>

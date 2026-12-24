@@ -149,7 +149,8 @@ public class WrongWindow : MonoBehaviour
         failed = true;
         Material source = Resources.Load<Material>("WrongWindow"), cloth = Resources.Load<Material>("SeatedCloth");
         if (source == null || cloth == null) return false;
-        picture = new RenderTexture(800, 450, 24, RenderTextureFormat.DefaultHDR) { name = "WrongWindow", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var size = GraphicsQuality.Picture(800, 450);
+        picture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.DefaultHDR) { name = "WrongWindow", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         behind = new GameObject("WrongWindowCam").AddComponent<Camera>();
         behind.transform.SetParent(transform, false);
         behind.enabled = false;

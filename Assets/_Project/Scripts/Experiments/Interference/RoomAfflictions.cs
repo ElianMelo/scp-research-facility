@@ -166,7 +166,7 @@ public class RoomAfflictions : MonoBehaviour
             s.windows = Quad(eye.GetComponent<Camera>(), material + "Windows", s.glazed);
         }
 
-        s.bed = new GameObject("Audio_" + material).AddComponent<AudioSource>();
+        s.bed = AudioBuses.Route(new GameObject("Audio_" + material).AddComponent<AudioSource>(), AudioBus.Ambience);
         s.bed.transform.SetParent(transform, false);
         s.bed.transform.position = melt.Seeds[0];
         s.bed.playOnAwake = false;

@@ -110,12 +110,14 @@ public class HallLamp : MonoBehaviour
             bool dark = Random.value < flickerStrength;
             stutterLevel = dark ? Random.Range(0f, 0.25f) : Random.Range(0.7f, 1.25f);
             stutterUntil = t + Random.Range(0.025f, dark ? 0.16f : 0.09f);
+            // Slowly, and never right out, for eyes that can't bear it.
+            if (GameSettings.CalmLights.On) { stutterLevel = Mathf.Lerp(0.6f, 0.95f, stutterLevel); stutterUntil = t + Random.Range(0.5f, 0.9f); }
         }
         float want = target * Dim * AllDim;
         if (flickering) want = Tripped ? stutterLevel * 0.6f : want * stutterLevel;
         // Mains ripple on a worn tube.
         want *= 1f - 0.08f * wear * (0.5f + 0.5f * Mathf.Sin(t * 61f + phase));
-        level = flickering ? want : Mathf.MoveTowards(level, want, dt * (want > level ? 5f : 9f));
+        level = flickering && !GameSettings.CalmLights.On ? want : Mathf.MoveTowards(level, want, dt * (want > level ? 5f : 9f));
 
         var colour = Color.Lerp(glow, new Color(Cast.r, Cast.g, Cast.b), Cast.a);
         if (source != null)

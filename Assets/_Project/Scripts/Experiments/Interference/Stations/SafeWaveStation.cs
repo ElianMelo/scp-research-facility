@@ -53,7 +53,7 @@ public class SafeWaveStation : CountermeasureStation
         noise = Loop("Audio_Static", AnomalyAudio.Hiss());
         hum = Loop("Audio_Carrier", AnomalyAudio.Cached("station_carrier", () => Tone(196f)));
         beat = Loop("Audio_Beat", hum.clip);
-        voice = Loop("Audio_Voice", null);
+        voice = AudioBuses.Route(Loop("Audio_Voice", null), AudioBus.Voices);
         voice.loop = false;
     }
 

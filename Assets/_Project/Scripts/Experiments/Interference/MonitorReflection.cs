@@ -43,7 +43,8 @@ public class MonitorReflection : MonoBehaviour
 
     void Build()
     {
-        picture = new RenderTexture(640, 480, 24, RenderTextureFormat.DefaultHDR) { name = "MonitorReflection", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var size = GraphicsQuality.Picture(640, 480);
+        picture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.DefaultHDR) { name = "MonitorReflection", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         mirror = new GameObject("MirrorCam").AddComponent<Camera>();
         mirror.transform.SetParent(transform, false);
         mirror.enabled = false;

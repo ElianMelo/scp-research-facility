@@ -58,6 +58,7 @@ public class OperatorInteraction : MonoBehaviour
     float baseFov, zoom = 1f;
     Quaternion restRotation;
     Vector3 restPosition;
+    bool ducking;
     float yaw, pitch, leanNow, duckNow, bodyYaw, breath, fear;
     Vector3 shakeOffset, shakeEuler;
     bool locked;
@@ -133,8 +134,8 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>Shakes the view a little (an interference in the room): an offset in metres and a turn in degrees, set every frame.</summary>
     public void SetShake(Vector3 offset, Vector3 euler)
     {
-        shakeOffset = offset;
-        shakeEuler = euler;
+        shakeOffset = offset * GameSettings.Shake.Value;
+        shakeEuler = euler * GameSettings.Shake.Value;
     }
 
     /// <summary>
@@ -174,7 +175,7 @@ public class OperatorInteraction : MonoBehaviour
         restRotation = transform.localRotation;
         restPosition = transform.localPosition;
         // The sounds of the controls come from where the hand is.
-        audioSource = new GameObject("Audio_Hands").AddComponent<AudioSource>();
+        audioSource = AudioBuses.Route(new GameObject("Audio_Hands").AddComponent<AudioSource>(), AudioBus.Effects);
         audioSource.transform.SetParent(transform.parent, false);
         audioSource.playOnAwake = false;
         audioSource.volume = 0.7f;
@@ -207,7 +208,6 @@ public class OperatorInteraction : MonoBehaviour
     {
         var mouse = Mouse.current;
         if (mouse == null) return;
-        var keyboard = Keyboard.current;
         float dt = Time.deltaTime;
         // The pause menu, the run report or the override panel has the mouse, and gets the cursor back for it.
         bool menu = FacilityUi.NeedsCursor;
@@ -216,7 +216,7 @@ public class OperatorInteraction : MonoBehaviour
         var moved = settling > 0 ? Vector2.zero : mouse.delta.ReadValue();
         if (settling > 0) settling--;
 
-        bool left = !menu && mouse.leftButton.isPressed, right = !menu && mouse.rightButton.isPressed;
+        bool left = !menu && GameKeys.Held(GameKey.Grab), right = !menu && GameKeys.Held(GameKey.ByHand);
         bool byHand = right && grabbed != null && grabbed.Drags;
         if (menu) moved = Vector2.zero;
         if (byHand) hand += moved;
@@ -224,10 +224,10 @@ public class OperatorInteraction : MonoBehaviour
         {
             float slow = sensitivity * GameSettings.LookSpeed * cam.fieldOfView / baseFov;
             yaw = Mathf.Repeat(yaw + moved.x * slow + 180f, 360f) - 180f;
-            pitch = Mathf.Clamp(pitch + moved.y * slow, -pitchLimits.y, pitchLimits.x);
+            pitch = Mathf.Clamp(pitch + moved.y * slow * (GameSettings.InvertLook.On ? -1f : 1f), -pitchLimits.y, pitchLimits.x);
         }
-        Walk(FacilityUi.ModalOpen ? null : keyboard, dt);
-        if (!menu && (mouse.middleButton.wasPressedThisFrame || keyboard != null && keyboard.spaceKey.wasPressedThisFrame)) zoom = zoom > 1.01f ? 1f : zoomStep.y;
+        Walk(!FacilityUi.ModalOpen, dt);
+        if (!menu && GameKeys.Pressed(GameKey.CloserLook)) zoom = zoom > 1.01f ? 1f : zoomStep.y;
         Place(dt);
 
         var aim = menu ? null : InSight();
@@ -241,22 +241,22 @@ public class OperatorInteraction : MonoBehaviour
 
     // ---------------------------------------------------------------- the view
 
-    /// <summary>W, A, S and D or the arrows walk the way the view faces; Q and E lean, C ducks.</summary>
-    void Walk(Keyboard keyboard, float dt)
+    /// <summary>W, A, S and D or the arrows walk the way the view faces; Q and E lean, C ducks (or whatever the player has put them on: GameKeys).</summary>
+    void Walk(bool free, float dt)
     {
         var way = Vector2.zero;
         float lean = 0f;
-        bool ducking = false;
-        if (keyboard != null)
+        if (free)
         {
-            if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) way.y += 1f;
-            if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) way.y -= 1f;
-            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) way.x += 1f;
-            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) way.x -= 1f;
-            if (keyboard.qKey.isPressed) lean -= 1f;
-            if (keyboard.eKey.isPressed) lean += 1f;
-            ducking = keyboard.cKey.isPressed || keyboard.leftCtrlKey.isPressed;
+            if (GameKeys.Held(GameKey.Forward)) way.y += 1f;
+            if (GameKeys.Held(GameKey.Back)) way.y -= 1f;
+            if (GameKeys.Held(GameKey.Right)) way.x += 1f;
+            if (GameKeys.Held(GameKey.Left)) way.x -= 1f;
+            if (GameKeys.Held(GameKey.LeanLeft)) lean -= 1f;
+            if (GameKeys.Held(GameKey.LeanRight)) lean += 1f;
         }
+        if (!GameSettings.DuckToggles.On) ducking = free && GameKeys.Held(GameKey.Duck);
+        else if (free && GameKeys.Pressed(GameKey.Duck)) ducking = !ducking;
         var over = Quaternion.Euler(0f, yaw, 0f) * new Vector3(way.x, 0f, way.y).normalized * (1f - 0.45f * duckNow);
         if (walk != null) walk.Step(new Vector2(over.x, over.z), dt);
         // No further than there is room for the head.
@@ -280,7 +280,7 @@ public class OperatorInteraction : MonoBehaviour
         breath += dt * Mathf.Lerp(1.5f, 4.4f, fear);
         float chest = Mathf.Sin(breath) * Mathf.Lerp(0.0022f, 0.0045f, fear);
         transform.SetPositionAndRotation(eyes + Vector3.up * chest + look * shakeOffset, look * Quaternion.Euler(shakeEuler));
-        float fov = 2f * Mathf.Atan(Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) / zoom) * Mathf.Rad2Deg;
+        float fov = 2f * Mathf.Atan(Mathf.Tan((baseFov + GameSettings.WiderView.Value) * 0.5f * Mathf.Deg2Rad) / zoom) * Mathf.Rad2Deg;
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-14f * dt));
         Reach(eyes, dt);
     }
@@ -330,7 +330,7 @@ public class OperatorInteraction : MonoBehaviour
     /// <summary>The buttons and the wheel, over a control in reach or over none.</summary>
     void Work(Mouse mouse, PanelControl aim)
     {
-        bool press = mouse.leftButton.wasPressedThisFrame, take = mouse.rightButton.wasPressedThisFrame;
+        bool press = GameKeys.Pressed(GameKey.Grab), take = GameKeys.Pressed(GameKey.ByHand);
         if (press || take)
         {
             // Nothing is taken out of a hand that a button keeps closed.
@@ -450,13 +450,13 @@ public class OperatorInteraction : MonoBehaviour
     void Tell(PanelControl aim, bool near, bool byHand, float dt)
     {
         bool menu = FacilityUi.NeedsCursor;
-        if (crosshair != null) crosshair.Show(!menu, near, grabbed != null, dt);
+        if (crosshair != null) crosshair.Show(!menu && GameSettings.Crosshair.On, near, grabbed != null, dt);
         if (hoverLabel == null) return;
         var about = menu ? null : grabbed != null ? grabbed : aim;
         if (backing != null) backing.enabled = about != null;
         if (about == null) { hoverLabel.text = ""; return; }
         // How it is worked is one of the tutorial messages; what a control that has failed needs is always said.
-        string how = grabbed == null && !near ? "STEP CLOSER" : byHand || grabbed != null && !grabbed.Drags ? "" : about.Faulty || GameSettings.Tutorial ? about.Action : "";
+        string how = grabbed == null && !near ? Loc.T("STEP CLOSER") : byHand || grabbed != null && !grabbed.Drags ? "" : about.Faulty || GameSettings.Tutorial ? about.Action : "";
         if (how != "") how = $"  <color={TerminalScreen.Dim}>[{how}]</color>";
         hoverLabel.text = about.Caption + how;
         float unit = Screen.height / 1080f, wide = hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x;

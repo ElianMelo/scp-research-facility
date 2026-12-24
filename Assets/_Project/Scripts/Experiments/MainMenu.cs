@@ -1,342 +1,226 @@
-using System;
 using System.Collections;
-using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 /// <summary>
-/// The experiment scheduler: pick a subject and a protocol, in any pairing the research grid has
-/// cleared, and open the protocol's chamber with that subject in it (Loadout). A terminal-styled
-/// screen: the subject column, the protocol column, the research grid, the SCP files and the exit; a
-/// still of the pairing from the chamber's camera, its file, and the cross-test record of sessions
-/// archived for every pairing, with how much of each subject's file is open. Mouse hover or the arrow keys move the cursor, left and right switch columns; a
-/// click or Enter picks a subject, or picks a protocol and begins; 1-4 begin a protocol with the
-/// picked subject, Q and E step through the subjects, R opens the research grid, F the subject's file,
-/// Esc quits.
-/// Subjects and protocols not yet cleared are classified and can't be picked.
+/// The main menu, which is a room at Site-19. On a television there is what any game has: play, settings, credits and
+/// quit. PLAY goes along the wall to the case board, where everything that belongs to the game is: which subject goes
+/// through which protocol (CaseBoard), the upgrades on the mainframe's monitor (ResearchGridScreen, live on its glass)
+/// and the SCP files in their folders on the desk under it (ScpFileScreen).
+/// This sees to it that one of them has the player at a time, and sends the eyes from one to another (MenuCamera): only
+/// then do they move. Esc goes back a step wherever one is.
 /// Built by Tools → Experiments → Build Main Menu.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
-    [Serializable]
-    public class Row
-    {
-        public RectTransform rect;
-        public Image back;
-        public TMP_Text text;
-        public string label;
-    }
-
-    /// <summary>Set by a run report that asked for the research grid: the menu opens on it.</summary>
-    public static bool OpenGridOnLoad;
-    /// <summary>The protocol picked last, kept while the game runs (the subject is in Loadout).</summary>
-    static int lastProtocol = -1;
+    /// <summary>Set by whoever loads the menu: where it opens (a run report asks for the board, or the upgrades).</summary>
+    public static MenuPlace OpenOn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => lastProtocol = -1;
+    static void ResetStatics() => OpenOn = MenuPlace.Title;
 
-    static readonly Color Green = new Color(0.72f, 0.97f, 0.76f);
-    static readonly Color Dim = new Color(0.42f, 0.66f, 0.48f);
-    static readonly Color RowIdle = new Color(0.03f, 0.07f, 0.045f, 0.6f);
-    static readonly Color RowPicked = new Color(0.06f, 0.15f, 0.085f, 0.85f);
-    static readonly Color RowSelected = new Color(0.1f, 0.26f, 0.14f, 0.95f);
-    const string Bright = "#B8F8C2";
-    const string Red = "#FF4A3D";
-
-    [Tooltip("One row per subject, by SubjectId.")]
-    [SerializeField] Row[] subjectRows;
-    [Tooltip("One row per protocol, by Protocol.")]
-    [SerializeField] Row[] protocolRows;
+    [SerializeField] MenuCamera view;
+    [SerializeField] WorldScreen television, monitor;
+    [SerializeField] CaseBoard board;
+    [SerializeField] MenuGuest guest;
     [Tooltip("A still of each pairing from its chamber's camera: protocol × 4 + subject.")]
-    [SerializeField] Texture[] previews;
-    [SerializeField] Row gridRow;
-    [SerializeField] Row filesRow;
-    [SerializeField] Row quit;
-    [SerializeField] RawImage preview;
-    [SerializeField] TMP_Text previewOverlay;
-    [SerializeField] TMP_Text detail;
-    [SerializeField] TMP_Text prompt;
-    [SerializeField] TMP_Text matrix;
-    [SerializeField] TMP_Text clock;
-    [SerializeField] TMP_Text footer;
-    [SerializeField] RawImage scanlines;
+    [SerializeField] Texture[] stills;
 
-    int subject, protocol;
-    int focus = -1;
-    int column = 1;
-    bool leaving;
-    Vector2 lastPointer;
+    TitleScreen title;
+    SettingsScreen settings;
+    CreditsScreen credits;
     ResearchGridScreen grid;
     ScpFileScreen files;
-    int gridClosedFrame = -1;
-    string notice;
-    float noticeUntil;
+    TextMeshProUGUI hints, line, version;
+    CanvasGroup words;
+    bool busy;
+    MenuPlace hintsFor;
 
-    int Subjects => subjectRows.Length;
-    int Protocols => protocolRows.Length;
-    int GridIndex => Subjects + Protocols;
-    int FilesIndex => GridIndex + 1;
-    int QuitIndex => GridIndex + 2;
-    bool IsSubject(int row) => row >= 0 && row < Subjects;
-    bool IsProtocol(int row) => row >= Subjects && row < GridIndex;
-
-    public void Configure(Row[] subjectList, Row[] protocolList, Texture[] pairingStills, Row researchRow, Row scpFilesRow, Row quitRow,
-        RawImage previewImage, TMP_Text overlay, TMP_Text detailText, TMP_Text promptText, TMP_Text matrixText,
-        TMP_Text clockText, TMP_Text footerText, RawImage scanlineImage)
+    public void Configure(MenuCamera eyes, WorldScreen tv, WorldScreen mainframe, CaseBoard caseBoard, MenuGuest outside, Texture[] pairings)
     {
-        subjectRows = subjectList;
-        protocolRows = protocolList;
-        previews = pairingStills;
-        gridRow = researchRow;
-        filesRow = scpFilesRow;
-        quit = quitRow;
-        preview = previewImage;
-        previewOverlay = overlay;
-        detail = detailText;
-        prompt = promptText;
-        matrix = matrixText;
-        clock = clockText;
-        footer = footerText;
-        scanlines = scanlineImage;
+        view = eyes; television = tv; monitor = mainframe; board = caseBoard; guest = outside; stills = pairings;
     }
 
     void Start()
     {
-        // Rooms may leave the cursor hidden or locked; the menu needs it.
+        // Rooms may leave the cursor hidden or locked, and the game paused; the menu needs neither.
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        grid = GetComponent<ResearchGridScreen>();
-        if (grid == null) grid = gameObject.AddComponent<ResearchGridScreen>();
-        grid.Closed += OnGridClosed;
-        files = GetComponent<ScpFileScreen>();
-        if (files == null) files = gameObject.AddComponent<ScpFileScreen>();
-        files.Closed += OnGridClosed;
 
-        subject = Loadout.Chosen.HasValue ? (int)Loadout.Chosen.Value : 0;
-        if (!SubjectCatalog.Cleared((SubjectId)subject)) subject = 0;
-        protocol = lastProtocol >= 0 && SubjectCatalog.Cleared((Protocol)lastProtocol) ? lastProtocol : (int)SubjectCatalog.Of((SubjectId)subject).Partner;
-        if (!SubjectCatalog.Cleared((Protocol)protocol)) protocol = 0;
-        Focus(Subjects + protocol);
-        if (OpenGridOnLoad)
-        {
-            OpenGridOnLoad = false;
-            OpenGrid();
-        }
+        System.Func<Vector2> onTv = () => television.Pointer(view.Eye);
+        title = new TitleScreen(Sheet("Title"), onTv, stills, Picked, () => television.Tear(0.5f));
+        settings = new SettingsScreen(Sheet("Settings"), onTv, false);
+        credits = new CreditsScreen(Sheet("Credits"), onTv);
+        settings.Closed += BackToTitle;
+        credits.Closed += BackToTitle;
+
+        grid = gameObject.AddComponent<ResearchGridScreen>();
+        grid.Embed(monitor.Root, () => monitor.Pointer(view.Eye));
+        grid.Closed += () => StartCoroutine(ToBoard());
+        files = gameObject.AddComponent<ScpFileScreen>();
+        files.Closed += () => StartCoroutine(ToBoard());
+
+        board.Back += () => StartCoroutine(ToTitle());
+        board.Upgrades += () => StartCoroutine(ToUpgrades());
+        board.Files += () => StartCoroutine(ToFiles());
+        board.Begin += (s, p) => StartCoroutine(BeginRun(p));
+
+        BuildWords();
+        Loc.Changed += Reword;
+
+        var place = OpenOn;
+        OpenOn = MenuPlace.Title;
+        if (place is not (MenuPlace.Board or MenuPlace.Upgrades)) place = MenuPlace.Title;
+        view.Stand(place);
+        television.Live = place == MenuPlace.Title;
+        monitor.Live = place == MenuPlace.Upgrades;
+        if (place == MenuPlace.Upgrades) grid.Open();
+        else if (place == MenuPlace.Board) board.Enter();
+        Reword();
+        StartCoroutine(view.Fade(0f, 0.7f));
     }
 
     void OnDestroy()
     {
-        if (grid != null) grid.Closed -= OnGridClosed;
-        if (files != null) files.Closed -= OnGridClosed;
+        Loc.Changed -= Reword;
+        title?.Drop();
+        settings?.Drop();
     }
 
-    void OnGridClosed()
+    RectTransform Sheet(string name)
     {
-        gridClosedFrame = Time.frameCount;
-        // Clearances may have changed, and what is new in the files: repaint.
-        Repaint();
+        return FacilityUi.Panel(television.Root, name, 0, 0, SettingsScreen.Wide, SettingsScreen.High, FacilityUi.Background, false);
     }
 
     void Update()
     {
-        clock.text = DateTime.Now.ToString("dd/MM/yyyy   HH:mm:ss");
-        FacilityUi.ScrollScanlines(scanlines);
-        int ready = ResearchProgress.AffordableCount();
-        footer.text = $"KNOWLEDGE: <color={Bright}>{FacilityUi.Num(ResearchProgress.Knowledge)}</color>    RUNS: <color={Bright}>{ResearchProgress.Runs}</color>";
-        string badge = ready > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{ready} READY</color></size>" : "";
-        string label = $"[R]  RESEARCH GRID{badge}";
-        if (gridRow.label != label) { gridRow.label = label; Paint(gridRow, focus == GridIndex, false); }
-        int unread = 0;
-        foreach (var s in SubjectCatalog.Subjects) if (SubjectCatalog.Cleared(s.Id)) unread += ScpArchive.UnreadCount(s.Id);
-        string filesLabel = $"[F]  SCP FILES{(unread > 0 ? $"  <size=70%><color={FacilityUi.AmberHex}>{unread} NEW</color></size>" : "")}";
-        if (filesRow.label != filesLabel) { filesRow.label = filesLabel; Paint(filesRow, focus == FilesIndex, false); }
-
-        if (grid != null && grid.IsOpen || files != null && files.IsOpen) return;
-        if (preview != null && preview.texture != null)
+        title.Work(!busy && view.At == MenuPlace.Title && !FacilityUi.ModalOpen);
+        if (!busy)
         {
-            var (s, p) = Shown();
-            bool cleared = SubjectCatalog.Cleared(s) && SubjectCatalog.Cleared(p);
-            preview.color = Color.white * UnityEngine.Random.Range(0.86f, 1f) * (cleared ? 1f : 0.16f);
+            settings.Work();
+            credits.Work();
+            if (view.At == MenuPlace.Board) board.Work(view.Eye);
         }
-
-        if (leaving || Time.frameCount == gridClosedFrame) return;
-        if (Time.unscaledTime < noticeUntil) prompt.text = notice;
-        else prompt.text = Prompt();
-
-        HandlePointer();
-        HandleKeyboard();
+        bool shown = !busy && view.At is MenuPlace.Title or MenuPlace.Board && !files.IsOpen;
+        words.alpha = Mathf.MoveTowards(words.alpha, shown ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+        string now = view.At == MenuPlace.Board && board.Line != "" ? $"> {board.Line}{FacilityUi.Caret}" : "";
+        if (line.text != now) line.text = now;
+        if (hintsFor != view.At) Reword();
     }
 
-    string Prompt()
-    {
-        string caret = FacilityUi.Caret;
-        if (focus == QuitIndex) return $"> PRESS ENTER TO CLOSE THE TERMINAL{caret}";
-        if (focus == GridIndex) return $"> PRESS ENTER TO OPEN THE RESEARCH GRID{caret}";
-        if (focus == FilesIndex) return $"> PRESS ENTER TO READ THE FILE ON {SubjectCatalog.Of((SubjectId)subject).Designation}{caret}";
-        if (IsSubject(focus))
-            return SubjectCatalog.Cleared((SubjectId)focus) ? $"> PRESS ENTER TO ASSIGN THE SUBJECT{caret}" : $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>";
-        var (s, p) = Shown();
-        if (!SubjectCatalog.Cleared(p)) return $"<color={FacilityUi.AmberHex}>> CLEARANCE REQUIRED{caret}</color>";
-        return $"> PRESS ENTER TO BEGIN: {SubjectCatalog.Of(s).Designation} / {SubjectCatalog.Of(p).Short}{caret}";
-    }
+    // ---------------------------------------------------------------- from place to place
 
-    // ---------------------------------------------------------------- input
-
-    void HandlePointer()
+    void Picked(TitleScreen.Choice choice)
     {
-        var mouse = Mouse.current;
-        if (mouse == null) return;
-        var position = mouse.position.ReadValue();
-        if (FacilityUi.PointerCaptured(position)) return;
-        int hovered = RowAt(position);
-        if (position != lastPointer && hovered >= 0) Focus(hovered);
-        lastPointer = position;
-        if (mouse.leftButton.wasPressedThisFrame && hovered >= 0) Activate(hovered);
-    }
-
-    void HandleKeyboard()
-    {
-        var keyboard = Keyboard.current;
-        if (keyboard == null) return;
-        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) Step(1);
-        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Step(-1);
-        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) Switch(0);
-        if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame) Switch(1);
-        if (keyboard.qKey.wasPressedThisFrame) CycleSubject(-1);
-        if (keyboard.eKey.wasPressedThisFrame) CycleSubject(1);
-        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Activate(focus);
-        if (keyboard.escapeKey.wasPressedThisFrame) Activate(QuitIndex);
-        if (keyboard.rKey.wasPressedThisFrame || keyboard.gKey.wasPressedThisFrame) Activate(GridIndex);
-        // The file of the subject the cursor is on, picked or not.
-        if (keyboard.fKey.wasPressedThisFrame && !leaving) files.Open(Shown().Item1);
-        var digits = new[] { keyboard.digit1Key, keyboard.digit2Key, keyboard.digit3Key, keyboard.digit4Key };
-        for (int i = 0; i < digits.Length && i < Protocols; i++)
-            if (digits[i].wasPressedThisFrame) { Focus(Subjects + i); Activate(Subjects + i); }
-    }
-
-    /// <summary>Up or down: within a column, then what lies under it (the grid or the files) and the exit below both.</summary>
-    void Step(int direction)
-    {
-        int first = column == 0 ? 0 : Subjects, count = column == 0 ? Subjects : Protocols;
-        var order = new int[count + 2];
-        for (int i = 0; i < count; i++) order[i] = first + i;
-        order[count] = column == 0 ? GridIndex : FilesIndex;
-        order[count + 1] = QuitIndex;
-        int at = Array.IndexOf(order, focus);
-        Focus(order[((at < 0 ? 0 : at + direction) + order.Length) % order.Length]);
-    }
-
-    /// <summary>Left or right: to the picked row of the other column.</summary>
-    void Switch(int to)
-    {
-        if (focus == GridIndex || focus == FilesIndex) { column = to; Focus(to == 0 ? GridIndex : FilesIndex); return; }
-        if (!IsSubject(focus) && !IsProtocol(focus) || column == to) return;
-        Focus(to == 0 ? subject : Subjects + protocol);
-    }
-
-    void CycleSubject(int direction)
-    {
-        for (int k = 1; k <= Subjects; k++)
+        if (busy) return;
+        UiSounds.Open();
+        switch (choice)
         {
-            int s = ((subject + direction * k) % Subjects + Subjects) % Subjects;
-            if (!SubjectCatalog.Cleared((SubjectId)s)) continue;
-            subject = s;
-            UiSounds.Tick();
-            Repaint();
-            return;
+            case TitleScreen.Choice.Play: StartCoroutine(ToBoard()); break;
+            case TitleScreen.Choice.Settings: StartCoroutine(ToScreen(true)); break;
+            case TitleScreen.Choice.Credits: StartCoroutine(ToScreen(false)); break;
+            default: StartCoroutine(Quit()); break;
         }
     }
 
-    int RowAt(Vector2 screenPoint)
+    IEnumerator ToScreen(bool toSettings)
     {
-        for (int i = 0; i < Subjects; i++)
-            if (RectTransformUtility.RectangleContainsScreenPoint(subjectRows[i].rect, screenPoint, null)) return i;
-        for (int i = 0; i < Protocols; i++)
-            if (RectTransformUtility.RectangleContainsScreenPoint(protocolRows[i].rect, screenPoint, null)) return Subjects + i;
-        if (RectTransformUtility.RectangleContainsScreenPoint(gridRow.rect, screenPoint, null)) return GridIndex;
-        if (RectTransformUtility.RectangleContainsScreenPoint(filesRow.rect, screenPoint, null)) return FilesIndex;
-        if (RectTransformUtility.RectangleContainsScreenPoint(quit.rect, screenPoint, null)) return QuitIndex;
-        return -1;
+        busy = true;
+        television.Tear();
+        title.Close();
+        if (toSettings) settings.Open(); else credits.Open();
+        yield return view.Go(MenuPlace.Screen);
+        busy = false;
     }
 
-    void Focus(int row)
+    void BackToTitle() => StartCoroutine(ToTitle());
+
+    IEnumerator ToTitle()
     {
-        if (row == focus) return;
-        focus = row;
-        if (IsSubject(row)) column = 0;
-        else if (IsProtocol(row)) column = 1;
-        else if (row != QuitIndex) column = row == GridIndex ? 0 : 1;
-        Repaint();
+        busy = true;
+        board.Leave();
+        television.Live = true;
+        if (!title.IsOpen) { television.Tear(); title.Open(); }
+        if (view.At != MenuPlace.Screen) guest.Unseen();
+        yield return view.Go(MenuPlace.Title);
+        busy = false;
     }
 
-    void Activate(int row)
+    IEnumerator ToBoard()
     {
-        if (leaving || row < 0) return;
-        Focus(row);
-        if (row == GridIndex) { OpenGrid(); return; }
-        if (row == FilesIndex) { files.Open((SubjectId)subject); return; }
-        if (row == QuitIndex)
-        {
-            leaving = true;
-            StartCoroutine(QuitRoutine());
-            return;
-        }
-        if (IsSubject(row))
-        {
-            var s = (SubjectId)row;
-            if (!SubjectCatalog.Cleared(s)) { Deny(SubjectCatalog.Of(s).Clearance); return; }
-            subject = row;
-            UiSounds.Tick();
-            // Next, the protocol to put it through.
-            Focus(Subjects + protocol);
-            Repaint();
-            return;
-        }
-        var p = (Protocol)(row - Subjects);
-        if (!SubjectCatalog.Cleared(p)) { Deny(SubjectCatalog.Of(p).Clearance); return; }
-        protocol = (int)p;
-        leaving = true;
-        StartCoroutine(OpenRoutine((SubjectId)subject, p));
+        busy = true;
+        // Out of a file it was dark.
+        if (view.At == MenuPlace.Files) StartCoroutine(view.Fade(0f, 0.35f));
+        yield return view.Go(MenuPlace.Board);
+        // What can't be seen from there isn't drawn.
+        television.Live = false;
+        monitor.Live = false;
+        board.Enter();
+        busy = false;
     }
 
-    void Deny(string clearance)
+    IEnumerator ToUpgrades()
     {
-        var node = UpgradeCatalog.Get(clearance);
-        notice = $"<color={Red}>> ACCESS DENIED. {(node != null && ResearchProgress.Visible(node) ? $"AUTHORIZE {node.Title} IN THE RESEARCH GRID." : "CLEARANCE NOT ON FILE.")}</color>";
-        noticeUntil = Time.unscaledTime + 2.5f;
-        UiSounds.Buzz();
-    }
-
-    void OpenGrid()
-    {
-        if (grid == null) return;
+        busy = true;
+        board.Leave();
+        monitor.Live = true;
         grid.Open();
+        yield return view.Go(MenuPlace.Upgrades);
+        busy = false;
     }
 
-    IEnumerator OpenRoutine(SubjectId s, Protocol p)
+    IEnumerator ToFiles()
     {
-        var info = SubjectCatalog.Of(p);
-        Loadout.Chosen = s;
-        lastProtocol = (int)p;
-        prompt.text = $"> TRANSFERRING {SubjectCatalog.Of(s).Designation} TO {info.Cam}...";
-        yield return new WaitForSecondsRealtime(0.6f);
-        if (Application.CanStreamedLevelBeLoaded(info.Scene)) SceneManager.LoadScene(info.Scene);
-        else
+        busy = true;
+        board.Leave();
+        yield return view.Go(MenuPlace.Files);
+        yield return view.Fade(1f, 0.2f);
+        files.Open(board.Subject);
+        busy = false;
+    }
+
+    // ---------------------------------------------------------------- away from here
+
+    /// <summary>The order is stamped, and the eyes go into the still until it is the chamber.</summary>
+    IEnumerator BeginRun(Protocol protocol)
+    {
+        busy = true;
+        string scene = SubjectCatalog.Of(protocol).Scene;
+        if (!Application.CanStreamedLevelBeLoaded(scene))
         {
-            prompt.text = $"<color={Red}>> {info.Scene} IS NOT IN THE BUILD SETTINGS.</color>";
-            leaving = false;
+            board.Withdraw($"{scene} IS NOT IN THE BUILD SETTINGS.");
+            UiSounds.Buzz();
+            busy = false;
+            yield break;
         }
+        yield return board.Certify();
+        board.Leave();
+        if (!GameSettings.MenuCuts.On)
+        {
+            var (position, rotation, fov) = board.IntoTheStill();
+            StartCoroutine(view.Travel(position, rotation, fov, 1.5f));
+            yield return new WaitForSecondsRealtime(0.85f);
+        }
+        yield return view.Fade(1f, 0.55f);
+        SceneManager.LoadScene(scene);
     }
 
-    IEnumerator QuitRoutine()
+    /// <summary>The tube goes out.</summary>
+    IEnumerator Quit()
     {
-        prompt.text = "> TERMINAL CLOSING...";
-        yield return new WaitForSecondsRealtime(0.4f);
+        busy = true;
+        television.Tear();
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.35f)
+        {
+            television.Power = 1f - t;
+            yield return null;
+        }
+        television.Power = 0f;
+        GameSettings.Save();
+        yield return view.Fade(1f, 0.35f);
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -344,162 +228,36 @@ public class MainMenu : MonoBehaviour
 #endif
     }
 
-    // ---------------------------------------------------------------- painting
+    // ---------------------------------------------------------------- the words along the bottom
 
-    /// <summary>The pairing the cursor is on: the hovered subject with the picked protocol, or the reverse.</summary>
-    (SubjectId, Protocol) Shown()
+    void BuildWords()
     {
-        int s = IsSubject(focus) ? focus : subject;
-        int p = IsProtocol(focus) ? focus - Subjects : protocol;
-        return ((SubjectId)s, (Protocol)p);
-    }
-
-    void Repaint()
-    {
-        for (int i = 0; i < Subjects; i++) Paint(subjectRows[i], focus == i, subject == i, SubjectLabel((SubjectId)i));
-        for (int i = 0; i < Protocols; i++) Paint(protocolRows[i], focus == Subjects + i, protocol == i, ProtocolLabel((Protocol)i));
-        Paint(gridRow, focus == GridIndex, false);
-        Paint(filesRow, focus == FilesIndex, false);
-        Paint(quit, focus == QuitIndex, false);
-        PaintMatrix();
-        PaintPreview();
-    }
-
-    static string SubjectLabel(SubjectId id)
-    {
-        var s = SubjectCatalog.Of(id);
-        if (!SubjectCatalog.Cleared(id)) return $"SCP-███  <size=70%><color={Red}>CLASSIFIED</color></size>";
-        string color = s.ObjectClass == "KETER" ? Red : FacilityUi.AmberHex;
-        return $"{s.Designation}  <size=70%><color={color}>{s.ObjectClass}</color></size>";
-    }
-
-    static string ProtocolLabel(Protocol id)
-    {
-        var p = SubjectCatalog.Of(id);
-        string key = $"[{(int)id + 1}]  ";
-        if (!SubjectCatalog.Cleared(id)) return $"{key}█████  <size=70%><color={Red}>CLASSIFIED</color></size>";
-        return $"{key}{p.Short}  <size=70%><color=#{ColorUtility.ToHtmlStringRGB(Dim)}>{p.Cam}</color></size>";
-    }
-
-    static void Paint(Row row, bool focused, bool picked, string labelOverride = null)
-    {
-        if (labelOverride != null) row.label = labelOverride;
-        row.back.color = focused ? RowSelected : picked ? RowPicked : RowIdle;
-        string mark = focused ? $"<color={Bright}>></color> " : picked ? $"<color={Bright}>*</color> " : "  ";
-        row.text.text = mark + row.label;
-        row.text.color = focused || picked ? Green : Dim;
-    }
-
-    void PaintPreview()
-    {
-        string dim = ColorUtility.ToHtmlStringRGB(Dim);
-        if (focus == QuitIndex || focus == GridIndex)
+        var canvas = FacilityUi.Canvas("MenuWords", 20, transform);
+        words = canvas.gameObject.AddComponent<CanvasGroup>();
+        words.alpha = 0f;
+        words.blocksRaycasts = false;
+        // On any shape of screen they stay in its corners.
+        TextMeshProUGUI Corner(string name, float side, float size, TextAlignmentOptions align)
         {
-            preview.texture = null;
-            preview.color = Color.black;
-            if (focus == QuitIndex)
-            {
-                previewOverlay.text = $"<color={Red}>NO SIGNAL</color>";
-                detail.text = $"<color=#{dim}>Archive the session and close the control terminal.</color>";
-                return;
-            }
-            int ready = ResearchProgress.AffordableCount();
-            previewOverlay.text = $"RESEARCH DIRECTORATE\n<size=80%><color=#{dim}>GRID LINK STANDING BY</color></size>";
-            detail.text =
-                $"<mspace=0.5em><color=#{dim}>AUTHORIZED </color></mspace>{ResearchProgress.OwnedCount()} / {UpgradeCatalog.Nodes.Count} NODES\n" +
-                $"<mspace=0.5em><color=#{dim}>READY      </color></mspace>{(ready > 0 ? $"<color={FacilityUi.AmberHex}>{ready}</color>" : "0")}\n" +
-                $"<mspace=0.5em><color=#{dim}>KNOWLEDGE  </color></mspace>{FacilityUi.Num(ResearchProgress.Knowledge)}\n\n" +
-                $"<color=#{dim}>Spend the knowledge your runs earn: fit new desk tools, extend the power cells, clear new subjects and chambers.</color>";
-            return;
+            var text = FacilityUi.Text(canvas, name, 0, 0, 1500, 40, size, align);
+            text.rectTransform.anchorMin = text.rectTransform.anchorMax = text.rectTransform.pivot = new Vector2(side, 0f);
+            text.rectTransform.anchoredPosition = new Vector2(side < 0.4f ? 36f : side > 0.6f ? -36f : 0f, 22f);
+            return text;
         }
-
-        var (sid, pid) = Shown();
-        var s = SubjectCatalog.Of(sid);
-        var p = SubjectCatalog.Of(pid);
-        if (focus == FilesIndex)
-        {
-            int still = (int)pid * SubjectCatalog.SubjectCount + (int)sid;
-            preview.texture = previews != null && still < previews.Length ? previews[still] : null;
-            int waiting = ScpArchive.UnreadCount(sid);
-            previewOverlay.text = $"RECORDS AND INFORMATION SECURITY\n<size=80%><color=#{dim}>FILE ON {s.Designation}</color></size>";
-            detail.text =
-                $"<mspace=0.5em><color=#{dim}>FILE OPEN  </color></mspace>{ScpArchive.Percent(sid)}%  <color=#{dim}>{ScpArchive.Count(sid)} OF {ScpFile.Of(sid).Fragments.Count} FRAGMENTS</color>\n" +
-                $"<mspace=0.5em><color=#{dim}>EMOTIONS   </color></mspace>{ScpArchive.ConfirmedCount(sid)} / {EmotionCatalog.Count} CONFIRMED\n" +
-                $"<mspace=0.5em><color=#{dim}>UNREAD     </color></mspace>{(waiting > 0 ? $"<color={FacilityUi.AmberHex}>{waiting} NEW</color>" : "0")}\n\n" +
-                $"<color=#{dim}>Every experiment declassifies a little more of its subject's file: what it is, what each protocol does to it, and what its emotions are worth.</color>";
-            return;
-        }
-        bool subjectCleared = SubjectCatalog.Cleared(sid), protocolCleared = SubjectCatalog.Cleared(pid);
-        int index = (int)pid * SubjectCatalog.SubjectCount + (int)sid;
-        preview.texture = previews != null && index < previews.Length ? previews[index] : null;
-        if (preview.texture == null) preview.color = Color.black;
-
-        string subjectLine = subjectCleared
-            ? $"{s.Designation}  <color=#{dim}>\"{s.Nickname}\"</color>  <color={(s.ObjectClass == "KETER" ? Red : FacilityUi.AmberHex)}>{s.ObjectClass}</color>"
-            : $"SCP-███  <color={Red}>CLASSIFIED</color>";
-        string protocolLine = protocolCleared ? $"{p.Name}  <color=#{dim}>{p.Cam}</color>" : $"████████  <color={Red}>CLASSIFIED</color>";
-        var sb = new StringBuilder();
-        sb.AppendLine($"<mspace=0.5em><color=#{dim}>SUBJECT    </color></mspace>{subjectLine}");
-        sb.AppendLine($"<mspace=0.5em><color=#{dim}>PROTOCOL   </color></mspace>{protocolLine}");
-
-        if (!subjectCleared || !protocolCleared)
-        {
-            var node = UpgradeCatalog.Get(!protocolCleared ? p.Clearance : s.Clearance);
-            bool known = node != null && ResearchProgress.Visible(node);
-            previewOverlay.text = $"{(protocolCleared ? p.Cam : "CAM ██")} - <color={Red}>NO CLEARANCE</color>\n<size=80%><color=#{dim}>FEED RESTRICTED</color></size>";
-            sb.AppendLine($"<mspace=0.5em><color=#{dim}>CLEARANCE  </color></mspace>{(known ? $"{node.Title}  <color={FacilityUi.AmberHex}>{FacilityUi.Num(node.Cost(0))} KN</color>" : "[REDACTED]")}");
-            sb.Append($"\n<color=#{dim}>{(known ? "Authorize this clearance in the research grid: it clears a subject and its chamber together." : "Progress further through the research grid to declassify it.")}</color>");
-            detail.text = sb.ToString();
-            return;
-        }
-
-        previewOverlay.text = $"{p.Cam} - {p.Chamber}\n<size=80%><color=#{dim}>LIVE FEED  //  {s.Designation}</color></size>";
-        int sessions = ResearchProgress.Sessions(sid, pid);
-        sb.AppendLine($"<mspace=0.5em><color=#{dim}>ON FILE    </color></mspace>" + (sessions > 0
-            ? $"{sessions} SESSION{(sessions == 1 ? "" : "S")}  <color=#{dim}>FILE {ScpArchive.Percent(sid)}% OPEN</color>"
-            : $"<color={FacilityUi.AmberHex}>NONE. NEW PAIRING: THE FIRST SESSION COUNTS DOUBLE</color>"));
-        string text = sessions > 0 ? $"<color={FacilityUi.AmberHex}>FILE NOTE</color>  {s.Notes[(int)pid]}" : IsSubject(focus) ? s.File : p.Summary;
-        sb.Append($"\n<color=#{dim}>{text}</color>");
-        detail.text = sb.ToString();
+        hints = Corner("Hints", 1f, 28f, TextAlignmentOptions.BottomRight);
+        hints.color = FacilityUi.Dim;
+        version = Corner("Version", 0f, 24f, TextAlignmentOptions.BottomLeft);
+        version.color = FacilityUi.Dim * 0.7f;
+        version.text = "V" + Application.version;
+        line = Corner("Line", 0f, 34f, TextAlignmentOptions.BottomLeft);
+        line.rectTransform.anchoredPosition = new Vector2(36f, 52f);
     }
 
-    /// <summary>
-    /// The cross-test record: sessions archived for every pairing, NEW where a cleared pairing has
-    /// none yet, dashes where either side is classified; the shown pairing is bracketed. The last
-    /// column is how much of the subject's file is open.
-    /// </summary>
-    void PaintMatrix()
+    void Reword()
     {
-        if (matrix == null) return;
-        const int nameWidth = 10, cellWidth = 10;
-        string dim = "#" + ColorUtility.ToHtmlStringRGB(Dim);
-        var (shownS, shownP) = Shown();
-        bool cursorOnPairing = IsSubject(focus) || IsProtocol(focus);
-        var sb = new StringBuilder();
-        sb.Append($"<color={dim}>CROSS-TEST RECORD  //  PAIRINGS ON FILE </color>{ResearchProgress.PairingsOnFile()} / {SubjectCatalog.SubjectCount * SubjectCatalog.ProtocolCount}\n");
-        sb.Append("<mspace=0.5em>");
-        sb.Append($"<color={dim}>{"".PadRight(nameWidth)}");
-        foreach (var p in SubjectCatalog.Protocols)
-            sb.Append((SubjectCatalog.Cleared(p.Id) ? p.Short : "███").PadRight(cellWidth));
-        sb.Append("FILE</color>\n");
-        foreach (var s in SubjectCatalog.Subjects)
-        {
-            bool sCleared = SubjectCatalog.Cleared(s.Id);
-            sb.Append($"<color={(sCleared ? Bright : dim)}>{(sCleared ? s.Designation : "SCP-███").PadRight(nameWidth)}</color>");
-            foreach (var p in SubjectCatalog.Protocols)
-            {
-                bool cleared = sCleared && SubjectCatalog.Cleared(p.Id);
-                int n = cleared ? ResearchProgress.Sessions(s.Id, p.Id) : 0;
-                string cell = !cleared ? "---" : n > 0 ? n.ToString() : "NEW";
-                string color = !cleared ? dim : n > 0 ? Bright : FacilityUi.AmberHex;
-                bool here = cursorOnPairing && s.Id == shownS && p.Id == shownP;
-                if (here) cell = $"[{cell}]";
-                sb.Append($"<color={color}>{cell}</color>{new string(' ', Mathf.Max(1, cellWidth - cell.Length))}");
-            }
-            sb.Append(sCleared ? $"<color={(ScpArchive.UnreadCount(s.Id) > 0 ? FacilityUi.AmberHex : Bright)}>{ScpArchive.Percent(s.Id)}%</color>" : $"<color={dim}>---</color>");
-            sb.Append('\n');
-        }
-        sb.Append("</mspace>");
-        matrix.text = sb.ToString();
+        hintsFor = view.At;
+        hints.text = view.At == MenuPlace.Board
+                ? $"[1-4] {Loc.T("PROTOCOL")}   [Q E] {Loc.T("SUBJECT")}   [R] {Loc.T("UPGRADES")}   [F] {Loc.T("FILES")}   [ENTER] {Loc.T("PICK")}   [ESC] {Loc.T("BACK")}"
+                : $"[{Loc.T("ARROWS")}] {Loc.T("NAVIGATE")}   [ENTER] {Loc.T("CONFIRM")}";
     }
 }

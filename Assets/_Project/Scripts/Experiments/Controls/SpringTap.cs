@@ -25,7 +25,7 @@ public class SpringTap : PanelControl
     /// <summary>Under the wheel it runs for as long as that is turned, and a notch lets a little through.</summary>
     public override float RollHold => 0.16f;
     public override void Roll(int notches) { }
-    public override string Gesture => "HOLD";
+    public override string Gesture => Loc.T("HOLD");
     public override bool Drags => false;
     public override HandShape Shape => HandShape.Pinch;
     public override Vector3 HandPoint => TopOf(lever != null ? lever : transform);

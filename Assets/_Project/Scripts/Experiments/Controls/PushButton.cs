@@ -27,7 +27,7 @@ public class PushButton : PanelControl
     /// <summary>Held down by the operator's hand right now.</summary>
     public bool Held => held;
 
-    public override string Remedy => "HIT IT";
+    public override string Remedy => Loc.T("HIT IT");
 
     protected override Transform Touched => cap != null ? cap : transform;
     public override Vector3 HandPoint => cap != null ? TopOf(cap) : base.HandPoint;

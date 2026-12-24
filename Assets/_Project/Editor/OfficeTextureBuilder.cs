@@ -13,6 +13,7 @@ using UnityEngine;
 ///   Office_Wear      fine scratches, grease and dust over a control, near white to be tinted (alpha: smoothness)
 ///   Office_Glass     R film of grime, G runs down the pane, B scratches, A dust
 ///   Office_Prints    R a hand pressed on the pane (its fingers too long), G claw marks
+///   Office_Cork      pressed cork for the menu's case board, a metre to the tile, made on its own
 /// </summary>
 public static class OfficeTextureBuilder
 {
@@ -21,7 +22,7 @@ public static class OfficeTextureBuilder
     public static Texture2D Load(string name)
     {
         var path = $"{Dir}/{name}.png";
-        if (!File.Exists(path)) Generate();
+        if (!File.Exists(path)) { if (name.StartsWith("Office_Cork")) Surface("Office_Cork", 1024, 1.5f, Cork); else Generate(); }
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
@@ -44,6 +45,42 @@ public static class OfficeTextureBuilder
     }
 
     // ---------------------------------------------------------------- surfaces
+
+    /// <summary>Granules of all sizes and browns pressed together, dark where they meet, bleached and stained in patches.</summary>
+    static (Color colour, float height) Cork(float u, float v)
+    {
+        // A coarse grain with a finer one in the gaps between; which granule a point is in is the nearest of a jittered grid.
+        (float edge, float id, float kind) Grain(int cells, int seed)
+        {
+            float x = u * cells, y = v * cells, first = 9f, second = 9f, id = 0f, kind = 0f;
+            int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y);
+            for (int j = -1; j <= 1; j++)
+                for (int i = -1; i <= 1; i++)
+                {
+                    int gx = ((cx + i) % cells + cells) % cells, gy = ((cy + j) % cells + cells) % cells;
+                    float px = cx + i + Hash(gx, gy, seed), py = cy + j + Hash(gx, gy, seed + 1);
+                    float d = Mathf.Sqrt((px - x) * (px - x) + (py - y) * (py - y));
+                    if (d < first) { second = first; first = d; id = Hash(gx, gy, seed + 2); kind = Hash(gx, gy, seed + 3); }
+                    else if (d < second) second = d;
+                }
+            return (second - first, id, kind);
+        }
+        var big = Grain(120, 400);
+        var small = Grain(260, 440);
+        bool fine = big.kind < 0.45f;
+        float edge = Smooth(0.02f, 0.3f, fine ? small.edge : big.edge), id = fine ? small.id : big.id;
+        var c = Color.Lerp(new Color(0.5f, 0.32f, 0.17f), new Color(0.72f, 0.51f, 0.3f), id);
+        float dark = fine ? small.kind : (big.kind - 0.45f) / 0.55f;
+        if (dark > 0.86f) c = Color.Lerp(new Color(0.23f, 0.12f, 0.06f), new Color(0.36f, 0.2f, 0.1f), id);
+        else if (dark < 0.07f) c = new Color(0.8f, 0.63f, 0.42f);
+        c *= Mathf.Lerp(0.62f, 1f, edge) * Mathf.Lerp(0.8f, 1.12f, Fbm(u, v, 3, 4, 460));
+        // An old spill, and what years of pins have left.
+        c = Color.Lerp(c, c * new Color(0.62f, 0.5f, 0.4f), 0.6f * Smooth(0.62f, 0.7f, Fbm(u, v, 2, 4, 470)));
+        float hole = Hash(Mathf.FloorToInt(u * 400f), Mathf.FloorToInt(v * 400f), 480) > 0.9993f ? 1f : 0f;
+        c = Color.Lerp(c, new Color(0.08f, 0.05f, 0.03f), hole);
+        c.a = 0.12f;
+        return (c, edge * (0.6f + 0.4f * id) * (dark > 0.86f ? 0.6f : 1f) - hole);
+    }
 
     static (Color colour, float height) Metal(float u, float v)
     {

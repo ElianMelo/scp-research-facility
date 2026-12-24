@@ -759,7 +759,7 @@ public static class ExperimentSceneBuilder
     /// A subject's model standing on the floor at spot, turned to face the camera, at the size its
     /// own chamber gives it.
     /// </summary>
-    static Transform PlaceSubject(SubjectId id, Transform chamber, Vector3 spot, Vector3 camera)
+    internal static Transform PlaceSubject(SubjectId id, Transform chamber, Vector3 spot, Vector3 camera)
     {
         var d = camera - spot;
         float toCamera = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// The operator's flashlight: held on with F, it swings a little behind the head and runs down
@@ -17,7 +16,7 @@ public class OperatorFlashlight : MonoBehaviour
 
     float charge = 1f, full, level;
     float failUntil, failLevel;
-    bool on, spent;
+    bool on, spent, lit;
     Quaternion aim;
 
     public bool On => on && level > 0.15f;
@@ -52,8 +51,10 @@ public class OperatorFlashlight : MonoBehaviour
     void LateUpdate()
     {
         float dt = Time.deltaTime, t = Time.time;
-        var keyboard = Keyboard.current;
-        bool held = Forced || (keyboard != null && keyboard.fKey.isPressed);
+        if (!GameSettings.LightToggles.On) lit = GameKeys.Held(GameKey.Flashlight);
+        else if (spent) lit = false;
+        else if (GameKeys.Pressed(GameKey.Flashlight) && !FacilityUi.ModalOpen) lit = !lit;
+        bool held = Forced || lit;
         bool want = held && !spent && view != null && !view.Locked && !FacilityUi.ModalOpen;
         if (want != on)
         {

@@ -43,9 +43,9 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     public void ConfigureVoice(ControlVoice sound) => voice = sound;
 
     /// <summary>How the operator works this control, shown beside its name: PRESS, HOLD, WHEEL.</summary>
-    public virtual string Gesture => "PRESS";
+    public virtual string Gesture => Loc.T("PRESS");
     /// <summary>For one that is set to a place on its travel.</summary>
-    protected const string ByWheel = "WHEEL, OR RIGHT BUTTON + MOUSE";
+    protected static string ByWheel => Loc.F("WHEEL, OR {0} + MOUSE", GameKeys.Name(GameKey.ByHand));
 
     /// <summary>The hand took hold of the control. cam looks at it from where the operator was then, and stays there; pointer is where the hand is in that view.</summary>
     public virtual void Grab(Camera cam, Vector2 pointer) => Interact(1);
@@ -130,7 +130,7 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>How much of the contact is back while it is faulty, 0 to 1.</summary>
     public float Contact { get; private set; } = 1f;
     /// <summary>What clears it: HIT IT, WORK IT LOOSE.</summary>
-    public virtual string Remedy => "WORK IT LOOSE";
+    public virtual string Remedy => Loc.T("WORK IT LOOSE");
     public string Name => label;
 
     /// <summary>Its contact went, and it came back.</summary>

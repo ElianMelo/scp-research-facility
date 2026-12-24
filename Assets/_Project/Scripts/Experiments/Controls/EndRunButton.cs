@@ -26,7 +26,7 @@ public class EndRunButton : PanelControl
     bool held;
 
     public override bool AcceptsScroll => false;
-    public override string Gesture => Time.time < hintUntil ? "" : "HOLD DOWN";
+    public override string Gesture => Time.time < hintUntil ? "" : Loc.T("HOLD DOWN");
     public override string Label => held && !Spent ? $"{label} {TerminalScreen.Meter(Pushed, 10, TerminalScreen.Red)}" : Time.time < hintUntil ? $"{label}: HOLD IT DOWN" : label;
 
     public void Configure(string text, Vector3 goesIn)

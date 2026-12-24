@@ -171,6 +171,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     int stage;
 
     // Lights.
+    float calmed = 1f;
     float dropUntil, dropLevel = 1f, flashUntil, flashLevel = 1f;
     float chamberOutUntil, nextChamberOut;
     bool chamberOut;
@@ -369,7 +370,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = position;
-        var a = go.AddComponent<AudioSource>();
+        var a = AudioBuses.Route(go.AddComponent<AudioSource>(), name == "Audio_Intercom" ? AudioBus.Voices : loop ? AudioBus.Ambience : AudioBus.Effects);
         a.playOnAwake = false;
         a.loop = loop;
         a.spatialBlend = spatial;
@@ -933,10 +934,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     {
         float t = Time.time;
         // Dropouts: a flickering tube stutters off for a moment at random.
-        if (t >= dropUntil && Random.value < c.flicker * dt * 6f)
+        bool calm = GameSettings.CalmLights.On;
+        if (t >= dropUntil && Random.value < c.flicker * dt * (calm ? 1f : 6f))
         {
-            dropUntil = t + Random.Range(0.04f, 0.22f);
-            dropLevel = Random.Range(0.02f, 0.45f);
+            dropUntil = t + Random.Range(0.04f, 0.22f) * (calm ? 4f : 1f);
+            dropLevel = calm ? 0.65f : Random.Range(0.02f, 0.45f);
         }
         float mult = c.room * afflictions.Light * (t < dropUntil ? dropLevel : 1f);
         if (c.surge > 0f) mult *= 1f + c.surge * Mathf.Max(0f, Mathf.Sin(t * 7.3f) * Mathf.Sin(t * 2.1f)) * 1.5f;
@@ -954,7 +956,9 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             impactSource.transform.position = BehindOperator();
             impactSource.PlayOneShot(AnomalyAudio.Static(), 0.12f);
         }
-        if (t < flashUntil) mult = flashLevel;
+        if (t < flashUntil) mult = calm ? Mathf.Min(flashLevel, 1.3f) : flashLevel;
+        // For eyes that can't bear it they sink and rise, and never snap.
+        mult = calmed = calm ? Mathf.MoveTowards(calmed, mult, dt * 1.6f) : mult;
 
         // The emergency lamp behind the seat comes on as the shadow shows, and the room lights sink
         // under it so the shape stands out; it drops out with them.

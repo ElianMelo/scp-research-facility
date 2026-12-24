@@ -7,19 +7,43 @@ using UnityEngine;
 /// </summary>
 public static class UiSounds
 {
-    static AudioSource source;
+    static AudioSource source, sample;
     static AudioClip tick, chime, buzz, clunk, open, stamp, page;
     static readonly AudioClip[] keys = new AudioClip[4];
     static AudioClip teletype;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => source = null;
+    static void ResetStatics() => source = sample = null;
 
     public static void Tick() => Play(ref tick, () => Tone(new[] { (1800f, 0.025f) }, 0.12f, false));
     public static void Chime() => Play(ref chime, () => Tone(new[] { (660f, 0.07f), (990f, 0.07f), (1320f, 0.16f) }, 0.22f, false));
     public static void Buzz() => Play(ref buzz, () => Tone(new[] { (110f, 0.09f), (0f, 0.03f), (110f, 0.16f) }, 0.3f, true));
     public static void Clunk() => Play(ref clunk, () => Tone(new[] { (220f, 0.06f), (165f, 0.08f) }, 0.22f, false));
     public static void Open() => Play(ref open, () => Tone(new[] { (440f, 0.04f), (880f, 0.06f) }, 0.15f, false));
+
+    /// <summary>Something to set a volume by: a sound of that kind (none: any), heard while the game is paused too.</summary>
+    public static void Try(AudioBus? bus)
+    {
+        var (clip, loud) = bus switch
+        {
+            AudioBus.Ambience => (OfficeAudio.Pipe(1), 0.6f),
+            AudioBus.Voices => (AnomalyAudio.Voice(3, AnomalyAudio.VoiceStyle.Mimic), 0.45f),
+            AudioBus.Interface => (chime != null ? chime : chime = Tone(new[] { (660f, 0.07f), (990f, 0.07f), (1320f, 0.16f) }, 0.22f, false), 1f),
+            _ => (OfficeAudio.Latch(), 0.6f),
+        };
+        if (sample == null)
+        {
+            sample = new GameObject("UiSample").AddComponent<AudioSource>();
+            Object.DontDestroyOnLoad(sample.gameObject);
+            sample.playOnAwake = false;
+            sample.ignoreListenerPause = true;
+        }
+        AudioBuses.Route(sample, bus ?? AudioBus.Effects);
+        sample.Stop();
+        sample.clip = clip;
+        sample.volume = loud;
+        sample.Play();
+    }
 
     /// <summary>A rubber stamp coming down on a desk.</summary>
     public static void Stamp() => Play(ref stamp, () => Paper(0.32f, (t, n) => n * Mathf.Exp(-t * 55f) * 0.5f + Mathf.Sin(2f * Mathf.PI * 78f * t) * Mathf.Exp(-t * 24f) * 0.8f, 0.5f));
@@ -63,7 +87,7 @@ public static class UiSounds
         {
             var go = new GameObject("UiSounds");
             Object.DontDestroyOnLoad(go);
-            source = go.AddComponent<AudioSource>();
+            source = AudioBuses.Route(go.AddComponent<AudioSource>(), AudioBus.Interface);
             source.playOnAwake = false;
             source.ignoreListenerPause = true;
             source.spatialBlend = 0f;

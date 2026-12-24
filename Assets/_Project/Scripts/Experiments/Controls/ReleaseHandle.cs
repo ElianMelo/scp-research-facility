@@ -61,7 +61,7 @@ public class ReleaseHandle : PanelControl
     Quaternion restTurn, riderTurn;
 
     public override float RollHold => 0.7f;
-    public override string Gesture => "HOLD TO PULL";
+    public override string Gesture => Loc.T("HOLD TO PULL");
     public override HandShape Shape => HandShape.Ball;
     public override string Label => Strain > 0.45f && Pulling ? $"{label}: <color={TerminalScreen.Red}>STRAINING. LET GO</color>" : Time.time < noteUntil ? $"{label}: {Note}" : label;
 

@@ -14,7 +14,9 @@ Where the control rooms' controls, props and recorded sounds come from, and what
 
 The pack's credits don't name who made the arms: find out before a release. The lab coat, the shirt cuffs and the operator's body are the project's own (`Tools/Blender/bake_operator_arms.py`, `bake_operator_body.py`).
 
-The desks, side cabinets, gauges, keys, knobs, cartridges and name plates are modelled by the project itself (`Editor/ControlKit.cs`).
+The desks, side cabinets, gauges, keys, knobs, cartridges and name plates are modelled by the project itself (`Editor/ControlKit.cs`), and so are the main menu's television, mainframe, case board and cork (`Editor/MenuRoomBuilder.cs`, `OfficeTextureBuilder.cs`); its papers are those of the SCP file, and what lies about comes from the packs below.
+
+**Whatever a licence asks to be named in the game is in the main menu's credits** (`Scripts/Menu/CreditsScreen.cs`): add it there as well as here.
 
 ## The SCP file
 

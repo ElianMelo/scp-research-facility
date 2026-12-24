@@ -27,15 +27,48 @@ An incremental game about running experiments on SCP entities.
 - Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the ending that takes the whole screen when containment is lost, with the incident's file after it.
 - Each manipulation can become a **minigame** worked through the physical controls (asked for the thermal room first).
 
-### Tutorial messages and settings
+### Tutorial messages
 
 Asked for: a clean screen. **What explains the game is a soft tutorial**: hidden until it is asked for, and it can be switched off for good.
 
 - **One line on the screen, `[H] SHOW TUTORIAL`**, and H opens the panel with the keys, the room's station and how to end the run (`TutorialHud`). Nothing else explains keys on the screen.
 - **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log.
 - **How a control is worked** (`[WHEEL, OR RIGHT BUTTON + MOUSE]`) stands beside its name only while the tutorial is on. What the operator has to know at that moment always shows: the control's name and value, STEP CLOSER, and what a failed control needs.
-- **Settings are on the pause screen** (Esc): TUTORIAL MESSAGES (off hides the H line, the panel and the bracketed text), MOUSE SPEED and VOLUME. `GameSettings` keeps them in `PlayerPrefs`; `SettingRows` draws and works the rows, for any facility screen. A new option is a row there.
+- TUTORIAL MESSAGES in the settings, off, hides the H line, the panel and the bracketed text (see "Settings").
 - To silence the game for a scene set `GameSettings.Hush`, never `AudioListener.volume`, which is the player's.
+
+### Settings
+
+Asked for with a list of what games have (display, upscaling, textures, shadows, post-processing, sync) and "research the basics: audio, graphics, localization, key-bind". **One screen, `SettingsScreen`, in two places**: on the main menu's television and on a paused run (O). Six pages: GAME (tutorial, captions, crosshair, and comfort: shake, flashing, menu camera), DISPLAY, GRAPHICS, AUDIO, CONTROLS, LANGUAGE.
+
+- **Only what really does something is listed.** There is no DLSS, frame generation, ray tracing, volumetric fog, depth of field or draw distance here, so there is no row for them. A setting that a room can't do without says so (shadows are never off: sometimes the shadow is all there is to see).
+- **Everything acts at once and can be taken back:** R resets the page, and a display mode goes back by itself in 12 s if nobody says that it is all right. Each row has one line that says what it costs or changes.
+- `GameSettings` lists every setting as a `Pref` (kept in `PlayerPrefs` under `settings.*`); a new one is a `Pref` there, a row in `SettingsScreen` and whoever carries it out: `GraphicsQuality` (the URP asset, the presets, `Resources/PlayerLook` for the lens; it puts the project's own asset back when the game stops), `AudioBuses` (`Resources/GameMixer`).
+- **The CCTV feed is the same at every quality.** It is part of the game, not of the graphics.
+- **Every sound goes through a bus** (`AudioBuses.Route`: ambience, effects, voices, interface). Give a new `AudioSource` its bus.
+- **Keys are read through `GameKeys`**, never straight from the keyboard, or they can't be changed: two places for each, a key that is taken changes places with the other. The menus' own keys (Esc, Enter, arrows, numbers) are fixed.
+- **Lights that flicker and pictures that tear ask `GameSettings.CalmLights`**, whatever shakes the view goes through `SetShake`.
+- **Languages** (`Loc`, `Resources/Localization.csv`: English, Brazilian Portuguese, Spanish, French, German, Italian): the menus, settings, tutorial and reports. The English text is the key, so a text that is changed in the code has to be changed there too. Until the player picks one it is their system's. The Foundation's own papers and terminals (SCP files, logs, upgrades) stay English. A new letter has to be in `SettingsAssetBuilder.Letters`.
+- `Editor/SettingsAssetBuilder.cs` makes the mixer, the lens profile and the fonts' accented letters (with the main menu).
+
+## The main menu
+
+Asked for with a picture of a horror game's menu (an old television, a dark room beside it) and one of an investigation board: play, settings, credits and quit alone on the first screen, everything of the game itself in a second place with more context, and "camera movement between the menus ... to avoid too much camera movement and avoid some sickness". **It is one real room, and each kind of menu is a thing in it:**
+
+| Place | What it is | What is there |
+|---|---|---|
+| Title | An old television on a desk; beside it specimens under a lamp and a window on a hall with somebody at its end | PLAY, SETTINGS, CREDITS, QUIT GAME |
+| Screen | The same television, right in front of it | Settings, credits |
+| Board | A cork board: photographs of the subjects, protocol cards, the still of the pairing, the case sheet, the cross-test record, a work order | Choosing and beginning an experiment |
+| Upgrades | A mainframe's monitor | The research grid |
+| Files | The desk under the board | The SCP file |
+
+- **The camera only moves from one context to another**, about a second, eased, and never turns by itself within one: no sway, no parallax. MENU CAMERA: CUT in the settings makes every move a short fade.
+- **Everything works by mouse and by keys**, with one line of keys at the bottom right.
+- **A screen on glass** is a `WorldScreen`: a canvas far below the room, filmed for the tube, and the pointer is found through the curved glass. Things on the board are `BoardItem`s: they lift under the pointer, what isn't cleared lies face down with bars and a stamp, and a click on it says what clears it.
+- **The board is the experiment scheduler**: pick a cleared subject, then a cleared protocol (1–4), Enter to begin; red wool ties the two to the still. The **cross-test record** shows the sessions on file for every pairing, and how much of each SCP file is open. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. A run goes back to the board or to the grid, not to the title.
+- `MainMenu` is the director, the places and screens are in `Scripts/Menu`, the room is modelled by `Editor/MenuRoomBuilder.cs` (`MainMenuBuilder` takes the 16 stills, builds the file's theme and the scene).
+- **The credits roll** (`CreditsScreen`) names every source with a licence that asks for it: when one is added to a credits file, add it there too.
 
 ## Control lights and faults
 
@@ -100,6 +133,8 @@ In every room the countermeasure station (on a wall behind or beside the chair),
 | Space, middle button | a closer look, and back |
 | Q/E, C or Ctrl, F | lean out, duck, flashlight (about 13 s, then it recharges) |
 | H, Esc | the tutorial panel; pause and settings |
+
+These are the keys as they come: all but Esc and the wheel can be changed in the settings (`GameKeys`).
 
 - **What a control does has to be seen while it is worked** (asked for twice): from the place at the desk the controls and the monitor are a look apart, and the hand stays on a control for 3 s after the last notch of the wheel (`RollHold`), so that it goes on being worked with the eyes on the monitor. What is held is named at the bottom of the view then, clear of the picture.
 - **Reach:** what a real arm can do from where they stand, and 6 cm more (`OperatorHands.Short`, `giving`). The eyes never lean. What is further off says STEP CLOSER, and walking away from what is held lets go of it. So **every control has to be within an arm's length (about 0.7 m from the shoulder) of a place where one can stand**. One overhead hangs ahead of that place, not over it, so that it is looked up at by about 40°: from right under it no arm looks right.
@@ -431,11 +466,11 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
 - The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
-- The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Its last column is how much of each SCP file is open. Sessions per pairing, the files and the emotions are saved with the rest of the progress.
+- **What to run is chosen on the main menu's case board** (see "The main menu"). Sessions per pairing, the files and the emotions are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
 - F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, the SCP file, and triggers for an interference, a control fault, each emotion and each subject's game over).
-- Screens such as the grid, pause, report and override follow the main menu's look (`FacilityUi`); the SCP file is the one made of paper.
+- Screens such as the grid, pause, settings, report and override share one look (`FacilityUi`, green on black); the SCP file and the case board are made of paper.
 
 ## Concept art prompts
 
@@ -460,6 +495,7 @@ The concept images were generated from these prompts, in this order. Use them as
 ## How the project is built
 
 - The four experiment rooms (`Assets/_Project/Scenes/Experiments`) and the main menu are **generated**: Tools → Experiments → Build All. A rebuild overwrites the scenes, so don't hand-edit them. Change the generators instead:
+  - the main menu's room: `MenuRoomBuilder.cs`, called by `MainMenuBuilder.cs`;
   - desks and chambers: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them. **No two surfaces may share a plane** where they can be seen, or they flicker through each other (the user found it on the door jambs): `Slat` lets each material stand a hair further out than the one it is laid on (`Over`). Give a plate laid on another at least 0.3 mm;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;

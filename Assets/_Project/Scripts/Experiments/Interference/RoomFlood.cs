@@ -49,7 +49,8 @@ public class RoomFlood : MonoBehaviour
 
     void Build()
     {
-        picture = new RenderTexture(640, 360, 24, RenderTextureFormat.DefaultHDR) { name = "FloodMirror", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var size = GraphicsQuality.Picture(640, 360);
+        picture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.DefaultHDR) { name = "FloodMirror", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         under = new GameObject("FloodCam").AddComponent<Camera>();
         under.transform.SetParent(transform, false);
         under.enabled = false;

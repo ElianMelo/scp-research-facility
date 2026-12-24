@@ -202,7 +202,7 @@ public abstract class Ending : MonoBehaviour
             a.ignoreListenerVolume = true;
             voices.Add(a);
         }
-        bed = new GameObject("Bed").AddComponent<AudioSource>();
+        bed = AudioBuses.Route(new GameObject("Bed").AddComponent<AudioSource>(), AudioBus.Ambience);
         bed.transform.SetParent(transform, false);
         bed.loop = true;
         bed.playOnAwake = false;
@@ -532,6 +532,7 @@ public abstract class Ending : MonoBehaviour
     static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed)
     {
         v.Stop();
+        AudioBuses.Route(v, AudioBus.Effects);
         v.clip = clip;
         v.volume = volume;
         v.pitch = speed;
@@ -543,12 +544,12 @@ public abstract class Ending : MonoBehaviour
     protected AudioSource Say(AudioClip clip, string words, float volume, Vector3? at = null, float speed = 1f, float linger = 0.7f)
     {
         Write(words, (clip != null ? clip.length / Mathf.Max(0.1f, speed) : 1.5f) + linger);
-        return at.HasValue ? Sound(at.Value, clip, volume, speed, 16f) : Sound(clip, volume, speed);
+        return AudioBuses.Route(at.HasValue ? Sound(at.Value, clip, volume, speed, 16f) : Sound(clip, volume, speed), AudioBus.Voices);
     }
 
     protected void Write(string words, float seconds)
     {
-        caption.text = words;
+        caption.text = GameSettings.Captions.On ? words : "";
         captionUntil = Time.time + seconds;
     }
 
@@ -616,7 +617,7 @@ public abstract class Ending : MonoBehaviour
         {
             if (keyboard.spaceKey.wasPressedThisFrame && Time.unscaledTime < hintUntil) skipped = true;
             else if (keyboard.anyKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) hintUntil = Time.unscaledTime + 3f;
-            hint.text = Time.unscaledTime < hintUntil ? "[SPACE]  SKIP" : "";
+            hint.text = Time.unscaledTime < hintUntil ? $"[SPACE]  {Loc.T("SKIP")}" : "";
         }
     }
 
@@ -775,7 +776,7 @@ public abstract class Ending : MonoBehaviour
                 text.maxVisibleCharacters = Mathf.FloorToInt(shown);
             }
             else since += dt;
-            foot.text = since > 0.6f ? $"[SPACE]  RUN REPORT{FacilityUi.Caret}" : "";
+            foot.text = since > 0.6f ? $"[SPACE]  {Loc.T("RUN REPORT")}{FacilityUi.Caret}" : "";
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             bool go = keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)

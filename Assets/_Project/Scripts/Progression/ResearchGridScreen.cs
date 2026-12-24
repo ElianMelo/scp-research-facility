@@ -93,7 +93,25 @@ public class ResearchGridScreen : MonoBehaviour
     int tabCursor = -1;
     int openedFrame = -1;
 
+    RectTransform host;
+    System.Func<Vector2> pointerOn;
+
     // ---------------------------------------------------------------- open / close
+
+    /// <summary>On a monitor in the room (WorldScreen) instead of over the whole screen: its canvas, 1920×1080, and where the mouse is on it. It stays drawn while it is closed.</summary>
+    public void Embed(RectTransform on, System.Func<Vector2> pointer)
+    {
+        host = on;
+        pointerOn = pointer;
+        Build();
+        shownKnowledge = ResearchProgress.Knowledge;
+        foreach (var v in views) v.State = ResearchProgress.State(v.Node);
+        Refresh(true);
+        var target = Frontier();
+        Select(target);
+        CenterOn(target != null ? target.Node.Position : Vector2.zero, true);
+        Animate(0f);
+    }
 
     public void Open(string focus = null)
     {
@@ -101,6 +119,7 @@ public class ResearchGridScreen : MonoBehaviour
         canvas.gameObject.SetActive(true);
         IsOpen = true;
         openedFrame = Time.frameCount;
+        backRow.Text = $"[ESC]  {Loc.T("BACK TO THE CASE BOARD")}";
         shownKnowledge = ResearchProgress.Knowledge;
         foreach (var v in views) v.State = ResearchProgress.State(v.Node);
         Refresh(true);
@@ -117,7 +136,7 @@ public class ResearchGridScreen : MonoBehaviour
         if (!IsOpen) return;
         IsOpen = false;
         dragging = false;
-        canvas.gameObject.SetActive(false);
+        if (host == null) canvas.gameObject.SetActive(false);
         UiSounds.Tick();
         Closed?.Invoke();
     }
@@ -136,7 +155,7 @@ public class ResearchGridScreen : MonoBehaviour
     void Build()
     {
         // A root canvas of its own: nested under the menu's canvas it would lose its scaler.
-        canvas = FacilityUi.Canvas("ResearchGrid", 50);
+        canvas = host != null ? host : FacilityUi.Canvas("ResearchGrid", 50);
         var root = canvas.transform;
         FacilityUi.Stretch(FacilityUi.Panel(root, "Background", 0, 0, 0, 0, FacilityUi.Background, false));
         FacilityUi.Panel(root, "Frame", 40, 40, 1840, 1000, FacilityUi.PanelColor, true);
@@ -203,12 +222,14 @@ public class ResearchGridScreen : MonoBehaviour
         // Prompt and footer, as on the scheduler.
         prompt = FacilityUi.Text(root, "Prompt", 72, 914, 1220, 40, 32, TextAlignmentOptions.TopLeft);
         prompt.overflowMode = TextOverflowModes.Ellipsis;
-        backRow = FacilityUi.MakeRow(root, "Row_Back", DetailX, 908, DetailW, 48, 30, "[ESC]  RETURN TO SCHEDULER");
+        backRow = FacilityUi.MakeRow(root, "Row_Back", DetailX, 908, DetailW, 48, 30, $"[ESC]  {Loc.T("BACK TO THE CASE BOARD")}");
         FacilityUi.Rule(root, 72, 962, 1776);
         footer = FacilityUi.Text(root, "Footer", 72, 978, 800, 40, 30, TextAlignmentOptions.TopLeft);
         keys = FacilityUi.Text(root, "Keys", 872, 980, 976, 40, 26, TextAlignmentOptions.TopRight);
         keys.text = "[DRAG] PAN   [WHEEL] ZOOM   [CLICK] AUTHORIZE   [TAB] NEXT READY   [F1] OVERRIDE   [ESC] BACK";
         keys.color = FacilityUi.Dim;
+        // A real tube has its own.
+        if (host != null) return;
         scanlines = FacilityUi.ScanlineOverlay(root);
         canvas.gameObject.SetActive(false);
     }
@@ -347,7 +368,7 @@ public class ResearchGridScreen : MonoBehaviour
 
     void OnDestroy()
     {
-        if (canvas != null) Destroy(canvas.gameObject);
+        if (canvas != null && host == null) Destroy(canvas.gameObject);
     }
 
     // ---------------------------------------------------------------- frame
@@ -371,6 +392,7 @@ public class ResearchGridScreen : MonoBehaviour
         var keyboard = Keyboard.current;
         Vector2 pointer = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
         bool captured = FacilityUi.PointerCaptured(pointer);
+        if (pointerOn != null) pointer = pointerOn();
 
         if (keyboard != null && !FacilityUi.ModalOpen)
         {
@@ -497,7 +519,7 @@ public class ResearchGridScreen : MonoBehaviour
                 UiSounds.Chime();
                 string what = node.Kind == NodeKind.Minor
                     ? $"{node.Title} LEVEL {level}/{node.MaxLevel}. {node.Effect(level)}."
-                    : node.Kind == NodeKind.Keystone ? (node.Id == "o5" ? $"{node.Title}." : $"{node.Title}. NEW CHAMBER IN THE SCHEDULER.")
+                    : node.Kind == NodeKind.Keystone ? (node.Id == "o5" ? $"{node.Title}." : $"{node.Title}. NEW CHAMBER ON THE CASE BOARD.")
                     : node.Stat != UpgradeStat.None ? $"{node.Title}. {node.Effect(level)}." : $"{node.Title}. CONTROL FITTED TO THE DESK.";
                 Say($"AUTHORIZED: {what}", FacilityUi.GreenHex);
                 Refresh(true);
