@@ -106,9 +106,9 @@ public class OperatorBody : MonoBehaviour
 
     void Before(ScriptableRenderContext context, Camera camera)
     {
-        if (!shown || camera.cameraType != CameraType.Game) return;
+        if (!shown || camera.cameraType is not (CameraType.Game or CameraType.Reflection)) return;
         // Whatever looks out from where the eyes are sees it; mirrors, windows and recordings stand somewhere else.
-        Hide((camera.transform.position - eye.transform.position).sqrMagnitude > 0.0025f);
+        Hide(camera.cameraType == CameraType.Reflection || (camera.transform.position - eye.transform.position).sqrMagnitude > 0.0025f);
     }
 
     void Hide(bool hidden)

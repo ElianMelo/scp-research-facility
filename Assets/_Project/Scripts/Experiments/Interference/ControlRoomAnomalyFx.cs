@@ -970,6 +970,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             if (t >= flashUntil) mult *= 1f - 0.6f * shadowFade;
         }
         foreach (var d in room) d.Apply(mult);
+        office.RoomIs(mult, presence > 0.01f || director != null && director.Lost || Ending.Current != null);
         if (glowDimmer != null) glowDimmer.Apply(Mathf.Max(c.crt, Mathf.Min(1f, mult)) * (t < dropUntil ? 0.85f : 1f));
         if (fixtures != null)
             for (int i = 0; i < fixtures.Length; i++)

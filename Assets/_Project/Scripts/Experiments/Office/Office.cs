@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// The control room and the halls round it, as the scene builder laid them out (OfficeLayouts): its
@@ -101,7 +103,11 @@ public class Office : MonoBehaviour
     public event Action<bool> HallsChanged;
 
     float[] spillLevels;
+    /// <summary>When the picture that shiny things reflect has to be taken anew; 0 if the one there is will do.</summary>
     float reflectAt;
+    float mirrored, roomLit = 1f, staleness = 1f;
+    bool taken, haunted;
+    readonly List<Renderer> unseen = new List<Renderer>();
 
     public void Configure(string title, HallLamp[] hallLamps, OfficeDoor[] shutters, OfficeGlass[] windows, ChamberWindow room, Route[] ways,
         Vector3 behindSeat, Loose[] things, Transform deskFan, Light[] throughWindows, int[] followed, ReflectionProbe mirrored)
@@ -142,6 +148,19 @@ public class Office : MonoBehaviour
     {
         Current = this;
         spillLevels = Array.ConvertAll(spills, l => l != null ? l.intensity : 0f);
+        if (reflections != null) mirrored = reflections.intensity;
+    }
+
+    void OnEnable()
+    {
+        RenderPipelineManager.beginCameraRendering += BeforeCamera;
+        RenderPipelineManager.endCameraRendering += AfterCamera;
+    }
+
+    void OnDisable()
+    {
+        RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+        RenderPipelineManager.endCameraRendering -= AfterCamera;
     }
 
     void OnDestroy()
@@ -159,7 +178,8 @@ public class Office : MonoBehaviour
             breaker.LitBy(() => HallsDark ? 0.03f : GlowSignal.On);
         }
         if (trippedLamp != null) trippedLamp.Source = () => !HallsDark ? 0.05f : Time.time * 1.5f % 1f < 0.6f ? 1.3f : 0.15f;
-        reflectAt = Time.time + 0.2f;
+        // The lamps burn steadily for the first moments of a room.
+        reflectAt = Time.time + 0.001f;
     }
 
     void OnBreaker(int position)
@@ -219,13 +239,71 @@ public class Office : MonoBehaviour
         foreach (var lamp in lamps) lamp.Flicker(seconds * UnityEngine.Random.Range(0.6f, 1.2f), strength);
     }
 
+    // ---------------------------------------------------------------- what shines in here
+
+    /// <summary>
+    /// How much of the room's own light is left (1: all of it), and whether something has got into it. What shines sinks
+    /// with the lamps, and no picture of the room is taken while it isn't itself.
+    /// </summary>
+    public void RoomIs(float lit, bool disturbed)
+    {
+        roomLit = lit;
+        haunted = disturbed;
+    }
+
+    void Reflect()
+    {
+        if (reflections == null) return;
+        bool due = reflectAt > 0f && Time.time >= reflectAt;
+        // The first one at once, or it would be a blue sky until then. Later ones wait for a quiet moment.
+        if (due && (!taken || !haunted && !HallStalker.InRoom.HasValue && (LampsSteady() || Time.time > reflectAt + 4f)))
+        {
+            reflections.timeSlicingMode = taken ? ReflectionProbeTimeSlicingMode.IndividualFaces : ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            reflections.RenderProbe();
+            reflectAt = 0f;
+            taken = true;
+            due = false;
+        }
+        // The halls have gone dark and it still shows them lit.
+        staleness = Mathf.MoveTowards(staleness, due && HallsDark ? 0.55f : 1f, Time.deltaTime * 1.5f);
+        // The monitor and the halls are in it too, so it never goes out with the lamps.
+        float amount = mirrored * Mathf.Lerp(0.14f, 1f, Mathf.Clamp01(roomLit)) * staleness;
+        if (Mathf.Abs(reflections.intensity - amount) > 0.004f) reflections.intensity = amount;
+    }
+
+    /// <summary>None of those that are on is in the middle of a stutter.</summary>
+    bool LampsSteady()
+    {
+        foreach (var lamp in lamps) if (lamp != null && !lamp.Tripped && lamp.Level < 0.75f) return false;
+        return true;
+    }
+
+    /// <summary>What hangs before the operator's eyes (every effect that covers the view) would cover the probe's too.</summary>
+    void BeforeCamera(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera.cameraType != CameraType.Reflection) return;
+        foreach (var eye in Camera.allCameras)
+        {
+            if (eye.targetTexture != null) continue;
+            foreach (var r in eye.GetComponentsInChildren<Renderer>())
+            {
+                if (r.forceRenderingOff) continue;
+                r.forceRenderingOff = true;
+                unseen.Add(r);
+            }
+        }
+    }
+
+    void AfterCamera(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera.cameraType != CameraType.Reflection) return;
+        foreach (var r in unseen) if (r != null) r.forceRenderingOff = false;
+        unseen.Clear();
+    }
+
     void LateUpdate()
     {
-        if (reflectAt > 0f && Time.time >= reflectAt && reflections != null)
-        {
-            reflectAt = 0f;
-            reflections.RenderProbe();
-        }
+        Reflect();
         for (int i = 0; i < spills.Length; i++)
         {
             if (spills[i] == null) continue;

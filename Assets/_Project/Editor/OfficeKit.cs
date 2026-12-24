@@ -1122,7 +1122,9 @@ internal sealed class OfficeKit
     /// <summary>
     /// What the wet floors, the glass of the instruments and the bare metal reflect: the rooms
     /// themselves, taken from the seat, instead of a sky that isn't there. Office renders it when the
-    /// room loads and again when the halls go dark or light up.
+    /// room loads and again when the halls go dark or light up. It needs Realtime Reflection Probes in
+    /// the project's quality settings: without them it is never rendered, and everything that shines
+    /// has Unity's blue sky in it.
     /// </summary>
     ReflectionProbe Reflections()
     {
@@ -1139,7 +1141,8 @@ internal sealed class OfficeKit
         probe.nearClipPlane = 0.1f;
         probe.farClipPlane = 25f;
         probe.shadowDistance = 0f;
-        probe.intensity = 0.9f;
+        // More than there is: the corners behind the chair have hardly any other light.
+        probe.intensity = 1.3f;
         return probe;
     }
 
