@@ -54,7 +54,7 @@ public class OperatorFlashlight : MonoBehaviour
         float dt = Time.deltaTime, t = Time.time;
         var keyboard = Keyboard.current;
         bool held = Forced || (keyboard != null && keyboard.fKey.isPressed);
-        bool want = held && !spent && view != null && !view.Leaning && !view.Locked && !FacilityUi.ModalOpen;
+        bool want = held && !spent && view != null && !view.Locked && !FacilityUi.ModalOpen;
         if (want != on)
         {
             on = want;

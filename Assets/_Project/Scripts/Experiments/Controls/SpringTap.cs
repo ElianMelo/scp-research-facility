@@ -26,6 +26,7 @@ public class SpringTap : PanelControl
     public override float RollHold => 0.16f;
     public override void Roll(int notches) { }
     public override string Gesture => "HOLD";
+    public override bool Drags => false;
     public override HandShape Shape => HandShape.Pinch;
     public override Vector3 HandPoint => TopOf(lever != null ? lever : transform);
 

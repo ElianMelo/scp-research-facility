@@ -575,7 +575,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
             case Odd.Shadow:
                 if (afflictions.Of(Affliction.Glass) > 0.15f && figure.Come(WallFigure.Act.Beyond, 1f, Random.Range(9f, 13f))) return true;
                 // Its shadow is on the layout's own wall already, or it leaves prints instead (Burn).
-                if (shadowShown && operatorView != null && operatorView.Seated || showing == Anomaly.LostSight) return false;
+                if (shadowShown && operatorView != null && operatorView.AtDesk || showing == Anomaly.LostSight) return false;
                 return figure.Come(WallFigure.Act.Shadow, stage switch { 1 => 0.75f, 2 => 0.88f, _ => 0.96f }, Random.Range(6f, 9f), 0.9f + 0.12f * stage);
             case Odd.Body:
                 if (afflictions.Of(Affliction.Glass) > 0.15f && figure.Come(WallFigure.Act.Beyond, 1f, Random.Range(9f, 13f))) return true;
@@ -919,10 +919,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         impulse = Mathf.MoveTowards(impulse * Mathf.Exp(-4f * dt), 0f, dt * 0.05f);
         float t = Time.time;
         float shake = c.tremor * 0.35f + impulse;
-        var offset = new Vector3(Noise(t * 23f, 1f), Noise(t * 21f, 2f), Noise(t * 19f, 3f)) * (0.012f * shake);
-        var euler = new Vector3(Noise(t * 17f, 4f), Noise(t * 15f, 5f), Noise(t * 13f, 6f)) * (1.6f * shake);
-        euler += new Vector3(Noise(t * 0.35f, 7f), Noise(t * 0.3f, 8f), 0f) * (2f * c.sway);
-        euler.z += Mathf.Sin(t * 0.45f) * c.roll + Noise(t * 0.25f, 9f) * c.roll * 0.4f;
+        // Slight, all of it: the view is the operator's own, and they have to be able to aim.
+        var offset = new Vector3(Noise(t * 23f, 1f), Noise(t * 21f, 2f), Noise(t * 19f, 3f)) * (0.008f * shake);
+        var euler = new Vector3(Noise(t * 17f, 4f), Noise(t * 15f, 5f), Noise(t * 13f, 6f)) * (0.7f * shake);
+        euler += new Vector3(Noise(t * 0.35f, 7f), Noise(t * 0.3f, 8f), 0f) * (0.7f * c.sway);
+        euler.z += (Mathf.Sin(t * 0.45f) + Noise(t * 0.25f, 9f) * 0.4f) * 0.5f * c.roll;
         operatorView.SetShake(offset, euler);
     }
 

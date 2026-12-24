@@ -207,7 +207,7 @@ public class HallStalker : MonoBehaviour
     {
         seen = false;
         bool inBeam = false;
-        if (Out && eye != null && !view.Leaning)
+        if (Out && eye != null)
         {
             var head = figure.HeadPoint();
             var p = eye.WorldToViewportPoint(head);
@@ -252,7 +252,7 @@ public class HallStalker : MonoBehaviour
     void Wait(float dt)
     {
         if (Out) return;
-        float haste = (experiment.IsRunning ? 1f : 0.35f) * (0.75f + experiment.Agitation) * (office.HallsDark ? 1.5f : 1f) * (view.Leaning ? 1.25f : 1f);
+        float haste = (experiment.IsRunning ? 1f : 0.35f) * (0.75f + experiment.Agitation) * (office.HallsDark ? 1.5f : 1f);
         wait -= dt * haste;
         if (wait > 0f) return;
         wait = Random.Range(between.x, between.y);
@@ -677,7 +677,7 @@ public class HallStalker : MonoBehaviour
         if (want == null) { if (Out) Leave(); return; }
         if (want == Office.Place.Behind)
         {
-            // Nearer their back each time, in the chair or out of it.
+            // Nearer their back each time.
             var behind = view.Behind;
             var floor = new Vector3(view.Feet.x, behind.y, view.Feet.z);
             var away = behind - floor;
@@ -688,7 +688,7 @@ public class HallStalker : MonoBehaviour
             // Over their shoulder rather than behind their head, or it couldn't be seen in the monitor's glass.
             if (a == Anomaly.BehindYou)
             {
-                var back = view.Seated ? -Flat(view.HomeRotation * Vector3.forward) : away.normalized;
+                var back = view.AtDesk ? -Flat(view.HomeRotation * Vector3.forward) : away.normalized;
                 var side = Vector3.Cross(Vector3.up, back);
                 if (Vector3.Dot(away, side) < 0f) side = -side;
                 for (int i = 0; i < 2; i++, side = -side)

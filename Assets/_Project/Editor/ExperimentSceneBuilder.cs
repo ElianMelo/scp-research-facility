@@ -287,7 +287,6 @@ public static class ExperimentSceneBuilder
         op.gameObject.AddComponent<AudioListener>();
         var interaction = op.gameObject.AddComponent<OperatorInteraction>();
         SetField(interaction, "hoverLabel", BuildHud());
-        SetField(interaction, "monitorScreen", room.Control.Find("Screen_Feed"));
         op.gameObject.AddComponent<RunController>();
         var fx = AddInterference(room, interaction);
         AddOffice(room, interaction, fx);
@@ -419,8 +418,8 @@ public static class ExperimentSceneBuilder
     }
 
     /// <summary>
-    /// What the operator needs to get up and walk (OperatorWalk): the footprints of what stands on the
-    /// room's floor, the chair they leave behind, and what they click to sit down again.
+    /// What the operator needs to walk (OperatorWalk): the footprints of what stands on the room's floor, and
+    /// their chair, which stands to one side.
     /// </summary>
     static void AddWalk(Room room, OperatorInteraction interaction, Office office)
     {
@@ -438,26 +437,15 @@ public static class ExperimentSceneBuilder
         }
 
         var chair = Spawn("Chair", office.transform, new Vector3(interaction.HomePosition.x, 0f, interaction.HomePosition.z - 0.06f), 180f);
-        var seat = new List<Collider>();
         if (chair != null)
         {
             chair.name = "OperatorChair";
             OfficeKit.SetLayers(chair, OfficeKit.RoomLayer);
             foreach (var c in chair.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c);
-            var box = chair.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.center = chair.transform.InverseTransformPoint(chair.transform.position + Vector3.up * 0.5f);
-            box.size = Vector3.Scale(new Vector3(0.55f, 1f, 0.55f), new Vector3(1f / chair.transform.lossyScale.x, 1f / chair.transform.lossyScale.y, 1f / chair.transform.lossyScale.z));
-            seat.Add(box);
-        }
-        foreach (var name in new[] { "Desk", "Crt" })
-        {
-            var part = Find(room.Control, name);
-            if (part != null) seat.AddRange(part.GetComponents<Collider>());
         }
         var walk = interaction.gameObject.AddComponent<OperatorWalk>();
         walk.Configure(office, things.ToArray(), chair != null ? chair.transform : null);
-        interaction.ConfigureWalk(walk, seat.ToArray());
+        interaction.ConfigureWalk(walk);
     }
 
     /// <summary>The upright box round a mesh, seen from above, lying the way the thing is turned.</summary>
@@ -633,7 +621,7 @@ public static class ExperimentSceneBuilder
         help.rectTransform.sizeDelta = new Vector2(1500, 28);
         UseUiFont(help, 16f);
         help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[LMB] GRAB, WALK TO   [WHEEL] ADJUST   [SPACE] MONITOR   [A/D] TURN   [S] BEHIND   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
+        help.text = "[WASD] WALK   [LMB] PRESS, HOLD   [WHEEL] ADJUST   [RMB] MOVE BY HAND   [SPACE] ZOOM   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
         help.raycastTarget = false;
         return label;
     }

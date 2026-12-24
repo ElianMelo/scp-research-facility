@@ -71,39 +71,43 @@ Asked for with a sketch (two crossing corridors behind glass, two doors, lights 
 | Radiological | **The Bunker**: riveted walls, lead slits for windows, and a door straight behind the chair at the end of a long corridor | Burst: a guarded switch hung over the desk |
 | Chemical | **The Gantry**: a tiled cabin with glass round the front, hung over a pit of tanks and reached by catwalks | Purge: on the wall by the west door |
 
-In every room the countermeasure station (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk, and are walked to.
+In every room the countermeasure station (on a wall behind or beside the chair), the breaker and the door buttons are also away from the desk, and are walked to: that turns the back on something, which is the point.
 
 ### Moving about
 
-The chair turns all the way round (`OperatorInteraction`): the pointer at the screen's edge, A/D or the arrows, or a right-button drag. S turns to what is behind, W back to the desk, Q/E lean out to a side, C ducks, up and down tip the head, F holds the flashlight (it runs down in about 13 s and has to recharge), Space or the middle button leans in to the monitor.
+**A plain first-person game** (the user's correction, after a chair that turned at the screen's edge, a walk to whatever was clicked and a glance at the monitor made by the game: "there's too much camera movement ... you should be free to perform the view while changing the buttons").
 
-**The operator walks to what is out of reach** (the user's correction: no stretching out of view, so that the room is felt as a space). `OperatorWalk` does the walking, `OperatorInteraction` decides when:
+- **Only the mouse turns the view, and only the keys move it.** No control, reach, glance, station, subject or interference may turn, tip, pull or zoom it. Breathing, a hair of a step and an interference's tremor are all that is left (`SetShake`: keep it small). The endings are the one exception: there the operator is dead.
+- `OperatorInteraction` is the eyes and the hand, `OperatorWalk` the legs. The operator starts on their feet at the desk, with the monitor in view, and the chair stands out of the way. They sit only in an ending.
 
-- A click on a far control: they get up, the chair rolls back, they go round the furniture and stand an arm's length in front of it. If the button is still held on arrival, the hand takes hold; a push button that was only tapped is pressed. It takes time and turns the back on something, which is the point.
-- What was clicked stays under the cursor all the way there, so the view turns by itself.
-- For the back of the desk they lean in; the control stays under the cursor then too.
-- W, Space, or a click on the desk, the monitor, the chair or a desk control takes them back to the chair. Containment lost drags them back at once.
-- "Behind the chair" (650, 049 and the voices) means behind the operator's back while they are up (`OperatorInteraction.Behind`), and they walk round a subject that is in the room.
-- **Keep the floor in front of every wall control clear** when placing props: the walkable floor is the room's plan less the footprints of what stands on it, worked out when the scene is built.
+| Input | Does |
+|---|---|
+| Mouse | looks about; a dot in the middle opens to a ring over what is in reach (`OperatorCrosshair`) |
+| WASD, arrows | walk, sliding along whatever is in the way, round a subject that is in the room too |
+| Left button | presses what is in the middle, or takes hold of it. **It stays held wherever the operator looks**, until the button comes up. A control with two positions goes over at a click; the station's handle is pulled for as long as it is held, a tap runs |
+| Wheel | works what is held or looked at; where there is nothing to turn, it zooms |
+| Right button | while it is down, the mouse moves the control instead of the view |
+| Space, middle button | a closer look, and back |
+| Q/E, C or Ctrl, F, Esc | lean out, duck, flashlight (about 13 s, then it recharges), pause |
 
-**The button, the wheel, or both** (asked for: "you should be able to use one, another or both"): every control that slides, turns, throws or is held down can be worked by dragging it, by the scroll wheel, or by the two at once, and they add up (`PanelControl.Roll`).
+- **What a control does has to be seen while it is worked** (asked for twice): from the place at the desk the controls and the monitor are a look apart, and the hand stays on a control for 3 s after the last notch of the wheel (`RollHold`), so that it goes on being worked with the eyes on the monitor. What is held is named at the bottom of the view then, clear of the picture.
+- **Reach:** an arm's length, and what the body can lean on top of it (`leanIn`: 0.5 m over a desk, 0.3 m to a wall). Only the shoulders lean (`Head`, `Body`), never the eyes. What is further off says STEP CLOSER, and walking away from what is held lets go of it.
+- `Behind` is right behind the operator's back (650, 049 and the voices), `AtDesk` about where the chair belongs, `HandOn` what a hand is out for.
+- Pause, the run report and the override panel give the cursor back (`FacilityUi.NeedsCursor`); a new screen to be clicked has to count there.
+- **Keep the floor in front of every wall control clear** when placing props: the walkable floor is the room's plan less the footprints of what stands on it, worked out when the scene is built. The chair finds itself a place beside the operator, off the ways to the walls, that cuts no floor off (`OperatorWalk.Park`).
 
-- Rolling the wheel over a control makes the hand take hold of it, and let go a moment after the last notch. The button can take over from it. Until the pointer is moved, the wheel goes on working that control, even if its part has slid out from under the cursor.
-- A notch is one position on a control with steps, and it stops at both ends. On one without steps it is a hair, or a good way if the wheel is spun. The station's handle is pulled round by it, and a tap runs while it turns. Push buttons have no use for it: over them, and anywhere else, it zooms.
-- A new control needs a `Roll` that adds to its drag, or it will ignore the wheel while it is held.
+**The button, the wheel, or both** (asked for: "you should be able to use one, another or both"): every control that slides, turns, throws or is held down can be worked by the wheel, by hand (right button), or by the two at once, and they add up (`PanelControl.Roll`, `Hold`).
 
-**While a control is held, the eyes are on the monitor** (the user's correction: what a control does has to be seen while it is held). `OperatorInteraction.Watch` does it:
-
-- Held for longer than a tap, the view goes up so that the whole monitor is in it, with the hand at its edge. It stays half a second after letting go, or until the mouse moves.
-- When there isn't room for both, the hand goes out of view, not the monitor. Controls that face away from the monitor (doors, purge, countermeasures, breaker) and controls with bad contacts keep the eyes on the hand.
-- The pointer is measured in the view without this glance (the `sights` camera), so a slider or a knob never moves because the head did. Pass that camera, not the drawn one, to anything that drags.
+- A notch is one position on a control with steps, and it stops at both ends. On one without steps it is a hair, or a good way if the wheel is spun. The station's handle is pulled round by it, and a tap runs while it turns. Push buttons have no use for it.
+- By hand, a control moves in the view it was taken hold of in (the `sights` camera), so nothing the eyes do moves it. Pass that camera, not the drawn one, to anything that drags. A knob or wheel turns by how far the mouse goes, not by where it points.
+- A new control needs a `Roll`, a `Click` if it has two positions, a `Keep` if holding it does something, and `Drags` false if it can't be moved by hand.
 
 ### The operator's arms
 
 Asked for with photos of researchers at microscopes: **a research doctor's arms**, a worn white lab coat with a blue shirt cuff showing and bare hands. **They must never go through anything.**
 
 - `Tools/Blender/bake_operator_arms.py` models the sleeves, paints them and rigs them with the hands of the SCP Unity pack; `Editor/OperatorArmsBuilder.cs` makes the materials and the prefab (Tools → Experiments → Build Operator Arms, and Build All). The shader is `Shaders/Operator/OperatorArm`.
-- `OperatorHands` poses them in code, with no clips. The arms have an arm's real length and hang from shoulders that stay under the head and out of view; elbow, wrist and hand rise over whatever is under them.
+- `OperatorHands` poses them in code, with no clips. The arms have an arm's real length and hang from shoulders under `OperatorInteraction.Head`, which leans to what is reached for while the eyes stay behind. So that no cut end of a sleeve or stretched arm is ever seen, the upper arm is drawn from just outside the view to the elbow (`Hang`, `Sleeve`). Elbow, wrist and hand rise over whatever is under them.
 - **A hand holds a control the way that control is held, and touches it** (the user's correction, after a fist hung beside a ball and a rim): a fingertip on a button, finger and thumb on a slider, toggle or tap, the fingertips round a knob, the palm over a ball, a fist round a bar, the fingers through a wheel with the thumb along its rim. `HandGrip.cs` does it: the control says what is held (`PanelControl.Grasp` gives a `Grip`: shape, middle, axis and size, measured from its mesh), and `HandSkeleton` turns the hand to it the way that is easiest on the wrist and closes each finger until it meets it. There are no fixed poses but pointing and resting.
 - **Every finger has inverse kinematics** (asked for: "match the fingers with the position of the interactable elements"), in `HandReach.cs`, on top of that rough pose. `GripSurface` is the control's real mesh, made beside the game as the room starts. `HandSkeleton.Begin` and `More` find each fingertip its own place on it, one finger a frame; `Follow` keeps it there while the control moves. Joints stop where real ones do, the rest of the finger stays out of the control and off its neighbour, and a finger with nothing to touch lies relaxed.
 - **Fingers stay planted on the part:** they go round with a knob. One that is carried too far, or can't stay without sinking in, lifts and steps to a better place; when the whole hand would have to jump (a wheel, a knob turned far), it lets go, moves round and takes hold again. What turns inside the hand (the release handle's ball) has `Grip.slips`.
@@ -190,7 +194,7 @@ While an experiment runs, the subject can reach into the control room (`Scripts/
 
 "Provoked by" is what provokes it in its partner chamber. A subject brings its three interferences into whichever chamber it is loaded in, where the stimuli of that protocol provoke them (`Provokes` in its profile): for example 049's The Cured answers a flash or a purge, and 106's Pocket Dimension a sudden burst of light.
 
-- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view shakes, sways and rolls; a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **something happens to the room itself**, drawn at random (see "What happens to the room"); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
+- **Effects** (`ControlRoomAnomalyFx`) come only from the active interference and its stage: room lights flicker, fail and surge; the view trembles and sways a little (never enough to turn it: see "Moving about"); a red **emergency lamp behind the seat** throws the subject's shadow (a shadow-only copy of its model) onto a wall the seat can see: a side wall of the room, or in the thermal room the hall's wall beyond the glass; **something happens to the room itself**, drawn at random (see "What happens to the room"); haze and double vision over the operator's eyes (`ScreenHaze`); the feed breaks up (`FeedCorrupt`); the terminal log garbles and the clock misbehaves.
 
 ### No jumpscare while the run is on
 
@@ -248,7 +252,7 @@ Asked for in place of a dial of answers and a button: getting rid of an interfer
 7. **There is always a next move.** No test may leave every control still while the handle stops short.
 8. **Force is punished, with warning.** Held against its stop the handle judders, says STRAINING, then slips: the interference gains time.
 9. **The room answers.** While the handle gives, the whole interference recedes with it, so being close is seen and heard everywhere.
-10. **All of it is in view.** Whatever part is worked, the operator faces the whole panel, its glass included (`PanelControl.Board`, `OperatorInteraction.FaceBoard`).
+10. **All of it is in view** from where it is worked, its glass included, without the view being turned for the operator: they hold the handle and look where they like.
 11. **Check it with numbers and with clumsy players.** Simulate somebody who only follows the light, somebody timid, somebody wild and somebody who reads the glass: each should need about 3–5 pulls and nearly always under 10, and a setting nobody touched should almost never open it. Players who already know the rules prove nothing: the first version passed that test and failed the user.
 
 | Room | Station (handle) | What is set | What the glass shows |
@@ -263,7 +267,7 @@ Asked for in place of a dial of answers and a button: getting rid of an interfer
 - **The wall round the station takes up what is wrong** (`StationClimate`, shader `Stations/Climate`), painted on the real wall and creeping in over the plate's rim, never over the controls. It grows after a pull, stays until the next, and draws back as the setting comes right. Thermal: ferns of frost and falling fog; scorched paint, a glowing rim and smoke; beads and runs of water; paint curling off in dust. Chemical: a fizzing acid stain, a white caustic crust, oil with its colours. Phonetic: the wall ripples, wide when too low, tight when too high, standing still when out of phase. Radiological: an amber bloom (alpha), curling threads (beta), long streaks (gamma), a hot rim when a shield is too thick. `CountermeasureStation.Around` says how much of each.
 - Each interference cleared in a run makes the next sweet spot a little narrower. Holding the handle under its stop slows the escalation for a moment only.
 - `CountermeasureStation` is the base (target, ceiling curve, what a test found, which way the light runs, handle, light and sound); a station adds its controls, how far off each is (`Error`, `Sweet`, `Wrong`) and its glass. Controls: `FreeControl` (a knob, wheel or slider with no steps), `SpringTap` (pours while held), `ReleaseHandle` (the lock). Their hover text shows a bar, never a number.
-- Station controls never go in `Fallible`, and all of a station's controls are worked from one standing place (`PanelControl.StandPoint`), from which the glass can be seen past the arm on the handle.
+- Station controls never go in `Fallible`, and all of a station's controls are in reach from one place on the floor, from which the glass can be seen past the arm on the handle.
 
 ### Six sights of their own
 
@@ -397,7 +401,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
   - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
-  - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`;
+  - the operator's arms: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`. A number kept in a scene wins over the one in the script: after changing a serialized default of the operator's, rebuild the rooms;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow`, `ControlLegend` and `ControlSpill` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
   - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, the materials of what else can happen to the room, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).

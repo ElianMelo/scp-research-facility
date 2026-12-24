@@ -2,10 +2,10 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// A physical control on the operator's desk (button, knob, lever, slider, toggle). The operator
-/// works it by hand with the mouse: holding the left button grabs it (a button goes down while
-/// held), moving the mouse drags it (a slider slides, a lever throws, a knob turns), releasing
-/// lets go. The scroll wheel works it too, by itself or while the button holds it: the two add up. See OperatorInteraction.
+/// A physical control on the operator's desk (button, knob, lever, slider, toggle). The left button
+/// takes hold of it (a button goes down, a toggle is thrown) and lets go when it comes up; the mouse is free to
+/// look about meanwhile. The scroll wheel works it, and so does the mouse while the right button is down
+/// (a slider slides, a lever throws, a knob turns): the two add up. See OperatorInteraction.
 /// The subject can spoil its contacts (Fail, see ControlFaults): it then does nothing until the
 /// operator has worked it back to life by hand. Its light (ControlGlow) shows which state it is in.
 /// </summary>
@@ -42,39 +42,28 @@ public abstract class PanelControl : MonoBehaviour, IClickable
 
     public void ConfigureVoice(ControlVoice sound) => voice = sound;
 
-    /// <summary>The hand movement this control takes, shown beside its name: PRESS, DRAG, TURN.</summary>
+    /// <summary>How the operator works this control, shown beside its name: PRESS, HOLD, WHEEL.</summary>
     public virtual string Gesture => "PRESS";
+    /// <summary>For one that is set to a place on its travel.</summary>
+    protected const string ByWheel = "WHEEL, OR RIGHT BUTTON + MOUSE";
 
-    /// <summary>The left button went down on the control.</summary>
+    /// <summary>The hand took hold of the control. cam looks at it from where the operator was then, and stays there; pointer is where the hand is in that view.</summary>
     public virtual void Grab(Camera cam, Vector2 pointer) => Interact(1);
 
-    /// <summary>The mouse moved while the control is held (pointer in screen pixels).</summary>
+    /// <summary>It was the left button that took hold of it: what a click by itself does to it.</summary>
+    public virtual void Click() { }
+
+    /// <summary>Every frame while the left button is down and the mouse is only looking about: what holding on by itself does to it.</summary>
+    public virtual void Keep(float dt) { }
+
+    /// <summary>Every frame while the control is held; pointer (in screen pixels) moves with the mouse while the right button is down.</summary>
     public virtual void Hold(Camera cam, Vector2 pointer) { }
 
-    /// <summary>The left button was released.</summary>
+    /// <summary>The hand let go.</summary>
     public virtual void Release() { }
 
     /// <summary>Where the operator's hand takes hold of the control, in world space.</summary>
     public virtual Vector3 HandPoint => TopOf(transform);
-
-    [Tooltip("What the operator stands in front of to work it, when it is one part of something they work from one place. Else the control itself.")]
-    [SerializeField] Transform stand;
-
-    /// <summary>What the operator goes and stands in front of to work it.</summary>
-    public Vector3 StandPoint => stand != null ? stand.position : HandPoint;
-    [Tooltip("The panel it is a part of, if all of that has to be seen while any part of it is worked, and half its width and height.")]
-    [SerializeField] Transform board;
-    [SerializeField] Vector2 boardHalf;
-
-    /// <summary>The panel it is a part of, all of which the operator looks at while working it; or null.</summary>
-    public Transform Board => board;
-    /// <summary>A corner of that panel, x and y each -1 or 1, in world space; its middle for 0.</summary>
-    public Vector3 BoardPoint(float x, float y) => board.TransformPoint(new Vector3(x * boardHalf.x, y * boardHalf.y, 0f));
-
-    public void ConfigureStand(Transform before, Transform panel = null, Vector2 half = default)
-    {
-        stand = before; board = panel; boardHalf = half;
-    }
 
     /// <summary>How the hand takes hold of it.</summary>
     public virtual HandShape Shape => HandShape.Press;
@@ -191,8 +180,14 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     /// <summary>Whether the scroll wheel works this control.</summary>
     public virtual bool AcceptsScroll => true;
 
-    /// <summary>How long the hand stays on it after the wheel's last notch, when only the wheel holds it (seconds).</summary>
-    public virtual float RollHold => 0.5f;
+    /// <summary>Whether the mouse moves it by hand, with the right button down.</summary>
+    public virtual bool Drags => AcceptsScroll;
+
+    /// <summary>
+    /// How long the hand stays on it after the wheel's last notch, when only the wheel holds it (seconds): long enough
+    /// to look up at the monitor, see what that did and go on turning.
+    /// </summary>
+    public virtual float RollHold => 3f;
 
     /// <summary>
     /// The scroll wheel went round so many notches (away from the operator: more) with the hand on the control. It

@@ -306,7 +306,7 @@ public class OfficeAmbience : MonoBehaviour
     /// <summary>Whether a point is in the operator's view (not whether anything is in the way).</summary>
     public bool Sees(Vector3 point, float margin = 0f)
     {
-        if (eye == null || view.Leaning) return false;
+        if (eye == null) return false;
         var p = eye.WorldToViewportPoint(point);
         return p.z > 0f && p.x > -margin && p.x < 1f + margin && p.y > -margin && p.y < 1f + margin;
     }

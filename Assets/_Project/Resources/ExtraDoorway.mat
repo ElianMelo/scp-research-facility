@@ -34,6 +34,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Burns: 1
+    - _Shaft: 0
+    - _Skew: 0
     - _Stands: 5.2
     - _Tall: 1.8
     m_Colors:
@@ -41,6 +43,7 @@ Material:
     - _Foot: {r: 0, g: 0, b: 0, a: 0}
     - _In: {r: 0, g: 0, b: 1, a: 0}
     - _Lamp: {r: 1, g: 0.78, b: 0.45, a: 1}
+    - _Up: {r: 0, g: 1, b: 0, a: 0}
     - _Wall: {r: 0.19999996, g: 0.21999997, b: 0.16999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

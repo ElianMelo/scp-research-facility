@@ -20,6 +20,8 @@ public class ReleaseHandle : PanelControl
     [SerializeField] Vector3 grip = new Vector3(0f, 0.15f, -0.07f);
     [Tooltip("The ball on it, and the stub that stands on: how thick each is (radius).")]
     [SerializeField] float ball = 0.0225f, stub = 0.0085f;
+    [Tooltip("Of the whole turn, per second, when it is only held and not dragged round.")]
+    [SerializeField] float pull = 0.85f;
     [Tooltip("Seconds for the whole turn, and against its stop before it slips.")]
     [SerializeField] float stroke = 0.75f, patience = 1.8f;
 
@@ -59,7 +61,7 @@ public class ReleaseHandle : PanelControl
     Quaternion restTurn, riderTurn;
 
     public override float RollHold => 0.7f;
-    public override string Gesture => "PULL ROUND";
+    public override string Gesture => "HOLD TO PULL";
     public override HandShape Shape => HandShape.Ball;
     public override string Label => Strain > 0.45f && Pulling ? $"{label}: <color={TerminalScreen.Red}>STRAINING. LET GO</color>" : Time.time < noteUntil ? $"{label}: {Note}" : label;
 
@@ -121,6 +123,14 @@ public class ReleaseHandle : PanelControl
         var path = At(cam, 1f) - At(cam, 0f);
         if (path.sqrMagnitude > 1f) dragged = Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
         asked = Mathf.Clamp01(dragged + rolled);
+    }
+
+    /// <summary>Held on to, it is pulled round steadily, until it is let go of.</summary>
+    public override void Keep(float dt)
+    {
+        if (!held) return;
+        asked = Mathf.Clamp01(asked + pull * dt);
+        rolled = asked - dragged;
     }
 
     /// <summary>The wheel pulls it round as well, whichever way it is turned first; turned back, it eases off.</summary>

@@ -103,9 +103,9 @@ public class WrongWindow : MonoBehaviour
         while (late.Count > 1 && late.Peek().t < t - Late) late.Dequeue();
         var then = late.Peek();
         var home = view.HomePosition;
-        var body = view.Seated ? then.body : Quaternion.LookRotation(Vector3.ProjectOnPlane(view.HomeRotation * Vector3.forward, Vector3.up), Vector3.up);
+        var body = view.AtDesk ? then.body : Quaternion.LookRotation(Vector3.ProjectOnPlane(view.HomeRotation * Vector3.forward, Vector3.up), Vector3.up);
         sitter.SetPositionAndRotation(home, body);
-        head.rotation = Quaternion.Slerp(body, view.Seated ? then.head : body, 0.85f);
+        head.rotation = Quaternion.Slerp(body, view.AtDesk ? then.head : body, 0.85f);
         head.localPosition = new Vector3(0f, -0.1f + 0.003f * Mathf.Sin(t * 1.5f), -0.03f);
 
         if (!sees || t < nextFrame) return;
@@ -218,7 +218,7 @@ public class WrongWindow : MonoBehaviour
         Ball(head, "Hair", hair, new Vector3(0f, 0.127f, 0.004f), new Vector3(0.08f, 0.108f, 0.098f));
         foreach (float s in new[] { -1f, 1f }) Ball(head, "Ear", skin, new Vector3(s * 0.08f, 0.095f, 0.018f), new Vector3(0.012f, 0.03f, 0.019f));
 
-        // The room's own chair isn't drawn while the operator is in it: another, for the window.
+        // The room's own chair stands to one side while the operator is up: another, for the window.
         var walk = FindFirstObjectByType<OperatorWalk>();
         if (walk != null && walk.Chair != null)
         {
@@ -227,7 +227,7 @@ public class WrongWindow : MonoBehaviour
                 if (!(c is Transform || c is MeshFilter || c is MeshRenderer)) Destroy(c);
             var rest = walk.ChairRest;
             chair.transform.localPosition = new Vector3(rest.x, rest.y, rest.z) - view.HomePosition;
-            chair.transform.localRotation = walk.Chair.rotation;
+            chair.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             foreach (var r in chair.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
         }
         foreach (var t in sitter.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = guest.Layer;

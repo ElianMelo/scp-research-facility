@@ -5,9 +5,10 @@ using UnityEngine;
 /// <summary>
 /// A control with a fixed set of positions: a knob with detents, a lever, a toggle, a slider.
 /// Each step turns and/or moves its moving part between two poses, measured from the part's
-/// authored pose. It is worked by dragging: the part follows the hand continuously and clicks
-/// through each detent, then settles on the nearest one when released. While its contacts fail it
-/// moves but sets nothing, and springs back; dragging it back and forth clears them.
+/// authored pose. The wheel takes it from one to the next. Moved by hand, the part follows the mouse
+/// continuously and clicks through each detent, then settles on the nearest one when released. One with only
+/// two positions is thrown from one to the other by a click. While its contacts fail it
+/// moves but sets nothing, and springs back; working it back and forth clears them.
 /// </summary>
 public class StepControl : PanelControl
 {
@@ -16,7 +17,7 @@ public class StepControl : PanelControl
     {
         /// <summary>Along the path its handle travels on screen (sliders, levers, toggles).</summary>
         Along,
-        /// <summary>Round its centre, like turning a knob or a key.</summary>
+        /// <summary>Round its centre, like turning a knob or a key: the mouse to the right, or away from the operator, is more.</summary>
         Turn,
         /// <summary>Left to right (a tuning panel).</summary>
         Horizontal,
@@ -64,10 +65,9 @@ public class StepControl : PanelControl
     float behind;
     bool held;
     int rubbed;
-    Vector2 startPointer, lastPointer, screenFirst, screenLast, screenCentre;
-    float lastAngle;
+    Vector2 startPointer, lastPointer, screenFirst, screenLast;
 
-    public override string Gesture => dragStyle == DragStyle.Turn ? "TURN" : "DRAG";
+    public override string Gesture => steps.Length == 2 ? "CLICK" : ByWheel;
 
     public override HandShape Shape => Voice switch
     {
@@ -237,19 +237,21 @@ public class StepControl : PanelControl
         Sight(cam);
         // A part that barely moves on screen is dragged up and down instead.
         if (activeStyle == DragStyle.Along && (screenLast - screenFirst).magnitude < 24f) activeStyle = DragStyle.Vertical;
-        lastAngle = AngleAround(pointer);
         Touch(ControlTouch.Down, Normalized);
     }
 
-    /// <summary>Where its path and its middle are on the screen now: the operator leans in while holding it.</summary>
+    /// <summary>Over to its other position, if it has only two.</summary>
+    public override void Click()
+    {
+        if (held && steps.Length == 2) rolled = index == 0 ? 1 : -1;
+    }
+
+    /// <summary>Where its path is in the view it is worked in.</summary>
     void Sight(Camera cam)
     {
-        if (activeStyle == DragStyle.Along)
-        {
-            screenFirst = cam.WorldToScreenPoint(HandleAt(0f));
-            screenLast = cam.WorldToScreenPoint(HandleAt(1f));
-        }
-        screenCentre = cam.WorldToScreenPoint(moving.position);
+        if (activeStyle != DragStyle.Along) return;
+        screenFirst = cam.WorldToScreenPoint(HandleAt(0f));
+        screenLast = cam.WorldToScreenPoint(HandleAt(1f));
     }
 
     public override void Hold(Camera cam, Vector2 pointer)
@@ -264,12 +266,7 @@ public class StepControl : PanelControl
                 dragT = startT + Vector2.Dot(pointer - startPointer, path) / path.sqrMagnitude;
                 break;
             case DragStyle.Turn:
-                float angle = AngleAround(pointer);
-                // Clockwise on screen (angle falling) turns it clockwise seen from above (positive).
-                float range = Mathf.Abs(angleLast - angleFirst) > 1f ? angleLast - angleFirst : 180f;
-                // Only with the mouse: held still to watch the monitor, it doesn't turn because the view has settled round it.
-                if (pointer != lastPointer) dragT -= Mathf.DeltaAngle(lastAngle, angle) / range;
-                lastAngle = angle;
+                dragT += (pointer.x - lastPointer.x + pointer.y - lastPointer.y) / (Screen.height * 0.3f);
                 break;
             case DragStyle.Horizontal:
                 dragT += (pointer.x - lastPointer.x) / (Screen.width * 0.12f);
@@ -327,8 +324,6 @@ public class StepControl : PanelControl
 
     /// <summary>Through a detent, or up against the stop at the end of its travel.</summary>
     void Clack() => Touch(index == 0 || index == steps.Length - 1 ? ControlTouch.Stop : ControlTouch.Step, Normalized);
-
-    float AngleAround(Vector2 pointer) => Mathf.Atan2(pointer.y - screenCentre.y, pointer.x - screenCentre.x) * Mathf.Rad2Deg;
 
     void Pose(float t, out Quaternion rot, out Vector3 pos)
     {

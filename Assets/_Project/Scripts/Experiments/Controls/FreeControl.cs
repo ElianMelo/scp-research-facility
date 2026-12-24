@@ -44,7 +44,7 @@ public class FreeControl : PanelControl
     Quaternion restTurn;
     Vector3 restPlace;
     bool captured;
-    float asked, lastAngle, tug, tugged;
+    float asked, tug, tugged;
     int tick;
     Vector2 lastPointer, startPointer;
     float startValue;
@@ -52,7 +52,7 @@ public class FreeControl : PanelControl
     float dragged, rolledAt = -10f;
 
     public override string Label => low.Length > 0 ? $"{label}: {low} {TerminalScreen.Meter(value, 12, TerminalScreen.White)} {high}" : label;
-    public override string Gesture => style == Style.Slide ? "DRAG" : "TURN";
+    public override string Gesture => ByWheel;
     public override HandShape Shape => style == Style.Wheel ? HandShape.Rim : style == Style.Knob ? HandShape.Knob : HandShape.Pinch;
 
     public void Configure(string text, Style how, float start, string lowEnd, string highEnd)
@@ -144,7 +144,6 @@ public class FreeControl : PanelControl
         Held = true;
         asked = startValue = dragged = value;
         lastPointer = startPointer = pointer;
-        lastAngle = Angle(cam, pointer, out _);
         Touch(ControlTouch.Down, value);
     }
 
@@ -158,10 +157,9 @@ public class FreeControl : PanelControl
         }
         else
         {
-            float angle = Angle(cam, pointer, out float away);
-            // Only with the mouse, and not while it is on the hub, where the least twitch is half a turn.
-            if (pointer != lastPointer && away > 8f) asked -= Mathf.DeltaAngle(lastAngle, angle) / Mathf.Abs(last - first);
-            lastAngle = angle;
+            // To the right, or away from the operator, is more.
+            var by = pointer - lastPointer;
+            asked += (by.x + by.y) / (Screen.height * 0.75f);
         }
         lastPointer = pointer;
         asked = Mathf.Clamp01(asked);
@@ -234,12 +232,5 @@ public class FreeControl : PanelControl
     {
         var p = restPlace + Vector3.Lerp(offsetFirst, offsetLast, t);
         return cam.WorldToScreenPoint(moving.parent != null ? moving.parent.TransformPoint(p) : p);
-    }
-
-    float Angle(Camera cam, Vector2 pointer, out float away)
-    {
-        var d = pointer - (Vector2)cam.WorldToScreenPoint(moving.position);
-        away = d.magnitude;
-        return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
     }
 }

@@ -53,6 +53,17 @@ public static class FacilityUi
     public static void RegisterPointerPanel(RectTransform panel) { if (!pointerPanels.Contains(panel)) pointerPanels.Add(panel); }
     public static void UnregisterPointerPanel(RectTransform panel) => pointerPanels.Remove(panel);
 
+    /// <summary>Something on the screen is worked with the pointer: a room, where the mouse only looks about, lets go of the cursor for it.</summary>
+    public static bool NeedsCursor
+    {
+        get
+        {
+            if (modal > 0) return true;
+            foreach (var p in pointerPanels) if (p != null && p.gameObject.activeInHierarchy) return true;
+            return false;
+        }
+    }
+
     /// <summary>Whether the pointer belongs to an overlay rather than the screen underneath.</summary>
     public static bool PointerCaptured(Vector2 pointer)
     {

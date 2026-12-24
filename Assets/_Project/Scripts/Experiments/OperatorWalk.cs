@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The operator on their feet. A control that can't be reached from the chair is walked to: they get up,
-/// the chair rolls back, they go round the furniture (a path over the room's floor plan and the footprints
-/// of what stands on it, both laid out by the scene builder) and stop an arm's length in front of the
-/// control, where the hand can work it. Sit() takes them back. OperatorInteraction decides when, turns the
-/// head, and puts the camera at Eye.
+/// The operator on their feet: they walk where the keys say (Step), and slide along what is in their way,
+/// which is the walls of the room's floor plan and the footprints of what stands on it (both laid out by the
+/// scene builder), the chair, and whatever has come into the room. OperatorInteraction reads the keys and
+/// puts the camera at Eye. It also knows the open floor, for anything else that walks or stands in the room.
 /// </summary>
 public class OperatorWalk : MonoBehaviour
 {
@@ -22,62 +21,60 @@ public class OperatorWalk : MonoBehaviour
             var d = p - centre;
             return Mathf.Abs(Vector2.Dot(d, along)) < half.x + margin && Mathf.Abs(Vector2.Dot(d, new Vector2(-along.y, along.x))) < half.y + margin;
         }
+
+        /// <summary>Moves somebody of this girth out of it, the shortest way; false if they aren't in it.</summary>
+        public bool Clear(ref Vector2 p, float girth)
+        {
+            var across = new Vector2(-along.y, along.x);
+            var d = p - centre;
+            var q = new Vector2(Vector2.Dot(d, along), Vector2.Dot(d, across));
+            var near = new Vector2(Mathf.Clamp(q.x, -half.x, half.x), Mathf.Clamp(q.y, -half.y, half.y));
+            var off = q - near;
+            float gap = off.magnitude;
+            if (gap >= girth - 1e-4f) return false;
+            if (gap > 1e-5f) q = near + off * (girth / gap);
+            // Right inside it: out by the nearest side.
+            else if (half.x - Mathf.Abs(q.x) < half.y - Mathf.Abs(q.y)) q.x = (half.x + girth) * (q.x < 0f ? -1f : 1f);
+            else q.y = (half.y + girth) * (q.y < 0f ? -1f : 1f);
+            p = centre + along * q.x + across * q.y;
+            return true;
+        }
     }
 
     [SerializeField] Office office;
     [SerializeField] Footprint[] furniture = new Footprint[0];
-    [Tooltip("The operator's chair: under them while they sit (and not drawn), pushed back while they are up.")]
+    [Tooltip("The operator's chair: it stands to one side while they are up, and isn't drawn when they are in it (an ending).")]
     [SerializeField] Transform chair;
+    [Tooltip("Metres per second.")]
     [SerializeField] float speed = 2.15f;
-    [Tooltip("The height of the eyes standing up, and the lowest they stoop to for something low.")]
-    [SerializeField] Vector2 eyes = new Vector2(1.66f, 1.2f);
-    [Tooltip("How far in front of a control they stand, and how much room they need round them.")]
-    [SerializeField] float armsLength = 0.6f;
+    [Tooltip("How quickly they get up to that, and come to a stand (metres per second, per second).")]
+    [SerializeField] Vector2 quick = new Vector2(12f, 16f);
+    [Tooltip("The height of the eyes standing up.")]
+    [SerializeField] float eyes = 1.66f;
+    [Tooltip("How much room they need round them.")]
     [SerializeField] float girth = 0.2f;
 
     const float Cell = 0.08f;
-    const float RiseTime = 0.38f;
+    /// <summary>How near the middle of the chair they get, and how near something that is in the room with them.</summary>
+    const float ChairRoom = 0.42f, OtherRoom = 0.42f;
 
     Vector3 seat;
-    Vector2 feet, feetVelocity, from;
-    float height, heightGoal, heightVelocity, up, rate, gone, length, dropped = -1f;
-    Vector3 dropFrom;
-    readonly List<Vector2> path = new List<Vector2>();
-    bool toSeat;
+    Vector2 feet, velocity;
 
     bool[] open;
     int wide, deep;
     Vector2 corner;
 
     Vector3 chairRest, chairAt;
-    float chairTurn, chairOut;
     Renderer[] chairLook;
-    Collider[] chairBody;
+    bool parked;
 
-    /// <summary>In the chair, at the desk. Not while getting up or walking back to it.</summary>
-    public bool Seated { get; private set; } = true;
-    public bool Walking => path.Count > 1 || dropped >= 0f;
-    /// <summary>On the way back to the chair.</summary>
-    public bool Returning => toSeat && !Seated;
-    /// <summary>How far out of the chair, 0 to 1.</summary>
-    public float Up => Mathf.SmoothStep(0f, 1f, up);
-    /// <summary>What is left of the walk (metres).</summary>
-    public float Left => path.Count > 1 ? Mathf.Max(0f, length - gone) : 0f;
     /// <summary>Steps taken, and how fast they are going, 0 to 1: the arms swing with it.</summary>
     public float Stride { get; private set; }
     public float Pace { get; private set; }
 
-    /// <summary>Where the eyes are, with the little rise and fall of walking.</summary>
-    public Vector3 Eye
-    {
-        get
-        {
-            if (dropped >= 0f) return Vector3.Lerp(dropFrom, seat, Mathf.SmoothStep(0f, 1f, dropped));
-            if (Seated) return seat;
-            float bob = Mathf.Abs(Mathf.Sin(Stride * Mathf.PI)) * 0.024f * Pace;
-            return new Vector3(feet.x, Mathf.Lerp(seat.y, height, Up) + bob, feet.y);
-        }
-    }
+    /// <summary>Where the eyes are, with a very little rise and fall in walking.</summary>
+    public Vector3 Eye => new Vector3(feet.x, eyes + Mathf.Abs(Mathf.Sin(Stride * Mathf.PI)) * 0.009f * Pace, feet.y);
 
     public Vector3 Feet => new Vector3(feet.x, 0f, feet.y);
 
@@ -86,20 +83,98 @@ public class OperatorWalk : MonoBehaviour
         office = plan; furniture = things; chair = seatChair;
     }
 
-    /// <summary>Told by OperatorInteraction where the eyes are in the chair.</summary>
+    /// <summary>Told by OperatorInteraction where the eyes are in the chair: a run begins on their feet there, with the chair pushed aside.</summary>
     public void Settle(Vector3 seatedEye)
     {
         seat = seatedEye;
         feet = Flat(seat);
-        height = heightGoal = eyes.x;
+        if (Near(new Vector3(feet.x, 0f, feet.y)) is Vector3 clear) feet = Flat(clear);
         if (chair == null) return;
         chairRest = new Vector3(seat.x, chair.position.y, seat.z - 0.06f);
         chairLook = chair.GetComponentsInChildren<Renderer>();
-        chairBody = chair.GetComponentsInChildren<Collider>();
-        ShowChair(false);
+        Park();
     }
 
     static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
+
+    // ---------------------------------------------------------------- walking
+
+    /// <summary>One frame of walking: which way, over the floor, and how fast of a full pace (0 to 1).</summary>
+    public void Step(Vector2 way, float dt)
+    {
+        if (dt <= 0f) return;
+        // A long frame must not carry them through anything.
+        dt = Mathf.Min(dt, 0.05f);
+        way = Vector2.ClampMagnitude(way, 1f);
+        velocity = Vector2.MoveTowards(velocity, way * speed, (way.sqrMagnitude > 0.01f ? quick.x : quick.y) * dt);
+        var next = Slide(feet, feet + velocity * dt);
+        float moved = (next - feet).magnitude;
+        // Up against something, they don't go on pushing at it.
+        velocity = Vector2.ClampMagnitude((next - feet) / dt, speed);
+        feet = next;
+
+        Pace = Mathf.Lerp(Pace, Mathf.Clamp01(moved / dt / speed), 1f - Mathf.Exp(-10f * dt));
+        float stepped = Stride;
+        Stride += moved / 0.62f;
+        if (Mathf.Floor(Stride + 0.5f) > Mathf.Floor(stepped + 0.5f))
+        {
+            int foot = Mathf.FloorToInt(Stride + 0.5f);
+            OfficeAmbience.At(Feet + Vector3.up * 0.05f, OfficeAudio.Step(0, foot % 5), 0.3f * Mathf.Lerp(0.5f, 1f, Pace), UnityEngine.Random.Range(1.02f, 1.14f), 7f);
+        }
+    }
+
+    /// <summary>As far on from one place towards another as what stands about lets them, sliding along it.</summary>
+    Vector2 Slide(Vector2 from, Vector2 to)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            bool clear = true;
+            foreach (var f in furniture) clear &= !f.Clear(ref to, girth);
+            clear &= !OffWalls(ref to, girth + 0.05f);
+            if (parked) clear &= !Round(ref to, from, Flat(chairAt), ChairRoom);
+            if (HallStalker.InRoom is Vector3 other) clear &= !Round(ref to, from, Flat(other), OtherRoom);
+            if (clear) return to;
+        }
+        // Wedged between two things: no further.
+        return from;
+    }
+
+    /// <summary>Back from the walls of the room.</summary>
+    bool OffWalls(ref Vector2 p, float margin)
+    {
+        var plan = office != null ? office.Floor : null;
+        if (plan == null || plan.Length < 3) return false;
+        bool moved = false;
+        for (int i = 0, j = plan.Length - 1; i < plan.Length; j = i++)
+        {
+            var ab = plan[i] - plan[j];
+            var on = plan[j] + ab * Mathf.Clamp01(Vector2.Dot(p - plan[j], ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+            var off = p - on;
+            float gap = off.magnitude;
+            if (gap >= margin - 1e-4f || gap < 1e-5f) continue;
+            p = on + off * ((office.Inside(p) ? margin : -margin) / gap);
+            moved = true;
+        }
+        return moved;
+    }
+
+    /// <summary>Round something that may have come up to them by itself: it stops them, but it doesn't shove them.</summary>
+    static bool Round(ref Vector2 p, Vector2 from, Vector2 middle, float room)
+    {
+        room = Mathf.Min(room, (from - middle).magnitude);
+        var off = p - middle;
+        float gap = off.magnitude;
+        if (gap >= room - 1e-4f || gap < 1e-5f) return false;
+        p = middle + off * (room / gap);
+        return true;
+    }
+
+    /// <summary>Puts them on their feet somewhere at once (tests).</summary>
+    public void Stand(Vector3 place)
+    {
+        feet = Flat(Near(place, 1f) ?? place);
+        velocity = Vector2.zero;
+    }
 
     // ---------------------------------------------------------------- the floor
 
@@ -134,7 +209,7 @@ public class OperatorWalk : MonoBehaviour
         int x = Mathf.RoundToInt((p.x - corner.x) / Cell), y = Mathf.RoundToInt((p.y - corner.y) / Cell);
         if (x < 0 || y < 0 || x >= wide || y >= deep || !open[y * wide + x]) return false;
         if (!minding) return true;
-        if (!Seated && !toSeat && chairOut > 0.5f && (p - Flat(chairAt)).sqrMagnitude < 0.16f) return false;
+        if (parked && (p - Flat(chairAt)).sqrMagnitude < ChairRoom * ChairRoom) return false;
         var other = HallStalker.InRoom;
         return other == null || (p - Flat(other.Value)).sqrMagnitude > 0.2f;
     }
@@ -153,80 +228,6 @@ public class OperatorWalk : MonoBehaviour
             }
         return null;
     }
-
-    /// <summary>
-    /// Where to stand to work something at a point whose face looks that way, and how high the eyes are there:
-    /// square in front of it, a little to its left for the right hand, or as near to that as the furniture lets.
-    /// </summary>
-    public (Vector2 feet, float eye) Place(Vector3 point, Vector3 outward)
-    {
-        Map();
-        var o = new Vector2(outward.x, outward.z);
-        if (o.magnitude < 0.2f) o = Flat(seat) - Flat(point);
-        o.Normalize();
-        var best = feet;
-        float least = float.MaxValue;
-        foreach (float d in new[] { 0f, -0.06f, 0.08f, 0.16f })
-            for (int i = 0; i < 9; i++)
-            {
-                float a = (i + 1) / 2 * (i % 2 == 0 ? 1f : -1f) * 17f;
-                var way = Turn(o, a);
-                // To the left of it as they face it.
-                var p = Flat(point) + way * (armsLength + d) + new Vector2(way.y, -way.x) * 0.13f;
-                if (open.Length > 0 && !Free(p, true)) continue;
-                float cost = Mathf.Abs(d) * 4f + Mathf.Abs(a) * 0.012f + (p - feet).magnitude * 0.12f;
-                if (cost < least) { least = cost; best = p; }
-            }
-        // Everything in front of it is taken: the nearest there is.
-        if (least == float.MaxValue && Near(new Vector3(point.x, 0f, point.z) + new Vector3(o.x, 0f, o.y) * armsLength, 1.2f) is Vector3 near) best = Flat(near);
-        return (best, Mathf.Clamp(point.y + 0.5f, eyes.y, eyes.x));
-    }
-
-    static Vector2 Turn(Vector2 v, float degrees)
-    {
-        float c = Mathf.Cos(degrees * Mathf.Deg2Rad), s = Mathf.Sin(degrees * Mathf.Deg2Rad);
-        return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
-    }
-
-    // ---------------------------------------------------------------- going somewhere
-
-    /// <summary>Gets up, if need be, and walks to a place on the floor.</summary>
-    public void GoTo(Vector2 place, float eye)
-    {
-        if (dropped >= 0f) return;
-        Map();
-        bool rising = Seated;
-        toSeat = false;
-        heightGoal = eye;
-        if (rising) height = eye;
-        Find(place);
-        if (rising) PushChair();
-        Seated = false;
-    }
-
-    /// <summary>Back to the chair.</summary>
-    public void Sit()
-    {
-        if (Seated || toSeat || dropped >= 0f) return;
-        Map();
-        toSeat = true;
-        heightGoal = eyes.x;
-        Find(Flat(seat));
-    }
-
-    /// <summary>Dragged back into the chair, in a moment (containment lost); in none at all, atOnce.</summary>
-    public void Drop(bool atOnce = false)
-    {
-        if (atOnce) { if (!Seated) TakeSeat(); return; }
-        if (Seated || dropped >= 0f) return;
-        dropFrom = Eye;
-        dropped = 0f;
-        path.Clear();
-    }
-
-    /// <summary>The operator's chair, and where it stands when they are in it.</summary>
-    public Transform Chair => chair;
-    public Vector3 ChairRest => chairRest;
 
     /// <summary>Whether a piece of furniture stands on a point of the floor, or so near to it.</summary>
     public bool Blocked(Vector3 p, float margin)
@@ -274,20 +275,6 @@ public class OperatorWalk : MonoBehaviour
             at = next;
         }
         return legs;
-    }
-
-    /// <summary>The shortest way over the open floor, pulled straight; straight there when there is none.</summary>
-    void Find(Vector2 to)
-    {
-        from = feet;
-        path.Clear();
-        gone = 0f;
-        var way = open.Length > 0 ? Search(from, to) : null;
-        if (way != null) path.AddRange(Tight(way));
-        else { path.Add(from); path.Add(to); }
-        length = 0f;
-        for (int i = 1; i < path.Count; i++) length += (path[i] - path[i - 1]).magnitude;
-        if (length < 0.02f && !toSeat) path.Clear();
     }
 
     bool Straight(Vector2 a, Vector2 b)
@@ -345,71 +332,20 @@ public class OperatorWalk : MonoBehaviour
         return x < 0 || y < 0 || x >= wide || y >= deep ? -1 : y * wide + x;
     }
 
-    /// <summary>One frame of it, before the camera is placed.</summary>
-    public void Tick(float dt)
+    // ---------------------------------------------------------------- the chair
+
+    /// <summary>The operator's chair, and where it stands when they are in it.</summary>
+    public Transform Chair => chair;
+    public Vector3 ChairRest => chairRest;
+
+    /// <summary>In the chair at the desk, at once (an ending): it is under the view, so it isn't drawn.</summary>
+    public void TakeSeat()
     {
-        if (dt <= 0f) return;
-        if (dropped >= 0f)
-        {
-            dropped += dt / 0.28f;
-            if (dropped >= 1f) TakeSeat();
-            return;
-        }
-        if (Seated) { Pace = 0f; return; }
-
-        bool going = path.Count > 1;
-        float left = Left;
-        // Up first, then off; at the chair, down once they are over it.
-        bool down = toSeat && left < 0.12f;
-        up = Mathf.MoveTowards(up, down ? 0f : 1f, dt / RiseTime);
-        float want = !going ? 0f : Mathf.Min(speed, Mathf.Sqrt(2f * 6.5f * left) + 0.08f);
-        rate = Mathf.MoveTowards(rate, want, 9f * dt);
-        gone = Mathf.Min(length, gone + rate * Mathf.InverseLerp(0.15f, 0.7f, toSeat ? 1f : up) * dt);
-        var before = feet;
-        if (going) feet = Vector2.SmoothDamp(feet, Along(gone), ref feetVelocity, 0.07f, 10f, dt);
-        height = Mathf.SmoothDamp(height, heightGoal, ref heightVelocity, 0.18f, 6f, dt);
-
-        float moved = (feet - before).magnitude;
-        Pace = Mathf.Lerp(Pace, Mathf.Clamp01(moved / dt / speed), 1f - Mathf.Exp(-10f * dt));
-        float stepped = Stride;
-        Stride += moved / 0.62f;
-        if (Mathf.Floor(Stride + 0.5f) > Mathf.Floor(stepped + 0.5f))
-        {
-            int foot = Mathf.FloorToInt(Stride + 0.5f);
-            OfficeAmbience.At(Feet + Vector3.up * 0.05f, OfficeAudio.Step(0, foot % 5), 0.3f * Mathf.Lerp(0.5f, 1f, Pace), UnityEngine.Random.Range(1.02f, 1.14f), 7f);
-        }
-
-        if (going && left <= 0.002f && (feet - path[path.Count - 1]).magnitude < 0.012f && !toSeat) { path.Clear(); rate = 0f; }
-        if (down && up <= 0f) { TakeSeat(); return; }
-        MoveChair(dt, left);
-    }
-
-    void TakeSeat()
-    {
-        Seated = true;
-        toSeat = false;
-        dropped = -1f;
-        up = rate = Pace = 0f;
-        path.Clear();
         feet = Flat(seat);
-        feetVelocity = Vector2.zero;
-        chairOut = 0f;
+        velocity = Vector2.zero;
+        Pace = 0f;
         ShowChair(false);
     }
-
-    Vector2 Along(float distance)
-    {
-        if (path.Count == 0) return feet;
-        for (int i = 1; i < path.Count; i++)
-        {
-            float leg = (path[i] - path[i - 1]).magnitude;
-            if (distance <= leg || i == path.Count - 1) return Vector2.Lerp(path[i - 1], path[i], leg > 1e-4f ? distance / leg : 1f);
-            distance -= leg;
-        }
-        return path[path.Count - 1];
-    }
-
-    // ---------------------------------------------------------------- the chair
 
     /// <summary>The chair without anybody in it (an ending shows the room from outside): where on the floor, and how far it has been turned.</summary>
     public void LeaveChair(bool shown, Vector3 at, float turned)
@@ -421,41 +357,86 @@ public class OperatorWalk : MonoBehaviour
 
     void ShowChair(bool on)
     {
+        parked = false;
         if (chair == null) return;
         foreach (var r in chairLook) r.enabled = on;
-        foreach (var c in chairBody) c.enabled = on;
     }
 
-    /// <summary>It rolls off behind them, to the side they don't go.</summary>
-    void PushChair()
+    /// <summary>
+    /// Out of the way for the run: beside the operator rather than right at their back, away from the controls and off
+    /// the ways to them, and never where it would cut a part of the floor off.
+    /// </summary>
+    void Park()
     {
-        if (chair == null) return;
-        float most = -1f;
-        chairAt = chairRest + new Vector3(0.45f, 0f, -0.3f);
-        foreach (var by in new[] { new Vector2(0.5f, -0.2f), new Vector2(-0.5f, -0.2f), new Vector2(0.42f, -0.5f), new Vector2(-0.42f, -0.5f) })
+        Map();
+        var hands = Array.ConvertAll(FindObjectsByType<PanelControl>(FindObjectsInactive.Include, FindObjectsSortMode.None), c => Flat(c.HandPoint));
+        var from = Flat(seat);
+        var places = new List<(float score, Vector2 at)>();
+        for (float out_ = 0.8f; out_ < 2.3f && open.Length > 0; out_ += 0.15f)
+            for (int i = 0; i < 24; i++)
+            {
+                float a = i * Mathf.PI / 12f;
+                var p = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * out_;
+                // Its own width clear of everything.
+                bool fits = Free(p, false);
+                for (int k = 0; k < 8 && fits; k++) fits = Free(p + new Vector2(Mathf.Cos(k * Mathf.PI / 4f), Mathf.Sin(k * Mathf.PI / 4f)) * 0.14f, false);
+                if (!fits) continue;
+                float room = 1.1f, way = 0.55f;
+                foreach (var h in hands)
+                {
+                    room = Mathf.Min(room, (h - p).magnitude);
+                    var to = h - from;
+                    float along = Mathf.Clamp01(Vector2.Dot(p - from, to) / Mathf.Max(0.01f, to.sqrMagnitude));
+                    way = Mathf.Min(way, (from + to * along - p).magnitude);
+                }
+                float beside = Mathf.Min(Mathf.Abs(p.x - from.x), 1f);
+                places.Add((room * 2f + way * 3f + beside * 2.5f - out_ * 0.4f - Mathf.Max(0f, p.y - from.y), p));
+            }
+        places.Sort((a, b) => b.score.CompareTo(a.score));
+        foreach (var (_, at) in places)
         {
-            var p = Flat(chairRest) + by;
-            if (open.Length > 0 && !Free(p, false)) continue;
-            float near = 10f;
-            for (float s = 0f; s <= length; s += 0.08f) near = Mathf.Min(near, (Along(s) - p).magnitude - (s < 0.4f ? -0.3f : 0f));
-            if (path.Count > 0) near = Mathf.Min(near, (path[path.Count - 1] - p).magnitude);
-            if (near > most) { most = near; chairAt = new Vector3(p.x, chairRest.y, p.y); }
+            if (CutOff(from, at) > 0.05f) continue;
+            chairAt = new Vector3(at.x, chairRest.y, at.y);
+            chair.SetPositionAndRotation(chairAt, Quaternion.Euler(0f, 180f + UnityEngine.Random.Range(25f, 55f) * Mathf.Sign(at.x - from.x), 0f));
+            ShowChair(true);
+            parked = true;
+            return;
         }
-        chairTurn = UnityEngine.Random.Range(25f, 55f) * Mathf.Sign(chairAt.x - chairRest.x);
-        chairOut = 0f;
-        ShowChair(true);
-        OfficeAmbience.At(chairRest + Vector3.up * 0.3f, OfficeAudio.Latch(), 0.22f, 0.7f, 6f);
+        // No room for it anywhere: better no chair than one in the way.
+        parked = false;
+        ShowChair(false);
     }
 
-    void MoveChair(float dt, float left)
+    /// <summary>How much of the floor (square metres) can't be walked to any more with the chair in a place.</summary>
+    float CutOff(Vector2 from, Vector2 chairPlace)
     {
-        if (chair == null) return;
-        // Back under them as they come up to it.
-        chairOut = Mathf.MoveTowards(chairOut, toSeat && left < 0.75f ? 0f : 1f, dt / (toSeat ? 0.3f : 0.55f));
-        float k = 1f - (1f - chairOut) * (1f - chairOut);
-        chair.SetPositionAndRotation(Vector3.Lerp(chairRest, chairAt, k), Quaternion.Euler(0f, 180f + chairTurn * k, 0f));
-        // They lower themselves into it: from there it is under the view.
-        if (toSeat && Up < 0.5f) ShowChair(false);
+        int start = Index(from);
+        if (start < 0) return 0f;
+        int Walked(bool minding)
+        {
+            bool Taken(int cell) => !open[cell] || minding && (At(cell % wide, cell / wide) - chairPlace).sqrMagnitude < ChairRoom * ChairRoom;
+            var been = new bool[open.Length];
+            var edge = new Stack<int>();
+            edge.Push(start);
+            been[start] = true;
+            int count = 0;
+            while (edge.Count > 0)
+            {
+                int here = edge.Pop(), x = here % wide, y = here / wide;
+                count++;
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0), next = ny * wide + nx;
+                    if (nx < 0 || ny < 0 || nx >= wide || ny >= deep || been[next] || Taken(next)) continue;
+                    been[next] = true;
+                    edge.Push(next);
+                }
+            }
+            return count;
+        }
+        int under = 0;
+        for (int i = 0; i < open.Length; i++) if (open[i] && (At(i % wide, i / wide) - chairPlace).sqrMagnitude < ChairRoom * ChairRoom) under++;
+        return (Walked(false) - Walked(true) - under) * Cell * Cell;
     }
 
 #if UNITY_EDITOR

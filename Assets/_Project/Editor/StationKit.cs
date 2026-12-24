@@ -38,16 +38,7 @@ internal static class StationKit
             _ => Shields(),
         };
         station.ConfigureClimate(Climate(protocol switch { Protocol.Thermal => 0, Protocol.Chemical => 1, Protocol.Phonetic => 2, _ => 3 }));
-        // They are all worked from one place, before the middle of it, stooping a little so as to face it squarely
-        // (OperatorWalk.Place stands to the left of a point, with the eyes half a metre over it).
-        var stand = new GameObject("Stand").transform;
-        stand.SetParent(root, false);
-        stand.localPosition = new Vector3(0.14f, -0.34f, 0f);
-        foreach (var control in root.GetComponentsInChildren<PanelControl>())
-        {
-            control.ConfigureStand(stand, root, new Vector2(0.49f, 0.245f));
-            control.ConfigureMounts();
-        }
+        foreach (var control in root.GetComponentsInChildren<PanelControl>()) control.ConfigureMounts();
         return station;
     }
 

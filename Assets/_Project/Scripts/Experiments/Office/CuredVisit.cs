@@ -422,7 +422,7 @@ public class CuredVisit : MonoBehaviour
     /// <summary>The first time one of them is seen close to, the operator's heart is heard.</summary>
     void Seen(One one)
     {
-        if (one.stung || view.Leaning || one.Spot.place < Office.Place.Glass || one.walking) return;
+        if (one.stung || one.Spot.place < Office.Place.Glass || one.walking) return;
         var head = one.body.Mouth;
         var p = eye.WorldToViewportPoint(head);
         if (p.z < 0f || p.x < 0f || p.x > 1f || p.y < 0f || p.y > 1f || !HallStalker.Clear(eye.transform.position, head)) return;
