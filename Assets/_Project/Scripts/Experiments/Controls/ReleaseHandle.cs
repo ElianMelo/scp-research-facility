@@ -63,7 +63,7 @@ public class ReleaseHandle : PanelControl
     public override float RollHold => 0.7f;
     public override string Gesture => Loc.T("HOLD TO PULL");
     public override HandShape Shape => HandShape.Ball;
-    public override string Label => Strain > 0.45f && Pulling ? $"{label}: <color={TerminalScreen.Red}>STRAINING. LET GO</color>" : Time.time < noteUntil ? $"{label}: {Note}" : label;
+    public override string Label => Strain > 0.45f && Pulling ? $"{Name}{Loc.Colon}<color={TerminalScreen.Red}>{Loc.T("STRAINING. LET GO")}</color>" : Time.time < noteUntil ? $"{Name}{Loc.Colon}{Note}" : Name;
 
     public void Configure(string text, Transform turning, Transform hand, float from, float to, Vector3 hold)
     {

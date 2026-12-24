@@ -136,9 +136,9 @@ public class RadiologicalExperiment : ExperimentController
         PickResonance();
         emissionStrip.Select(5, false);
         tuningDial.SetIndex(TuningSteps / 2, false);
-        emissionStrip.Changed += i => { screen.Log($"Emission type: {Emissions[i]}."); reportedLock = reportedNear = false; };
+        emissionStrip.Changed += i => { screen.Log(Loc.F("Emission type: {0}.", Loc.T(Emissions[i]))); reportedLock = reportedNear = false; };
         tuningDial.Changed += i => reportedLock = reportedNear = false;
-        intensityStick.Changed += i => screen.Log($"Output intensity: {Intensities[i]}.");
+        intensityStick.Changed += i => screen.Log(Loc.F("Output intensity: {0}.", Loc.T(Intensities[i])));
         armKey.Changed += i => { if (i == 1) StartSession(); else StopSession("Emitters disarmed."); };
         burstSwitch.Pressed += Burst;
         // The burst's ring fills as its capacitors charge.
@@ -175,7 +175,7 @@ public class RadiologicalExperiment : ExperimentController
         if (!reportedNear && ResearchProgress.Has("r_scope") && emissionStrip.Selected == resonantEmission
             && Mathf.Abs(tuningDial.Index - resonantTuning) <= 3 && absorption < 0.85f * absorptionCap)
         {
-            screen.Log($"SCOPE: absorption peak near {TuningLabel(resonantEmission, resonantTuning)}.", TerminalScreen.Dim);
+            screen.Log(Loc.F("SCOPE: absorption peak near {0}.", TuningLabel(resonantEmission, resonantTuning)), TerminalScreen.Dim);
             reportedNear = true;
         }
 
@@ -190,7 +190,7 @@ public class RadiologicalExperiment : ExperimentController
         Sense(Stimulus.Absorbed, absorption * level);
         if (!reportedLock && absorption > 0.85f * absorptionCap)
         {
-            screen.Log($"Strong absorption at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Green);
+            screen.Log(Loc.F("Strong absorption at {0}.", TuningLabel(emissionStrip.Selected, tuningDial.Index)), TerminalScreen.Green);
             reportedLock = true;
         }
         UpdateChamber(dt, true);
@@ -215,7 +215,7 @@ public class RadiologicalExperiment : ExperimentController
         // A gamma burst is a lot of energy into anything; the flash and what it took in are the subject's to answer.
         if (emissionStrip.Selected == 2) Stir(0.15f);
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
-        screen.Log($"Burst fired: {Emissions[emissionStrip.Selected]} at {TuningLabel(emissionStrip.Selected, tuningDial.Index)}.", TerminalScreen.Amber);
+        screen.Log(Loc.F("Burst fired: {0} at {1}.", Loc.T(Emissions[emissionStrip.Selected]), TuningLabel(emissionStrip.Selected, tuningDial.Index)), TerminalScreen.Amber);
         screen.Log(a > 0.6f ? "Subject absorbed the burst." : "Burst scattered. Little absorbed.");
         Jolt(Stimulus.Flash, 1f);
         Jolt(Stimulus.Surge, a);
@@ -281,14 +281,15 @@ public class RadiologicalExperiment : ExperimentController
     {
         int e = emissionStrip.Selected;
         float doseRate = Running ? Bands[e].dose * Level * doseScale : 0f;
-        string burst = Time.time >= burstReadyAt ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Amber}>CHARGING</color>";
-        string key = Running ? $"<color={TerminalScreen.Red}>ARMED</color>" : $"<color={TerminalScreen.Dim}>SAFE</color>";
+        string burst = Time.time >= burstReadyAt ? $"<color={TerminalScreen.Green}>{Loc.T("READY")}</color>" : $"<color={TerminalScreen.Amber}>{Loc.T("CHARGING")}</color>";
+        string key = Running ? $"<color={TerminalScreen.Red}>{Loc.T("ARMED")}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T("SAFE")}</color>";
+        var name = TerminalScreen.Column(11, "OUTPUT", "ABSORPTION", "MASS FLUCT");
         return
-            $"EMISSION <color={TerminalScreen.White}>{Emissions[e],-11}</color> TUNING {TuningLabel(e, tuningDial.Index),-9} INTENSITY {Intensities[intensityStick.Index]}\n" +
-            $"KEY {key}   BURST {burst}   DOSE {dose:0.0} mSv\n" +
-            $"OUTPUT     {doseRate,6:0.0} mSv/h {TerminalScreen.Meter(doseRate / 270f, 30, doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Amber)}\n" +
-            $"ABSORPTION {absorption * 100f,6:0} %     {TerminalScreen.Meter(absorption, 30)}\n" +
-            $"MASS FLUCT {TerminalScreen.Wave(0.1f + agitation * 0.9f, 1.2f + agitation * 3f, Time.time, 44)}\n" +
+            $"{Loc.T("EMISSION")} <color={TerminalScreen.White}>{Loc.T(Emissions[e]),-11}</color> {Loc.T("TUNING")} {TuningLabel(e, tuningDial.Index),-9} {Loc.T("INTENSITY")} {Loc.T(Intensities[intensityStick.Index])}\n" +
+            $"{Loc.T("KEY")} {key}   {Loc.Desk("BURST")} {burst}   {Loc.T("DOSE")} {dose:0.0} mSv\n" +
+            $"{name[0]}{doseRate,6:0.0} mSv/h {TerminalScreen.Meter(doseRate / 270f, 30, doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Amber)}\n" +
+            $"{name[1]}{absorption * 100f,6:0} %     {TerminalScreen.Meter(absorption, 30)}\n" +
+            $"{name[2]}{TerminalScreen.Wave(0.1f + agitation * 0.9f, 1.2f + agitation * 3f, Time.time, 44)}\n" +
             $"{AgitationLine()}";
     }
 }

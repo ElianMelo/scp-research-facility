@@ -61,7 +61,7 @@ public class NeutralizerStation : CountermeasureStation
     float Total => poured[0] + poured[1] + poured[2];
     Vector3 Share => new Vector3(poured[0], poured[1], poured[2]) / Mathf.Max(1e-4f, Total);
 
-    protected override string Unready => Total < Enough ? "NOT ENOUGH IN THE COLUMN" : null;
+    protected override string Unready => Total < Enough ? Loc.T("NOT ENOUGH IN THE COLUMN") : null;
 
     protected override void Hide(ExperimentController experiment, bool leaning)
     {
@@ -84,7 +84,7 @@ public class NeutralizerStation : CountermeasureStation
         _ => 2,
     };
 
-    public override string Lean(ExperimentController experiment) => experiment is ChemicalExperiment room ? room.AgentName.ToLowerInvariant() : null;
+    public override string Lean(ExperimentController experiment) => experiment is ChemicalExperiment room ? Loc.T(room.AgentName) : null;
 
     protected override void Tell()
     {

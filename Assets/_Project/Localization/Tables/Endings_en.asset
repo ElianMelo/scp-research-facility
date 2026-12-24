@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: INCIDENT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: OPERATOR ON DUTY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: DECEASED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: Hello?   ...is somebody in there?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: Please.   They took the others.   Let me in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: There you are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      INFRARED   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      INFRARED   +00:40:12
+
+      VOICE
+      MATCH:  OPERATOR ON DUTY'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: One bite, to the back of the skull.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: Forty minutes later the voice lock at the end of the hall was opened
+      from outside. The log has the operator asking, twice, whether somebody was
+      in there. It is their voice. Two of the response team answered it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: Voice locks have been taken off every door in this wing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Good evening, doctor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: You do not look well.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: Shh.   I can smell it on you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: The Pestilence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: Do not be afraid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: Be still.   The worst is over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: Ah.   There it is.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: You are cured.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: REDESIGNATED SCP-049-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: Found at the desk three hours later. Upright. Breathing. No pulse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: It did not answer to its name. The incisions had been closed with
+      great care.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: SCP-049 went back to its cell when asked and washed its hands. It
+      says that the operation was a success, and that it is sorry they were not friends
+      for longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: 'OBSERVERS REQUIRED: 3'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: 'OBSERVERS PRESENT:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: 'OBSERVERS REQUIRED:  3
+
+      OBSERVERS PRESENT:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      +00:02:31
+
+      OBSERVERS PRESENT: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      +00:02:32
+
+      OBSERVERS PRESENT: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: Heart failure. No injuries. Found under the desk with their eyes
+      open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: SCP-650 is to be watched by three people at all times. One was on
+      duty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: 'It has not moved since. It is crouched in the corner of the control
+      room with its face to the wall, and everyone who has seen it says the same
+      thing: it looks frightened.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: SCP-106 recontained.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: All clear. Relief is on its way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: RETURNED.  DECEASED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: Missing for two hours. Found in their own chair, alive, both ankles
+      broken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: They told the recovery team that it was over and that it had let
+      them go. They asked for the ceiling light to be left on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: It came back for them fifty minutes later. SCP-106 is known to release
+      some of the people it takes. It is thought that it likes to begin again.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,819 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Research Grid_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: de7b95c08b1ca8b41b90e753d9dde25b, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586406
+  m_TableData:
+  - m_Id: 56317284352
+    m_Localized: STANDORT-19  //  FORSCHUNGSDIREKTION  //  FORSCHUNGSNETZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255872
+    m_Localized: "KNOTEN W\xC4HLEN. EXPERIMENTE BRINGEN WISSEN."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255873
+    m_Localized: FORSCHUNG FREIGEBEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255874
+    m_Localized: "[ZIEHEN] BEWEGEN   [MAUSRAD] ZOOM   [KLICK] FREIGEBEN   [TAB] N\xC4CHSTER  
+      [F1] O5   [ESC] ZUR\xDCCK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255875
+    m_Localized: "NICHTS BEZAHLBAR. DAS IST DER N\xC4CHSTE ERREICHBARE KNOTEN."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255876
+    m_Localized: STUFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255877
+    m_Localized: NEUE KAMMER AN DER FALLWAND.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255878
+    m_Localized: REGLER AM PULT EINGEBAUT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255879
+    m_Localized: 'FREIGEGEBEN: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255880
+    m_Localized: 'FREIGEGEBEN: {0} NEU SICHTBAR: +{1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255881
+    m_Localized: 'ABGELEHNT: ZU WENIG WISSEN. ES FEHLEN {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255882
+    m_Localized: '{0}: LETZTE STUFE ERREICHT.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255883
+    m_Localized: '{0}: BEREITS FREIGEGEBEN.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255884
+    m_Localized: 'GEHEIM. ZUERST FREIZUGEBEN: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255885
+    m_Localized: FREIGABE AUSSTEHEND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255886
+    m_Localized: KNOTEN FREI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255887
+    m_Localized: WISSEN INSGESAMT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255888
+    m_Localized: FREIGEGEBEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255889
+    m_Localized: '{0} WI'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255890
+    m_Localized: GEHEIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255891
+    m_Localized: THERMISCHES PULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255892
+    m_Localized: PHONETISCHES PULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255893
+    m_Localized: RADIOLOGISCHES PULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255894
+    m_Localized: CHEMISCHES PULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255895
+    m_Localized: ANLAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255896
+    m_Localized: KNOTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255897
+    m_Localized: GEHEIME AKTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255898
+    m_Localized: "Inhalt bis zur Freigabe zur\xFCckgehalten. Alle unten genannten
+      Voraussetzungen freigeben, um diese Akte zu \xF6ffnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255899
+    m_Localized: KOSTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255900
+    m_Localized: "GR\xDCNDUNGSURKUNDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255901
+    m_Localized: FREIGABE DES RATES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255902
+    m_Localized: KAMMERFREIGABE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255903
+    m_Localized: ANLAGENFREIGABE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255904
+    m_Localized: WERKZEUGFREIGABE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255905
+    m_Localized: PROTOKOLL-UPGRADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255906
+    m_Localized: GROSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255907
+    m_Localized: JETZT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255908
+    m_Localized: DANN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255909
+    m_Localized: WIRKUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255910
+    m_Localized: "\xD6FFNET EINE NEUE TESTKAMMER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255911
+    m_Localized: BAUT EINEN NEUEN REGLER INS PULT EIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255912
+    m_Localized: BEZAHLT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255913
+    m_Localized: FREIGEGEBEN  //  ALLE STUFEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255914
+    m_Localized: STUFE {0} FREIGEBEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255915
+    m_Localized: FREIGEBEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255916
+    m_Localized: ERFORDERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255917
+    m_Localized: MIT [TAB] ZU FINDEN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255918
+    m_Localized: IN DEN TESTKAMMERN WISSEN SAMMELN, UM MEHR FREIZUGEBEN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255919
+    m_Localized: SCP-939  +  THERMISCHE KONDITIONIERUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255920
+    m_Localized: SCP-049  +  PHONETISCHE REAKTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255921
+    m_Localized: SCP-650  +  RADIOLOGISCHE BESTRAHLUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255922
+    m_Localized: SCP-106  +  CHEMISCHE IMMERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255923
+    m_Localized: +{0} s ENERGIE PRO DURCHGANG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255924
+    m_Localized: +{0} s BIS ZUM AUSBRUCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255925
+    m_Localized: "-{0}\_% ERREGUNGSZUNAHME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255926
+    m_Localized: -{0} s ABRIEGELUNG, WENIGER DATENVERLUST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255927
+    m_Localized: "+{0}\_% WISSEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255928
+    m_Localized: "+{0}\_% DATENRATE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255929
+    m_Localized: +{0} WISSEN PRO DURCHGANG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255930
+    m_Localized: "-{0}\_% ST\xD6RUNGSVERLAUF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255931
+    m_Localized: "+{0}\_% PROFILBAND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255932
+    m_Localized: "-{0}\_% TEMPERATURDRIFT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255933
+    m_Localized: "+{0}\_% THERMISCHE DATEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255934
+    m_Localized: "-{0}\_% PROVOKATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255935
+    m_Localized: "+{0}\_% PHONETISCHE DATEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255936
+    m_Localized: "-{0}\_% STOSS-LADEZEIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255937
+    m_Localized: "-{0}\_% DOSIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255938
+    m_Localized: "+{0}\_% RADIOLOGISCHE DATEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255939
+    m_Localized: "-{0}\_% TOXIZIT\xC4TSANSTIEG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255940
+    m_Localized: "+{0}\_% CHEMISCHE DATEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255941
+    m_Localized: FORSCHUNGSCHARTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255942
+    m_Localized: 'Standort-19 gibt ein Objekt frei, SCP-939, und ein Protokoll, die
+      thermische Konditionierung: ein Injektor, zwei Profile, eine Energiezelle.
+      Mehr kommt erst ins Pult, wenn das Netz es freigibt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255943
+    m_Localized: HILFSZELLEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255944
+    m_Localized: "Zus\xE4tzliche Zellen f\xFCr das Pult. Energie wird nur w\xE4hrend
+      einer Sitzung verbraucht; ist sie leer, endet der Durchgang."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255945
+    m_Localized: "VERST\xC4RKTE DICHTUNGEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255946
+    m_Localized: "Dickere T\xFCrdichtungen verschaffen bei voller Erregung Zeit,
+      ehe die Eind\xE4mmung bricht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255947
+    m_Localized: BERUHIGENDES AEROSOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255948
+    m_Localized: Ein wenig Beruhigungsmittel in der Kammerluft. Jedes Objekt wird
+      langsamer erregt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255949
+    m_Localized: REAKTORANSCHLUSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255950
+    m_Localized: "Eine Leitung vom Reaktor des Standorts direkt ins Pult. Viel l\xE4ngere
+      Durchg\xE4nge bei jedem Experiment."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255951
+    m_Localized: NOTSTROMGENERATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255952
+    m_Localized: Dieselreserve des phonetischen Trakts, mit jedem Pult verbunden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255953
+    m_Localized: SCHNELLE ABRIEGELUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255954
+    m_Localized: "Ge\xFCbte Einsatzteams. Abriegelungen enden fr\xFCher, und ein
+      Ausbruch kostet weniger Sitzungsdaten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255955
+    m_Localized: KALTFUSIONSKERN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255956
+    m_Localized: "Eine anomale Energiequelle, geliehen von Standort-81. Die l\xE4ngsten
+      Durchg\xE4nge, die das Pult vertr\xE4gt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255957
+    m_Localized: DATENKOMPRESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255958
+    m_Localized: Archivierte Sitzungsdaten bringen mehr Wissen ein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255959
+    m_Localized: "SENSOR-\xDCBERTAKTUNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255960
+    m_Localized: Jeder Sensor der Kammer misst schneller. Alle Experimente sammeln
+      mehr Daten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255961
+    m_Localized: FORSCHUNGSSTIPENDIUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255962
+    m_Localized: "Die Direktion zahlt eine feste Summe f\xFCr jeden eingereichten
+      Durchgangsbericht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255963
+    m_Localized: O5-FORSCHUNGSZUSCHUSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255964
+    m_Localized: "Ein st\xE4ndiger Zuschuss des Rates. Ein gro\xDFer Bonus auf alles
+      gutgeschriebene Wissen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255965
+    m_Localized: TIEFENARCHIV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255966
+    m_Localized: Gleicht Sitzungen mit dem Archiv der Foundation ab.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255967
+    m_Localized: BEGUTACHTUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255968
+    m_Localized: "Andere Standorte pr\xFCfen die Methode. Die Daten jeder Kammer
+      werden sauberer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255969
+    m_Localized: AUTOMATISCHE ANALYSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255970
+    m_Localized: "Ein zugelassenes Analysesystem liest jedes Protokoll. Ein gro\xDFer
+      Bonus auf alles gutgeschriebene Wissen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255971
+    m_Localized: ETHIK-AUSNAHME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255972
+    m_Localized: Das Ethikkomitee genehmigt erweiterte Protokolle. Alle Experimente
+      sammeln weit mehr Daten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255973
+    m_Localized: "GEGENMASSNAHMEN-\xDCBUNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255974
+    m_Localized: "An den Stationen geschulte Bediener. Objekte greifen seltener in
+      den Kontrollraum, es verschlimmert sich langsamer, die richtige Einstellung
+      ist breiter, und der Griff h\xE4lt mehr aus, ehe er abrutscht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255975
+    m_Localized: "ST\xD6RUNGSANALYSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255976
+    m_Localized: "Das Terminal nennt jede St\xF6rung und was sie geweckt hat: Dort
+      beginnt die Suche an der Station f\xFCr Gegenma\xDFnahmen. Niemals die Antwort."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255977
+    m_Localized: PROFIL HEISS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255978
+    m_Localized: "Baut HEISS in die Profilleiste ein: 70\_\xB0C, bringt mehr Daten
+      als K\xC4LTE, doch die meisten Objekte vertragen Hitze schlecht (939 hasst
+      sie)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255979
+    m_Localized: INJEKTORLEISTUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255980
+    m_Localized: "Baut den Drehregler HEIZLEISTUNG ein. Jeder Druck auf K\xC4LTE
+      oder HITZE kann bis zu f\xFCnfmal st\xE4rker wirken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255981
+    m_Localized: FEUCHTEREGLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255982
+    m_Localized: Baut den Schieber FEUCHTE ein. Die passende Feuchte zum Profil nimmt
+      ein Drittel des Datenabzugs weg.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255983
+    m_Localized: DRUCKREGLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255984
+    m_Localized: Baut den Schieber DRUCK ein. Der passende Druck zum Profil nimmt
+      den Rest des Abzugs weg.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255985
+    m_Localized: VAKUUMPROFIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255986
+    m_Localized: "Baut VAKUUM ein: die Kammer auf 5 kPa leeren. Z\xE4hlt nur mit
+      dem Druckschieber."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255987
+    m_Localized: KRYOPROFIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255988
+    m_Localized: "Baut KRYOGENIK ein: -150\_\xB0C, ein schwer zu haltendes Ziel und
+      viele Daten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255989
+    m_Localized: "Baut die NOTL\xDCFTUNG ein: Sitzung abbrechen, Kammer entleeren,
+      Objekt beruhigen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255990
+    m_Localized: VERBRENNUNGSPROFIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255991
+    m_Localized: "Baut VERBRENNUNG ein: 300\_\xB0C. Das wertvollste Profil und der
+      schnellste Weg zum Ausbruch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255992
+    m_Localized: "PR\xC4ZISE THERMOELEMENTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255993
+    m_Localized: 'Feinere Sensoren: Das Temperaturband jedes Profils ist breiter.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255994
+    m_Localized: KAMMERISOLIERUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255995
+    m_Localized: "Die Kammer h\xE4lt ihre Temperatur: weniger zuf\xE4llige Drift
+      auszugleichen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255996
+    m_Localized: STIMMSPEKTROGRAFIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255997
+    m_Localized: Zeichnet neben den Messwerten die Laute des Objekts unter thermischer
+      Belastung auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255998
+    m_Localized: LICHTREGLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255999
+    m_Localized: Baut den Schalter KAMMERLICHT ein. Manche Objekte werden im Dunkeln
+      ruhig (939), andere bewegen sich, wenn niemand sie sieht (650).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256000
+    m_Localized: SCP-049 // PHONETIK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256001
+    m_Localized: "Gibt SCP-049 f\xFCr Tests frei und \xF6ffnet CAM 04 f\xFCr phonetische
+      Reaktionsversuche, mit ihm oder jedem freigegebenen Objekt. Beginnt mit zwei
+      Satzkassetten, neutraler Stimme und festem Tr\xE4ger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256002
+    m_Localized: SATZKASSETTEN II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256003
+    m_Localized: Baut die Kassetten "Wie alt sind Sie?" und "Bitte helfen Sie mir!"
+      ein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256004
+    m_Localized: "TR\xC4GERW\xC4HLER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256005
+    m_Localized: "Baut den Drehregler TR\xC4GERFREQUENZ ein, die bis dahin auf 432
+      Hz feststeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256006
+    m_Localized: BETONUNGS-EQUALIZER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256007
+    m_Localized: Baut ANGST, TRAUER und FREUDE in den Equalizer ein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256008
+    m_Localized: FEINDSELIGE BETONUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256009
+    m_Localized: Baut WUT und VERZWEIFLUNG ein. Manchmal will ein Objekt sie; oft
+      reizen sie es.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256012
+    m_Localized: SPEKTRALANALYSATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256013
+    m_Localized: "Das Protokoll meldet, auf welchen Teil jeder \xDCbertragung das
+      Objekt reagiert hat: Satz, Betonung, Tr\xE4ger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256014
+    m_Localized: "SCHALLD\xC4MPFUNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256015
+    m_Localized: "Schaumstoffplatten mildern feindselige und schrille \xDCbertragungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256016
+    m_Localized: STIMMSTRESSANALYSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256017
+    m_Localized: Bewertet die Antworten des Objekts nach Stress und Absicht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256018
+    m_Localized: SCP-650 // STRAHLUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256019
+    m_Localized: "Gibt SCP-650 f\xFCr Tests frei und \xF6ffnet CAM 06 f\xFCr radiologische
+      Bestrahlung, von ihr oder jedem freigegebenen Objekt. Beginnt mit sichtbarem
+      und infrarotem Strahler bei niedriger Intensit\xE4t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256020
+    m_Localized: UV-/MIKROWELLENSTRAHLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256021
+    m_Localized: Baut ULTRAVIOLETT und MIKROWELLEN in die Emissionsleiste ein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256022
+    m_Localized: "INTENSIT\xC4TS-JOYSTICK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256023
+    m_Localized: "Baut den Joystick INTENSIT\xC4T ein: bis zu dreifache Leistung,
+      und dreifache Dosis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256024
+    m_Localized: IONISIERENDE QUELLEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256025
+    m_Localized: "Baut R\xD6NTGEN und GAMMA ein: Radium- und Uranquellen, am meisten
+      wert, wenn das Objekt sie annimmt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256026
+    m_Localized: KONDENSATORSTOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256027
+    m_Localized: 'Baut den gesicherten Schalter STOSS ein: eine gewaltige Entladung
+      ins Objekt und ein blendender Blitz.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256028
+    m_Localized: ABSORPTIONS-OSZILLOSKOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256029
+    m_Localized: Das Protokoll meldet, wenn die Abstimmung nahe an dem liegt, was
+      das Objekt absorbiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256030
+    m_Localized: KONDENSATORBANK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256031
+    m_Localized: "Mehr Kondensatoren: Der Sto\xDF l\xE4dt schneller nach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256032
+    m_Localized: BLEIABSCHIRMUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256033
+    m_Localized: "Mit Blei verkleidete W\xE4nde: Die Dosis der Kammer steigt langsamer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256034
+    m_Localized: SPEKTROMETERANLAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256035
+    m_Localized: Misst, was das Objekt im gesamten Spektrum absorbiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256036
+    m_Localized: SCP-106 // CHEMIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256037
+    m_Localized: "Gibt SCP-106 f\xFCr Tests frei und \xF6ffnet CAM 07 f\xFCr chemische
+      Immersion, von ihm oder jedem freigegebenen Objekt. Beginnt mit Glycerin und
+      Mineral\xF6l als Gas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256038
+    m_Localized: "Baut den Knopf L\xDCFTUNG ein: reinigt die Luft, ehe die Toxizit\xE4t
+      steigt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256039
+    m_Localized: "\xC4TZENDE STOFFE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256040
+    m_Localized: "Baut SCHWEFELS\xC4URE und NATRONLAUGE in die Stoffauswahl ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256041
+    m_Localized: INJEKTIONSMODUS-REGLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256042
+    m_Localized: 'Baut den Drehregler INJEKTIONSMODUS ein: Vernebler und Nebel neben
+      Gas.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256043
+    m_Localized: ORGANISCHE STOFFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256044
+    m_Localized: "Baut PESTIZID und L\xD6SUNGSMITTEL ein, die wertvollsten Stoffe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256045
+    m_Localized: STREU- UND FLUSSVENTILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256046
+    m_Localized: Baut die Schieber STREUUNG und DURCHFLUSS ein, die bis dahin auf
+      Mitte feststehen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256047
+    m_Localized: "NOTSP\xDCLUNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256048
+    m_Localized: "Baut den Kasten SP\xDCLUNG ein: reinigt die ganze Kammer auf einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256049
+    m_Localized: AKTIVKOHLEFILTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256050
+    m_Localized: "W\xE4scher an der Abluft der Kammer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256051
+    m_Localized: MASSENSPEKTROMETER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256052
+    m_Localized: Liest, was das Objekt an den Dunst abgibt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256053
+    m_Localized: FREIGABE DES O5-RATES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256054
+    m_Localized: Der Rat liest Ihre Akte. Alles gutgeschriebene Wissen wird verdoppelt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256055
+    m_Localized: '{0:plural:{} KNOTEN BEREIT|{} KNOTEN BEREIT} ZUR FREIGABE.'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586406
+  - m_Id: 3051482353664
+    m_Localized: SATZKASSETTEN III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3403438985216
+    m_Localized: 'Baut die letzte Satzkassette ein: Was wollen Sie?'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586406
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 56338256055

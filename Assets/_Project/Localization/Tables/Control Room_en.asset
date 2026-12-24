@@ -1,0 +1,2458 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Control Room_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: e5855f4b31b32fe41bb1d49801f1a7b4, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 58624151552
+    m_Localized: THERMAL POWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928768
+    m_Localized: CHAMBER LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928769
+    m_Localized: COLD INJECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928770
+    m_Localized: HEAT INJECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928771
+    m_Localized: HUMIDITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928772
+    m_Localized: PRESSURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928773
+    m_Localized: EMERGENCY VENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928774
+    m_Localized: DATA RECORDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928775
+    m_Localized: EXPERIMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928776
+    m_Localized: END RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928777
+    m_Localized: HALL LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928778
+    m_Localized: WEST DOOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928779
+    m_Localized: EAST DOOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928780
+    m_Localized: REAR DOOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928781
+    m_Localized: WEST CATWALK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928782
+    m_Localized: EAST CATWALK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928783
+    m_Localized: WEST HALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928784
+    m_Localized: EAST HALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928785
+    m_Localized: WEST CORRIDOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928786
+    m_Localized: EAST CORRIDOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928787
+    m_Localized: REAR CORRIDOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928788
+    m_Localized: SOURCE HALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928789
+    m_Localized: EAST BAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928790
+    m_Localized: CONTROL ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928791
+    m_Localized: CARRIER FREQUENCY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928792
+    m_Localized: TRANSMIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928793
+    m_Localized: END SESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928794
+    m_Localized: EMITTERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928795
+    m_Localized: INTENSITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928796
+    m_Localized: TUNING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928797
+    m_Localized: BURST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928798
+    m_Localized: EMISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928799
+    m_Localized: KEY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928800
+    m_Localized: INJECTION MODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928801
+    m_Localized: INJECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928802
+    m_Localized: PURGE CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928803
+    m_Localized: SAMPLE AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928804
+    m_Localized: START
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928805
+    m_Localized: STOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928806
+    m_Localized: RECORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928807
+    m_Localized: RECORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928808
+    m_Localized: VENTILATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928809
+    m_Localized: DISPERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928810
+    m_Localized: FLOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928811
+    m_Localized: AGENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928812
+    m_Localized: MODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928813
+    m_Localized: PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928814
+    m_Localized: PHRASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928815
+    m_Localized: INFLECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928816
+    m_Localized: CARRIER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928817
+    m_Localized: AIR BALANCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928818
+    m_Localized: NEUTRALIZER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928819
+    m_Localized: SAFE WAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928820
+    m_Localized: RAY SHIELDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123072
+    m_Localized: COUNTERMEASURES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123073
+    m_Localized: CIRCULATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123074
+    m_Localized: STEAM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123075
+    m_Localized: EXPOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123076
+    m_Localized: TUNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123077
+    m_Localized: PHASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123078
+    m_Localized: ALPHA SHIELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123079
+    m_Localized: BETA SHIELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123080
+    m_Localized: GAMMA SHIELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123081
+    m_Localized: ALPHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123082
+    m_Localized: BETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123083
+    m_Localized: GAMMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123084
+    m_Localized: PAPER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123085
+    m_Localized: ALUMINIUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123086
+    m_Localized: LEAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123087
+    m_Localized: ACID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123088
+    m_Localized: CAUSTIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123089
+    m_Localized: OIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123090
+    m_Localized: DRAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123091
+    m_Localized: THIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123092
+    m_Localized: THICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123093
+    m_Localized: THE COLUMN IS FULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123094
+    m_Localized: NOT ENOUGH IN THE COLUMN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123095
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123096
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123097
+    m_Localized: CLOSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123098
+    m_Localized: OPEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123099
+    m_Localized: STANDBY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123100
+    m_Localized: RUNNING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123101
+    m_Localized: SAFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123102
+    m_Localized: ARMED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123103
+    m_Localized: ARM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123104
+    m_Localized: TRIPPED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123105
+    m_Localized: GAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123106
+    m_Localized: NEBULIZER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123107
+    m_Localized: CRYOGENICS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123108
+    m_Localized: HOT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123109
+    m_Localized: INCINERATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123110
+    m_Localized: VACUUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123111
+    m_Localized: NEUTRAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123112
+    m_Localized: JOY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123113
+    m_Localized: DESPERATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123114
+    m_Localized: SULFURIC ACID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123115
+    m_Localized: GLYCEROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123116
+    m_Localized: CAUSTIC SODA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123117
+    m_Localized: SOLVENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123118
+    m_Localized: SOLVENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123119
+    m_Localized: MINERAL OIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123120
+    m_Localized: ULTRAVIOLET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123121
+    m_Localized: X-RAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123122
+    m_Localized: INFRARED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123123
+    m_Localized: MICROWAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123124
+    m_Localized: VISIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123125
+    m_Localized: Hello?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123126
+    m_Localized: How old are you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123127
+    m_Localized: Please help!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123128
+    m_Localized: What is your name?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123129
+    m_Localized: What do you want?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123130
+    m_Localized: HELLO?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123131
+    m_Localized: 'HOW OLD
+
+      ARE YOU?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123132
+    m_Localized: 'PLEASE
+
+      HELP!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123133
+    m_Localized: 'WHAT IS
+
+      YOUR NAME?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123134
+    m_Localized: 'WHAT DO
+
+      YOU WANT?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123135
+    m_Localized: CRYO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123136
+    m_Localized: INCIN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123137
+    m_Localized: UV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123138
+    m_Localized: INFRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123139
+    m_Localized: MICRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123140
+    m_Localized: PEST.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123141
+    m_Localized: GLYCER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123142
+    m_Localized: SODA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123143
+    m_Localized: SAMPLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123144
+    m_Localized: VENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123145
+    m_Localized: LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123146
+    m_Localized: DRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123147
+    m_Localized: DAMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123148
+    m_Localized: POWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123149
+    m_Localized: FULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123150
+    m_Localized: ACTIVITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123151
+    m_Localized: HUMIDITY %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123152
+    m_Localized: PRESSURE kPa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123153
+    m_Localized: OUTPUT dB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123154
+    m_Localized: CARRIER Hz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123155
+    m_Localized: RESPONSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123156
+    m_Localized: DOSE mSv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123157
+    m_Localized: ABSORBED %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123158
+    m_Localized: BURST CHARGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123159
+    m_Localized: DENSITY %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123160
+    m_Localized: TOXICITY %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123161
+    m_Localized: THERMAL PROTOCOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123162
+    m_Localized: PHONETIC PROTOCOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123163
+    m_Localized: RADIOLOGICAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123164
+    m_Localized: CHEMICAL PROTOCOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123165
+    m_Localized: CONTROL DESK 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123166
+    m_Localized: CONTROL DESK 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123167
+    m_Localized: CONTROL DESK 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123168
+    m_Localized: CONTROL DESK 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123169
+    m_Localized: STATUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123170
+    m_Localized: ELAPSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123171
+    m_Localized: DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123172
+    m_Localized: POWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123173
+    m_Localized: NOT REC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123174
+    m_Localized: FAULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123175
+    m_Localized: BREACH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123176
+    m_Localized: UNDER TEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123177
+    m_Localized: CONTAINED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123178
+    m_Localized: DOCILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123179
+    m_Localized: HOSTILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123180
+    m_Localized: WATCHING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123181
+    m_Localized: AGGRESSIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123182
+    m_Localized: AGITATED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123183
+    m_Localized: ALERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123184
+    m_Localized: DORMANT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123185
+    m_Localized: AGITATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123186
+    m_Localized: NONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123187
+    m_Localized: NO MORE HERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123188
+    m_Localized: INTERFERENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123189
+    m_Localized: EXPERIMENT LOG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123190
+    m_Localized: entry missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123191
+    m_Localized: THERMAL CONTROL SYSTEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123192
+    m_Localized: AUDIO EMITTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123193
+    m_Localized: RADIATION CONTROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123194
+    m_Localized: CHEMICAL INJECTION SYSTEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123195
+    m_Localized: TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123196
+    m_Localized: IN RANGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123197
+    m_Localized: VENTING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123198
+    m_Localized: TEMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123199
+    m_Localized: HUMID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123200
+    m_Localized: PRESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123201
+    m_Localized: DATA RATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123202
+    m_Localized: TRANSMITTING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123203
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123204
+    m_Localized: MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123205
+    m_Localized: TRIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123206
+    m_Localized: MATCHES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123207
+    m_Localized: TOO LOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123208
+    m_Localized: TOO HIGH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123209
+    m_Localized: CHARGING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123210
+    m_Localized: MASS FLUCT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123211
+    m_Localized: PURGING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123212
+    m_Localized: INJECTING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123213
+    m_Localized: ACTIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123214
+    m_Localized: FINDINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123215
+    m_Localized: VAPOR DENSITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123216
+    m_Localized: TOXICITY INDEX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123217
+    m_Localized: NO CONTACT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123218
+    m_Localized: HOLD IT DOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123219
+    m_Localized: STRAINING. LET GO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123220
+    m_Localized: THAT IS RIGHT. PULL IT ALL THE WAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123221
+    m_Localized: SLIPPED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123222
+    m_Localized: NO POWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123223
+    m_Localized: NOTHING TO CLEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123224
+    m_Localized: INTERLOCK. STOP THE EXPERIMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123225
+    m_Localized: Select a profile, then push the lever forward to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123226
+    m_Localized: Hold TEMP in the band with COLD / HEAT. Match HUMID and PRESS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123227
+    m_Localized: Load a phrase cartridge, set inflection and frequency, then TRANSMIT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123228
+    m_Localized: Try other phrases and tones. Raise MATCH; keep the subject calm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123229
+    m_Localized: Pick an emission, tune it, then turn the key to ARMED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123230
+    m_Localized: Tune for highest ABSORPTION. BURST when READY. Watch DOSE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123231
+    m_Localized: Choose an agent and mode, press START, then INJECT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123232
+    m_Localized: INJECT and watch the subject. VENTILATION before TOXICITY hits 70
+      %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123233
+    m_Localized: LOCKDOWN. Controls refused until {0} is recontained.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123234
+    m_Localized: HIT IT until it lights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123235
+    m_Localized: WORK IT back and forth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123236
+    m_Localized: STOP THE EXPERIMENT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123237
+    m_Localized: Station {0}, {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123238
+    m_Localized: on the wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123239
+    m_Localized: on the wall behind you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123240
+    m_Localized: on the wall to your right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123241
+    m_Localized: Session {0} initialized.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123242
+    m_Localized: '{0} containment verified. Protocol: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123243
+    m_Localized: No session of {0} in {1} on file. The first one archived counts
+      double.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123244
+    m_Localized: 'Desk controls not fitted: {0}. The research grid authorizes them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123245
+    m_Localized: 'New controls fitted to the desk: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123246
+    m_Localized: LOCKDOWN ACTIVE. Controls refused.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123247
+    m_Localized: INTERFERENCE IN THE CONTROL ROOM. Clear it at the countermeasure
+      station first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123248
+    m_Localized: 'Experiment started: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123249
+    m_Localized: Experiment stopped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123250
+    m_Localized: Experiment aborted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123251
+    m_Localized: Session closed on power loss.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123252
+    m_Localized: 'Session closed: operator left the room.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123253
+    m_Localized: Session ended by operator.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123254
+    m_Localized: Emitters disarmed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123255
+    m_Localized: 'Data archived: {0} units.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123256
+    m_Localized: Data recording ON.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123257
+    m_Localized: Data recording OFF.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123258
+    m_Localized: EMERGENCY PROTOCOL ENGAGED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123259
+    m_Localized: CONTAINMENT BREACH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123260
+    m_Localized: '{0} CONTAINMENT BREACH.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123261
+    m_Localized: Lockdown engaged. {0}% of the session data lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123262
+    m_Localized: Lockdown lifted. {0} recontained.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123263
+    m_Localized: Session cut off. Half of its data recovered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123264
+    m_Localized: BATTERY DEPLETED. Emitters offline.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123265
+    m_Localized: 'NEW PAIRING ON FILE: {0} / {1}. Data counted double.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123266
+    m_Localized: +{0} KNOWLEDGE credited ({1} data, +{2} bonus).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123267
+    m_Localized: +{0} KNOWLEDGE credited.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123268
+    m_Localized: 'FAULT: {0}. No contact.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123269
+    m_Localized: '{0}: contact restored.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123270
+    m_Localized: Hit it until the contact holds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123271
+    m_Localized: Work it back and forth until the contact holds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123272
+    m_Localized: '{0} subsiding.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123273
+    m_Localized: 'DECLASSIFIED: "{0}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123274
+    m_Localized: '{0}: {1}% of the file open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123275
+    m_Localized: '{0} has nothing more to add to the file. Other protocols do.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123276
+    m_Localized: '{0} CONFIRMED after {1} observations.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123277
+    m_Localized: '{0}. Observed {1}x. Its effect is not on file yet.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123278
+    m_Localized: 'Elicited by: {0}. Noted.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123279
+    m_Localized: Reach an emotion often enough and the file will show what it is
+      worth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123280
+    m_Localized: "Thermal profile: {0}. Target {1} \xB0C \xB1{2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123281
+    m_Localized: Humidity set to {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123282
+    m_Localized: Pressure set to {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123283
+    m_Localized: "Temperature stabilized at {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123284
+    m_Localized: "Temperature out of range ({0} \xB0C)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123285
+    m_Localized: Chamber lights ON.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123286
+    m_Localized: Chamber lights OFF.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123287
+    m_Localized: Emergency vent closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123288
+    m_Localized: Thermal systems on standby. Start the experiment first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123289
+    m_Localized: 'Cartridge loaded: "{0}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123290
+    m_Localized: 'Inflection: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123291
+    m_Localized: 'Carrier frequency: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123292
+    m_Localized: 'Playback: "{0}" [{1}, {2}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123293
+    m_Localized: 'ANALYZER: PHRASE {0}  INFLECTION {1}  CARRIER {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123294
+    m_Localized: Vocal pattern recorded. Trial {0} complete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123295
+    m_Localized: '{0} turns towards the speaker.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123296
+    m_Localized: LOCKDOWN ACTIVE. Audio link cut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123297
+    m_Localized: Playback in progress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123298
+    m_Localized: Faint response detected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123299
+    m_Localized: No response detected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123300
+    m_Localized: Response recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123301
+    m_Localized: 'Emission type: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123302
+    m_Localized: 'Output intensity: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123303
+    m_Localized: 'SCOPE: absorption peak near {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123304
+    m_Localized: Strong absorption at {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123305
+    m_Localized: 'Burst fired: {0} at {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123306
+    m_Localized: Emitters not armed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123307
+    m_Localized: Burst capacitors charging.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123308
+    m_Localized: Subject absorbed the burst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123309
+    m_Localized: Burst scattered. Little absorbed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123310
+    m_Localized: 'Agent selected: {0} ({1}).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123311
+    m_Localized: Injection line switched.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123312
+    m_Localized: 'Injection mode: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123313
+    m_Localized: 'Dispersion: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123314
+    m_Localized: 'Flow: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123315
+    m_Localized: Ventilation ACTIVE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123316
+    m_Localized: Ventilation off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123317
+    m_Localized: LOCKDOWN ACTIVE. Dispensers locked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123318
+    m_Localized: Purge in progress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123319
+    m_Localized: 'Injection: {0}, {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123320
+    m_Localized: Injection stopped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123321
+    m_Localized: 'Air sample: density {0} mg/m3, toxicity {1}%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123322
+    m_Localized: PURGE CHAMBER engaged.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123323
+    m_Localized: 'Response to {0} {1}: {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123324
+    m_Localized: New finding recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123325
+    m_Localized: Purge complete. Chamber air nominal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123326
+    m_Localized: 'INTERFERENCE: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123327
+    m_Localized: INTERFERENCE IN THE CONTROL ROOM. Source unidentified.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123328
+    m_Localized: 'ANALYSIS: it woke on {0}. Begin away from that.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123329
+    m_Localized: 'Station {0}: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123330
+    m_Localized: Interference critical. STOP THE EXPERIMENT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123331
+    m_Localized: Interference critical.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123332
+    m_Localized: 'INTERLOCK: stop the experiment before using the countermeasure
+      station.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123333
+    m_Localized: '{0}: the handle slipped.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123334
+    m_Localized: '{0} FOUND. Pulls: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123335
+    m_Localized: '{0} holding. {1} cleared.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123336
+    m_Localized: Control room nominal. The experiment may resume.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123337
+    m_Localized: Stay in your seat. Relief is on its way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123338
+    m_Localized: 'MOTION: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123339
+    m_Localized: Too hot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123340
+    m_Localized: Too cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123341
+    m_Localized: Too damp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123342
+    m_Localized: Too dry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123343
+    m_Localized: heat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123344
+    m_Localized: cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123345
+    m_Localized: damp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123346
+    m_Localized: dry air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123347
+    m_Localized: a low carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123348
+    m_Localized: a high carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123349
+    m_Localized: Too much acid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123350
+    m_Localized: Too little acid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123351
+    m_Localized: Too much caustic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123352
+    m_Localized: Too little caustic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123353
+    m_Localized: Too much oil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123354
+    m_Localized: Too little oil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123355
+    m_Localized: Alpha shield too thick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123356
+    m_Localized: Alpha shield too thin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123357
+    m_Localized: Beta shield too thick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123358
+    m_Localized: Beta shield too thin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123359
+    m_Localized: Gamma shield too thick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123360
+    m_Localized: Gamma shield too thin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123361
+    m_Localized: Tuned too high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123362
+    m_Localized: Tuned too low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123363
+    m_Localized: Phase too far right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123364
+    m_Localized: Phase too far left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123365
+    m_Localized: Something speaks on that wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123366
+    m_Localized: '{0} vocalizing. Signs of agitation.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123367
+    m_Localized: '{0} attacking the chamber walls.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123368
+    m_Localized: Warm breath from the duct. Condensation in the {0} contacts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123369
+    m_Localized: Someone on the intercom says {0} is fine. Nobody is on the intercom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123370
+    m_Localized: Claw marks on the conduit behind {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123371
+    m_Localized: 'A man''s voice from the chamber, not one on the roster: "Who''s
+      there?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123372
+    m_Localized: It plays your tone back at you, slightly wrong.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123373
+    m_Localized: 'A woman''s voice from the chamber: "Hello? Is someone there?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123374
+    m_Localized: 'Your own voice, from inside the chamber: "{1}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123375
+    m_Localized: 'Many voices at once, all of them staff: "{1}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123376
+    m_Localized: Translucent skin blistering.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123377
+    m_Localized: Thrashing; voices in several registers at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511680
+    m_Localized: Its breath condenses in the mist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511681
+    m_Localized: Skin clouding where the mist settles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511682
+    m_Localized: Mimicry breaks down into noise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511683
+    m_Localized: Movements slowed, slick with oil.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511684
+    m_Localized: '{0} pacing the chamber, muttering in French.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511685
+    m_Localized: '{0} at the glass, demanding to see its patients.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511686
+    m_Localized: 'SCP-049: "Your instrument is unwell, doctor. {0}. I can hear it."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511687
+    m_Localized: Something has been at the wiring of {0}. Neat stitches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511688
+    m_Localized: SCP-049 is taking the pulse of the chamber wall. {0} skips a beat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511689
+    m_Localized: '{0}: "Who speaks? Show yourself."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511690
+    m_Localized: '{0}: "Your voice trembles. A symptom, perhaps."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511691
+    m_Localized: '{0}: "I hear no sickness in you. Not yet."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511692
+    m_Localized: '{0}: "Come closer. I only wish to examine you."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511693
+    m_Localized: '{0}: "You understand, then. The cure is all that matters."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511694
+    m_Localized: It covers its mask and steps back from the mist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511695
+    m_Localized: It names the agent aloud and calls it poison.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511696
+    m_Localized: It takes a sample into a vial from its bag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511697
+    m_Localized: Robes scorched. It is offended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511698
+    m_Localized: It complains of the smell, at length.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511699
+    m_Localized: It anoints its instruments with the oil.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511700
+    m_Localized: '{0}: mass fluctuation detected.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511701
+    m_Localized: '{0} has moved. Observation compromised.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511702
+    m_Localized: Nobody was looking at {0}. It has been moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511703
+    m_Localized: '{0} is ringing at the carrier of SCP-650''s surface.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511704
+    m_Localized: Fingerprints on {0}. They have no lines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511705
+    m_Localized: No response. The statue has not moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511706
+    m_Localized: 'Contact microphone: a dull knock inside the statue.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511707
+    m_Localized: 'Contact microphone: faint ringing in the statue''s surface.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511708
+    m_Localized: The statue's surface rings with the carrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511709
+    m_Localized: The statue rings like a bell. On the recording it is a little nearer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511710
+    m_Localized: Surface etched where the mist settles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511711
+    m_Localized: No reaction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511712
+    m_Localized: A film on the surface. Between two frames, its pose has changed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511713
+    m_Localized: Surface dulled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511714
+    m_Localized: Oil beads on the surface and runs off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511715
+    m_Localized: '{0} is pressing against the chamber walls.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511716
+    m_Localized: Corrosion spreading across the chamber seal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511717
+    m_Localized: Black residue under {0}. The contacts are corroding.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511718
+    m_Localized: '{0} is wet. The desk is not.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511719
+    m_Localized: The terminals of {0} have aged thirty years.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511720
+    m_Localized: A wet rattle from the chamber.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511721
+    m_Localized: '{0} grins at the speaker.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511722
+    m_Localized: '{0} turns its head towards the speaker.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511723
+    m_Localized: '{0} drifts towards the speaker, leaving black prints.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511724
+    m_Localized: '{0} presses its face to the speaker grille. The grille corrodes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511725
+    m_Localized: Tissue corrosion observed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511726
+    m_Localized: Increased aggression.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511727
+    m_Localized: No significant change.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511728
+    m_Localized: Surface tissue sloughing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511729
+    m_Localized: Skin dissolution.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511730
+    m_Localized: Mobility reduction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511731
+    m_Localized: '{0} lowers itself to the floor. Something like a purr, in a borrowed
+      voice.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511732
+    m_Localized: '{0} calls one name over and over. Nobody on shift has it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511733
+    m_Localized: '{0} has its back in the corner. All of its voices have stopped.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511734
+    m_Localized: '{0} screams in three staff voices at once.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511735
+    m_Localized: '{0} breaks off in the middle of a word. Its head snaps round.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511736
+    m_Localized: '{0} retches and scrapes its jaw along the floor plates.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511737
+    m_Localized: '{0} hums, and lays its instruments out in a row.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511738
+    m_Localized: '{0} sits with its hands open and names its patients.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511739
+    m_Localized: '{0} backs away from the grille. "It is in the air, doctor."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511740
+    m_Localized: '{0} raises its voice. It hasn''t before.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511741
+    m_Localized: '{0} drops an instrument and does not pick it up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511742
+    m_Localized: '{0} holds a cloth to its mask. "The stench of it."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511743
+    m_Localized: '{0} surface warm and steady. The analyst wrote HAPPY, then a question
+      mark.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511744
+    m_Localized: '{0} resonance falls by a semitone every second. An observer asks
+      to be relieved.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511745
+    m_Localized: '{0} has its arms over its head. Nobody saw them go up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511746
+    m_Localized: '{0} cracks glow for one frame. The seismograph jumps.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511747
+    m_Localized: Every needle on the desk moved at once. {0} did not.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511748
+    m_Localized: '{0} is facing the wall in every frame.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511749
+    m_Localized: '{0} is laughing. There is no sound on the channel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511750
+    m_Localized: '{0} draws a door on the floor with one finger. It does not open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511751
+    m_Localized: '{0} folds itself against the lead and shrinks from the lamps.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511752
+    m_Localized: '{0} strikes the chamber wall. The print goes on eating into it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511753
+    m_Localized: '{0} has stopped. It is looking straight into the lens.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511754
+    m_Localized: '{0} coughs up something black and studies it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511755
+    m_Localized: MANY VOICES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511756
+    m_Localized: AMNESTIC BREATH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511757
+    m_Localized: PACK HUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511758
+    m_Localized: THE DIAGNOSIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511759
+    m_Localized: THE EXAMINATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511760
+    m_Localized: THE CURED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511761
+    m_Localized: LOST SIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511762
+    m_Localized: BEHIND YOU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511763
+    m_Localized: RADIANT BLEED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511764
+    m_Localized: CORROSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511765
+    m_Localized: IN THE WALLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511766
+    m_Localized: POCKET DIMENSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511767
+    m_Localized: SEVER INTERCOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511768
+    m_Localized: PURGE DUCTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511769
+    m_Localized: FLOODLIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511770
+    m_Localized: SEVER AUDIO LINK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511771
+    m_Localized: LAVENDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511772
+    m_Localized: SEAL CONTROL ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511773
+    m_Localized: EMERGENCY LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511774
+    m_Localized: OBSERVATION SWEEP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511775
+    m_Localized: LEAD SHUTTERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511776
+    m_Localized: LEAD SEALANT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511777
+    m_Localized: EM SUPPORTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511778
+    m_Localized: 'FILE 939: it imitates the voices of people it has taken. Staff
+      are to disregard them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511779
+    m_Localized: 'FILE 939: its breath carries AMN-C227. The cells are kept at negative
+      pressure to hold it in.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511780
+    m_Localized: 'FILE 939: blind, but its back senses light. Bright light keeps
+      it in its cell.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511781
+    m_Localized: 'FILE 049: it asks staff whether they feel well before it touches
+      them. Do not converse.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511782
+    m_Localized: 'FILE 049: lavender calms it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511783
+    m_Localized: 'FILE 049: its "cured" (SCP-049-2) are mindless and violent. Lock
+      them out.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511784
+    m_Localized: 'FILE 650: it only moves while nobody is watching. Keep it in sight.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511785
+    m_Localized: 'FILE 650: it appears behind whoever is watching it. Find it with
+      the camera again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511786
+    m_Localized: 'FILE 650: it absorbs radiant energy. What it takes in, it can give
+      back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511787
+    m_Localized: 'FILE 106: lead slows its passage through solid matter. The cell
+      is lined with it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511788
+    m_Localized: 'FILE 106: sudden bright light drives it back into its pocket dimension.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511789
+    m_Localized: 'FILE 106: the cell is held by electromagnetic supports. Recordings
+      decay where it takes them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511790
+    m_Localized: INTERCOM CH-2 open. No staff assigned to channel 2.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511791
+    m_Localized: 'INTERCOM CH-2: "Hello? Is someone on the desk?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511792
+    m_Localized: 'INTERCOM CH-2: "It''s too hot in here. Open the door."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511793
+    m_Localized: 'INTERCOM CH-2: "Please. I can hear you breathing."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511794
+    m_Localized: 'INTERCOM CH-2: "It''s me. Let me in."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511795
+    m_Localized: 'INTERCOM CH-2: "Why won''t you answer me?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511796
+    m_Localized: 'INTERCOM CH-2: "Help me. HELP ME."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511797
+    m_Localized: 'INTERCOM CH-2: "I''m right behind you."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511798
+    m_Localized: Pressure differential reversed. Chamber air entering the control
+      room duct.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511799
+    m_Localized: 'Air monitor: trace aerosol, no odour. AMN-C227 suspected.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511800
+    m_Localized: Log entries missing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511801
+    m_Localized: Operator reaction time degraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511802
+    m_Localized: You do not remember setting the profile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511803
+    m_Localized: Log entries missing. Log entries missing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511804
+    m_Localized: How long have you been at the desk?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511805
+    m_Localized: 'Air monitor: AMN-C227 saturation.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511806
+    m_Localized: Impact on the control room wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511807
+    m_Localized: Thermal pits tracking the desk through the wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511808
+    m_Localized: Control room lighting failing. It hunts in the dark.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511809
+    m_Localized: Something is moving behind the wall panels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511810
+    m_Localized: It knows where you are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511811
+    m_Localized: Wall panel buckling.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511812
+    m_Localized: Lights out. It hunts in the dark.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511813
+    m_Localized: Audio link open. No transmission queued.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511814
+    m_Localized: 'SCP-049: "Doctor? Is that you at the desk?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511815
+    m_Localized: 'SCP-049: "You sound unwell, doctor."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511816
+    m_Localized: 'SCP-049: "I can hear it in your breathing. The Pestilence."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511817
+    m_Localized: "SCP-049: \"Vous \xEAtes malade, docteur.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511818
+    m_Localized: 'SCP-049: "Do you feel well?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511819
+    m_Localized: 'SCP-049: "Come down to me. I can cure you."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511820
+    m_Localized: 'SCP-049: "Do you feel well, doctor?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511821
+    m_Localized: 'Motion sensor: control room.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511822
+    m_Localized: A shadow on the wall behind the desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511823
+    m_Localized: 'SCP-049: "Hold still. This will not hurt."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511824
+    m_Localized: Something is standing behind the operator's chair.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511825
+    m_Localized: Control room lights dimming.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511826
+    m_Localized: 'SCP-049: "Let me examine you."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511827
+    m_Localized: It is leaning over you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511828
+    m_Localized: 'SCP-049: "There. I can see it now."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511829
+    m_Localized: 'Control room door: forced entry attempt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511830
+    m_Localized: 'Badge reader: DR. M. CALDER. STATUS: DECEASED.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511831
+    m_Localized: Something is beating on the control room door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511832
+    m_Localized: 'SCP-049: "He is cured now. He wishes to thank you."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511833
+    m_Localized: Door frame failing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511834
+    m_Localized: There are more of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511835
+    m_Localized: 'SCP-049: "Let them in, doctor."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511836
+    m_Localized: Chamber lighting failure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511837
+    m_Localized: Visual contact lost. Visual contact regained.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511838
+    m_Localized: SCP-650 has moved closer to the camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511839
+    m_Localized: Visual contact lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511840
+    m_Localized: Lighting circuit tripped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511841
+    m_Localized: SCP-650 is at the camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511842
+    m_Localized: Visual contact lost. Visual contact lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511843
+    m_Localized: It moves every time the lights go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511844
+    m_Localized: SCP-650 not in frame.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511845
+    m_Localized: 'Chamber motion sensors: no movement.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511846
+    m_Localized: A shape on the wall behind the desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511847
+    m_Localized: Do not turn around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511848
+    m_Localized: It is directly behind you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511849
+    m_Localized: 'Control room dosimeter: 0.4 mSv/h and rising.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511850
+    m_Localized: SCP-650 is re-emitting absorbed energy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511851
+    m_Localized: 'Control room dosimeter: 6 mSv/h.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511852
+    m_Localized: Desk electronics saturating.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511853
+    m_Localized: Dosimeter alarm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511854
+    m_Localized: 'Control room dosimeter: 90 mSv/h.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511855
+    m_Localized: Dosimeter alarm. Dosimeter alarm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511856
+    m_Localized: The statue is giving it all back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511857
+    m_Localized: Corrosion on the control room's north wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511858
+    m_Localized: Wall panels rusting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511859
+    m_Localized: Black residue seeping through the wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511860
+    m_Localized: The wall is rotting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511861
+    m_Localized: Corrosion spreading towards the ceiling.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511862
+    m_Localized: It is coming through the wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511863
+    m_Localized: Wall integrity failing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511864
+    m_Localized: It is coming through.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511865
+    m_Localized: SCP-106 has left the frame.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511866
+    m_Localized: 'Seismic: impact under the control room floor.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511867
+    m_Localized: Something is climbing inside the walls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511868
+    m_Localized: Impact under the control room floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511869
+    m_Localized: Lights failing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511870
+    m_Localized: It is above you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511871
+    m_Localized: It is in the walls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511872
+    m_Localized: It is playing with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511873
+    m_Localized: Feed timebase unstable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511874
+    m_Localized: 'Recording degraded: signal passing through an unknown space.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511875
+    m_Localized: 'Clock drift: the terminal is running backwards.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511876
+    m_Localized: The control room is not where it was.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511877
+    m_Localized: Recording degraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511878
+    m_Localized: The corridor outside is gone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511879
+    m_Localized: There are no doors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511880
+    m_Localized: Recording degraded. Recording degraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511881
+    m_Localized: "Control room temperature: {0} \xB0C. The heating is on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511882
+    m_Localized: "Wall surface temperature: {0} \xB0C. No fire detected."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511883
+    m_Localized: 'Structural survey: the control room has no walls. There is somebody
+      behind them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511884
+    m_Localized: 'Light level: 10 %. All lamps report ON. Flashlight: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511885
+    m_Localized: 'Wall inspection: {0} sutures. Still being sewn from the other side.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511886
+    m_Localized: Ventilation is off. The walls breathe {0} times a minute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511887
+    m_Localized: 'CAM 00: playback of the control room. The recording is of now.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511888
+    m_Localized: 'Water in the control room, rising. The drains report dry. Occupants
+      reflected: 2.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511889
+    m_Localized: 'Gravity sensor: -9.81 m/s2. Secure all loose objects.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511890
+    m_Localized: 'Paint sensor: the walls are liquid.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511891
+    m_Localized: LET ME IN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511892
+    m_Localized: 'ITS COLD
+
+      OUT HERE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511893
+    m_Localized: PLEASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511894
+    m_Localized: 'WE HEAR
+
+      YOU'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511895
+    m_Localized: OPEN IT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511896
+    m_Localized: HELP ME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511897
+    m_Localized: 'YOU ARE
+
+      NOT WELL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511898
+    m_Localized: 'PULSE 112
+
+      RISING'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511899
+    m_Localized: 'IT IS IN
+
+      YOU TOO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511900
+    m_Localized: HOLD STILL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511901
+    m_Localized: DOCTOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511902
+    m_Localized: THE CURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511903
+    m_Localized: 'DONT TURN
+
+      AROUND'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511904
+    m_Localized: LOOK AT ME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511905
+    m_Localized: 'BEHIND
+
+      YOU'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511906
+    m_Localized: 'KEEP
+
+      LOOKING'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511907
+    m_Localized: 'COME
+
+      DOWN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511908
+    m_Localized: NO DOOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511909
+    m_Localized: STAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511910
+    m_Localized: DOWN HERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1452055826432
+    m_Localized: END RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576896
+    m_Localized: COLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576897
+    m_Localized: SITE-19 // FACILITY STATUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576898
+    m_Localized: BATTERY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576899
+    m_Localized: SECURITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6891053092864
+    m_Localized: CONTAINMENT LOST
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: INCIDENTE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: OPERATORE DI TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: DECESSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: "Pronto?   ...c'\xE8 qualcuno l\xE0 dentro?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: Ti prego.   Hanno preso gli altri.   Fammi entrare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: Eccoti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      INFRAROSSO   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      INFRAROSSO   +00:40:12
+
+      VOCE
+      RICONOSCIUTA:  OPERATORE DI TURNO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: Un morso, alla base del cranio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: "Quaranta minuti dopo la serratura vocale in fondo al corridoio
+      \xE8 stata aperta da fuori. Nel registro l'operatore chiede, due volte, se
+      c'\xE8 qualcuno. La voce \xE8 la sua. Due della squadra d'intervento hanno
+      risposto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: Le serrature vocali sono state tolte da tutte le porte di quest'ala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Buonasera, dottore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: Non ha una bella cera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: Shh.   La sento su di Lei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: La Pestilenza.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: Non abbia paura.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: "Stia fermo.   Il peggio \xE8 passato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: Ah.   Eccola.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: "La Sua cura \xE8 compiuta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: 'NUOVA DESIGNAZIONE: SCP-049-2'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: Ritrovato al banco tre ore dopo. Seduto dritto. Respirava. Nessun
+      polso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: Non rispondeva al suo nome. Le incisioni erano state chiuse con
+      grande cura.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: "SCP-049 \xE8 tornato nella sua cella quando gli \xE8 stato chiesto
+      e si \xE8 lavato le mani. Dice che l'operazione \xE8 riuscita, e che gli dispiace
+      che non siano stati amici pi\xF9 a lungo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: 'OSSERVATORI RICHIESTI: 3'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: 'OSSERVATORI PRESENTI:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: 'OSSERVATORI RICHIESTI:  3
+
+      OSSERVATORI PRESENTI:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      +00:02:31
+
+      OSSERVATORI
+      PRESENTI:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      +00:02:32
+
+      OSSERVATORI
+      PRESENTI:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: Arresto cardiaco. Nessuna ferita. Ritrovato sotto il banco, con
+      gli occhi aperti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: SCP-650 va osservata da tre persone in ogni momento. Ce n'era una
+      di turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: "Da allora non si \xE8 mossa. \xC8 accovacciata in un angolo della
+      sala di controllo, con la faccia al muro, e tutti quelli che l'hanno vista
+      dicono la stessa cosa: sembra spaventata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: SCP-106 di nuovo contenuto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: Cessato allarme. Il cambio sta arrivando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: RITORNO.  DECESSO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: Disperso per due ore. Ritrovato sulla propria sedia, vivo, con entrambe
+      le caviglie rotte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: Ha detto alla squadra di recupero che era finita, che l'aveva lasciato
+      andare. Ha chiesto di lasciare accesa la luce sul soffitto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: "\xC8 tornato cinquanta minuti dopo. Si sa che SCP-106 rilascia
+      alcune delle persone che prende. Si pensa che gli piaccia ricominciare."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

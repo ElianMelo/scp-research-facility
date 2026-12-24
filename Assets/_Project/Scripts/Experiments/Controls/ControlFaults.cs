@@ -115,8 +115,8 @@ public class ControlFaults : MonoBehaviour
         wait = Random.Range(every.x, every.y);
         OfficeAmbience.At(control.HandPoint, OfficeAudio.LampPop(), 0.5f, Random.Range(1.1f, 1.35f), 6f);
         var lines = experiment.Profile.FaultLines;
-        if (lines.Length > 0) experiment.Screen.Log(string.Format(lines[lineAt++ % lines.Length], control.Name), TerminalScreen.Amber);
-        experiment.Screen.Log($"FAULT: {control.Name}. No contact.", TerminalScreen.Red);
+        if (lines.Length > 0) experiment.Screen.Log(Loc.F(lines[lineAt++ % lines.Length], control.Name), TerminalScreen.Amber);
+        experiment.Screen.Log(Loc.F("FAULT: {0}. No contact.", control.Name), TerminalScreen.Red);
         if (explained) return;
         explained = true;
         experiment.Screen.Log(control is PushButton ? "Hit it until the contact holds." : "Work it back and forth until the contact holds.", TerminalScreen.White);
@@ -127,7 +127,7 @@ public class ControlFaults : MonoBehaviour
         broken.Remove(control);
         if (control.Sealed) return;
         OfficeAmbience.At(control.HandPoint, OfficeAudio.Latch(), 0.6f, 1.25f, 6f);
-        experiment.Screen.Log($"{control.Name}: contact restored.", TerminalScreen.Green);
+        experiment.Screen.Log(Loc.F("{0}: contact restored.", control.Name), TerminalScreen.Green);
     }
 
     /// <summary>What the operator has to do about it, for the terminal; null with nothing out.</summary>
@@ -135,6 +135,6 @@ public class ControlFaults : MonoBehaviour
     {
         if (broken.Count == 0) return null;
         var control = broken[0];
-        return $"<color={TerminalScreen.Amber}>> FAULT: {control.Name}. {(control is PushButton ? "HIT IT until it lights" : "WORK IT back and forth")} {TerminalScreen.Meter(control.Contact, 10, TerminalScreen.Amber)}</color>";
+        return $"<color={TerminalScreen.Amber}>> {Loc.T("FAULT")}{Loc.Colon}{control.Name}. {Loc.T(control is PushButton ? "HIT IT until it lights" : "WORK IT back and forth")} {TerminalScreen.Meter(control.Contact, 10, TerminalScreen.Amber)}</color>";
     }
 }

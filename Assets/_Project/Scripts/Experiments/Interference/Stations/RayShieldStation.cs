@@ -59,7 +59,7 @@ public class RayShieldStation : CountermeasureStation
         _ => 0,
     };
 
-    public override string Lean(ExperimentController experiment) => experiment is RadiologicalExperiment room ? RadiologicalExperiment.Emissions[room.Emission].ToLowerInvariant() : null;
+    public override string Lean(ExperimentController experiment) => experiment is RadiologicalExperiment room ? Loc.T(RadiologicalExperiment.Emissions[room.Emission]) : null;
 
     protected override Vector4 Around => new Vector4(Way(0) * Strength(0), Way(1) * Strength(1), Way(2) * Strength(2), 0f);
 

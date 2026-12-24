@@ -225,7 +225,7 @@ public class CaseBoard : MonoBehaviour
     void Deny(BoardItem item, string clearance)
     {
         var node = UpgradeCatalog.Get(clearance);
-        Say($"<color={FacilityUi.RedHex}>{Loc.T("ACCESS DENIED.")} {(node != null && ResearchProgress.Visible(node) ? Loc.F("AUTHORIZE {0} IN THE RESEARCH GRID.", node.Title) : Loc.T("CLEARANCE NOT ON FILE."))}</color>");
+        Say($"<color={FacilityUi.RedHex}>{Loc.T("ACCESS DENIED.")} {(node != null && ResearchProgress.Visible(node) ? Loc.F("AUTHORIZE {0} IN THE RESEARCH GRID.", node.Name) : Loc.T("CLEARANCE NOT ON FILE."))}</color>");
         item.Nudge(90f);
         UiSounds.Buzz();
     }
@@ -322,7 +322,7 @@ public class CaseBoard : MonoBehaviour
                     i.Picked = i.Index == protocol;
                     i.Write(0, $"{i.Index + 1}");
                     i.Write(1, cleared ? Loc.T(p.Short) : "");
-                    i.Write(2, cleared ? $"{p.Cam}\n{p.Chamber}" : "");
+                    i.Write(2, cleared ? $"{p.Cam}\n{Loc.T(p.Chamber)}" : "");
                     i.Show(null, !cleared);
                     break;
                 case BoardItem.Kind.Order:
@@ -372,26 +372,26 @@ public class CaseBoard : MonoBehaviour
         still.SetPropertyBlock(block);
         restricted.SetActive(!known || !open);
 
-        const string Bar = "[REDACTED]";
+        string Bar = Loc.T("[REDACTED]");
         sheetTitle.text = Loc.F("CASE {0}", (known ? s.Code : "###") + "-" + (open ? p.Short.Substring(0, 1) : "#"));
         string Name(string what) => $"<color={Soft}>{Loc.T(what)}</color>  ";
         var sb = new StringBuilder();
-        sb.AppendLine(Name("SUBJECT") + (known ? $"{s.Designation}, \"{s.Nickname}\"" : Bar));
-        sb.AppendLine(Name("PROTOCOL") + (open ? $"{p.Name}, <nobr>{p.Cam}</nobr>" : Bar));
+        sb.AppendLine(Name("SUBJECT") + (known ? $"{s.Designation}, \"{Loc.T(s.Nickname)}\"" : Bar));
+        sb.AppendLine(Name("PROTOCOL") + (open ? $"{Loc.T(p.Name)}, <nobr>{p.Cam}</nobr>" : Bar));
         if (!known || !open)
         {
             var node = UpgradeCatalog.Get(!open ? p.Clearance : s.Clearance);
             bool near = node != null && ResearchProgress.Visible(node);
-            sb.AppendLine(Name("CLEARANCE") + (near ? $"{node.Title}, <color={Red}>{Loc.F("{0} KNOWLEDGE", FacilityUi.Num(node.Cost(0)))}</color>" : Bar));
+            sb.AppendLine(Name("CLEARANCE") + (near ? $"{node.Name}, <color={Red}>{Loc.F("{0} KNOWLEDGE", FacilityUi.Num(node.Cost(0)))}</color>" : Bar));
             sb.Append($"\n{Loc.T(near ? "Authorize this clearance in the research grid: it clears a subject and its chamber together." : "Progress further through the research grid to declassify it.")}");
         }
         else
         {
             int sessions = ResearchProgress.Sessions(sid, pid);
             sb.AppendLine(Name("ON FILE") + (sessions > 0
-                ? $"{(sessions == 1 ? Loc.T("1 session") : Loc.F("{0} sessions", sessions))}, {Loc.F("{0}% of the file open", ScpArchive.Percent(sid))}"
+                ? $"{Loc.F("{0} sessions", sessions)}, {Loc.F("{0}% of the file open", ScpArchive.Percent(sid))}"
                 : $"<color={Red}>{Loc.T("Nothing. The first session of a new pairing counts double.")}</color>"));
-            sb.Append("\n" + (sessions > 0 ? s.Notes[(int)pid] : focus != null && focus.What == BoardItem.Kind.Subject ? s.File : p.Summary));
+            sb.Append("\n" + Loc.T(sessions > 0 ? s.Notes[(int)pid] : focus != null && focus.What == BoardItem.Kind.Subject ? s.File : p.Summary));
         }
         sheet.text = sb.ToString();
     }

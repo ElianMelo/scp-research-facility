@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: INCIDENT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: "OP\xC9RATEUR DE GARDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: "D\xC9C\xC8S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: "All\xF4\_?   ...il y a quelqu'un\_?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: Je vous en prie.   Ils ont pris les autres.   Laissez-moi entrer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: "Vous voil\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\nINFRAROUGE   +00:40:12"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\nINFRAROUGE   +00:40:12\nVOIX RECONNUE\_: 
+      OP\xC9RATEUR DE GARDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: "Une morsure, \xE0 l'arri\xE8re du cr\xE2ne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: "Quarante minutes plus tard, le verrou vocal au bout du couloir
+      a \xE9t\xE9 ouvert de l'ext\xE9rieur. Au journal, l'op\xE9rateur demande, deux
+      fois, s'il y a quelqu'un. C'est bien sa voix. Deux membres de l'\xE9quipe d'intervention
+      ont r\xE9pondu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: "Les verrous vocaux ont \xE9t\xE9 retir\xE9s de toutes les portes
+      de cette aile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Bonsoir, docteur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: Vous n'avez pas bonne mine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: Chut.   Je la sens sur vous.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: La Pestilence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: N'ayez pas peur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: "Ne bougez pas.   Le pire est pass\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: "Ah.   La voil\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: "Votre gu\xE9rison est achev\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: "RED\xC9SIGNATION\_: SCP-049-2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: "Retrouv\xE9 au pupitre trois heures plus tard. Assis droit. Il
+      respirait. Pas de pouls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: "Il n'a pas r\xE9pondu \xE0 son nom. Les incisions avaient \xE9t\xE9
+      referm\xE9es avec grand soin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: "SCP-049 a regagn\xE9 sa cellule quand on le lui a demand\xE9 et
+      s'est lav\xE9 les mains. Il dit que l'op\xE9ration est un succ\xE8s, et qu'il
+      regrette que leur amiti\xE9 ait \xE9t\xE9 si courte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: "OBSERVATEURS REQUIS\_: 3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: "OBSERVATEURS PR\xC9SENTS\_:  1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: "OBSERVATEURS REQUIS\_:  3\nOBSERVATEURS PR\xC9SENTS\_:  1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+00:02:31\nOBSERVATEURS PR\xC9SENTS\_: 
+      0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+00:02:32\nOBSERVATEURS PR\xC9SENTS\_: 
+      0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: "Arr\xEAt cardiaque. Aucune blessure. Retrouv\xE9 sous le pupitre,
+      les yeux ouverts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: "SCP-650 doit \xEAtre observ\xE9e par trois personnes en permanence.
+      Il y en avait une de garde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: "Elle n'a pas boug\xE9 depuis. Elle est accroupie dans un coin de
+      la salle de contr\xF4le, face au mur, et tous ceux qui l'ont vue disent la
+      m\xEAme chose\_: elle a l'air effray\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: SCP-106 repris.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: "Fin d'alerte. La rel\xE8ve arrive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: "RETOUR.  D\xC9C\xC8S."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: "Disparu pendant deux heures. Retrouv\xE9 dans son propre si\xE8ge,
+      vivant, les deux chevilles bris\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: "Il a dit \xE0 l'\xE9quipe de secours que c'\xE9tait fini, qu'on
+      l'avait laiss\xE9 partir. Il a demand\xE9 qu'on laisse le plafonnier allum\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: "Il est revenu cinquante minutes plus tard. On sait que SCP-106
+      rel\xE2che certains de ceux qu'il prend. On pense qu'il aime recommencer."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

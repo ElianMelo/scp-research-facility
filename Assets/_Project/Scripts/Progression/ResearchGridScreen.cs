@@ -127,7 +127,7 @@ public class ResearchGridScreen : MonoBehaviour
         Select(target);
         CenterOn(target != null ? target.Node.Position : Vector2.zero, true);
         int ready = ResearchProgress.AffordableCount();
-        Say(ready > 0 ? $"{ready} NODE{(ready == 1 ? "" : "S")} READY FOR AUTHORIZATION." : "SELECT A NODE. RUN EXPERIMENTS TO EARN KNOWLEDGE.", FacilityUi.GreenHex, 0f);
+        Say(ready > 0 ? Loc.F("{0} NODES READY FOR AUTHORIZATION.", ready) : Loc.T("SELECT A NODE. RUN EXPERIMENTS TO EARN KNOWLEDGE."), FacilityUi.GreenHex, 0f);
         UiSounds.Open();
     }
 
@@ -162,7 +162,7 @@ public class ResearchGridScreen : MonoBehaviour
         clock = FacilityUi.Header(root, "SITE-19  //  RESEARCH DIRECTORATE  //  RESEARCH GRID");
 
         var title = FacilityUi.Text(root, "GridTitle", 72, 194, 820, 36, 32, TextAlignmentOptions.TopLeft);
-        title.text = "AUTHORIZE RESEARCH";
+        Loc.Sign(title, "AUTHORIZE RESEARCH");
         title.color = FacilityUi.Dim;
         knowledgeText = FacilityUi.Text(root, "Knowledge", 900, 186, 948, 44, 40, TextAlignmentOptions.TopRight);
 
@@ -209,8 +209,10 @@ public class ResearchGridScreen : MonoBehaviour
         dBody.textWrappingMode = TextWrappingModes.Normal;
         dBody.lineSpacing = -8f;
         dBody.color = FacilityUi.Dim;
+        FacilityUi.MayShrink(dBody, 0.85f);
         dEffect = FacilityUi.Text(panel, "Effect", 24, 360, DetailW - 48, 64, 28, TextAlignmentOptions.TopLeft);
         dEffect.lineSpacing = -4f;
+        FacilityUi.MayShrink(dEffect);
         dLevel = FacilityUi.Text(panel, "Level", 24, 430, DetailW - 48, 32, 28, TextAlignmentOptions.TopLeft);
         dRequires = FacilityUi.Text(panel, "Requires", 24, 468, DetailW - 48, 84, 26, TextAlignmentOptions.TopLeft);
         dRequires.lineSpacing = -6f;
@@ -222,16 +224,30 @@ public class ResearchGridScreen : MonoBehaviour
         // Prompt and footer, as on the scheduler.
         prompt = FacilityUi.Text(root, "Prompt", 72, 914, 1220, 40, 32, TextAlignmentOptions.TopLeft);
         prompt.overflowMode = TextOverflowModes.Ellipsis;
+        FacilityUi.MayShrink(prompt);
         backRow = FacilityUi.MakeRow(root, "Row_Back", DetailX, 908, DetailW, 48, 30, $"[ESC]  {Loc.T("BACK TO THE CASE BOARD")}");
         FacilityUi.Rule(root, 72, 962, 1776);
-        footer = FacilityUi.Text(root, "Footer", 72, 978, 800, 40, 30, TextAlignmentOptions.TopLeft);
+        footer = FacilityUi.Text(root, "Footer", 72, 978, 780, 40, 30, TextAlignmentOptions.TopLeft);
+        FacilityUi.MayShrink(footer);
         keys = FacilityUi.Text(root, "Keys", 872, 980, 976, 40, 26, TextAlignmentOptions.TopRight);
-        keys.text = "[DRAG] PAN   [WHEEL] ZOOM   [CLICK] AUTHORIZE   [TAB] NEXT READY   [F1] OVERRIDE   [ESC] BACK";
+        Loc.Sign(keys, "[DRAG] PAN   [WHEEL] ZOOM   [CLICK] AUTHORIZE   [TAB] NEXT READY   [F1] OVERRIDE   [ESC] BACK");
+        Loc.Changed += Reword;
         keys.color = FacilityUi.Dim;
+        FacilityUi.MayShrink(keys);
         // A real tube has its own.
         if (host != null) return;
         scanlines = FacilityUi.ScanlineOverlay(root);
         canvas.gameObject.SetActive(false);
+    }
+
+    /// <summary>In another language: on the monitor in the menu's room it stays drawn while the settings are open.</summary>
+    void Reword()
+    {
+        backRow.Text = $"[ESC]  {Loc.T("BACK TO THE CASE BOARD")}";
+        backRow.Paint(false);
+        promptText = "";
+        promptHold = 0.01f;
+        Refresh(true);
     }
 
     Transform Layer(string name)
@@ -258,7 +274,7 @@ public class ResearchGridScreen : MonoBehaviour
         {
             var label = new WingLabel { Keystone = w.keystone, Name = w.name };
             label.Text = FacilityUi.Text(layer, "Wing_" + w.keystone, 0, 0, 620, 34, 28, TextAlignmentOptions.Center);
-            Centre(label.Text.rectTransform, ToContent(new Vector2(w.x, 2.5f)), new Vector2(620, 34));
+            Centre(label.Text.rectTransform, ToContent(new Vector2(w.x, 2.6f)), new Vector2(620, 34));
             if (w.divider >= 0f)
             {
                 var line = new GameObject("Divider", typeof(RectTransform)).AddComponent<Image>();
@@ -296,8 +312,9 @@ public class ResearchGridScreen : MonoBehaviour
         v.Pips = FacilityUi.Text(v.Body, "Pips", 0, 0, size, 20, 18, TextAlignmentOptions.Center);
         Centre(v.Pips.rectTransform, new Vector2(0f, -size * 0.5f + 14f), new Vector2(size, 20f));
         v.Title = FacilityUi.Text(v.Root, "Title", 0, 0, 184, 26, 24, TextAlignmentOptions.Center);
-        Centre(v.Title.rectTransform, new Vector2(0f, 30f - size * 0.5f - 17f), new Vector2(182f, 26f));
+        Centre(v.Title.rectTransform, new Vector2(0f, 30f - size * 0.5f - 17f), new Vector2(178f, 26f));
         v.Title.overflowMode = TextOverflowModes.Ellipsis;
+        FacilityUi.MayShrink(v.Title, 0.72f);
         v.Sub = FacilityUi.Text(v.Root, "Sub", 0, 0, 184, 24, 22, TextAlignmentOptions.Center);
         Centre(v.Sub.rectTransform, new Vector2(0f, 30f - size * 0.5f - 40f), new Vector2(182f, 24f));
         views.Add(v);
@@ -368,6 +385,7 @@ public class ResearchGridScreen : MonoBehaviour
 
     void OnDestroy()
     {
+        Loc.Changed -= Reword;
         if (canvas != null && host == null) Destroy(canvas.gameObject);
     }
 
@@ -468,7 +486,7 @@ public class ResearchGridScreen : MonoBehaviour
         {
             ready = views.Where(v => v.State == NodeState.Available).OrderBy(v => ResearchProgress.NextCost(v.Node)).ToList();
             if (ready.Count == 0) return;
-            Say("NOTHING AFFORDABLE. SHOWING THE NEXT NODE IN REACH.", FacilityUi.AmberHex);
+            Say(Loc.T("NOTHING AFFORDABLE. SHOWING THE NEXT NODE IN REACH."), FacilityUi.AmberHex);
         }
         tabCursor = (tabCursor + 1) % ready.Count;
         Select(ready[tabCursor]);
@@ -518,10 +536,10 @@ public class ResearchGridScreen : MonoBehaviour
                 Float(v, $"-{FacilityUi.Num(cost)}", FacilityUi.AmberHex);
                 UiSounds.Chime();
                 string what = node.Kind == NodeKind.Minor
-                    ? $"{node.Title} LEVEL {level}/{node.MaxLevel}. {node.Effect(level)}."
-                    : node.Kind == NodeKind.Keystone ? (node.Id == "o5" ? $"{node.Title}." : $"{node.Title}. NEW CHAMBER ON THE CASE BOARD.")
-                    : node.Stat != UpgradeStat.None ? $"{node.Title}. {node.Effect(level)}." : $"{node.Title}. CONTROL FITTED TO THE DESK.";
-                Say($"AUTHORIZED: {what}", FacilityUi.GreenHex);
+                    ? $"{node.Name}, {Loc.T("LEVEL")} {level}/{node.MaxLevel}. {node.Effect(level)}."
+                    : node.Kind == NodeKind.Keystone ? (node.Id == "o5" ? $"{node.Name}." : $"{node.Name}. {Loc.T("NEW CHAMBER ON THE CASE BOARD.")}")
+                    : node.Stat != UpgradeStat.None ? $"{node.Name}. {node.Effect(level)}." : $"{node.Name}. {Loc.T("CONTROL FITTED TO THE DESK.")}";
+                Say(Loc.F("AUTHORIZED: {0}", what), FacilityUi.GreenHex);
                 Refresh(true);
                 // Newly declassified nodes fade in, one after another.
                 int order = 0;
@@ -532,7 +550,7 @@ public class ResearchGridScreen : MonoBehaviour
                         x.Flash = 0.6f;
                         x.FlashColor = FacilityUi.Green;
                     }
-                if (order > 0) Say($"AUTHORIZED: {what} +{order} DECLASSIFIED.", FacilityUi.GreenHex);
+                if (order > 0) Say(Loc.F("AUTHORIZED: {0} DECLASSIFIED: +{1}.", what, order), FacilityUi.GreenHex);
                 break;
             case PurchaseResult.TooExpensive:
                 v.Shake = 1f;
@@ -540,19 +558,19 @@ public class ResearchGridScreen : MonoBehaviour
                 v.FlashColor = FacilityUi.Red;
                 knowledgeFlash = 1f;
                 UiSounds.Buzz();
-                Say($"DENIED: INSUFFICIENT KNOWLEDGE. {FacilityUi.Num(cost - ResearchProgress.Knowledge)} MORE REQUIRED.", FacilityUi.RedHex);
+                Say(Loc.F("DENIED: INSUFFICIENT KNOWLEDGE. {0} MORE REQUIRED.", FacilityUi.Num(cost - ResearchProgress.Knowledge)), FacilityUi.RedHex);
                 break;
             case PurchaseResult.Maxed:
                 v.Flash = 0.5f;
                 v.FlashColor = FacilityUi.Amber;
                 UiSounds.Clunk();
-                Say(node.MaxLevel > 1 ? $"{node.Title} IS AT ITS LAST LEVEL." : $"{node.Title} IS ALREADY AUTHORIZED.", FacilityUi.AmberHex);
+                Say(Loc.F(node.MaxLevel > 1 ? "{0}: THIS IS ITS LAST LEVEL." : "{0}: ALREADY AUTHORIZED.", node.Name), FacilityUi.AmberHex);
                 break;
             default:
                 v.Shake = 0.6f;
                 UiSounds.Clunk();
-                var missing = node.Requires.Where(r => !ResearchProgress.Has(r)).Select(r => ResearchProgress.Visible(UpgradeCatalog.Get(r)) ? UpgradeCatalog.Title(r) : "[REDACTED]");
-                Say($"CLASSIFIED. AUTHORIZE {string.Join(" AND ", missing)} FIRST.", FacilityUi.AmberHex);
+                var missing = node.Requires.Where(r => !ResearchProgress.Has(r)).Select(r => ResearchProgress.Visible(UpgradeCatalog.Get(r)) ? UpgradeCatalog.Title(r) : Loc.T("[REDACTED]"));
+                Say(Loc.F("CLASSIFIED. TO BE AUTHORIZED FIRST: {0}.", string.Join(", ", missing)), FacilityUi.AmberHex);
                 break;
         }
         Select(v);
@@ -601,13 +619,13 @@ public class ResearchGridScreen : MonoBehaviour
             if (w.Divider != null) w.Divider.gameObject.SetActive(known);
             if (!known) continue;
             bool open = state == NodeState.Maxed;
-            Set(w.Text, open ? w.Name : state == NodeState.Available ? $"{w.Name.Split(' ')[0]}  //  CLEARANCE PENDING" : "SCP-███  //  ████████████");
+            Set(w.Text, open ? Loc.T(w.Name) : state == NodeState.Available ? $"{w.Name.Split(' ')[0]}  //  {Loc.T("CLEARANCE PENDING")}" : "SCP-███  //  ████████████");
             w.Text.color = open ? FacilityUi.Dim : new Color(0.3f, 0.36f, 0.32f);
             if (w.Divider != null) w.Divider.color = open ? new Color(0.25f, 0.45f, 0.3f, 0.5f) : new Color(0.16f, 0.2f, 0.17f, 0.6f);
         }
 
-        Set(knowledgeText, $"<color={FacilityUi.DimHex}>KNOWLEDGE</color>  {FacilityUi.Num(shownKnowledge)}");
-        Set(footer, $"RUNS ON FILE: <color={FacilityUi.GreenHex}>{ResearchProgress.Runs}</color>    AUTHORIZED: <color={FacilityUi.GreenHex}>{ResearchProgress.OwnedCount()}/{UpgradeCatalog.Nodes.Count}</color>    LIFETIME: <color={FacilityUi.GreenHex}>{FacilityUi.Num(ResearchProgress.Lifetime)}</color>");
+        Set(knowledgeText, $"<color={FacilityUi.DimHex}>{Loc.T("KNOWLEDGE")}</color>  {FacilityUi.Num(shownKnowledge)}");
+        Set(footer, $"{Loc.T("RUNS ON FILE")}: <color={FacilityUi.GreenHex}>{ResearchProgress.Runs}</color>    {Loc.T("NODES AUTHORIZED")}: <color={FacilityUi.GreenHex}>{ResearchProgress.OwnedCount()}/{UpgradeCatalog.Nodes.Count}</color>    {Loc.T("KNOWLEDGE TO DATE")}: <color={FacilityUi.GreenHex}>{FacilityUi.Num(ResearchProgress.Lifetime)}</color>");
         PaintDetail(selected);
         UpdatePrompt();
     }
@@ -621,7 +639,7 @@ public class ResearchGridScreen : MonoBehaviour
         bool affordable = v.State == NodeState.Available && knowledge >= cost;
         Color accent = keystone ? FacilityUi.Amber : FacilityUi.Green;
 
-        string code = node.Code, title = node.Title, sub;
+        string code = node.Code, title = node.Name, sub;
         Color frame, fill, codeColor;
         switch (v.State)
         {
@@ -629,13 +647,13 @@ public class ResearchGridScreen : MonoBehaviour
                 frame = accent;
                 fill = keystone ? new Color(0.3f, 0.2f, 0.06f, 1f) : FillOwned;
                 codeColor = keystone ? new Color(1f, 0.86f, 0.6f) : FacilityUi.Green;
-                sub = $"<color={FacilityUi.DimHex}>AUTHORIZED</color>";
+                sub = $"<color={FacilityUi.DimHex}>{Loc.T("AUTHORIZED")}</color>";
                 break;
             case NodeState.Available:
                 frame = affordable ? accent : Color.Lerp(FacilityUi.Border, Color.black, 0.35f);
                 fill = level > 0 ? FillPartial : FillIdle;
                 codeColor = affordable ? accent : FacilityUi.Dim;
-                sub = $"<color={(affordable ? FacilityUi.GreenHex : FacilityUi.RedHex)}>{FacilityUi.Num(cost)} KN</color>";
+                sub = $"<color={(affordable ? FacilityUi.GreenHex : FacilityUi.RedHex)}>{Loc.F("{0} KN", FacilityUi.Num(cost))}</color>";
                 break;
             default:
                 frame = FrameClassified;
@@ -643,7 +661,7 @@ public class ResearchGridScreen : MonoBehaviour
                 codeColor = new Color(0.3f, 0.36f, 0.32f);
                 code = "???";
                 title = new string('█', Mathf.Clamp(node.Title.Length / 2, 4, 9));
-                sub = "<color=#3E4A42>CLASSIFIED</color>";
+                sub = $"<color=#3E4A42>{Loc.T("CLASSIFIED")}</color>";
                 break;
         }
 
@@ -716,18 +734,19 @@ public class ResearchGridScreen : MonoBehaviour
             NodeBranch.Chemical => "CHEMICAL DESK",
             _ => "FACILITY",
         };
+        branch = Loc.T(branch);
 
         if (v.State == NodeState.Classified)
         {
-            Set(dHeader, $"NODE ███  //  {branch}");
+            Set(dHeader, $"{Loc.T("NODE")} ███  //  {branch}");
             Set(dTitle, $"<color=#3E4A42>{new string('█', Mathf.Clamp(node.Title.Length, 6, 16))}</color>");
-            Set(dKind, $"<color={FacilityUi.AmberHex}>CLASSIFIED FILE</color>");
-            Set(dBody, "Contents withheld pending clearance. Authorize every prerequisite listed below to declassify this file.");
+            Set(dKind, $"<color={FacilityUi.AmberHex}>{Loc.T("CLASSIFIED FILE")}</color>");
+            Set(dBody, Loc.T("Contents withheld pending clearance. Authorize every prerequisite listed below to declassify this file."));
             Set(dEffect, "");
             Set(dLevel, "");
             Set(dRequires, Requirements(node));
-            Set(dCost, "<color=#3E4A42>COST  ██████</color>");
-            Action("CLASSIFIED", FacilityUi.AmberHex, new Color(0.12f, 0.09f, 0.03f, 0.95f));
+            Set(dCost, $"<color=#3E4A42>{Loc.T("COST")}  ██████</color>");
+            Action(Loc.T("CLASSIFIED"), FacilityUi.AmberHex, new Color(0.12f, 0.09f, 0.03f, 0.95f));
             return;
         }
 
@@ -737,55 +756,55 @@ public class ResearchGridScreen : MonoBehaviour
             NodeKind.Tool => node.Stat != UpgradeStat.None ? "FACILITY AUTHORIZATION" : "TOOL AUTHORIZATION",
             _ => "PROTOCOL UPGRADE",
         };
-        Set(dHeader, $"NODE {node.Code}  //  {branch}");
-        Set(dTitle, node.Title);
-        Set(dKind, $"<color={(node.Kind == NodeKind.Keystone ? FacilityUi.AmberHex : FacilityUi.GreenHex)}>{kind}</color>" +
-                   (node.Kind == NodeKind.Keystone && v.State != NodeState.Maxed ? $"  <color={FacilityUi.DimHex}>// MAJOR</color>" : ""));
-        Set(dBody, node.Description);
+        Set(dHeader, $"{Loc.T("NODE")} {node.Code}  //  {branch}");
+        Set(dTitle, node.Name);
+        Set(dKind, $"<color={(node.Kind == NodeKind.Keystone ? FacilityUi.AmberHex : FacilityUi.GreenHex)}>{Loc.T(kind)}</color>" +
+                   (node.Kind == NodeKind.Keystone && v.State != NodeState.Maxed ? $"  <color={FacilityUi.DimHex}>// {Loc.T("MAJOR")}</color>" : ""));
+        Set(dBody, node.About);
 
         if (node.Stat != UpgradeStat.None)
         {
-            string now = level > 0 ? node.Effect(level) : "NONE";
+            string now = level > 0 ? node.Effect(level) : "--";
             string next = level < node.MaxLevel ? node.Effect(level + 1) : "";
-            Set(dEffect, $"<color={FacilityUi.DimHex}>NOW </color> {now}" + (next != "" ? $"\n<color={FacilityUi.DimHex}>NEXT</color> <color={FacilityUi.WhiteHex}>{next}</color>" : ""));
+            Set(dEffect, $"<color={FacilityUi.DimHex}>{Loc.T("NOW")}</color><pos={EffectAt}>{now}" + (next != "" ? $"\n<color={FacilityUi.DimHex}>{Loc.T("NEXT")}</color><pos={EffectAt}><color={FacilityUi.WhiteHex}>{next}</color>" : ""));
         }
-        else Set(dEffect, $"<color={FacilityUi.DimHex}>EFFECT</color> {(node.Kind == NodeKind.Keystone ? "OPENS A NEW TEST CHAMBER" : "FITS A NEW DESK CONTROL")}");
+        else Set(dEffect, $"<color={FacilityUi.DimHex}>{Loc.T("EFFECT")}</color>  {Loc.T(node.Kind == NodeKind.Keystone ? "OPENS A NEW TEST CHAMBER" : "FITS A NEW DESK CONTROL")}");
 
         Set(dLevel, node.MaxLevel > 1
-            ? $"<color={FacilityUi.DimHex}>LEVEL</color>  {level}/{node.MaxLevel}  <color={FacilityUi.GreenHex}>{new string('■', level)}</color><color=#2A3A2E>{new string('■', node.MaxLevel - level)}</color>"
+            ? $"<color={FacilityUi.DimHex}>{Loc.T("LEVEL")}</color>  {level}/{node.MaxLevel}  <color={FacilityUi.GreenHex}>{new string('■', level)}</color><color=#2A3A2E>{new string('■', node.MaxLevel - level)}</color>"
             : "");
         Set(dRequires, Requirements(node));
 
         switch (v.State)
         {
             case NodeState.Maxed:
-                Set(dCost, $"<color={FacilityUi.DimHex}>COST</color>  <color={FacilityUi.DimHex}>PAID</color>");
-                Action(node.MaxLevel > 1 ? "AUTHORIZED  //  ALL LEVELS" : "AUTHORIZED", FacilityUi.GreenHex, FacilityUi.RowSelected);
+                Set(dCost, $"<color={FacilityUi.DimHex}>{Loc.T("COST")}</color>  <color={FacilityUi.DimHex}>{Loc.T("PAID")}</color>");
+                Action(Loc.T(node.MaxLevel > 1 ? "AUTHORIZED  //  ALL LEVELS" : "AUTHORIZED"), FacilityUi.GreenHex, FacilityUi.RowSelected);
                 break;
             default:
                 bool affordable = knowledge >= cost;
-                Set(dCost, $"<color={FacilityUi.DimHex}>COST</color>  <color={(affordable ? FacilityUi.GreenHex : FacilityUi.RedHex)}>{FacilityUi.Num(cost)}</color> <size=70%><color={FacilityUi.DimHex}>KNOWLEDGE</color></size>");
+                Set(dCost, $"<color={FacilityUi.DimHex}>{Loc.T("COST")}</color>  <color={(affordable ? FacilityUi.GreenHex : FacilityUi.RedHex)}>{FacilityUi.Num(cost)}</color> <size=70%><color={FacilityUi.DimHex}>{Loc.T("KNOWLEDGE")}</color></size>");
                 if (affordable)
                 {
                     bool blink = Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f;
-                    Action($"[CLICK] AUTHORIZE{(level > 0 ? $" LEVEL {level + 1}" : "")}{(blink ? "_" : " ")}", FacilityUi.GreenHex, new Color(0.08f, 0.24f, 0.12f, 0.95f));
+                    Action($"[{Loc.T("CLICK")}] {(level > 0 ? Loc.F("AUTHORIZE LEVEL {0}", level + 1) : Loc.T("AUTHORIZE"))}{(blink ? "_" : " ")}", FacilityUi.GreenHex, new Color(0.08f, 0.24f, 0.12f, 0.95f));
                 }
-                else Action($"NEED {FacilityUi.Num(cost - knowledge)} MORE KNOWLEDGE", FacilityUi.RedHex, new Color(0.18f, 0.04f, 0.03f, 0.95f));
+                else Action(Loc.F("{0} MORE KNOWLEDGE", FacilityUi.Num(cost - knowledge)), FacilityUi.RedHex, new Color(0.18f, 0.04f, 0.03f, 0.95f));
                 break;
         }
     }
 
     string Requirements(UpgradeNode node)
     {
-        if (node.Requires.Length == 0) return $"<color={FacilityUi.DimHex}>REQUIRES</color>  NOTHING";
+        if (node.Requires.Length == 0) return $"<color={FacilityUi.DimHex}>{Loc.T("REQUIRES")}</color>  --";
         var parts = node.Requires.Select(r =>
         {
             var req = UpgradeCatalog.Get(r);
             bool has = ResearchProgress.Has(r);
-            string name = ResearchProgress.Visible(req) ? req.Title : "[REDACTED]";
+            string name = ResearchProgress.Visible(req) ? req.Name : Loc.T("[REDACTED]");
             return has ? $"<color={FacilityUi.GreenHex}>[OK]</color> {name}" : $"<color={FacilityUi.RedHex}>[--]</color> <color={FacilityUi.DimHex}>{name}</color>";
         });
-        return $"<color={FacilityUi.DimHex}>REQUIRES</color>\n" + string.Join("\n", parts);
+        return $"<color={FacilityUi.DimHex}>{Loc.T("REQUIRES")}</color>\n" + string.Join("\n", parts);
     }
 
     void Action(string text, string color, Color back)
@@ -808,7 +827,7 @@ public class ResearchGridScreen : MonoBehaviour
         {
             int ready = ResearchProgress.AffordableCount();
             promptHold = 0f;
-            promptText = ready > 0 ? $"{ready} NODE{(ready == 1 ? "" : "S")} READY FOR AUTHORIZATION. [TAB] TO FIND THEM." : "EARN KNOWLEDGE IN THE TEST CHAMBERS TO AUTHORIZE MORE.";
+            promptText = ready > 0 ? $"{Loc.F("{0} NODES READY FOR AUTHORIZATION.", ready)} {Loc.T("[TAB] TO FIND THEM.")}" : Loc.T("EARN KNOWLEDGE IN THE TEST CHAMBERS TO AUTHORIZE MORE.");
             promptColor = FacilityUi.DimHex;
             promptAge = 999f;
         }
@@ -854,6 +873,9 @@ public class ResearchGridScreen : MonoBehaviour
             }
         }
     }
+
+    /// <summary>Where what an upgrade gives begins, past NOW and NEXT in any language.</summary>
+    const int EffectAt = 92;
 
     static void Set(TMP_Text text, string value)
     {

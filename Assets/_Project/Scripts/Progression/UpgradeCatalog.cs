@@ -44,12 +44,15 @@ public enum UpgradeStat
     InterferenceTolerance,
 }
 
+/// <summary>Its Title, Description and EffectFormat are in English, and the keys of the "Research Grid" table: Name, About and Effect are what is shown.</summary>
 public class UpgradeNode
 {
     public string Id;
     public string Code;
     public string Title;
     public string Description;
+    public string Name => Loc.T(Title);
+    public string About => Loc.T(Description);
     public NodeKind Kind;
     public NodeBranch Branch;
     public Vector2 Position;
@@ -72,7 +75,7 @@ public class UpgradeNode
     {
         if (string.IsNullOrEmpty(EffectFormat)) return "";
         float value = PerLevel * level * (Percent ? 100f : 1f);
-        return string.Format(EffectFormat, value.ToString("0.#"));
+        return Loc.F(EffectFormat, value.ToString("0.#"));
     }
 }
 
@@ -101,7 +104,7 @@ public static class UpgradeCatalog
         return id != null && byId.TryGetValue(id, out var n) ? n : null;
     }
 
-    public static string Title(string id) => Get(id)?.Title ?? id;
+    public static string Title(string id) => Get(id)?.Name ?? id;
 
     /// <summary>The nodes that list this one as a prerequisite.</summary>
     public static IEnumerable<UpgradeNode> Children(string id) => Nodes.Where(n => n.Requires.Contains(id));
@@ -198,8 +201,8 @@ public static class UpgradeCatalog
             "Fits FEAR, SADNESS and JOY on the equalizer.", "p_dial");
         Add("p_eq2", "EQ2", "HOSTILE INFLECTIONS", NodeKind.Tool, NodeBranch.Phonetic, 10, 0, 520,
             "Fits ANGER and DESPERATION. A subject sometimes wants them; often they provoke it.", "p_eq");
-        Add("p_cart2", "PH3", "CARTRIDGE: WHAT DO YOU WANT?", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 200,
-            "Fits the last phrase cartridge.", "p_cart");
+        Add("p_cart2", "PH3", "PHRASE CARTRIDGES III", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 200,
+            "Fits the last phrase cartridge: What do you want?", "p_cart");
         Add("p_analyzer", "ANL", "SPECTRAL ANALYZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 1, 300,
             "The log reports which part of each transmission the subject responded to: phrase, inflection, carrier.", "p_cart2");
         Stat("p_damp", "DMP", "ACOUSTIC DAMPENING", NodeBranch.Phonetic, 8, -1, 90, 1.6f, 3, UpgradeStat.PhoneticCalm, 0.2f, "-{0}% PROVOCATION",

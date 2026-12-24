@@ -1,0 +1,205 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: INCIDENTE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: OPERADOR DE GUARDIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: FALLECIMIENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: "\xBFHola?   ...\xBFhay alguien ah\xED?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: "Por favor.   Se llevaron a los otros.   D\xE9jame entrar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: "Ah\xED est\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      INFRARROJO   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      INFRARROJO   +00:40:12
+
+      VOZ
+      IDENTIFICADA:  OPERADOR DE GUARDIA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: "Una mordedura, en la parte posterior del cr\xE1neo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: "Cuarenta minutos despu\xE9s, el cierre por voz del fondo del pasillo
+      se abri\xF3 desde fuera. En el registro, el operador pregunta dos veces si
+      hay alguien ah\xED. La voz es la suya. Dos miembros del equipo de respuesta
+      contestaron."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: Se han retirado los cierres por voz de todas las puertas de esta
+      ala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Buenas noches, doctor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: No tiene buen aspecto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: Shh.   La huelo en usted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: La Pestilencia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: No tenga miedo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: Quieto.   Lo peor ha pasado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: "Ah.   Ah\xED est\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: "Su cura est\xE1 completa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: "REDESIGNACI\xD3N: SCP-049-2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: "Hallado en la mesa tres horas despu\xE9s. Erguido. Respiraba. Sin
+      pulso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: "No respondi\xF3 a su nombre. Las incisiones se hab\xEDan cerrado
+      con sumo cuidado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: "SCP-049 volvi\xF3 a su celda cuando se lo pidieron y se lav\xF3
+      las manos. Dice que la operaci\xF3n fue un \xE9xito y que lamenta que no fueran
+      amigos m\xE1s tiempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: 'OBSERVADORES REQUERIDOS: 3'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: 'OBSERVADORES PRESENTES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: 'OBSERVADORES REQUERIDOS:  3
+
+      OBSERVADORES PRESENTES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      +00:02:31
+
+      OBSERVADORES PRESENTES: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      +00:02:32
+
+      OBSERVADORES PRESENTES: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: "Paro card\xEDaco. Sin heridas. Hallado bajo la mesa, con los ojos
+      abiertos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: "SCP-650 debe ser observada por tres personas en todo momento. Hab\xEDa
+      una de guardia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: "No se ha movido desde entonces. Est\xE1 agachada en un rinc\xF3n
+      de la sala de control, de cara a la pared, y todos los que la han visto dicen
+      lo mismo: parece asustada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: SCP-106 contenido de nuevo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: "Todo despejado. El relevo est\xE1 en camino."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: "REAPARICI\xD3N.  FALLECIMIENTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: "Dos horas de desaparici\xF3n. Hallado en su propia silla, vivo,
+      con los dos tobillos rotos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: "Dijo al equipo de rescate que hab\xEDa terminado, que lo hab\xEDa
+      dejado ir. Pidi\xF3 que dejaran encendida la luz del techo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: "Volvi\xF3 cincuenta minutos despu\xE9s. Se sabe que SCP-106 suelta
+      a algunas de las personas que se lleva. Se cree que le gusta volver a empezar."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

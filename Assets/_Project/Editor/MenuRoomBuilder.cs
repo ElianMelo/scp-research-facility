@@ -218,6 +218,13 @@ internal static class MenuRoomBuilder
         return r;
     }
 
+    /// <summary>It says something: in the game it is the print in the player's language.</summary>
+    static Renderer Worded(Renderer print, string key, Texture2D english)
+    {
+        print.gameObject.AddComponent<LocalizedPicture>().Configure(key, english);
+        return print;
+    }
+
     /// <summary>A picture stuck on a card (w × h, curl) that hangs from Over, bent with it.</summary>
     static Renderer Stuck(Transform parent, string name, Material mat, float cardW, float cardH, float curl, float down, float w, float h, Rect? uv = null) =>
         Leaf(parent, name, mat, 0f, Over - down, w, h, -0.0009f, curl, uv, 0f, new Rect(0.5f - w / cardW * 0.5f, down / cardH, w / cardW, h / cardH));
@@ -231,13 +238,15 @@ internal static class MenuRoomBuilder
         var text = new GameObject(name).AddComponent<TextMeshPro>();
         text.transform.SetParent(parent, false);
         text.rectTransform.pivot = new Vector2(0f, 1f);
-        text.rectTransform.sizeDelta = new Vector2(w, h);
+        // Ten times as large and drawn at a tenth: TextMeshPro looks for a size that fits in steps of 0.05, which are leaps in metres.
+        text.transform.localScale = new Vector3(0.1f, 0.1f, 1f);
+        text.rectTransform.sizeDelta = new Vector2(w, h) * 10f;
         text.transform.localPosition = new Vector3(x, y, z);
         text.font = font;
         text.fontSharedMaterial = font.material;
         text.enableAutoSizing = true;
-        text.fontSizeMax = em * 10f;
-        text.fontSizeMin = em * 4.5f;
+        text.fontSizeMax = em * 100f;
+        text.fontSizeMin = em * 45f;
         text.alignment = align;
         text.color = ink;
         text.textWrappingMode = TextWrappingModes.Normal;
@@ -711,7 +720,7 @@ internal static class MenuRoomBuilder
             bars.transform.SetParent(t, false);
             Bar(bars.transform, 0f, Over - 0.263f, 0.17f, 0.026f, -0.0017f, black);
             Bar(bars.transform, -0.01f, Over - 0.303f, 0.1f, 0.017f, -0.0017f, black);
-            Leaf(bars.transform, "Stamp", denied, 0.01f, Over - 0.09f, 0.2f, 0.2f * 236f / 560f, -0.0019f, 0f, null, 9f);
+            Worded(Leaf(bars.transform, "Stamp", denied, 0.01f, Over - 0.09f, 0.2f, 0.2f * 236f / 560f, -0.0019f, 0f, null, 9f), "Stamp_Restricted", theme.restricted);
             Pin(t, new Vector3(0f, 0f, -0.001f), PinRed);
             items.Add(Item(t, BoardItem.Kind.Subject, i, w, h, new TMP_Text[] { name, kind }, photo, bars, paper));
         }
@@ -733,7 +742,7 @@ internal static class MenuRoomBuilder
             bars.transform.SetParent(t, false);
             Bar(bars.transform, -0.02f, Over - 0.112f, 0.19f, 0.034f, -0.0017f, black);
             for (int k = 0; k < 3; k++) Bar(bars.transform, new[] { -0.05f, 0f, -0.02f }[k], Over - 0.17f - k * 0.03f, new[] { 0.12f, 0.22f, 0.18f }[k], 0.018f, -0.0017f, black);
-            Leaf(bars.transform, "Stamp", denied, 0.012f, Over - 0.155f, 0.19f, 0.19f * 236f / 560f, -0.0019f, 0f, null, -7f);
+            Worded(Leaf(bars.transform, "Stamp", denied, 0.012f, Over - 0.155f, 0.19f, 0.19f * 236f / 560f, -0.0019f, 0f, null, -7f), "Stamp_Restricted", theme.restricted);
             Pin(t, new Vector3(0f, 0f, -0.001f), PinRed);
             items.Add(Item(t, BoardItem.Kind.Protocol, i, w, h, new TMP_Text[] { number, name, where }, null, bars, paper));
         }
@@ -742,14 +751,14 @@ internal static class MenuRoomBuilder
         var frame = Hang("Still", 0f, 0.652f, 0.6f);
         Leaf(frame, "Card", white, 0f, Over, 0.62f, 0.476f, 0f, 0.012f);
         var still = Stuck(frame, "Picture", picture, 0.62f, 0.476f, 0.012f, 0.018f, 0.584f, 0.438f);
-        var over = Leaf(frame, "Restricted", denied, 0f, Over - 0.14f, 0.42f, 0.42f * 236f / 560f, -0.0019f, 0f, null, 8f).gameObject;
+        var over = Worded(Leaf(frame, "Restricted", denied, 0f, Over - 0.14f, 0.42f, 0.42f * 236f / 560f, -0.0019f, 0f, null, 8f), "Stamp_Restricted", theme.restricted).gameObject;
         var stillPin = Pin(frame, new Vector3(0f, 0f, -0.001f), PinRed);
 
         var sheet = Hang("CaseSheet", 0f, 0.152f, -0.5f);
         Leaf(sheet, "Paper", typed, 0f, Over, 0.8f, 0.53f, 0f, 0.016f, new Rect(0.02f, 0.45f, 0.96f, 0.5f));
         var title = Letters(sheet, theme.heavy, "Title", -0.36f, Over - 0.03f, 0.72f, 0.05f, 0.042f, Ink, TextAlignmentOptions.TopLeft);
         Bar(sheet, 0f, Over - 0.082f, 0.72f, 0.002f, -0.0012f, black);
-        var body = Letters(sheet, theme.typewriter, "Body", -0.36f, Over - 0.094f, 0.72f, 0.41f, 0.0315f, Ink, TextAlignmentOptions.TopLeft);
+        var body = Letters(sheet, theme.typewriter, "Body", -0.36f, Over - 0.094f, 0.72f, 0.36f, 0.0315f, Ink, TextAlignmentOptions.TopLeft);
         Pin(sheet, new Vector3(0f, 0f, -0.001f), ControlKit.Brass);
 
         // The record of every pairing.
@@ -760,7 +769,7 @@ internal static class MenuRoomBuilder
         var table = Letters(log, theme.typewriter, "Table", -0.325f, Over - 0.106f, 0.65f, 0.3f, 0.033f, Ink, TextAlignmentOptions.TopLeft);
         // One size in every language: its columns are as wide in all of them.
         table.enableAutoSizing = false;
-        table.fontSize = 0.288f;
+        table.fontSize = 2.88f;
         table.lineSpacing = 62f;
         table.textWrappingMode = TextWrappingModes.NoWrap;
         table.overflowMode = TextOverflowModes.Overflow;
@@ -780,8 +789,8 @@ internal static class MenuRoomBuilder
         Bar(order, 0f, by, bw, 0.005f, -0.0012f, line);
         Bar(order, 0f, by - bh + 0.005f, bw, 0.005f, -0.0012f, line);
         foreach (int side in new[] { -1, 1 }) Bar(order, side * (bw * 0.5f - 0.0025f), by, 0.005f, bh, -0.0013f, line);
-        var begin = Letters(order, theme.heavy, "Begin", -0.24f, by, 0.48f, bh, 0.062f, RedInk, TextAlignmentOptions.Center);
-        var stamp = Leaf(order, "Stamp", Stamped("StampCertified", theme.confirmed, new Color(0.55f, 0.05f, 0.04f, 0.92f)), 0.1f, Over - 0.19f, 0.36f, 0.36f * 84f / 300f, -0.002f, 0f, null, 9f);
+        var begin = Letters(order, theme.heavy, "Begin", -0.22f, by, 0.44f, bh, 0.062f, RedInk, TextAlignmentOptions.Center);
+        var stamp = Worded(Leaf(order, "Stamp", Stamped("StampCertified", theme.confirmed, new Color(0.55f, 0.05f, 0.04f, 0.92f)), 0.1f, Over - 0.19f, 0.36f, 0.36f * 84f / 300f, -0.002f, 0f, null, 9f), "Stamp_Confirmed", theme.confirmed);
         Pin(order, new Vector3(0f, 0f, -0.001f), PinRed);
         items.Add(Item(order, BoardItem.Kind.Order, 0, ow, oh, new TMP_Text[] { head, what, begin }, null, null, orderPaper));
 
@@ -810,7 +819,7 @@ internal static class MenuRoomBuilder
         {
             var t = Hang("Scrap", x, y, roll, -0.002f);
             Leaf(t, "Paper", plain, 0f, Over, w, h, 0f, 0.01f, new Rect(0.1f, 0.3f, 0.6f, 0.28f));
-            Letters(t, theme.hand, "Words", -w * 0.5f + 0.014f, Over - 0.022f, w - 0.028f, h - 0.034f, em, Marker, TextAlignmentOptions.Center).text = words;
+            Letters(t, theme.hand, "Words", -w * 0.5f + 0.014f, Over - 0.022f, w - 0.028f, h - 0.034f, em, Marker, TextAlignmentOptions.Center).gameObject.AddComponent<LocalizedLabel>().Configure(words);
             Leaf(t, "Tape", tape, 0f, Over + 0.014f, 0.085f, 0.03f, -0.0014f, 0f, null, -roll * 2f);
         }
 
@@ -852,7 +861,7 @@ internal static class MenuRoomBuilder
             Leaf(t, "Emblem", emblem, 0f, 0.115f, 0.1f, 0.1f, -0.0012f);
             Leaf(t, "Label", white, 0f, 0.002f, 0.15f, 0.05f, -0.001f);
             Letters(t, theme.typewriter, "Name", -0.072f, 0f, 0.144f, 0.046f, 0.03f, Ink, TextAlignmentOptions.Center, -0.0018f).text = sub.Designation;
-            Leaf(t, "Mark", mark, 0.02f, -0.075f, 0.15f, 0.15f * 148f / 560f, -0.0013f, 0f, null, 12f - i * 5f);
+            Worded(Leaf(t, "Mark", mark, 0.02f, -0.075f, 0.15f, 0.15f * 148f / 560f, -0.0013f, 0f, null, 12f - i * 5f), "Stamp_Classified", theme.classified);
         }
         Prop("DeskLamp", BoardX - 1.13f, y, -0.28f, 150f);
         Prop("PencilHolder", BoardX + 0.98f, y, -0.26f, 0f);

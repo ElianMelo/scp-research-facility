@@ -30,7 +30,7 @@ public class SafeWaveStation : CountermeasureStation
     protected override float Error(int axis) => axis == 0 ? tune.Value - carriers[0] : phase.Value - hiddenPhase;
     protected override float Setting(int axis) => axis == 0 ? tune.Value : phase.Value;
     protected override string Wrong(int axis, int way) => axis == 0 ? way > 0 ? "Tuned too high" : "Tuned too low" : way > 0 ? "Phase too far right" : "Phase too far left";
-    public override string Fault => spoke ? $"Something speaks on that wave. {base.Fault}" : base.Fault;
+    public override string Fault => spoke ? $"{Loc.T("Something speaks on that wave.")} {base.Fault}" : base.Fault;
 
     // The three carriers: the safe one first.
     readonly float[] carriers = { 0.5f, 0.2f, 0.8f };
@@ -98,7 +98,7 @@ public class SafeWaveStation : CountermeasureStation
         spoken = Random.Range(0, 1000);
     }
 
-    public override string Lean(ExperimentController experiment) => experiment is PhoneticExperiment room ? $"the {(room.Frequency < 3 ? "low" : "high")} carrier" : null;
+    public override string Lean(ExperimentController experiment) => experiment is PhoneticExperiment room ? Loc.T(room.Frequency < 3 ? "a low carrier" : "a high carrier") : null;
 
     /// <summary>What the trace does, by the last test: 0 drifts, 1 stands but not flat, 2 it speaks; -1 flat.</summary>
     int Trace => spoke ? 2 : Way(0) != 0 ? 0 : Way(1) != 0 ? 1 : -1;

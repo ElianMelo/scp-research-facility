@@ -115,10 +115,10 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     }
 
     /// <summary>What the hover label shows, usually the control's name and current value.</summary>
-    public virtual string Label => label;
+    public virtual string Label => Name;
 
     /// <summary>The hover label: its name and setting, or, while its contacts fail, how far they are back.</summary>
-    public string Caption => !Faulty ? Label : $"{label}: <color={TerminalScreen.Red}>NO CONTACT</color> {TerminalScreen.Meter(Contact, 8, TerminalScreen.Amber)}";
+    public string Caption => !Faulty ? Label : $"{Name}{Loc.Colon}<color={TerminalScreen.Red}>{Loc.T("NO CONTACT")}</color> {TerminalScreen.Meter(Contact, 8, TerminalScreen.Amber)}";
 
     /// <summary>What the hand has to do to it now.</summary>
     public string Action => Faulty ? Remedy : Gesture;
@@ -131,7 +131,8 @@ public abstract class PanelControl : MonoBehaviour, IClickable
     public float Contact { get; private set; } = 1f;
     /// <summary>What clears it: HIT IT, WORK IT LOOSE.</summary>
     public virtual string Remedy => Loc.T("WORK IT LOOSE");
-    public string Name => label;
+    /// <summary>What it is called, in the player's language. The label itself is in English, and may be of two parts ("PROFILE: COLD").</summary>
+    public string Name => Loc.Parts(label);
 
     /// <summary>Its contact went, and it came back.</summary>
     public event Action<PanelControl> Failed, Mended;

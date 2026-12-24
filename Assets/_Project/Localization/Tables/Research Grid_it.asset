@@ -1,0 +1,817 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Research Grid_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: de7b95c08b1ca8b41b90e753d9dde25b, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586410
+  m_TableData:
+  - m_Id: 56317284352
+    m_Localized: SITO-19  //  DIREZIONE DELLA RICERCA  //  GRIGLIA DI RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255872
+    m_Localized: SCEGLI UN NODO. FAI ESPERIMENTI PER GUADAGNARE CONOSCENZA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255873
+    m_Localized: AUTORIZZA RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255874
+    m_Localized: '[TRASCINA] SPOSTA   [ROTELLA] ZOOM   [CLIC] AUTORIZZA   [TAB] PROSSIMO
+      PRONTO   [F1] O5   [ESC] INDIETRO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255875
+    m_Localized: NIENTE DI ACCESSIBILE. ECCO IL PROSSIMO NODO A PORTATA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255876
+    m_Localized: LIVELLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255877
+    m_Localized: NUOVA CAMERA SULLA BACHECA DEL CASO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255878
+    m_Localized: COMANDO MONTATO SUL BANCO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255879
+    m_Localized: 'AUTORIZZATO: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255880
+    m_Localized: 'AUTORIZZATO: {0} DECLASSIFICATO: +{1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255881
+    m_Localized: 'NEGATO: CONOSCENZA INSUFFICIENTE. MANCANO {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255882
+    m_Localized: "{0}: \xC8 L'ULTIMO LIVELLO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255883
+    m_Localized: "{0}: GI\xC0 AUTORIZZATO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255884
+    m_Localized: 'CLASSIFICATO. DA AUTORIZZARE PRIMA: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255885
+    m_Localized: AUTORIZZAZIONE IN ATTESA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255886
+    m_Localized: NODI AUTORIZZATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255887
+    m_Localized: CONOSCENZA TOTALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255888
+    m_Localized: AUTORIZZATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255889
+    m_Localized: '{0} CN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255890
+    m_Localized: CLASSIFICATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255891
+    m_Localized: BANCO TERMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255892
+    m_Localized: BANCO FONETICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255893
+    m_Localized: BANCO RADIOLOGICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255894
+    m_Localized: BANCO CHIMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255895
+    m_Localized: STRUTTURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255896
+    m_Localized: NODO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255897
+    m_Localized: FASCICOLO CLASSIFICATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255898
+    m_Localized: Contenuto trattenuto in attesa di autorizzazione. Autorizza tutti
+      i requisiti qui sotto per declassificare questo fascicolo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255899
+    m_Localized: COSTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255900
+    m_Localized: ATTO COSTITUTIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255901
+    m_Localized: AUTORIZZAZIONE DEL CONSIGLIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255902
+    m_Localized: AUTORIZZAZIONE DI CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255903
+    m_Localized: AUTORIZZAZIONE DELLA STRUTTURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255904
+    m_Localized: AUTORIZZAZIONE DI STRUMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255905
+    m_Localized: POTENZIAMENTO DI PROTOCOLLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255906
+    m_Localized: MAGGIORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255907
+    m_Localized: ORA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255908
+    m_Localized: DOPO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255909
+    m_Localized: EFFETTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255910
+    m_Localized: APRE UNA NUOVA CAMERA DI PROVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255911
+    m_Localized: MONTA UN NUOVO COMANDO SUL BANCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255912
+    m_Localized: PAGATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255913
+    m_Localized: AUTORIZZATO  //  TUTTI I LIVELLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255914
+    m_Localized: AUTORIZZA LIVELLO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255915
+    m_Localized: AUTORIZZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255916
+    m_Localized: RICHIEDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255917
+    m_Localized: '[TAB] PER TROVARLI.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255918
+    m_Localized: GUADAGNA CONOSCENZA NELLE CAMERE DI PROVA PER AUTORIZZARNE ALTRI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255919
+    m_Localized: SCP-939  +  CONDIZIONAMENTO TERMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255920
+    m_Localized: SCP-049  +  RISPOSTA FONETICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255921
+    m_Localized: SCP-650  +  ESPOSIZIONE RADIOLOGICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255922
+    m_Localized: SCP-106  +  IMMERSIONE CHIMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255923
+    m_Localized: +{0} s DI ENERGIA PER TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255924
+    m_Localized: +{0} s PRIMA DI UNA VIOLAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255925
+    m_Localized: -{0}% DI AUMENTO DELL'AGITAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255926
+    m_Localized: -{0} s DI ISOLAMENTO, MENO DATI PERSI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255927
+    m_Localized: +{0}% DI CONOSCENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255928
+    m_Localized: +{0}% DI FLUSSO DATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255929
+    m_Localized: +{0} DI CONOSCENZA PER TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255930
+    m_Localized: -{0}% DI ESCALATION DELLE INTERFERENZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255931
+    m_Localized: +{0}% DI FASCIA DEL PROFILO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255932
+    m_Localized: -{0}% DI DERIVA TERMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255933
+    m_Localized: +{0}% DI DATI TERMICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255934
+    m_Localized: -{0}% DI PROVOCAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255935
+    m_Localized: +{0}% DI DATI FONETICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255936
+    m_Localized: -{0}% DI RICARICA DELL'IMPULSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255937
+    m_Localized: -{0}% DI DOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255938
+    m_Localized: +{0}% DI DATI RADIOLOGICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255939
+    m_Localized: "-{0}% DI ACCUMULO DI TOSSICIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255940
+    m_Localized: +{0}% DI DATI CHIMICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255941
+    m_Localized: CARTA DELLA RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255942
+    m_Localized: "Il Sito-19 autorizza un soggetto, SCP-939, e un protocollo, il
+      condizionamento termico: un iniettore, due profili, una cella di energia. Sul
+      banco non si monta altro finch\xE9 la griglia non lo autorizza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255943
+    m_Localized: CELLE AUSILIARIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255944
+    m_Localized: "Celle in pi\xF9 sul bus del banco. L'energia cala solo durante
+      una sessione; quando finisce, finisce il turno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255945
+    m_Localized: GUARNIZIONI RINFORZATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255946
+    m_Localized: "Guarnizioni pi\xF9 spesse danno tempo, ad agitazione massima, prima
+      che il contenimento ceda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255947
+    m_Localized: AEROSOL SEDATIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255948
+    m_Localized: "Un filo di sedativo nell'aria della camera. Ogni soggetto si agita
+      pi\xF9 lentamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255949
+    m_Localized: PRESA DAL REATTORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255950
+    m_Localized: "Una linea dal reattore del sito dritta al banco. Turni molto pi\xF9
+      lunghi in ogni esperimento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255951
+    m_Localized: GENERATORE DI RISERVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255952
+    m_Localized: Riserva diesel dell'ala fonetica, collegata a tutti i banchi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255953
+    m_Localized: ISOLAMENTO RAPIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255954
+    m_Localized: Squadre d'intervento addestrate. Gli isolamenti finiscono prima
+      e una violazione costa meno dati della sessione.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255955
+    m_Localized: NUCLEO A FUSIONE FREDDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255956
+    m_Localized: "Una fonte di energia anomala in prestito dal Sito-81. I turni pi\xF9
+      lunghi che il banco regga."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255957
+    m_Localized: COMPRESSIONE DATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255958
+    m_Localized: "I dati archiviati rendono pi\xF9 conoscenza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255959
+    m_Localized: OVERCLOCK DEI SENSORI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255960
+    m_Localized: "Ogni sensore della camera campiona pi\xF9 in fretta. Tutti gli
+      esperimenti raccolgono pi\xF9 dati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255961
+    m_Localized: BORSA DI RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255962
+    m_Localized: La Direzione paga una somma fissa per ogni rapporto di turno consegnato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255963
+    m_Localized: FONDO DI RICERCA O5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255964
+    m_Localized: Un fondo permanente del consiglio. Un grande bonus su tutta la conoscenza
+      accreditata.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255965
+    m_Localized: ARCHIVIO PROFONDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255966
+    m_Localized: Incrocia le sessioni con l'archivio della Fondazione.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255967
+    m_Localized: REVISIONE TRA PARI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255968
+    m_Localized: "Altri siti controllano il metodo. I dati di ogni camera sono pi\xF9
+      puliti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255969
+    m_Localized: ANALISI AUTOMATICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255970
+    m_Localized: Un motore di analisi approvato legge ogni registro. Un grande bonus
+      su tutta la conoscenza accreditata.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255971
+    m_Localized: DEROGA ETICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255972
+    m_Localized: "Il Comitato Etico approva protocolli estesi. Tutti gli esperimenti
+      raccolgono molti pi\xF9 dati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255973
+    m_Localized: PROVE DI CONTROMISURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255974
+    m_Localized: "Operatori addestrati alle stazioni delle contromisure. I soggetti
+      raggiungono meno spesso la sala di controllo, tutto peggiora pi\xF9 lentamente,
+      la regolazione giusta \xE8 pi\xF9 ampia e la maniglia regge di pi\xF9 prima
+      di scappare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255975
+    m_Localized: ANALISI INTERFERENZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255976
+    m_Localized: "Il terminale dice il nome di ogni interferenza e che cosa l'ha
+      svegliata: \xE8 da l\xEC che si comincia a cercare alla stazione delle contromisure.
+      Mai la risposta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255977
+    m_Localized: PROFILO CALDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255978
+    m_Localized: "Monta CALDO tra i profili: 70\_\xB0C, rende pi\xF9 dati di FREDDO,
+      ma quasi tutti i soggetti sopportano male il calore (939 lo odia)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255979
+    m_Localized: POTENZA DELL'INIETTORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255980
+    m_Localized: "Monta la manopola POTENZA TERMICA. Ogni pressione di FREDDO o CALORE
+      pu\xF2 spingere fino a cinque volte di pi\xF9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255981
+    m_Localized: "CONTROLLO UMIDIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255982
+    m_Localized: "Monta il cursore UMIDIT\xC0. Rispettare l'umidit\xE0 del profilo
+      toglie un terzo della penalit\xE0 sui dati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255983
+    m_Localized: CONTROLLO PRESSIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255984
+    m_Localized: "Monta il cursore PRESSIONE. Rispettare la pressione del profilo
+      toglie il resto della penalit\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255985
+    m_Localized: PROFILO DI VUOTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255986
+    m_Localized: "Monta VUOTO: svuota la camera fino a 5 kPa. Serve il cursore della
+      pressione perch\xE9 renda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255987
+    m_Localized: PROFILO CRIOGENICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255988
+    m_Localized: "Monta CRIOGENIA: -150\_\xB0C, un obiettivo difficile da tenere
+      e tanti dati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255989
+    m_Localized: 'Monta la VENTILAZIONE D''EMERGENZA: interrompe la sessione, svuota
+      la camera e calma il soggetto.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255990
+    m_Localized: PROFILO INCENERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255991
+    m_Localized: "Monta INCENERIMENTO: 300\_\xB0C. Il profilo pi\xF9 prezioso e la
+      via pi\xF9 breve verso una violazione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255992
+    m_Localized: TERMOCOPPIE CALIBRATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255993
+    m_Localized: "Sensori pi\xF9 fini: la fascia di temperatura di ogni profilo \xE8
+      pi\xF9 ampia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255994
+    m_Localized: COIBENTAZIONE TERMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255995
+    m_Localized: 'La camera tiene la temperatura: meno deriva da correggere.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255996
+    m_Localized: SPETTROGRAFIA VOCALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255997
+    m_Localized: Registra le vocalizzazioni del soggetto sotto stress termico insieme
+      alle letture.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255998
+    m_Localized: CONTROLLO DELLE LUCI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255999
+    m_Localized: Monta l'interruttore LUCI DELLA CAMERA. Alcuni soggetti al buio
+      si calmano (939); altri si muovono quando nessuno li vede (650).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256000
+    m_Localized: SCP-049 // ALA FONETICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256001
+    m_Localized: Autorizza i test su SCP-049 e apre la CAM 04 alle prove di risposta
+      fonetica, con lui o con qualsiasi soggetto autorizzato. Si parte con due cartucce
+      di frasi, una voce neutra e una portante fissa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256002
+    m_Localized: CARTUCCE DI FRASI II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256003
+    m_Localized: Monta le cartucce "Quanti anni hai?" e "Aiuto, ti prego!".
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256004
+    m_Localized: SELETTORE PORTANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256005
+    m_Localized: Monta il selettore FREQUENZA PORTANTE, fissa a 432 Hz fino ad allora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256006
+    m_Localized: EQUALIZZATORE DEI TONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256007
+    m_Localized: Monta PAURA, TRISTEZZA e GIOIA sull'equalizzatore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256008
+    m_Localized: INTONAZIONI OSTILI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256009
+    m_Localized: Monta RABBIA e DISPERAZIONE. A volte un soggetto le vuole; spesso
+      lo provocano.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256012
+    m_Localized: ANALIZZATORE SPETTRALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256013
+    m_Localized: 'Il registro riporta a quale parte di ogni trasmissione ha risposto
+      il soggetto: frase, intonazione, portante.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256014
+    m_Localized: SMORZAMENTO ACUSTICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256015
+    m_Localized: Pannelli di schiuma smorzano le trasmissioni ostili e acute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256016
+    m_Localized: ANALISI STRESS VOCALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256017
+    m_Localized: Valuta lo stress e l'intenzione nelle risposte del soggetto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256018
+    m_Localized: SCP-650 // RADIAZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256019
+    m_Localized: "Autorizza i test su SCP-650 e apre la CAM 06 all'esposizione radiologica,
+      sua o di qualsiasi soggetto autorizzato. Si parte con emettitori visibile e
+      infrarosso a bassa intensit\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256020
+    m_Localized: EMETTITORE UV/MICROONDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256021
+    m_Localized: Monta ULTRAVIOLETTO e MICROONDE tra le emissioni.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256022
+    m_Localized: "JOYSTICK DELL'INTENSIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256023
+    m_Localized: "Monta il joystick INTENSIT\xC0: fino al triplo dell'uscita, e della
+      dose."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256024
+    m_Localized: SORGENTI IONIZZANTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256025
+    m_Localized: "Monta RAGGI X e GAMMA: sorgenti di radio e uranio, le pi\xF9 redditizie
+      quando il soggetto le accetta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256026
+    m_Localized: IMPULSO CONDENSATORI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256027
+    m_Localized: 'Monta l''interruttore protetto IMPULSO: una scarica enorme nel
+      soggetto e un lampo accecante.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256028
+    m_Localized: SONDA DI ASSORBIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256029
+    m_Localized: "Il registro avvisa quando la sintonia \xE8 vicina a ci\xF2 che
+      il soggetto assorbe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256030
+    m_Localized: BANCO DI CONDENSATORI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256031
+    m_Localized: "Pi\xF9 condensatori: l'impulso si ricarica prima."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256032
+    m_Localized: SCHERMATURA DI PIOMBO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256033
+    m_Localized: "Pareti rivestite di piombo: la dose della camera sale pi\xF9 lentamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256034
+    m_Localized: RETE DI SPETTROMETRI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256035
+    m_Localized: "Misura ci\xF2 che il soggetto assorbe in tutto lo spettro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256036
+    m_Localized: SCP-106 // ALA CHIMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256037
+    m_Localized: Autorizza i test su SCP-106 e apre la CAM 07 all'immersione chimica,
+      sua o di qualsiasi soggetto autorizzato. Si parte con glicerolo e olio minerale
+      in forma di gas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256038
+    m_Localized: "Monta il pulsante VENTILAZIONE: ripulisce l'aria prima che la tossicit\xE0
+      salga."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256039
+    m_Localized: AGENTI CORROSIVI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256040
+    m_Localized: Monta ACIDO SOLFORICO e SODA CAUSTICA sul selettore degli agenti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256041
+    m_Localized: SELETTORE DI INIEZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256042
+    m_Localized: 'Monta il selettore MODO DI INIEZIONE: nebulizzatore e nebbia oltre
+      al gas.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256043
+    m_Localized: AGENTI ORGANICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256044
+    m_Localized: "Monta PESTICIDA e SOLVENTE, gli agenti pi\xF9 preziosi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256045
+    m_Localized: VALVOLE DI DISPERSIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256046
+    m_Localized: "Monta i cursori DISPERSIONE e FLUSSO, fissi a met\xE0 fino ad allora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256047
+    m_Localized: SPURGO D'EMERGENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256048
+    m_Localized: 'Monta la scatola SPURGO: ripulisce tutta la camera in un colpo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256049
+    m_Localized: FILTRI AL CARBONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256050
+    m_Localized: Depuratori sullo scarico della camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256051
+    m_Localized: SPETTROMETRO DI MASSA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256052
+    m_Localized: "Legge ci\xF2 che il soggetto rilascia nella foschia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256053
+    m_Localized: AVALLO DEL CONSIGLIO O5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256054
+    m_Localized: Il consiglio legge il tuo fascicolo. Tutta la conoscenza accreditata
+      raddoppia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256055
+    m_Localized: '{0:plural:{} NODO PRONTO|{} NODI PRONTI} PER L''AUTORIZZAZIONE.'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586410
+  - m_Id: 3051482353664
+    m_Localized: CARTUCCE DI FRASI III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3403438985216
+    m_Localized: 'Monta l''ultima cartuccia di frasi: Che cosa vuoi?'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586410
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 56338256055

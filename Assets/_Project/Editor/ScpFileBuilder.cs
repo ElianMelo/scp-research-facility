@@ -17,7 +17,7 @@ using UnityEngine.TextCore.LowLevel;
 /// </summary>
 public static class ScpFileBuilder
 {
-    const string Art = "Assets/_Project/Textures/ScpFile";
+    public const string Art = "Assets/_Project/Textures/ScpFile";
     const string Fonts = "Assets/_Project/Fonts/ScpFile";
     const string RoomDir = "Assets/_Project/Scenes/Experiments";
     const string ThemePath = "Assets/_Project/Resources/ScpFileTheme.asset";
@@ -78,7 +78,7 @@ public static class ScpFileBuilder
         return "Saved " + ThemePath;
     }
 
-    static Texture2D Import(string name, TextureWrapMode wrap = TextureWrapMode.Clamp)
+    public static Texture2D Import(string name, TextureWrapMode wrap = TextureWrapMode.Clamp)
     {
         string path = $"{Art}/{name}.png";
         if (!File.Exists(path))
@@ -107,16 +107,13 @@ public static class ScpFileBuilder
 
     // ---------------------------------------------------------------- fonts
 
-    /// <summary>Every character the file can show: all of its text, its labels and figures.</summary>
+    /// <summary>Every character the file can show in English: its text, its labels and figures.</summary>
     static string Characters()
     {
         var all = new HashSet<char>();
         for (char c = ' '; c <= '~'; c++) all.Add(c);
         foreach (char c in "°×éèêëçàâôîïûüœ–—‘’“”…•\u00A0") all.Add(c);
-        foreach (var s in SubjectCatalog.Subjects)
-            foreach (var section in ScpFile.Of(s.Id).Sections)
-                foreach (var (plain, f) in section.Runs)
-                    foreach (char c in (plain ?? "") + (f != null ? f.Text : "")) if (c >= ' ') all.Add(c);
+        // The accents that aren't in it are on a sheet of their own (SettingsAssetBuilder).
         return new string(all.OrderBy(c => c).ToArray());
     }
 

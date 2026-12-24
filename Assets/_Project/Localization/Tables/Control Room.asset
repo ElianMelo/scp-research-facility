@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Control Room
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: e5855f4b31b32fe41bb1d49801f1a7b4, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: 0bcc38f147252f442873cc7fcc0bd71a, type: 2}
+  - {fileID: 11400000, guid: 587aa76889abe6440a3fa811f3e6ab70, type: 2}
+  - {fileID: 11400000, guid: a18778960afd1f24b8ff628198acb198, type: 2}
+  - {fileID: 11400000, guid: 949d7747105e3b04e83d52ad86105f01, type: 2}
+  - {fileID: 11400000, guid: 3c37760d33da8174d8232ac59d5be17e, type: 2}
+  - {fileID: 11400000, guid: 8cffbf2275311ab42ab375ff6d3d3d54, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

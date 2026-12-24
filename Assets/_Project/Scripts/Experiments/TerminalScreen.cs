@@ -62,6 +62,26 @@ public class TerminalScreen : MonoBehaviour
     {
         if (alert != null) alert.text = "";
         if (log != null) log.text = "";
+        // Another language may need more room for the same line.
+        foreach (var line in new[] { header, footer, readoutTitle, objective, alert })
+        {
+            if (line == null) continue;
+            line.fontSizeMax = line.fontSize;
+            line.fontSizeMin = line.fontSize * 0.7f;
+            line.enableAutoSizing = true;
+        }
+        if (log != null && log.transform.parent.parent.Find("Title") is Transform title && title.TryGetComponent(out TMP_Text name)) logTitle = name;
+        Reword();
+        Loc.Changed += Reword;
+    }
+
+    void OnDestroy() => Loc.Changed -= Reword;
+
+    TMP_Text logTitle;
+
+    void Reword()
+    {
+        if (logTitle != null) logTitle.text = $"<color={Dim}>{Loc.T("EXPERIMENT LOG")}</color>";
     }
 
     void Update()
@@ -94,7 +114,7 @@ public class TerminalScreen : MonoBehaviour
         if (rec != null)
         {
             bool on = Recording && Time.unscaledTime % 1f < 0.6f;
-            rec.text = $"<color={(on ? Red : Dim)}>\u2022 REC</color>  <color={Dim}>{FeedFps:0} FPS</color>";
+            rec.text = $"<color={(on ? Red : Dim)}>\u2022 {Loc.T("REC")}</color>  <color={Dim}>{Loc.F("{0} FPS", $"{FeedFps:0}")}</color>";
         }
         if (alert != null && !string.IsNullOrEmpty(alert.text))
             alert.alpha = Time.unscaledTime % 0.8f < 0.5f ? 1f : 0.25f;
@@ -107,8 +127,10 @@ public class TerminalScreen : MonoBehaviour
         readoutTitle = readoutTitleText; readout = readoutText; objective = objectiveText; alert = alertText; crtScreen = screen;
     }
 
+    /// <summary>A line of the log. One that is always the same is given in English, one with something in it comes out of Loc.F. It stays in the language it was logged in.</summary>
     public void Log(string message, string color = null)
     {
+        message = Loc.T(message);
         var stamp = Now.ToString("HH:mm:ss");
         lines.Add(color == null
             ? $"<color={Dim}>[{stamp}]</color> {message}"
@@ -132,7 +154,7 @@ public class TerminalScreen : MonoBehaviour
             var lineRng = new System.Random(i * 7919 + lines[i].Length + (int)(Amnesia * 4f));
             if (i < lines.Count - 1 && lineRng.NextDouble() < Amnesia * (0.4f + 0.6f * age))
             {
-                sb.Append($"<color={Dim}>[--:--:--] -- entry missing --</color>");
+                sb.Append($"<color={Dim}>[--:--:--] -- {Loc.T("entry missing")} --</color>");
                 continue;
             }
             sb.Append(Garble(lines[i], Corruption, rng));
@@ -174,10 +196,10 @@ public class TerminalScreen : MonoBehaviour
         if (readout != null) readout.text = $"<mspace=0.44em>{text}</mspace>";
     }
 
-    /// <summary>A flashing banner across the feed; null or empty hides it.</summary>
+    /// <summary>A flashing banner across the feed, given in English; null or empty hides it.</summary>
     public void Alert(string text)
     {
-        if (alert != null) alert.text = text ?? "";
+        if (alert != null) alert.text = Loc.T(text) ?? "";
     }
 
     /// <summary>The monitor's glass, for what is seen in it (MonitorReflection).</summary>
@@ -196,6 +218,14 @@ public class TerminalScreen : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- formatting helpers
+
+    /// <summary>The names in front of a readout's figures, each as wide as the longest of them, and at least so wide.</summary>
+    public static string[] Column(int least, params string[] english)
+    {
+        var names = Array.ConvertAll(english, Loc.Desk);
+        foreach (var name in names) least = Mathf.Max(least, name.Length + 1);
+        return Array.ConvertAll(names, name => name.PadRight(least));
+    }
 
     /// <summary>
     /// A text gauge: '-' cells, '=' cells inside the target band, '|' where the value is.

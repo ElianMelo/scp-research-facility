@@ -80,7 +80,7 @@ public static class GameKeys
     public static bool Pressed(GameKey key) => Of(key).WasPressedThisFrame();
     public static bool Released(GameKey key) => Of(key).WasReleasedThisFrame();
 
-    /// <summary>What is on a key, as its own keyboard has it: "W", "SPACE", "RMB"; the first place that has anything.</summary>
+    /// <summary>What is on a key, as its own keyboard has it: "W", "SPACE", "RMB", in the player's language; the first place that has anything.</summary>
     public static string Name(GameKey key)
     {
         for (int s = 0; s < Slots; s++)
@@ -97,22 +97,22 @@ public static class GameKeys
         if (string.IsNullOrEmpty(path)) return "";
         switch (path)
         {
-            case "<Mouse>/leftButton": return "LMB";
-            case "<Mouse>/rightButton": return "RMB";
-            case "<Mouse>/middleButton": return "MMB";
-            case "<Mouse>/forwardButton": return "MOUSE 5";
-            case "<Mouse>/backButton": return "MOUSE 4";
-            case "<Keyboard>/upArrow": return "UP";
-            case "<Keyboard>/downArrow": return "DOWN";
-            case "<Keyboard>/leftArrow": return "LEFT";
-            case "<Keyboard>/rightArrow": return "RIGHT";
-            case "<Keyboard>/leftCtrl": return "L CTRL";
-            case "<Keyboard>/rightCtrl": return "R CTRL";
-            case "<Keyboard>/leftShift": return "L SHIFT";
-            case "<Keyboard>/rightShift": return "R SHIFT";
-            case "<Keyboard>/leftAlt": return "L ALT";
-            case "<Keyboard>/rightAlt": return "R ALT";
-            case "<Keyboard>/space": return "SPACE";
+            case "<Mouse>/leftButton": return Loc.T("LMB");
+            case "<Mouse>/rightButton": return Loc.T("RMB");
+            case "<Mouse>/middleButton": return Loc.T("MMB");
+            case "<Mouse>/forwardButton": return Loc.T("MOUSE 5");
+            case "<Mouse>/backButton": return Loc.T("MOUSE 4");
+            case "<Keyboard>/upArrow": return Loc.T("UP");
+            case "<Keyboard>/downArrow": return Loc.T("DOWN");
+            case "<Keyboard>/leftArrow": return Loc.T("LEFT");
+            case "<Keyboard>/rightArrow": return Loc.T("RIGHT");
+            case "<Keyboard>/leftCtrl": return Loc.T("L CTRL");
+            case "<Keyboard>/rightCtrl": return Loc.T("R CTRL");
+            case "<Keyboard>/leftShift": return Loc.T("L SHIFT");
+            case "<Keyboard>/rightShift": return Loc.T("R SHIFT");
+            case "<Keyboard>/leftAlt": return Loc.T("L ALT");
+            case "<Keyboard>/rightAlt": return Loc.T("R ALT");
+            case "<Keyboard>/space": return Loc.T("SPACE");
         }
         // As the player's own layout names it: the key a French keyboard has where W is on an English one is Z.
         var control = InputSystem.FindControl(path);

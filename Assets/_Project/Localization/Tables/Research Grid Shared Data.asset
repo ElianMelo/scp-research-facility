@@ -1,0 +1,807 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Research Grid Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Research Grid
+  m_TableCollectionNameGuidString: de7b95c08b1ca8b41b90e753d9dde25b
+  m_Entries:
+  - m_Id: 56317284352
+    m_Key: SITE-19  //  RESEARCH DIRECTORATE  //  RESEARCH GRID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255872
+    m_Key: SELECT A NODE. RUN EXPERIMENTS TO EARN KNOWLEDGE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255873
+    m_Key: AUTHORIZE RESEARCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255874
+    m_Key: '[DRAG] PAN   [WHEEL] ZOOM   [CLICK] AUTHORIZE   [TAB] NEXT READY   [F1]
+      OVERRIDE   [ESC] BACK'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255875
+    m_Key: NOTHING AFFORDABLE. SHOWING THE NEXT NODE IN REACH.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255876
+    m_Key: LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255877
+    m_Key: NEW CHAMBER ON THE CASE BOARD.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255878
+    m_Key: CONTROL FITTED TO THE DESK.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255879
+    m_Key: 'AUTHORIZED: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255880
+    m_Key: 'AUTHORIZED: {0} DECLASSIFIED: +{1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255881
+    m_Key: 'DENIED: INSUFFICIENT KNOWLEDGE. {0} MORE REQUIRED.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255882
+    m_Key: '{0}: THIS IS ITS LAST LEVEL.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255883
+    m_Key: '{0}: ALREADY AUTHORIZED.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255884
+    m_Key: 'CLASSIFIED. TO BE AUTHORIZED FIRST: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255885
+    m_Key: CLEARANCE PENDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255886
+    m_Key: NODES AUTHORIZED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255887
+    m_Key: KNOWLEDGE TO DATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255888
+    m_Key: AUTHORIZED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255889
+    m_Key: '{0} KN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255890
+    m_Key: CLASSIFIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255891
+    m_Key: THERMAL DESK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255892
+    m_Key: PHONETIC DESK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255893
+    m_Key: RADIOLOGICAL DESK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255894
+    m_Key: CHEMICAL DESK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255895
+    m_Key: FACILITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255896
+    m_Key: NODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255897
+    m_Key: CLASSIFIED FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255898
+    m_Key: Contents withheld pending clearance. Authorize every prerequisite listed
+      below to declassify this file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255899
+    m_Key: COST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255900
+    m_Key: FOUNDING CHARTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255901
+    m_Key: COUNCIL CLEARANCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255902
+    m_Key: CHAMBER CLEARANCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255903
+    m_Key: FACILITY AUTHORIZATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255904
+    m_Key: TOOL AUTHORIZATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255905
+    m_Key: PROTOCOL UPGRADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255906
+    m_Key: MAJOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255907
+    m_Key: NOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255908
+    m_Key: NEXT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255909
+    m_Key: EFFECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255910
+    m_Key: OPENS A NEW TEST CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255911
+    m_Key: FITS A NEW DESK CONTROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255912
+    m_Key: PAID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255913
+    m_Key: AUTHORIZED  //  ALL LEVELS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255914
+    m_Key: AUTHORIZE LEVEL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255915
+    m_Key: AUTHORIZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255916
+    m_Key: REQUIRES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255917
+    m_Key: '[TAB] TO FIND THEM.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255918
+    m_Key: EARN KNOWLEDGE IN THE TEST CHAMBERS TO AUTHORIZE MORE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255919
+    m_Key: SCP-939  +  THERMAL CONDITIONING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255920
+    m_Key: SCP-049  +  PHONETIC RESPONSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255921
+    m_Key: SCP-650  +  RADIOLOGICAL EXPOSURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255922
+    m_Key: SCP-106  +  CHEMICAL IMMERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255923
+    m_Key: +{0} s POWER PER RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255924
+    m_Key: +{0} s BEFORE A BREACH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255925
+    m_Key: -{0}% AGITATION GAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255926
+    m_Key: -{0} s LOCKDOWN, LESS DATA LOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255927
+    m_Key: +{0}% KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255928
+    m_Key: +{0}% DATA RATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255929
+    m_Key: +{0} KNOWLEDGE PER RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255930
+    m_Key: -{0}% INTERFERENCE ESCALATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255931
+    m_Key: +{0}% PROFILE BAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255932
+    m_Key: -{0}% TEMPERATURE DRIFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255933
+    m_Key: +{0}% THERMAL DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255934
+    m_Key: -{0}% PROVOCATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255935
+    m_Key: +{0}% PHONETIC DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255936
+    m_Key: -{0}% BURST RECHARGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255937
+    m_Key: -{0}% DOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255938
+    m_Key: +{0}% RADIOLOGICAL DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255939
+    m_Key: -{0}% TOXICITY BUILD-UP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255940
+    m_Key: +{0}% CHEMICAL DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255941
+    m_Key: RESEARCH CHARTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255942
+    m_Key: 'Site-19 clears one subject, SCP-939, and one protocol, thermal conditioning:
+      one injector, two profiles, one power cell. Nothing else is fitted to the desk
+      until the grid authorizes it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255943
+    m_Key: AUXILIARY CELLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255944
+    m_Key: Extra cells on the desk bus. Power only drains while a session runs; when
+      it is flat, the run is over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255945
+    m_Key: REINFORCED SEALS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255946
+    m_Key: Thicker door seals buy time at full agitation before containment fails.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255947
+    m_Key: SEDATIVE AEROSOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255948
+    m_Key: A trickle of sedative in the chamber's air supply. Every subject agitates
+      more slowly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255949
+    m_Key: REACTOR TAP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255950
+    m_Key: A line from the site reactor straight into the desk. A much longer run
+      on every experiment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255951
+    m_Key: BACKUP GENERATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255952
+    m_Key: Diesel backup for the phonetic wing, wired to every desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255953
+    m_Key: RAPID LOCKDOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255954
+    m_Key: Drilled response teams. Lockdowns end sooner and a breach costs less of
+      the session's data.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255955
+    m_Key: COLD FUSION CORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255956
+    m_Key: An anomalous power source on loan from Site-81. The longest runs the desk
+      can take.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255957
+    m_Key: DATA COMPRESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255958
+    m_Key: Archived session data is credited as more knowledge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255959
+    m_Key: SENSOR OVERCLOCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255960
+    m_Key: Every chamber sensor samples faster. All experiments collect more data.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255961
+    m_Key: RESEARCH STIPEND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255962
+    m_Key: The Directorate pays a flat sum for every run report filed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255963
+    m_Key: O5 RESEARCH GRANT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255964
+    m_Key: A standing grant from the council. A large bonus on all knowledge credited.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255965
+    m_Key: DEEP ARCHIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255966
+    m_Key: Cross-referencing sessions with the Foundation's archive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255967
+    m_Key: PEER REVIEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255968
+    m_Key: Other sites check the method. Data from every chamber is cleaner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255969
+    m_Key: AUTOMATED ANALYSIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255970
+    m_Key: An approved analysis engine reads every log. A large bonus on all knowledge
+      credited.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255971
+    m_Key: ETHICS WAIVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255972
+    m_Key: The Ethics Committee signs off on extended protocols. All experiments
+      collect far more data.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255973
+    m_Key: COUNTERMEASURE DRILLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255974
+    m_Key: Operators drilled on the countermeasure stations. Subjects reach into
+      the control room less often, it worsens more slowly, the setting that clears
+      it is wider, and the handle bears more before it slips.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255975
+    m_Key: INTERFERENCE ANALYSIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255976
+    m_Key: The terminal names each interference and what it woke on, which is where
+      to begin looking on the countermeasure station. Never the answer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255977
+    m_Key: HEAT PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255978
+    m_Key: "Fits HOT on the profile strip: 70 \xB0C, worth more data than COLD, but
+      most subjects take heat badly (939 hates it)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255979
+    m_Key: INJECTOR POWER KNOB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255980
+    m_Key: Fits the THERMAL POWER knob. Each COLD or HEAT press can push up to five
+      times harder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255981
+    m_Key: HUMIDITY CONTROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255982
+    m_Key: Fits the HUMIDITY slider. Matching a profile's humidity removes a third
+      of the data penalty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255983
+    m_Key: PRESSURE CONTROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255984
+    m_Key: Fits the PRESSURE slider. Matching a profile's pressure removes the rest
+      of the penalty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255985
+    m_Key: VACUUM PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255986
+    m_Key: 'Fits VACUUM: drain the chamber to 5 kPa. Needs the pressure slider to
+      score.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255987
+    m_Key: CRYOGENIC PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255988
+    m_Key: "Fits CRYOGENICS: -150 \xB0C, a hard target to hold and a lot of data."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255989
+    m_Key: 'Fits the EMERGENCY VENT toggle: abort the session, dump the chamber and
+      calm the subject.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255990
+    m_Key: INCINERATION PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255991
+    m_Key: "Fits INCINERATION: 300 \xB0C. The most valuable profile and the fastest
+      way to a breach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255992
+    m_Key: CALIBRATED THERMOCOUPLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255993
+    m_Key: 'Finer sensors: every profile''s temperature band is wider.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255994
+    m_Key: CHAMBER INSULATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255995
+    m_Key: 'The chamber holds its temperature: less random drift to correct.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255996
+    m_Key: VOCAL SPECTROGRAPHY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255997
+    m_Key: Records the subject's vocalizations under thermal stress alongside the
+      readings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255998
+    m_Key: LIGHTING CONTROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255999
+    m_Key: Fits the CHAMBER LIGHTS toggle. Some subjects settle in the dark (939);
+      others move when nobody can see them (650).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256000
+    m_Key: SCP-049 // PHONETIC WING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256001
+    m_Key: Clears SCP-049 for testing and opens CAM 04 for phonetic response trials,
+      on it or any cleared subject. Starts with two phrase cartridges, a neutral
+      voice and a fixed carrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256002
+    m_Key: PHRASE CARTRIDGES II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256003
+    m_Key: Fits the "How old are you?" and "Please help!" cartridges.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256004
+    m_Key: CARRIER DIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256005
+    m_Key: Fits the CARRIER FREQUENCY dial, fixed at 432 Hz until then.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256006
+    m_Key: INFLECTION EQUALIZER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256007
+    m_Key: Fits FEAR, SADNESS and JOY on the equalizer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256008
+    m_Key: HOSTILE INFLECTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256009
+    m_Key: Fits ANGER and DESPERATION. A subject sometimes wants them; often they
+      provoke it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256012
+    m_Key: SPECTRAL ANALYZER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256013
+    m_Key: 'The log reports which part of each transmission the subject responded
+      to: phrase, inflection, carrier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256014
+    m_Key: ACOUSTIC DAMPENING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256015
+    m_Key: Foam baffles soften hostile and shrill transmissions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256016
+    m_Key: VOICE STRESS ANALYSIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256017
+    m_Key: Scores the subject's replies for stress and intent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256018
+    m_Key: SCP-650 // RADIATION WING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256019
+    m_Key: Clears SCP-650 for testing and opens CAM 06 for radiological exposure,
+      of it or any cleared subject. Starts with visible and infrared emitters at
+      low intensity.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256020
+    m_Key: UV / MICROWAVE EMITTERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256021
+    m_Key: Fits ULTRAVIOLET and MICROWAVE on the emission strip.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256022
+    m_Key: INTENSITY JOYSTICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256023
+    m_Key: 'Fits the INTENSITY joystick: up to three times the output, and the dose.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256024
+    m_Key: IONIZING SOURCES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256025
+    m_Key: 'Fits X-RAY and GAMMA: radium and uranium sources, worth the most when
+      the subject takes them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256026
+    m_Key: CAPACITOR BURST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256027
+    m_Key: 'Fits the guarded BURST switch: one huge discharge into the subject, and
+      a blinding flash.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256028
+    m_Key: ABSORPTION SCOPE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256029
+    m_Key: The log warns when the tuning is close to what the subject absorbs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256030
+    m_Key: CAPACITOR BANK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256031
+    m_Key: 'More capacitors: the burst recharges faster.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256032
+    m_Key: LEAD SHIELDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256033
+    m_Key: 'Lead-lined walls: the chamber''s dose builds more slowly.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256034
+    m_Key: SPECTROMETRY ARRAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256035
+    m_Key: Measures what the subject absorbs across the whole spectrum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256036
+    m_Key: SCP-106 // CHEMICAL WING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256037
+    m_Key: Clears SCP-106 for testing and opens CAM 07 for chemical immersion, of
+      it or any cleared subject. Starts with glycerol and mineral oil as gas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256038
+    m_Key: 'Fits the VENTILATION button: clear the air before toxicity climbs.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256039
+    m_Key: CORROSIVE AGENTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256040
+    m_Key: Fits SULFURIC ACID and CAUSTIC SODA on the agent selector.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256041
+    m_Key: INJECTION MODE DIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256042
+    m_Key: 'Fits the INJECTION MODE dial: nebulizer and fog as well as gas.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256043
+    m_Key: ORGANIC AGENTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256044
+    m_Key: Fits PESTICIDE and SOLVENT, the most valuable agents.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256045
+    m_Key: DISPERSION & FLOW VALVES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256046
+    m_Key: Fits the DISPERSION and FLOW sliders, fixed at medium until then.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256047
+    m_Key: EMERGENCY PURGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256048
+    m_Key: 'Fits the PURGE box: clear the whole chamber at once.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256049
+    m_Key: CARBON FILTERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256050
+    m_Key: Scrubbers on the chamber's exhaust.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256051
+    m_Key: MASS SPECTROMETER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256052
+    m_Key: Reads what the subject sheds into the mist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256053
+    m_Key: O5 COUNCIL CLEARANCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256054
+    m_Key: The council reads your file. Every piece of knowledge credited is doubled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256055
+    m_Key: '{0} NODES READY FOR AUTHORIZATION.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3051482353664
+    m_Key: PHRASE CARTRIDGES III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3403438985216
+    m_Key: 'Fits the last phrase cartridge: What do you want?'
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586404
+  m_KeyGenerator:
+    rid: 5280131350621586401
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586401
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1798134684401
+    - rid: 5280131350621586404
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'The key is the English text as it stands in the code. {0}
+          and {1} stay where they belong in the sentence; what is in capitals stays
+          in capitals. The research grid: its nodes and what they do.'

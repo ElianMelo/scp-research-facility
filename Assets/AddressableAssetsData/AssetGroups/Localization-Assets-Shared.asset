@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Shared
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-Assets-Shared
+  m_GUID: 89ffce207e0537b439ed60fb3cef92cf
+  m_SerializeEntries:
+  - m_GUID: 5c28a0969a86a9a4cac6679243e1ddba
+    m_Address: Assets/_Project/Localization/Tables/SCP File Art Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7302b42b8969e284cbdcc607f88eef90
+    m_Address: Assets/_Project/Localization/Tables/Interface Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8308e1a203a8ddf4f8a8a52a5a809ba9
+    m_Address: Assets/_Project/Localization/Tables/Endings Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de7b95c08b1ca8b41b90e753d9dde25b
+    m_Address: Assets/_Project/Localization/Tables/Research Grid Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e5855f4b31b32fe41bb1d49801f1a7b4
+    m_Address: Assets/_Project/Localization/Tables/Control Room Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f25c4ebc7dbe31245852b427ba11bf05
+    m_Address: Assets/_Project/Localization/Tables/SCP Files Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: d080df8958065804098f1c1097edc723, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 06c654c8ed0b93b4a85dede922cd7f57, type: 2}
+    - {fileID: 11400000, guid: 2b44fdd63b3fa1c459d72d8f04fc8c8e, type: 2}
+    - {fileID: 11400000, guid: 8669f1766e610184fbdc2d62a7d6aa23, type: 2}

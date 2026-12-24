@@ -276,7 +276,7 @@ public class HallStalker : MonoBehaviour
         Appear(route.spots[0]);
         timer = Stay(spot);
         if (WallFigure.Current != null) WallFigure.Current.Prepare();
-        if (!passing && Random.value < 0.55f) experiment.Screen.Log($"MOTION: {route.name}.", TerminalScreen.Amber);
+        if (!passing && Random.value < 0.55f) experiment.Screen.Log(Loc.F("MOTION: {0}.", Loc.T(route.name)), TerminalScreen.Amber);
         if (passing && figure.Moves && route.spots.Length > 1) { at = 1; WalkTo(route.spots[1]); }
     }
 
@@ -353,7 +353,7 @@ public class HallStalker : MonoBehaviour
         if (WallFigure.Current != null) WallFigure.Current.Come(WallFigure.Act.Shadow, 1f, 9f, 1.15f, true);
         OfficeAmbience.At(view.Behind + Vector3.up * 1.5f, OfficeAudio.Breathing(), 0.5f, Style == SubjectMotion.Style.Prowler ? 0.9f : 0.65f);
         Provoke(provocation);
-        experiment.Screen.Log("MOTION: CONTROL ROOM.", TerminalScreen.Red);
+        experiment.Screen.Log(Loc.F("MOTION: {0}.", Loc.T("CONTROL ROOM")), TerminalScreen.Red);
         state = State.Waiting;
         wait = Random.Range(between.x, between.y) * 1.3f;
     }

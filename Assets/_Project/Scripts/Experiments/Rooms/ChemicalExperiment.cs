@@ -132,12 +132,12 @@ public class ChemicalExperiment : ExperimentController
     {
         agentSelector.Changed += i =>
         {
-            screen.Log($"Agent selected: {Agents[i].Name} ({Agents[i].Formula}).");
+            screen.Log(Loc.F("Agent selected: {0} ({1}).", Loc.T(Agents[i].Name), Agents[i].Formula));
             if (injecting) screen.Log("Injection line switched.", TerminalScreen.Amber);
         };
-        modeDial.Changed += i => screen.Log($"Injection mode: {Modes[i]}.");
-        dispersionSlider.Changed += i => screen.Log($"Dispersion: {DispersionSteps[i]}.");
-        flowSlider.Changed += i => screen.Log($"Flow: {FlowSteps[i]}.");
+        modeDial.Changed += i => screen.Log(Loc.F("Injection mode: {0}.", Loc.T(Modes[i])));
+        dispersionSlider.Changed += i => screen.Log(Loc.F("Dispersion: {0}.", Loc.T(DispersionSteps[i])));
+        flowSlider.Changed += i => screen.Log(Loc.F("Flow: {0}.", FlowSteps[i]));
         // What is on is lit; what would work now is half lit.
         strip[0].LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         strip[1].LitBy(() => Running ? GlowSignal.On : phase == Phase.Standby ? 0.36f : GlowSignal.Idle);
@@ -168,13 +168,13 @@ public class ChemicalExperiment : ExperimentController
         if (purgeLeft > 0f) { screen.Log("Purge in progress.", TerminalScreen.Amber); return; }
         injecting = !injecting;
         InjectionChanged?.Invoke(injecting);
-        screen.Log(injecting ? $"Injection: {Current.Name} {Modes[modeDial.Index]}." : "Injection stopped.",
+        screen.Log(injecting ? Loc.F("Injection: {0}, {1}.", Loc.T(Current.Name), Loc.T(Modes[modeDial.Index])) : "Injection stopped.",
             injecting ? TerminalScreen.Amber : null);
     }
 
     void SampleAir()
     {
-        screen.Log($"Air sample: density {density * 100f:0.0} mg/m3, toxicity {toxicity:0}%.");
+        screen.Log(Loc.F("Air sample: density {0} mg/m3, toxicity {1}%.", $"{density * 100f:0.0}", $"{toxicity:0}"));
         if (Running && density > 0.1f) Collect(1f);
     }
 
@@ -222,7 +222,7 @@ public class ChemicalExperiment : ExperimentController
         {
             var responses = Profile.AgentResponses;
             string response = responses != null && agentSelector.Selected < responses.Length ? responses[agentSelector.Selected] : "Response recorded.";
-            screen.Log($"Response to {agent.Formula} {Modes[modeDial.Index]}: {response}", TerminalScreen.White);
+            screen.Log(Loc.F("Response to {0} {1}: {2}", agent.Formula, Loc.T(Modes[modeDial.Index]), Loc.T(response)), TerminalScreen.White);
             screen.Log("New finding recorded.", TerminalScreen.Green);
             Collect(10f);
         }
@@ -267,15 +267,16 @@ public class ChemicalExperiment : ExperimentController
     protected override string Readout()
     {
         var a = Current;
-        string state = purgeLeft > 0f ? $"<color={TerminalScreen.Red}>PURGING</color>"
-            : injecting ? $"<color={TerminalScreen.Amber}>INJECTING</color>"
-            : Running ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Dim}>STANDBY</color>";
+        string state = purgeLeft > 0f ? $"<color={TerminalScreen.Red}>{Loc.T("PURGING")}</color>"
+            : injecting ? $"<color={TerminalScreen.Amber}>{Loc.T("INJECTING")}</color>"
+            : Running ? $"<color={TerminalScreen.Green}>{Loc.T("READY")}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T("STANDBY")}</color>";
+        var name = TerminalScreen.Column(15, "VAPOR DENSITY", "TOXICITY INDEX");
         return
-            $"AGENT <color={TerminalScreen.White}>{a.Name} ({a.Formula})</color>   {state}\n" +
-            $"MODE {Modes[modeDial.Index]}   DISPERSION {DispersionSteps[dispersionSlider.Index]}   FLOW {FlowSteps[flowSlider.Index]}\n" +
-            $"VAPOR DENSITY  {density * 100f,5:0.0} mg/m3 {TerminalScreen.Meter(density, 32, TerminalScreen.Amber)}\n" +
-            $"TOXICITY INDEX {toxicity,5:0.0} %     {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 34)}\n" +
-            $"VENTILATION: {(ventilating ? $"<color={TerminalScreen.Green}>ACTIVE</color>" : "OFF   ")}   FINDINGS: {findings.Count}/{Agents.Length * Modes.Length}   REC: {(recording ? "ON" : "OFF")}\n" +
+            $"{Loc.T("AGENT")} <color={TerminalScreen.White}>{Loc.T(a.Name)} ({a.Formula})</color>   {state}\n" +
+            $"{Loc.T("MODE")} {Loc.T(Modes[modeDial.Index])}   {Loc.T("DISPERSION")} {Loc.T(DispersionSteps[dispersionSlider.Index])}   {Loc.T("FLOW")} {FlowSteps[flowSlider.Index]}\n" +
+            $"{name[0]}{density * 100f,5:0.0} mg/m3 {TerminalScreen.Meter(density, 32, TerminalScreen.Amber)}\n" +
+            $"{name[1]}{toxicity,5:0.0} %     {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 34)}\n" +
+            $"{Loc.T("VENTILATION")}: {(ventilating ? $"<color={TerminalScreen.Green}>{Loc.T("ACTIVE")}</color>" : Loc.Desk("OFF"))}   {Loc.T("FINDINGS")}: {findings.Count}/{Agents.Length * Modes.Length}   {Loc.T("REC")}: {Loc.Desk(recording ? "ON" : "OFF")}\n" +
             $"{AgitationLine()}";
     }
 }

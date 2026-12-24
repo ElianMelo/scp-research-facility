@@ -1,0 +1,1796 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 7302b42b8969e284cbdcc607f88eef90, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586359
+  m_TableData:
+  - m_Id: 104094601216
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575936
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575937
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575938
+    m_Localized: QUIT GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575939
+    m_Localized: KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575940
+    m_Localized: RUNS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575941
+    m_Localized: BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575942
+    m_Localized: WHEEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770240
+    m_Localized: WIND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770241
+    m_Localized: MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770242
+    m_Localized: ARROWS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770243
+    m_Localized: NAVIGATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770244
+    m_Localized: CONFIRM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770245
+    m_Localized: PICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770246
+    m_Localized: PROTOCOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770247
+    m_Localized: SUBJECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770248
+    m_Localized: UPGRADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770249
+    m_Localized: FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770250
+    m_Localized: FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770251
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770252
+    m_Localized: THERMAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770253
+    m_Localized: PHONETIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964544
+    m_Localized: RADIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964545
+    m_Localized: CHEMICAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964546
+    m_Localized: ACCESS DENIED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964547
+    m_Localized: AUTHORIZE {0} IN THE RESEARCH GRID.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964548
+    m_Localized: CLEARANCE NOT ON FILE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964549
+    m_Localized: CLEARANCE REQUIRED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964550
+    m_Localized: CLEARANCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964551
+    m_Localized: ASSIGN {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964552
+    m_Localized: ASSIGN THE {0} PROTOCOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964553
+    m_Localized: 'BEGIN: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964554
+    m_Localized: OPEN THE RESEARCH GRID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964555
+    m_Localized: READ THE SCP FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964556
+    m_Localized: BACK TO THE MAIN MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964557
+    m_Localized: BACK TO THE CASE BOARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964558
+    m_Localized: WORK ORDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964559
+    m_Localized: BEGIN EXPERIMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964560
+    m_Localized: RESEARCH GRID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964561
+    m_Localized: '{0} READY'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 104870547456
+    m_Localized: SCP FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547457
+    m_Localized: '{0} NEW'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 104870547458
+    m_Localized: CASE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547459
+    m_Localized: CROSS-TEST RECORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547460
+    m_Localized: '{0} KNOWLEDGE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547461
+    m_Localized: ON FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741760
+    m_Localized: 'Authorize this clearance in the research grid: it clears a subject
+      and its chamber together.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741761
+    m_Localized: Progress further through the research grid to declassify it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741762
+    m_Localized: '{0:plural:{} session|{} sessions}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 104874741763
+    m_Localized: '{0}% of the file open'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741764
+    m_Localized: Nothing. The first session of a new pairing counts double.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741765
+    m_Localized: STEP CLOSER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741766
+    m_Localized: SHOW TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741767
+    m_Localized: TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741768
+    m_Localized: HIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741769
+    m_Localized: LOOK ABOUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741770
+    m_Localized: WALK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741771
+    m_Localized: PRESS, OR HOLD ON TO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741772
+    m_Localized: WORK WHAT IS HELD OR LOOKED AT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741773
+    m_Localized: MOVE IT BY HAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741774
+    m_Localized: CLOSER LOOK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741775
+    m_Localized: LEAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741776
+    m_Localized: DUCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741777
+    m_Localized: FLASHLIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936064
+    m_Localized: PAUSE AND SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936065
+    m_Localized: GREEN IS RIGHT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936066
+    m_Localized: END THE RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936067
+    m_Localized: HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936068
+    m_Localized: pull CIRCULATE, read the wall, turn HEAT and STEAM the way their
+      light runs, pull again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936069
+    m_Localized: mix a little of each, pull APPLY, read what it does to the wall,
+      add more where a tap's light swells, pull again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936070
+    m_Localized: pull EXPOSE, read the wall, slide the shields the way their light
+      runs, pull again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936071
+    m_Localized: pull TRANSMIT, read the wall, turn TUNE and PHASE the way their
+      light runs, pull again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936072
+    m_Localized: HOLD DOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936073
+    m_Localized: PRESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936074
+    m_Localized: WHEEL, OR {0} + MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936075
+    m_Localized: WORK IT LOOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936076
+    m_Localized: HIT IT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936077
+    m_Localized: HOLD TO PULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936078
+    m_Localized: HOLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936079
+    m_Localized: CLICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936080
+    m_Localized: SKIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936081
+    m_Localized: RUN REPORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936082
+    m_Localized: READ THE FILE ON {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936083
+    m_Localized: '{0}% OPEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936084
+    m_Localized: NOT YET ARCHIVED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936085
+    m_Localized: KNOWLEDGE CREDITED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936086
+    m_Localized: PICTURE, SOUND, KEYS, LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936087
+    m_Localized: WHAT IS KNOWN OF THE SUBJECT, AND WHAT ITS EMOTIONS ARE WORTH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936088
+    m_Localized: THE CHAMBER IS HELD WHILE PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130368
+    m_Localized: RUN PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130369
+    m_Localized: RESUME RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130370
+    m_Localized: OPEN RESEARCH GRID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130371
+    m_Localized: NEW RUN IN THIS CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130372
+    m_Localized: POWER LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130373
+    m_Localized: SESSION DATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130374
+    m_Localized: THIS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130375
+    m_Localized: CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130376
+    m_Localized: SESSIONS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130377
+    m_Localized: BREACHES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130378
+    m_Localized: INTERFERENCES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130379
+    m_Localized: EMOTIONS REACHED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130380
+    m_Localized: SUBJECT FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130381
+    m_Localized: DATA ARCHIVED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130382
+    m_Localized: KNOWLEDGE BONUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324672
+    m_Localized: RUN STIPEND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324673
+    m_Localized: KNOWLEDGE EARNED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324674
+    m_Localized: FACILITY TOTAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324675
+    m_Localized: RUNS ON FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324676
+    m_Localized: CLEARED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182272
+    m_Localized: CONTAINMENT LOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182273
+    m_Localized: POWER DEPLETED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182274
+    m_Localized: ENDED EARLY BY OPERATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182275
+    m_Localized: NEW PAIRING, DATA DOUBLED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182276
+    m_Localized: NONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182277
+    m_Localized: NOTHING NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182278
+    m_Localized: +{0:plural:{} FRAGMENT|{} FRAGMENTS}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 104996376576
+    m_Localized: FULLY RESEARCHED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376577
+    m_Localized: '{0:plural:{} UPGRADE|{} UPGRADES} READY IN THE RESEARCH GRID.'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 104996376578
+    m_Localized: EVERY UPGRADE IN THE GRID IS AUTHORIZED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376579
+    m_Localized: NEXT IN REACH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376580
+    m_Localized: '{0} MORE KNOWLEDGE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376581
+    m_Localized: GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376582
+    m_Localized: DISPLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376583
+    m_Localized: GRAPHICS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376584
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376585
+    m_Localized: CONTROLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376586
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376587
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376588
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376589
+    m_Localized: PAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376590
+    m_Localized: CHOOSE AND CHANGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376591
+    m_Localized: RESET THIS PAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376592
+    m_Localized: SITE-19 TERMINAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376593
+    m_Localized: THIS PAGE IS AS IT WAS MADE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376594
+    m_Localized: PRESS A KEY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376595
+    m_Localized: '{0} HAD THAT KEY, AND HAS NONE NOW.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376596
+    m_Localized: '{0} HAD THAT KEY. THEY HAVE CHANGED PLACES.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376597
+    m_Localized: TUTORIAL MESSAGES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376598
+    m_Localized: THE LINE THAT OFFERS THE TUTORIAL IN A ROOM, AND HOW A CONTROL IS
+      WORKED BESIDE ITS NAME.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376599
+    m_Localized: CAPTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376600
+    m_Localized: WHAT IS SAID WHEN CONTAINMENT IS LOST IS ALSO WRITTEN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376601
+    m_Localized: CROSSHAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376602
+    m_Localized: THE DOT IN THE MIDDLE OF THE VIEW, AND THE RING OVER WHAT IS IN
+      REACH.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376603
+    m_Localized: COMFORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376604
+    m_Localized: CAMERA SHAKE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376605
+    m_Localized: HOW MUCH THE VIEW TREMBLES WHEN THE SUBJECT GETS INTO THE ROOM.
+      NOTHING IS LOST WITHOUT IT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376606
+    m_Localized: REDUCE FLASHING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376607
+    m_Localized: LAMPS SINK AND RISE INSTEAD OF STUTTERING, AND SCREENS HARDLY TEAR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376608
+    m_Localized: MENU CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376609
+    m_Localized: BETWEEN THE PLACES OF THE MAIN MENU THE CAMERA TRAVELS, OR THE PICTURE
+      CUTS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376610
+    m_Localized: TRAVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376611
+    m_Localized: CUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376612
+    m_Localized: RECORDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376613
+    m_Localized: ERASE ALL PROGRESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376614
+    m_Localized: KNOWLEDGE, RESEARCH, SESSIONS AND SCP FILES ARE LOST FOR GOOD. SETTINGS
+      STAY.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376615
+    m_Localized: 'ERASE ALL RESEARCH, SESSIONS AND FILES?
+
+      THIS CANNOT BE UNDONE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570880
+    m_Localized: ERASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570881
+    m_Localized: KEEP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570882
+    m_Localized: ALL PROGRESS HAS BEEN ERASED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570883
+    m_Localized: DISPLAY MODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570884
+    m_Localized: BORDERLESS CHANGES OVER TO OTHER WINDOWS FASTEST. TAKES EFFECT WITH
+      APPLY.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570885
+    m_Localized: BORDERLESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570886
+    m_Localized: FULLSCREEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570887
+    m_Localized: WINDOWED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570888
+    m_Localized: RESOLUTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570889
+    m_Localized: THE SIZE OF THE PICTURE. THE DISPLAY'S OWN IS THE SHARPEST. TAKES
+      EFFECT WITH APPLY.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570890
+    m_Localized: MONITOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570891
+    m_Localized: THE DISPLAY THE GAME IS ON.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570892
+    m_Localized: APPLY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570893
+    m_Localized: CHANGES THE WINDOW. IT GOES BACK BY ITSELF IF NOBODY SAYS THAT IT
+      IS ALL RIGHT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570894
+    m_Localized: 'KEEP THIS DISPLAY MODE?
+
+      GOING BACK IN {0} S'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570895
+    m_Localized: GO BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570896
+    m_Localized: PICTURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570897
+    m_Localized: V-SYNC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570898
+    m_Localized: THE PICTURE NEVER TEARS, FOR A LITTLE MORE DELAY. A DISPLAY WITH
+      G-SYNC OR FREESYNC IS BEST WITH IT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570899
+    m_Localized: FRAME RATE LIMIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570900
+    m_Localized: THE MOST PICTURES A SECOND. LESS HEAT AND NOISE. WITH V-SYNC THE
+      DISPLAY SETS IT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570901
+    m_Localized: BRIGHTNESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570902
+    m_Localized: DARK CORNERS SHOULD BE DARK, WITH SOMETHING JUST TO BE MADE OUT
+      IN THEM.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570903
+    m_Localized: FIELD OF VIEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570904
+    m_Localized: HOW MUCH THE OPERATOR SEES AT ONCE. WIDER IS EASIER ON SOME EYES,
+      AND THE MONITOR IS SMALLER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570905
+    m_Localized: QUALITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570906
+    m_Localized: SETS EVERYTHING UNDER IT BUT THE LENS. THE CAMERA IN THE CHAMBER
+      LOOKS THE SAME WITH ANY OF THEM.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570907
+    m_Localized: LOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570908
+    m_Localized: MEDIUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570909
+    m_Localized: HIGH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570910
+    m_Localized: ULTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570911
+    m_Localized: CUSTOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570912
+    m_Localized: RESOLUTION SCALING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570913
+    m_Localized: RENDER SCALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570914
+    m_Localized: THE ROOM IS DRAWN SMALLER AND SCALED UP, WHICH IS FASTER, OR LARGER,
+      WHICH IS SMOOTHER. TEXT STAYS SHARP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570915
+    m_Localized: UPSCALING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570916
+    m_Localized: HOW A SMALLER PICTURE IS MADE LARGER. FSR SHARPENS THE EDGES; STP
+      ALSO USES THE PICTURES BEFORE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570917
+    m_Localized: AUTOMATIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570918
+    m_Localized: BILINEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570919
+    m_Localized: SHARPNESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570920
+    m_Localized: FOR FSR AND TAA, WHICH SOFTEN THE PICTURE A LITTLE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570921
+    m_Localized: ANTI-ALIASING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570922
+    m_Localized: TAKES THE STEPS OUT OF EDGES. FXAA IS THE FASTEST, TAA THE CALMEST,
+      MSAA THE DEAREST. STP BRINGS ITS OWN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570923
+    m_Localized: DETAIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570924
+    m_Localized: TEXTURE QUALITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570925
+    m_Localized: TAKES VIDEO MEMORY, AND HARDLY ANY SPEED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570926
+    m_Localized: TEXTURE FILTERING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570927
+    m_Localized: KEEPS FLOORS AND WALLS SHARP WHEN THEY ARE SEEN AT A SLANT. COSTS
+      NEXT TO NOTHING.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570928
+    m_Localized: SHADOW QUALITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570929
+    m_Localized: 'HOW SHARP SHADOWS ARE AND HOW FAR OFF. THEY ARE NEVER OFF: SOMETIMES
+      THE SHADOW IS ALL THERE IS TO SEE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570930
+    m_Localized: AMBIENT OCCLUSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570931
+    m_Localized: SOFT DARK WHERE THINGS MEET.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570932
+    m_Localized: REFLECTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570933
+    m_Localized: HOW FINE THE PICTURE IN DARK GLASS AND WATER IS. FROM THE NEXT RUN
+      ON.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570934
+    m_Localized: LENS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570935
+    m_Localized: BLOOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570936
+    m_Localized: LAMPS AND SCREENS GLOW IN THE DAMP AIR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570937
+    m_Localized: FILM GRAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570938
+    m_Localized: NOISE IN THE DARK. OFF IS CLEANER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570939
+    m_Localized: VIGNETTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570940
+    m_Localized: THE EDGES OF THE VIEW FALL INTO THE DARK.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570941
+    m_Localized: CHROMATIC ABERRATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570942
+    m_Localized: COLOURED FRINGES TOWARDS THE EDGES.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570943
+    m_Localized: MOTION BLUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570944
+    m_Localized: SMEARS THE VIEW WHEN IT TURNS QUICKLY.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570945
+    m_Localized: MASTER VOLUME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570946
+    m_Localized: HOW LOUD EVERYTHING IS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570947
+    m_Localized: MIX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570948
+    m_Localized: AMBIENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570949
+    m_Localized: THE HUM OF THE ROOM, THE DRAUGHT IN THE HALLS, WHAT MOVES IN THE
+      WALLS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570950
+    m_Localized: EFFECTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570951
+    m_Localized: CONTROLS, MACHINES, STEPS, DOORS. SOME OF THEM ARE WARNINGS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570952
+    m_Localized: VOICES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570953
+    m_Localized: THE INTERCOM, THE SUBJECTS, AND WHAT SOUNDS LIKE SOMEBODY.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570954
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570955
+    m_Localized: THE SOUNDS OF THE SCREENS AND OF PAPER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570956
+    m_Localized: OUTPUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570957
+    m_Localized: MONO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570958
+    m_Localized: BOTH EARS HEAR THE SAME. WHERE A SOUND COMES FROM IS THEN NOT TO
+      BE HEARD.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570959
+    m_Localized: MUTE IN BACKGROUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570960
+    m_Localized: SILENT WHILE ANOTHER WINDOW IS IN FRONT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570961
+    m_Localized: MOUSE SPEED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570962
+    m_Localized: HOW FAST THE MOUSE TURNS THE VIEW.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570963
+    m_Localized: INVERT MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570964
+    m_Localized: PUSHING THE MOUSE AWAY LOOKS DOWN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570965
+    m_Localized: THE KEY IS HELD, OR GOES OVER AT A PRESS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570966
+    m_Localized: TOGGLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570967
+    m_Localized: KEYS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570968
+    m_Localized: CLICK A PLACE OR PRESS ENTER, THEN THE NEW KEY OR MOUSE BUTTON.
+      ESC LEAVES IT, DELETE EMPTIES IT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570969
+    m_Localized: RESET ALL KEYS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570970
+    m_Localized: EVERY KEY GOES BACK WHERE IT WAS MADE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570971
+    m_Localized: ALL KEYS ARE BACK WHERE THEY WERE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570972
+    m_Localized: WALK FORWARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570973
+    m_Localized: WALK BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570974
+    m_Localized: WALK LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570975
+    m_Localized: WALK RIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570976
+    m_Localized: LEAN LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570977
+    m_Localized: LEAN RIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570978
+    m_Localized: 'OPEN AFTER
+
+      {0:plural:{} SESSION|{} SESSIONS}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 105000570979
+    m_Localized: WITHHELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570980
+    m_Localized: OF THE FILE IS OPEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570981
+    m_Localized: FRAGMENTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570982
+    m_Localized: '{0} OF {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570983
+    m_Localized: EMOTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570984
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570985
+    m_Localized: OTHER FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570986
+    m_Localized: PAGES {0} OF {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570987
+    m_Localized: SCP FOUNDATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570988
+    m_Localized: SECURE. CONTAIN. PROTECT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570989
+    m_Localized: 'ITEM #: {0}
+
+      OBJECT CLASS: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570990
+    m_Localized: CONFIDENTIAL! UNAUTHORIZED READERS WILL BE GIVEN AMNESTICS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570991
+    m_Localized: ITEM #
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570992
+    m_Localized: OBJECT CLASS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570993
+    m_Localized: CLEARANCE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570994
+    m_Localized: WARNING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570995
+    m_Localized: RECORD OF DECLASSIFICATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570996
+    m_Localized: GENERAL FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570997
+    m_Localized: '{0} TESTS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570998
+    m_Localized: 'SPECIAL CONTAINMENT PROCEDURES:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570999
+    m_Localized: '{0}, IN CONTAINMENT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571000
+    m_Localized: 'DESCRIPTION:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571001
+    m_Localized: TEST LOG {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571002
+    m_Localized: PROTOCOL NOT CLEARED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571003
+    m_Localized: THERMAL CONDITIONING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571004
+    m_Localized: PHONETIC RESPONSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571005
+    m_Localized: RADIOLOGICAL EXPOSURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571006
+    m_Localized: CHEMICAL IMMERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571007
+    m_Localized: THERMAL EXPERIMENT CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571008
+    m_Localized: PHONETIC TEST CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571009
+    m_Localized: RADIATION CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571010
+    m_Localized: CHEMICAL EXPERIMENT CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571011
+    m_Localized: NO FOOTAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571012
+    m_Localized: 'SESSIONS ON FILE: {0}
+
+      LOG OPEN: {1}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571013
+    m_Localized: 'Only {0} tests
+
+      declassify this log.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571014
+    m_Localized: 'Clear the protocol
+
+      in the research grid.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571015
+    m_Localized: ADDENDUM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571016
+    m_Localized: EMOTIONAL RESPONSE PROFILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571017
+    m_Localized: What the subject can be brought to feel, and what a session is worth
+      for as long as it lasts. Figures are entered once an emotion has been reached
+      often enough, and are better from then on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571018
+    m_Localized: EMOTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571019
+    m_Localized: AGGRESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571020
+    m_Localized: POWER USE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571021
+    m_Localized: HAPPINESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571022
+    m_Localized: SADNESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571023
+    m_Localized: FEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571024
+    m_Localized: ANGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571025
+    m_Localized: SURPRISE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571026
+    m_Localized: DISGUST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571027
+    m_Localized: OBSERVED {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571028
+    m_Localized: OBSERVED {0} OF {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571029
+    m_Localized: WHAT BRINGS THEM ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571030
+    m_Localized: '{0} OF {1} RECORDED'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571031
+    m_Localized: or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571032
+    m_Localized: AUTHORIZE "{0}" IN THE RESEARCH GRID TO OPEN THIS FILE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571033
+    m_Localized: THE CLEARANCE FOR THIS FILE IS ITSELF CLASSIFIED.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571034
+    m_Localized: '[REDACTED]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571036
+    m_Localized: Hold the chamber inside a temperature profile, from cryogenics to
+      incineration. Humidity, pressure and the lights shape the subject's response.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571037
+    m_Localized: Broadcast phrases with a chosen inflection and carrier frequency.
+      Find the transmission the subject answers to without provoking it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571038
+    m_Localized: Sweep visible, ultraviolet, X-ray, gamma, infrared and microwave
+      emissions across the subject. Find what it absorbs while keeping the dose down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571039
+    m_Localized: Inject acids, solvents and oils as gas, mist or fog. Log the subject's
+      reactions while keeping toxicity below seal tolerance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571040
+    m_Localized: With Many Voices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571041
+    m_Localized: Pack predators with no eyes. They lure prey with the voices of people
+      they have taken. Their breath carries an amnestic. Kept cold, saturated and
+      under negative pressure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571042
+    m_Localized: Heat distresses it and it calls out in stolen voices. Thin or dry
+      air sends its breath up the ducts. Cold and darkness wake the hunter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571043
+    m_Localized: It answers in borrowed voices and keeps every one it hears. Frightened
+      tones carry furthest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571044
+    m_Localized: Bright light on its back drives it off; it senses heat. Light makes
+      it call out; ionizing sources wake the pack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571045
+    m_Localized: Aerosols mix with its breath in the ducts. Pesticide enrages it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571046
+    m_Localized: The Plague Doctor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571047
+    m_Localized: Humanoid in a plague doctor's robes and mask. Polite and conversational;
+      believes it cures a "Pestilence" only it perceives. Its touch is lethal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571048
+    m_Localized: It reads heat and damp as fever and asks after the operator's health.
+      Cold stirs the bodies it has cured.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571049
+    m_Localized: It answers words more than tone. Personal questions and hostile
+      tones it hears as symptoms.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571050
+    m_Localized: A lit subject is a patient to it, and it returns the examination.
+      Dose sickens the wing; it offers cures.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571051
+    m_Localized: Foul air is the Pestilence to it. Medical agents interest it; caustics
+      anger it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571052
+    m_Localized: Startling Statue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571053
+    m_Localized: Black humanoid statue that relocates behind observers when unwatched.
+      Absorbs radiant energy at unknown frequencies. Keep the camera on it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571054
+    m_Localized: It soaks up radiant heat and gives it back. In the dark nobody is
+      watching it, and it moves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571055
+    m_Localized: 'It never answers. Contact microphones read the carrier ringing
+      in its surface: only the frequency matters.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571056
+    m_Localized: It absorbs at every wavelength. What it takes in, it gives back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571057
+    m_Localized: Fog hides it from the camera, and unseen it moves. The agents barely
+      mark it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571058
+    m_Localized: The Old Man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571059
+    m_Localized: Elderly humanoid that corrodes all matter it touches and passes
+      through solid walls. Sudden bright light drives it into its pocket dimension.
+      Lead slows it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571060
+    m_Localized: Heat and damp speed its rot. Cold slows it; darkness lets it roam
+      the walls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571061
+    m_Localized: It is drawn to fear. Pleas and frightened voices bring it closer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571062
+    m_Localized: Sudden bright light drives it into its pocket dimension, and the
+      room goes with it. Light keeps it out of the walls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571063
+    m_Localized: Corrosives answer in kind; pesticide enrages it; fluids confuse
+      it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571064
+    m_Localized: HEAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571065
+    m_Localized: COLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571066
+    m_Localized: DEEP COLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571067
+    m_Localized: SUDDEN HEAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571068
+    m_Localized: SUDDEN COLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571069
+    m_Localized: HEAT CUT OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571070
+    m_Localized: COLD LIFTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571071
+    m_Localized: LOW PRESSURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571072
+    m_Localized: DRY AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571073
+    m_Localized: HUMID AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571074
+    m_Localized: MOVING AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571075
+    m_Localized: STILL AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571076
+    m_Localized: CLEAN AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571077
+    m_Localized: AIR CLEARING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571078
+    m_Localized: DARKNESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571079
+    m_Localized: LIGHTS CUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571080
+    m_Localized: LIGHTS ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571081
+    m_Localized: LIGHTS BACK ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571082
+    m_Localized: LIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571083
+    m_Localized: SUDDEN LIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571084
+    m_Localized: LIGHT CUT OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571085
+    m_Localized: HELD STEADY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571086
+    m_Localized: OUT OF RANGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571087
+    m_Localized: IONIZING SOURCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571088
+    m_Localized: NO IONIZING SOURCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571089
+    m_Localized: DOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571090
+    m_Localized: ABSORPTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571091
+    m_Localized: NOTHING ABSORBED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571092
+    m_Localized: ABSORPTION LOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571093
+    m_Localized: BURST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571094
+    m_Localized: BURST ABSORBED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571095
+    m_Localized: VAPOUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571096
+    m_Localized: FOG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571097
+    m_Localized: NO FOG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571098
+    m_Localized: CORROSIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571099
+    m_Localized: PESTICIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571100
+    m_Localized: OIL OR GLYCEROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571101
+    m_Localized: OIL OR GLYCEROL, DENSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571102
+    m_Localized: TOXICITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571103
+    m_Localized: TOLERABLE TOXICITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571104
+    m_Localized: HIGH TOXICITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571105
+    m_Localized: PURGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571106
+    m_Localized: SILENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571107
+    m_Localized: A VOICE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571108
+    m_Localized: PERSONAL QUESTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571109
+    m_Localized: NOT A QUESTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571110
+    m_Localized: PLEA FOR HELP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571111
+    m_Localized: HOSTILE TONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571112
+    m_Localized: CIVIL TONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765184
+    m_Localized: FRIGHTENED TONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765185
+    m_Localized: JOYFUL TONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765186
+    m_Localized: SORROWFUL TONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765187
+    m_Localized: SHRILL CARRIER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765188
+    m_Localized: LOW CARRIER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765189
+    m_Localized: EXACT MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765190
+    m_Localized: INEXACT MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765191
+    m_Localized: CLOSE MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765192
+    m_Localized: NO MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694776004608
+    m_Localized: same words, every time. it only repeats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559040
+    m_Localized: why lavender??
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559041
+    m_Localized: three observers. ALWAYS three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559042
+    m_Localized: it was not there before I blinked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4460315512832
+    m_Localized: NONE THIS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150146506752
+    m_Localized: <b>SCP</b> FOUNDATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449792
+    m_Localized: <b>SCP</b> FOUNDATION  //  SITE-19 RESEARCH DIRECTORATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449793
+    m_Localized: RUN ENDED BY OPERATOR. Filing the report.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449794
+    m_Localized: 'THE WHOLE GAME: MENUS, TERMINALS, CONTROLS, REPORTS AND SCP FILES.
+      WHAT IS SPOKEN STAYS ENGLISH, WITH CAPTIONS.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114497126400
+    m_Localized: LMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709312
+    m_Localized: RMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709313
+    m_Localized: MMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709314
+    m_Localized: MOUSE 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709315
+    m_Localized: MOUSE 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709316
+    m_Localized: UP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709317
+    m_Localized: DOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709318
+    m_Localized: LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709319
+    m_Localized: RIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709320
+    m_Localized: SPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709321
+    m_Localized: L CTRL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709322
+    m_Localized: R CTRL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709323
+    m_Localized: L SHIFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709324
+    m_Localized: R SHIFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709325
+    m_Localized: L ALT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709326
+    m_Localized: R ALT
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586359
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 104857964561
+        - id: 104870547457
+        - id: 104874741762
+        - id: 104992182278
+        - id: 104996376577
+        - id: 105000570978

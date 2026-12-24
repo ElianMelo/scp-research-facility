@@ -148,18 +148,26 @@ public static class FacilityUi
         return text;
     }
 
+    /// <summary>Lets a line get smaller, down to that part of its size, before it runs out of its place: other languages are longer.</summary>
+    public static void MayShrink(TMP_Text text, float least = 0.7f)
+    {
+        text.fontSizeMax = text.fontSize;
+        text.fontSizeMin = text.fontSize * least;
+        text.enableAutoSizing = true;
+    }
+
     public static void Rule(Transform parent, float x, float y, float w) => Panel(parent, "Rule", x, y, w, 2, Border, false);
 
     /// <summary>The header every facility screen shares: SCP FOUNDATION, a subtitle, the clock and the motto.</summary>
     public static TextMeshProUGUI Header(Transform root, string subtitle)
     {
-        Text(root, "Title", 72, 58, 900, 60, 64, TextAlignmentOptions.TopLeft).text = "<b>SCP</b> FOUNDATION";
+        Loc.Sign(Text(root, "Title", 72, 58, 900, 60, 64, TextAlignmentOptions.TopLeft), "<b>SCP</b> FOUNDATION");
         var sub = Text(root, "Subtitle", 72, 122, 1200, 34, 30, TextAlignmentOptions.TopLeft);
-        sub.text = subtitle;
+        Loc.Sign(sub, subtitle);
         sub.color = Dim;
         var clock = Text(root, "Clock", 1348, 64, 500, 36, 32, TextAlignmentOptions.TopRight);
         var motto = Text(root, "Motto", 1348, 104, 500, 32, 28, TextAlignmentOptions.TopRight);
-        motto.text = "SECURE. CONTAIN. PROTECT.";
+        Loc.Sign(motto, "SECURE. CONTAIN. PROTECT.");
         motto.color = Dim;
         Rule(root, 72, 172, 1776);
         return clock;

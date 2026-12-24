@@ -119,7 +119,7 @@ public abstract class CountermeasureStation : MonoBehaviour
 
     /// <summary>Hides a new setting. with: where to look first is given by what the chamber was doing.</summary>
     protected abstract void Hide(ExperimentController experiment, bool leaning);
-    /// <summary>What is wrong with a setting, in plain words. way: 1 for too much of it, -1 for too little.</summary>
+    /// <summary>What is wrong with a setting, in plain words (in English). way: 1 for too much of it, -1 for too little.</summary>
     protected abstract string Wrong(int axis, int way);
     /// <summary>What the last test found, in words.</summary>
     public virtual string Fault
@@ -127,7 +127,7 @@ public abstract class CountermeasureStation : MonoBehaviour
         get
         {
             string all = "";
-            for (int i = 0; i < Axes; i++) if (Way(i) != 0) all += (all.Length > 0 ? ". " : "") + Wrong(i, Way(i));
+            for (int i = 0; i < Axes; i++) if (Way(i) != 0) all += (all.Length > 0 ? ". " : "") + Loc.T(Wrong(i, Way(i)));
             return all;
         }
     }
@@ -261,7 +261,7 @@ public abstract class CountermeasureStation : MonoBehaviour
         Tell();
         for (int i = 0; i < Axes; i++) OfficeAmbience.At(settings[i].transform.position, AnomalyAudio.Tick(), 0.5f, Way(i) == 0 ? 1.5f : 0.75f);
         string fault = Fault;
-        if (fault.Length == 0) handle.Say("THAT IS RIGHT. PULL IT ALL THE WAY", 6f);
+        if (fault.Length == 0) handle.Say(Loc.T("THAT IS RIGHT. PULL IT ALL THE WAY"), 6f);
         else if (Tests >= Patient) handle.Say(fault.ToUpperInvariant(), 6f);
         for (int i = 0; i < Axes; i++) tugAt[i % tugAt.Length] = Time.time + 0.5f + 0.35f * i;
     }
@@ -272,7 +272,7 @@ public abstract class CountermeasureStation : MonoBehaviour
         Tell();
         string fault = Fault;
         linger = Time.time + 3f;
-        handle.Say($"<color={TerminalScreen.Red}>SLIPPED</color>  {fault}", 4f);
+        handle.Say($"<color={TerminalScreen.Red}>{Loc.T("SLIPPED")}</color>  {fault}", 4f);
         OfficeAmbience.At(transform.position, SoundBank.Any("Breaker") ?? AnomalyAudio.Clunk(), 0.9f, 1.25f);
         OfficeAmbience.At(transform.position, AnomalyAudio.Screech(), 0.22f, 1.5f);
         Slipped?.Invoke(fault);

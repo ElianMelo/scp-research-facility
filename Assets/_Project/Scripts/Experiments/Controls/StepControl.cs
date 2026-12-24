@@ -49,9 +49,9 @@ public class StepControl : PanelControl
 
     public int Index => index;
     public int Count => steps.Length;
-    public string Value => steps.Length > 0 ? steps[Mathf.Clamp(index, 0, steps.Length - 1)] : "";
+    public string Value => steps.Length > 0 ? Loc.Desk(steps[Mathf.Clamp(index, 0, steps.Length - 1)]) : "";
     public float Normalized => steps.Length > 1 ? index / (float)(steps.Length - 1) : 0f;
-    public override string Label => $"{label}: {Value}";
+    public override string Label => $"{Name}{Loc.Colon}{Value}";
 
     Quaternion restRotation;
     Vector3 restPosition;

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Italian
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-Assets-Italian
+  m_GUID: 27eb2dc96c16ac145a574fe522cc7947
+  m_SerializeEntries:
+  - m_GUID: 21e572ae573b04b418db293b2154710b
+    m_Address: Stamp_Researched_it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-it
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2380d6eac76edd6429befc9412fb2de3
+    m_Address: Stamp_Restricted_it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-it
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2766b5d7fc08aeb4cb04646a44126882
+    m_Address: Stamp_Classified_it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-it
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 644e939d96c65fa4abb9111595772135
+    m_Address: Stamp_Confirmed_it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-it
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: d080df8958065804098f1c1097edc723, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 3b703d6c9536f1f4cb066cde5e8390d5, type: 2}
+    - {fileID: 11400000, guid: 27f3274c6752ac34bb6f4857f2a270c5, type: 2}
+    - {fileID: 11400000, guid: d6b9e8bf4930b7046b704da750e7a78f, type: 2}

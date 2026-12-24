@@ -1,0 +1,1799 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: 7302b42b8969e284cbdcc607f88eef90, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586362
+  m_TableData:
+  - m_Id: 104094601216
+    m_Localized: GIOCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575936
+    m_Localized: IMPOSTAZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575937
+    m_Localized: RICONOSCIMENTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575938
+    m_Localized: ESCI DAL GIOCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575939
+    m_Localized: CONOSCENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575940
+    m_Localized: TURNI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575941
+    m_Localized: INDIETRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575942
+    m_Localized: ROTELLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770240
+    m_Localized: SCORRI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770241
+    m_Localized: MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770242
+    m_Localized: FRECCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770243
+    m_Localized: NAVIGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770244
+    m_Localized: CONFERMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770245
+    m_Localized: SCEGLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770246
+    m_Localized: PROTOCOLLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770247
+    m_Localized: SOGGETTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770248
+    m_Localized: POTENZIAMENTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770249
+    m_Localized: FASCICOLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770250
+    m_Localized: FASC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770251
+    m_Localized: NUOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770252
+    m_Localized: TERMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770253
+    m_Localized: FONETICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964544
+    m_Localized: RADIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964545
+    m_Localized: CHIMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964546
+    m_Localized: ACCESSO NEGATO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964547
+    m_Localized: AUTORIZZA {0} NELLA GRIGLIA DI RICERCA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964548
+    m_Localized: AUTORIZZAZIONE NON REGISTRATA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964549
+    m_Localized: AUTORIZZAZIONE RICHIESTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964550
+    m_Localized: AUTORIZZAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964551
+    m_Localized: ASSEGNA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964552
+    m_Localized: ASSEGNA IL PROTOCOLLO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964553
+    m_Localized: 'INIZIA: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964554
+    m_Localized: APRI LA GRIGLIA DI RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964555
+    m_Localized: LEGGI I FASCICOLI SCP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964556
+    m_Localized: TORNA AL MENU PRINCIPALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964557
+    m_Localized: TORNA ALLA BACHECA DEL CASO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964558
+    m_Localized: ORDINE DI LAVORO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964559
+    m_Localized: INIZIA ESPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964560
+    m_Localized: GRIGLIA DI RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964561
+    m_Localized: '{0:plural:{} PRONTO|{} PRONTI}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 104870547456
+    m_Localized: FASCICOLI SCP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547457
+    m_Localized: '{0:plural:{} NUOVO|{} NUOVI}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 104870547458
+    m_Localized: CASO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547459
+    m_Localized: REGISTRO DEI TEST INCROCIATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547460
+    m_Localized: '{0} CONOSCENZA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547461
+    m_Localized: AGLI ATTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741760
+    m_Localized: 'Autorizza questo accesso nella griglia di ricerca: sblocca insieme
+      un soggetto e la sua camera.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741761
+    m_Localized: Avanza nella griglia di ricerca per declassificarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741762
+    m_Localized: '{0:plural:{} sessione|{} sessioni}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 104874741763
+    m_Localized: '{0}% del fascicolo aperto'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741764
+    m_Localized: Niente. La prima sessione di una nuova combinazione vale il doppio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741765
+    m_Localized: AVVICINATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741766
+    m_Localized: MOSTRA TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741767
+    m_Localized: TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741768
+    m_Localized: NASCONDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741769
+    m_Localized: GUARDATI INTORNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741770
+    m_Localized: CAMMINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741771
+    m_Localized: PREMI O AFFERRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741772
+    m_Localized: "AZIONA CI\xD2 CHE TIENI O GUARDI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741773
+    m_Localized: MUOVI A MANO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741774
+    m_Localized: GUARDA DA VICINO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741775
+    m_Localized: SPORGITI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741776
+    m_Localized: ABBASSATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741777
+    m_Localized: TORCIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936064
+    m_Localized: PAUSA E IMPOSTAZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936065
+    m_Localized: "IL VERDE \xC8 GIUSTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936066
+    m_Localized: TERMINA IL TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936067
+    m_Localized: TIENI PREMUTO IL PULSANTE ROSSO A DESTRA DEL BANCO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936068
+    m_Localized: tira CIRCOLA, leggi il muro, gira CALORE e VAPORE nel verso della
+      loro luce, tira ancora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936069
+    m_Localized: mescola un po' di tutto, tira APPLICA, guarda l'effetto sul muro,
+      aggiungi dove la luce del rubinetto cresce, tira ancora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936070
+    m_Localized: tira ESPONI, leggi il muro, fai scorrere gli schermi nel verso della
+      loro luce, tira ancora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936071
+    m_Localized: tira TRASMETTI, leggi il muro, gira REGOLA e FASE nel verso della
+      loro luce, tira ancora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936072
+    m_Localized: TIENI PREMUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936073
+    m_Localized: PREMI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936074
+    m_Localized: ROTELLA, O {0} + MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936075
+    m_Localized: "MUOVILO FINCH\xC9 SI SBLOCCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936076
+    m_Localized: COLPISCILO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936077
+    m_Localized: TIENI PER TIRARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936078
+    m_Localized: TIENI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936079
+    m_Localized: CLIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936080
+    m_Localized: SALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936081
+    m_Localized: RAPPORTO DEL TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936082
+    m_Localized: LEGGI IL FASCICOLO DI {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936083
+    m_Localized: '{0}% APERTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936084
+    m_Localized: NON ANCORA ARCHIVIATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936085
+    m_Localized: CONOSCENZA ACCREDITATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936086
+    m_Localized: IMMAGINE, SUONO, TASTI, LINGUA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936087
+    m_Localized: "CI\xD2 CHE SI SA DEL SOGGETTO E QUANTO VALGONO LE SUE EMOZIONI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936088
+    m_Localized: "LA CAMERA \xC8 FERMA DURANTE LA PAUSA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130368
+    m_Localized: TURNO IN PAUSA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130369
+    m_Localized: RIPRENDI IL TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130370
+    m_Localized: APRI LA GRIGLIA DI RICERCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130371
+    m_Localized: NUOVO TURNO IN QUESTA CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130372
+    m_Localized: ENERGIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130373
+    m_Localized: DATI SESSIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130374
+    m_Localized: QUESTO TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130375
+    m_Localized: CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130376
+    m_Localized: SESSIONI SVOLTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130377
+    m_Localized: VIOLAZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130378
+    m_Localized: INTERFERENZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130379
+    m_Localized: EMOZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130380
+    m_Localized: FASCICOLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130381
+    m_Localized: DATI ARCHIVIATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130382
+    m_Localized: BONUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324672
+    m_Localized: "INDENNIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324673
+    m_Localized: CONOSCENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324674
+    m_Localized: TOTALE DEL SITO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324675
+    m_Localized: TURNI AGLI ATTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324676
+    m_Localized: RISOLTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182272
+    m_Localized: CONTENIMENTO PERSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182273
+    m_Localized: ENERGIA ESAURITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182274
+    m_Localized: TERMINATO DALL'OPERATORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182275
+    m_Localized: NUOVA COMBINAZIONE, DATI RADDOPPIATI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182276
+    m_Localized: NESSUNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182277
+    m_Localized: NIENTE DI NUOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182278
+    m_Localized: +{0:plural:{} FRAMMENTO|{} FRAMMENTI}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 104996376576
+    m_Localized: RICERCA COMPLETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376577
+    m_Localized: '{0:plural:{} POTENZIAMENTO PRONTO|{} POTENZIAMENTI PRONTI} NELLA
+      GRIGLIA DI RICERCA.'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 104996376578
+    m_Localized: TUTTI I POTENZIAMENTI SONO AUTORIZZATI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376579
+    m_Localized: IL PROSSIMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376580
+    m_Localized: MANCANO {0} DI CONOSCENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376581
+    m_Localized: GIOCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376582
+    m_Localized: SCHERMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376583
+    m_Localized: GRAFICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376584
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376585
+    m_Localized: COMANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376586
+    m_Localized: LINGUA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376587
+    m_Localized: NO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376588
+    m_Localized: "S\xCC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376589
+    m_Localized: PAGINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376590
+    m_Localized: SCEGLI E CAMBIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376591
+    m_Localized: RIPRISTINA PAGINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376592
+    m_Localized: TERMINALE DEL SITO-19
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376593
+    m_Localized: "QUESTA PAGINA \xC8 TORNATA COM'ERA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376594
+    m_Localized: PREMI UN TASTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376595
+    m_Localized: '{0} AVEVA QUEL TASTO E ORA NON NE HA NESSUNO.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376596
+    m_Localized: '{0} AVEVA QUEL TASTO. SONO STATI SCAMBIATI.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376597
+    m_Localized: MESSAGGI DEL TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376598
+    m_Localized: LA RIGA CHE OFFRE IL TUTORIAL NELLA STANZA E COME SI USA UN COMANDO,
+      ACCANTO AL SUO NOME.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376599
+    m_Localized: SOTTOTITOLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376600
+    m_Localized: "CI\xD2 CHE SI DICE QUANDO IL CONTENIMENTO \xC8 PERSO VIENE ANCHE
+      SCRITTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376601
+    m_Localized: MIRINO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376602
+    m_Localized: "IL PUNTO AL CENTRO DELLA VISTA E L'ANELLO SU CI\xD2 CHE \xC8 A
+      PORTATA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376603
+    m_Localized: COMFORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376604
+    m_Localized: TREMOLIO DELLA CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376605
+    m_Localized: QUANTO TREMA LA VISTA QUANDO IL SOGGETTO ARRIVA NELLA STANZA. SENZA,
+      NON SI PERDE NULLA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376606
+    m_Localized: RIDUCI I LAMPEGGI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376607
+    m_Localized: LE LAMPADE SALGONO E SCENDONO INVECE DI SFARFALLARE, E GLI SCHERMI
+      SI STRAPPANO APPENA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376608
+    m_Localized: CAMERA DEL MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376609
+    m_Localized: TRA I LUOGHI DEL MENU PRINCIPALE LA CAMERA VIAGGIA, O L'IMMAGINE
+      STACCA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376610
+    m_Localized: VIAGGIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376611
+    m_Localized: STACCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376612
+    m_Localized: REGISTRI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376613
+    m_Localized: CANCELLA TUTTI I PROGRESSI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376614
+    m_Localized: CONOSCENZA, RICERCA, SESSIONI E FASCICOLI SCP VANNO PERSI PER SEMPRE.
+      LE IMPOSTAZIONI RESTANO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376615
+    m_Localized: "CANCELLARE TUTTA LA RICERCA, LE SESSIONI E I FASCICOLI?\nNON SI
+      PU\xD2 ANNULLARE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570880
+    m_Localized: CANCELLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570881
+    m_Localized: MANTIENI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570882
+    m_Localized: TUTTI I PROGRESSI SONO STATI CANCELLATI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570883
+    m_Localized: "MODALIT\xC0 SCHERMO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570884
+    m_Localized: "SENZA BORDI \xC8 IL PI\xD9 RAPIDO PER CAMBIARE FINESTRA. VALE CON
+      APPLICA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570885
+    m_Localized: SENZA BORDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570886
+    m_Localized: SCHERMO INTERO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570887
+    m_Localized: FINESTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570888
+    m_Localized: RISOLUZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570889
+    m_Localized: "LA DIMENSIONE DELL'IMMAGINE. QUELLA DEL MONITOR \xC8 LA PI\xD9
+      NITIDA. VALE CON APPLICA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570890
+    m_Localized: MONITOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570891
+    m_Localized: "IL MONITOR SU CUI \xC8 IL GIOCO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570892
+    m_Localized: APPLICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570893
+    m_Localized: CAMBIA LA FINESTRA. TORNA INDIETRO DA SOLA SE NESSUNO CONFERMA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570894
+    m_Localized: "MANTENERE QUESTA MODALIT\xC0?\nRITORNO TRA {0} S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570895
+    m_Localized: TORNA INDIETRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570896
+    m_Localized: IMMAGINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570897
+    m_Localized: V-SYNC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570898
+    m_Localized: "L'IMMAGINE NON SI STRAPPA MAI, CON UN PO' PI\xD9 DI RITARDO. IDEALE
+      CON MONITOR G-SYNC O FREESYNC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570899
+    m_Localized: LIMITE DI FOTOGRAMMI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570900
+    m_Localized: IL MASSIMO DI FOTOGRAMMI AL SECONDO. MENO CALORE E RUMORE. CON V-SYNC
+      LO DECIDE IL MONITOR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570901
+    m_Localized: "LUMINOSIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570902
+    m_Localized: GLI ANGOLI BUI DEVONO ESSERE BUI, CON QUALCOSA CHE SI INTRAVEDE
+      APPENA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570903
+    m_Localized: CAMPO VISIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570904
+    m_Localized: "QUANTO VEDE L'OPERATORE IN UNA VOLTA. PI\xD9 AMPIO STANCA MENO
+      ALCUNI, E IL MONITOR \xC8 PI\xD9 PICCOLO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570905
+    m_Localized: "QUALIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570906
+    m_Localized: "REGOLA TUTTO CI\xD2 CHE SEGUE, TRANNE L'OBIETTIVO. LA TELECAMERA
+      DELLA CAMERA RESTA UGUALE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570907
+    m_Localized: BASSA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570908
+    m_Localized: MEDIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570909
+    m_Localized: ALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570910
+    m_Localized: ULTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570911
+    m_Localized: PERSONALIZZATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570912
+    m_Localized: SCALA DI RISOLUZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570913
+    m_Localized: SCALA DI RENDERING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570914
+    m_Localized: "LA STANZA \xC8 DISEGNATA PI\xD9 PICCOLA E INGRANDITA, PI\xD9 VELOCE,
+      O PI\xD9 GRANDE, PI\xD9 MORBIDA. IL TESTO RESTA NITIDO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570915
+    m_Localized: UPSCALING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570916
+    m_Localized: "COME SI INGRANDISCE UN'IMMAGINE PI\xD9 PICCOLA. FSR AFFILA I BORDI;
+      STP USA ANCHE I FOTOGRAMMI PRECEDENTI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570917
+    m_Localized: AUTOMATICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570918
+    m_Localized: BILINEARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570919
+    m_Localized: NITIDEZZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570920
+    m_Localized: PER FSR E TAA, CHE AMMORBIDISCONO UN PO' L'IMMAGINE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570921
+    m_Localized: ANTIALIASING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570922
+    m_Localized: "TOGLIE I GRADINI DAI BORDI. FXAA \xC8 IL PI\xD9 VELOCE, TAA IL
+      PI\xD9 STABILE, MSAA IL PI\xD9 PESANTE. STP HA IL SUO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570923
+    m_Localized: DETTAGLIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570924
+    m_Localized: "QUALIT\xC0 DELLE TEXTURE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570925
+    m_Localized: "USA MEMORIA VIDEO E QUASI NESSUNA VELOCIT\xC0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570926
+    m_Localized: FILTRO DELLE TEXTURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570927
+    m_Localized: MANTIENE NITIDI PAVIMENTI E PARETI VISTI DI TAGLIO. NON COSTA QUASI
+      NULLA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570928
+    m_Localized: "QUALIT\xC0 DELLE OMBRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570929
+    m_Localized: "QUANTO SONO NITIDE LE OMBRE E FINO A DOVE. MAI SPENTE: A VOLTE
+      L'OMBRA \xC8 TUTTO CI\xD2 CHE SI VEDE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570930
+    m_Localized: OCCLUSIONE AMBIENTALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570931
+    m_Localized: OMBRA MORBIDA DOVE LE COSE SI TOCCANO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570932
+    m_Localized: RIFLESSI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570933
+    m_Localized: IL DETTAGLIO DELL'IMMAGINE NEL VETRO SCURO E NELL'ACQUA. DAL PROSSIMO
+      TURNO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570934
+    m_Localized: OBIETTIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570935
+    m_Localized: BLOOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570936
+    m_Localized: LAMPADE E SCHERMI BRILLANO NELL'ARIA UMIDA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570937
+    m_Localized: GRANA DELLA PELLICOLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570938
+    m_Localized: "RUMORE NEL BUIO. SENZA \xC8 PI\xD9 PULITO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570939
+    m_Localized: VIGNETTATURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570940
+    m_Localized: I BORDI DELLA VISTA SFUMANO NEL BUIO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570941
+    m_Localized: ABERRAZIONE CROMATICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570942
+    m_Localized: FRANGE DI COLORE VERSO I BORDI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570943
+    m_Localized: SFOCATURA DI MOVIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570944
+    m_Localized: SBAVA LA VISTA QUANDO GIRA IN FRETTA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570945
+    m_Localized: VOLUME GENERALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570946
+    m_Localized: IL VOLUME DI TUTTO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570947
+    m_Localized: MISSAGGIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570948
+    m_Localized: AMBIENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570949
+    m_Localized: "IL RONZIO DELLA STANZA, LA CORRENTE NEI CORRIDOI, CI\xD2 CHE SI
+      MUOVE NEI MURI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570950
+    m_Localized: EFFETTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570951
+    m_Localized: COMANDI, MACCHINE, PASSI, PORTE. ALCUNI SONO AVVERTIMENTI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570952
+    m_Localized: VOCI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570953
+    m_Localized: "L'INTERFONO, I SOGGETTI E CI\xD2 CHE SEMBRA QUALCUNO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570954
+    m_Localized: INTERFACCIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570955
+    m_Localized: I SUONI DEGLI SCHERMI E DELLA CARTA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570956
+    m_Localized: USCITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570957
+    m_Localized: MONO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570958
+    m_Localized: "LE DUE ORECCHIE SENTONO LO STESSO. COS\xCC NON SI SENTE DA DOVE
+      VIENE UN SUONO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570959
+    m_Localized: MUTO IN SECONDO PIANO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570960
+    m_Localized: "IN SILENZIO MENTRE UN'ALTRA FINESTRA \xC8 DAVANTI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570961
+    m_Localized: "VELOCIT\xC0 DEL MOUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570962
+    m_Localized: QUANTO IN FRETTA IL MOUSE GIRA LA VISTA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570963
+    m_Localized: INVERTI MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570964
+    m_Localized: SPINGERE IL MOUSE FA GUARDARE IN BASSO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570965
+    m_Localized: IL TASTO SI TIENE PREMUTO, O ALTERNA A OGNI PRESSIONE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570966
+    m_Localized: ALTERNA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570967
+    m_Localized: TASTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570968
+    m_Localized: "CLICCA UNO SPAZIO O PREMI INVIO, POI IL NUOVO TASTO O PULSANTE.
+      ESC LASCIA COM'\xC8, CANC LO SVUOTA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570969
+    m_Localized: RIPRISTINA TUTTI I TASTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570970
+    m_Localized: OGNI TASTO TORNA AL SUO POSTO ORIGINALE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570971
+    m_Localized: TUTTI I TASTI SONO TORNATI AL LORO POSTO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570972
+    m_Localized: CAMMINA AVANTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570973
+    m_Localized: CAMMINA INDIETRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570974
+    m_Localized: CAMMINA A SINISTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570975
+    m_Localized: CAMMINA A DESTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570976
+    m_Localized: SPORGITI A SINISTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570977
+    m_Localized: SPORGITI A DESTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570978
+    m_Localized: 'APERTO DOPO
+
+      {0:plural:{} SESSIONE|{} SESSIONI}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 105000570979
+    m_Localized: RISERVATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570980
+    m_Localized: "DEL FASCICOLO \xC8 APERTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570981
+    m_Localized: FRAMMENTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570982
+    m_Localized: '{0} DI {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570983
+    m_Localized: EMOZIONI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570984
+    m_Localized: CHIUDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570985
+    m_Localized: ALTRI FASCICOLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570986
+    m_Localized: PAGINE {0} DI {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570987
+    m_Localized: FONDAZIONE SCP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570988
+    m_Localized: SICUREZZA. CONTENIMENTO. PROTEZIONE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570989
+    m_Localized: 'ELEMENTO #: {0}
+
+      CLASSE DELL''OGGETTO: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570990
+    m_Localized: RISERVATO! AI LETTORI NON AUTORIZZATI SARANNO SOMMINISTRATI AMNESTICI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570991
+    m_Localized: ELEMENTO #
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570992
+    m_Localized: CLASSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570993
+    m_Localized: AUTORIZZAZIONE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570994
+    m_Localized: ATTENZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570995
+    m_Localized: REGISTRO DI DECLASSIFICAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570996
+    m_Localized: FASCICOLO GENERALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570997
+    m_Localized: TEST {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570998
+    m_Localized: 'PROCEDURE SPECIALI DI CONTENIMENTO:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570999
+    m_Localized: '{0}, IN CONTENIMENTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571000
+    m_Localized: 'DESCRIZIONE:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571001
+    m_Localized: REGISTRO DEL TEST {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571002
+    m_Localized: PROTOCOLLO NON AUTORIZZATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571003
+    m_Localized: CONDIZIONAMENTO TERMICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571004
+    m_Localized: RISPOSTA FONETICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571005
+    m_Localized: ESPOSIZIONE RADIOLOGICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571006
+    m_Localized: IMMERSIONE CHIMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571007
+    m_Localized: CAMERA PER ESPERIMENTI TERMICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571008
+    m_Localized: CAMERA PER TEST FONETICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571009
+    m_Localized: CAMERA DI RADIAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571010
+    m_Localized: CAMERA PER ESPERIMENTI CHIMICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571011
+    m_Localized: NESSUNA IMMAGINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571012
+    m_Localized: 'SESSIONI ARCHIVIATE: {0}
+
+      REGISTRO APERTO: {1}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571013
+    m_Localized: 'Solo il protocollo {0}
+
+      apre questo registro.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571014
+    m_Localized: 'Autorizza il protocollo
+
+      nella griglia di ricerca.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571015
+    m_Localized: ADDENDUM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571016
+    m_Localized: PROFILO DI RISPOSTA EMOTIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571017
+    m_Localized: "Che cosa si pu\xF2 far provare al soggetto, e quanto vale una sessione
+      finch\xE9 dura. Le cifre vengono annotate quando un'emozione \xE8 stata raggiunta
+      abbastanza volte, e da allora migliorano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571018
+    m_Localized: EMOZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571019
+    m_Localized: "AGGRESSIVIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571020
+    m_Localized: CONSUMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571021
+    m_Localized: "FELICIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571022
+    m_Localized: TRISTEZZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571023
+    m_Localized: PAURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571024
+    m_Localized: RABBIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571025
+    m_Localized: SORPRESA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571026
+    m_Localized: DISGUSTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571027
+    m_Localized: OSSERVATA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571028
+    m_Localized: OSSERVATA {0} DI {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571029
+    m_Localized: CHE COSA LE PROVOCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571030
+    m_Localized: '{0} DI {1} REGISTRATE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571031
+    m_Localized: o
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571032
+    m_Localized: AUTORIZZA "{0}" NELLA GRIGLIA DI RICERCA PER APRIRE QUESTO FASCICOLO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571033
+    m_Localized: "ANCHE L'AUTORIZZAZIONE PER QUESTO FASCICOLO \xC8 SEGRETA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571034
+    m_Localized: '[OMISSIS]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571036
+    m_Localized: "Mantieni la camera entro un profilo di temperatura, dalla criogenia
+      all'incenerimento. Umidit\xE0, pressione e luci modellano la risposta del soggetto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571037
+    m_Localized: Trasmetti frasi con l'intonazione e la frequenza portante che scegli.
+      Trova la trasmissione a cui il soggetto risponde senza provocarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571038
+    m_Localized: Investi il soggetto con luce visibile, ultravioletti, raggi X, gamma,
+      infrarossi e microonde. Scopri che cosa assorbe tenendo bassa la dose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571039
+    m_Localized: "Inietta acidi, solventi e oli come gas, foschia o nebbia. Registra
+      le reazioni del soggetto tenendo la tossicit\xE0 sotto la tolleranza delle
+      guarnizioni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571040
+    m_Localized: Con molte voci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571041
+    m_Localized: Predatori in branco, senza occhi. Attirano la preda con le voci
+      delle persone che hanno preso. Il loro alito contiene un amnestico. Tenuti
+      al freddo, in aria satura e a pressione negativa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571042
+    m_Localized: Il calore lo tormenta, e chiama con voci rubate. L'aria rarefatta
+      o secca fa salire il suo alito nei condotti. Freddo e buio svegliano il cacciatore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571043
+    m_Localized: "Risponde con voci prese in prestito e conserva tutte quelle che
+      sente. I toni spaventati arrivano pi\xF9 lontano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571044
+    m_Localized: Una luce forte sul dorso lo mette in fuga; percepisce il calore.
+      La luce lo fa chiamare; le sorgenti ionizzanti svegliano il branco.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571045
+    m_Localized: Gli aerosol si mescolano al suo alito nei condotti. Il pesticida
+      lo fa infuriare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571046
+    m_Localized: Il Medico della Peste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571047
+    m_Localized: "Umanoide con la veste e la maschera di un medico della peste. Educato
+      e loquace; crede di curare una \"Pestilenza\" che percepisce solo lui. Il suo
+      tocco \xE8 letale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571048
+    m_Localized: "Scambia caldo e umidit\xE0 per febbre e chiede della salute dell'operatore.
+      Il freddo smuove i corpi che ha guarito."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571049
+    m_Localized: "Risponde alle parole pi\xF9 che al tono. Le domande personali e
+      i toni ostili per lui sono sintomi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571050
+    m_Localized: "Chi \xE8 illuminato per lui \xE8 un paziente, e ricambia la visita.
+      La dose fa ammalare l'ala; lui offre cure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571051
+    m_Localized: "L'aria viziata per lui \xE8 la Pestilenza. Gli agenti medicinali
+      lo interessano; i caustici lo irritano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571052
+    m_Localized: La statua che spaventa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571053
+    m_Localized: Statua umanoide nera che si sposta alle spalle degli osservatori
+      quando nessuno la guarda. Assorbe energia radiante a frequenze sconosciute.
+      Tenere la telecamera su di essa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571054
+    m_Localized: Assorbe il calore radiante e lo restituisce. Al buio nessuno la
+      guarda, e si muove.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571055
+    m_Localized: 'Non risponde mai. I microfoni a contatto captano la portante che
+      risuona sulla sua superficie: conta solo la frequenza.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571056
+    m_Localized: "Assorbe a ogni lunghezza d'onda. Ci\xF2 che prende, lo restituisce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571057
+    m_Localized: La nebbia la nasconde alla telecamera e, non vista, si muove. Gli
+      agenti la segnano appena.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571058
+    m_Localized: Il Vecchio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571059
+    m_Localized: Umanoide anziano che corrode ogni materia che tocca e attraversa
+      le pareti. Una luce forte e improvvisa lo ricaccia nella sua dimensione tascabile.
+      Il piombo lo rallenta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571060
+    m_Localized: "Caldo e umidit\xE0 accelerano la sua putrefazione. Il freddo lo
+      rallenta; il buio lo lascia vagare nelle pareti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571061
+    m_Localized: Lo attira la paura. Suppliche e voci spaventate lo fanno avvicinare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571062
+    m_Localized: Una luce forte e improvvisa lo ricaccia nella sua dimensione tascabile,
+      e la stanza va con lui. La luce lo tiene fuori dalle pareti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571063
+    m_Localized: Ai corrosivi risponde con la stessa moneta; il pesticida lo fa infuriare;
+      i fluidi lo confondono.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571064
+    m_Localized: CALORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571065
+    m_Localized: FREDDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571066
+    m_Localized: FREDDO INTENSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571067
+    m_Localized: CALORE IMPROVVISO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571068
+    m_Localized: FREDDO IMPROVVISO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571069
+    m_Localized: CALORE INTERROTTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571070
+    m_Localized: FINE DEL FREDDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571071
+    m_Localized: BASSA PRESSIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571072
+    m_Localized: ARIA SECCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571073
+    m_Localized: ARIA UMIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571074
+    m_Localized: ARIA IN MOTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571075
+    m_Localized: ARIA FERMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571076
+    m_Localized: ARIA PULITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571077
+    m_Localized: L'ARIA SI SCHIARISCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571078
+    m_Localized: BUIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571079
+    m_Localized: LUCI SPENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571080
+    m_Localized: LUCI ACCESE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571081
+    m_Localized: RITORNO DELLE LUCI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571082
+    m_Localized: LUCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571083
+    m_Localized: LUCE IMPROVVISA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571084
+    m_Localized: LUCE INTERROTTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571085
+    m_Localized: STABILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571086
+    m_Localized: FUORI INTERVALLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571087
+    m_Localized: SORGENTE IONIZZANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571088
+    m_Localized: NESSUNA SORG. IONIZZANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571089
+    m_Localized: DOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571090
+    m_Localized: ASSORBIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571091
+    m_Localized: NULLA DI ASSORBITO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571092
+    m_Localized: ASSORBIMENTO PERSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571093
+    m_Localized: IMPULSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571094
+    m_Localized: IMPULSO ASSORBITO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571095
+    m_Localized: VAPORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571096
+    m_Localized: NEBBIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571097
+    m_Localized: NIENTE NEBBIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571098
+    m_Localized: CORROSIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571099
+    m_Localized: PESTICIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571100
+    m_Localized: OLIO O GLICEROLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571101
+    m_Localized: OLIO O GLICEROLO, DENSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571102
+    m_Localized: "TOSSICIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571103
+    m_Localized: "TOSSICIT\xC0 TOLLERABILE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571104
+    m_Localized: "TOSSICIT\xC0 ALTA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571105
+    m_Localized: SPURGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571106
+    m_Localized: SILENZIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571107
+    m_Localized: UNA VOCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571108
+    m_Localized: DOMANDA PERSONALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571109
+    m_Localized: NESSUNA DOMANDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571110
+    m_Localized: RICHIESTA D'AIUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571111
+    m_Localized: TONO OSTILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571112
+    m_Localized: TONO CORTESE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765184
+    m_Localized: TONO SPAVENTATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765185
+    m_Localized: TONO GIOIOSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765186
+    m_Localized: TONO TRISTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765187
+    m_Localized: PORTANTE ACUTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765188
+    m_Localized: PORTANTE GRAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765189
+    m_Localized: SINTONIA ESATTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765190
+    m_Localized: SINTONIA INESATTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765191
+    m_Localized: SINTONIA VICINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765192
+    m_Localized: NESSUNA SINTONIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694776004608
+    m_Localized: sempre le stesse parole. ripete soltanto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559040
+    m_Localized: "perch\xE9 la lavanda??"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559041
+    m_Localized: tre osservatori. SEMPRE tre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559042
+    m_Localized: "ho battuto le palpebre. ed era l\xEC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4460315512832
+    m_Localized: NESSUNA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150146506752
+    m_Localized: FONDAZIONE <b>SCP</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449792
+    m_Localized: FONDAZIONE <b>SCP</b>  //  DIREZIONE DELLA RICERCA DEL SITO-19
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449793
+    m_Localized: TURNO CHIUSO DALL'OPERATORE. Archiviazione del rapporto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449794
+    m_Localized: 'TUTTO IL GIOCO: MENU, TERMINALI, COMANDI, RAPPORTI E FASCICOLI
+      SCP. LE VOCI RESTANO IN INGLESE, CON SOTTOTITOLI.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114497126400
+    m_Localized: CLIC SX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709312
+    m_Localized: CLIC DX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709313
+    m_Localized: CLIC CENTRALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709314
+    m_Localized: MOUSE 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709315
+    m_Localized: MOUSE 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709316
+    m_Localized: SU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709317
+    m_Localized: "GI\xD9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709318
+    m_Localized: SINISTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709319
+    m_Localized: DESTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709320
+    m_Localized: SPAZIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709321
+    m_Localized: CTRL SX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709322
+    m_Localized: CTRL DX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709323
+    m_Localized: MAIUSC SX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709324
+    m_Localized: MAIUSC DX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709325
+    m_Localized: ALT SX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709326
+    m_Localized: ALT DX.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586362
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 104857964561
+        - id: 104870547457
+        - id: 104874741762
+        - id: 104992182278
+        - id: 104996376577
+        - id: 105000570978

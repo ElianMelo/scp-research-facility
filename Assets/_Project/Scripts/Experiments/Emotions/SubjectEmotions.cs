@@ -39,7 +39,7 @@ public class SubjectEmotions : MonoBehaviour
         motion = room.Subject != null ? room.Subject.GetComponent<SubjectMotion>() : null;
         sense = new EmotionSense(profile.Emotions, room.Protocol, SubjectCatalog.StimulusCount);
         sense.Reached += OnReached;
-        sense.Faded += r => Log($"{EmotionCatalog.Name(r.Emotion)} subsiding.", TerminalScreen.Dim);
+        sense.Faded += r => Log(Loc.F("{0} subsiding.", Loc.T(EmotionCatalog.Name(r.Emotion))), TerminalScreen.Dim);
         PercentAtStart = ScpArchive.Percent(profile.Id);
         room.SessionStarted += Begin;
         room.SessionStopped += End;
@@ -95,29 +95,29 @@ public class SubjectEmotions : MonoBehaviour
     {
         FragmentsThisRun++;
         UiSounds.Teletype();
-        Log($"DECLASSIFIED: \"{fragment.Text}\"", TerminalScreen.White);
+        Log(Loc.F("DECLASSIFIED: \"{0}\"", fragment.Text), TerminalScreen.White);
         int percent = ScpArchive.Percent(profile.Id);
-        Log($"{profile.Designation} file {percent}% open.", TerminalScreen.Dim);
-        if (percent >= 100) Log($"{profile.Designation} FULLY RESEARCHED.", TerminalScreen.Green);
+        Log(Loc.F("{0}: {1}% of the file open.", profile.Designation, percent), TerminalScreen.Dim);
+        if (percent >= 100) Log($"{profile.Designation}: {Loc.T("FULLY RESEARCHED")}.", TerminalScreen.Green);
         exhausted = ScpArchive.Exhausted(profile.Id, experiment.Protocol);
-        if (exhausted && percent < 100) Log($"{experiment.ProtocolName} has nothing more to add to the file. Other protocols do.", TerminalScreen.Amber);
+        if (exhausted && percent < 100) Log(Loc.F("{0} has nothing more to add to the file. Other protocols do.", Loc.T(experiment.ProtocolName)), TerminalScreen.Amber);
     }
 
     void OnReached(Response response, Elicitation by)
     {
         reached[(int)response.Emotion]++;
         var seen = ScpArchive.Observe(profile.Id, response.Emotion, by);
-        string name = EmotionCatalog.Name(response.Emotion);
-        Log(string.Format(response.Line, profile.Designation), TerminalScreen.White);
+        string name = Loc.T(EmotionCatalog.Name(response.Emotion));
+        Log(Loc.F(response.Line, profile.Designation), TerminalScreen.White);
         if (seen.ConfirmedNow)
         {
             UiSounds.Stamp();
-            Log($"{name} CONFIRMED after {seen.Times} observations. {Figures(response, true)}", TerminalScreen.Green);
-            if (ScpArchive.Percent(profile.Id) >= 100) Log($"{profile.Designation} FULLY RESEARCHED.", TerminalScreen.Green);
+            Log($"{Loc.F("{0} CONFIRMED after {1} observations.", name, seen.Times)} {Figures(response, true)}", TerminalScreen.Green);
+            if (ScpArchive.Percent(profile.Id) >= 100) Log($"{profile.Designation}: {Loc.T("FULLY RESEARCHED")}.", TerminalScreen.Green);
         }
         else if (ScpArchive.Confirmed(profile.Id, response.Emotion)) Log($"{name}. {Figures(response, true)}", TerminalScreen.Green);
-        else Log($"{name}. Observed {seen.Times}x. Its effect is not on file yet.", TerminalScreen.Amber);
-        if (seen.NewCombination) Log($"Elicited by {by.Caption}. Noted.", TerminalScreen.Dim);
+        else Log(Loc.F("{0}. Observed {1}x. Its effect is not on file yet.", name, seen.Times), TerminalScreen.Amber);
+        if (seen.NewCombination) Log(Loc.F("Elicited by: {0}. Noted.", by.Written), TerminalScreen.Dim);
         if (!explained && !seen.ConfirmedNow && seen.Times == 1)
         {
             explained = true;
@@ -131,7 +131,7 @@ public class SubjectEmotions : MonoBehaviour
     static string Figures(Response r, bool confirmed)
     {
         var sb = new System.Text.StringBuilder();
-        foreach (var m in EmotionCatalog.Metrics) sb.Append(sb.Length > 0 ? "  " : "").Append(m.Name).Append(" x").Append(EmotionCatalog.Figure(r.Of(m.Id, confirmed)));
+        foreach (var m in EmotionCatalog.Metrics) sb.Append(sb.Length > 0 ? "  " : "").Append(Loc.T(m.Name)).Append(" x").Append(EmotionCatalog.Figure(r.Of(m.Id, confirmed)));
         return sb.ToString();
     }
 
@@ -146,10 +146,10 @@ public class SubjectEmotions : MonoBehaviour
         {
             string color = Scale(EmotionMetric.Aggression) switch { > 1.4f => TerminalScreen.Red, > 1f => TerminalScreen.Amber, _ => TerminalScreen.Green };
             string figure = ScpArchive.Confirmed(profile.Id, Felt.Emotion) ? "x" + EmotionCatalog.Figure(Scale(EmotionMetric.Knowledge)) : "x?";
-            return $"<color={color}>{EmotionCatalog.Name(Felt.Emotion)}</color> {figure}";
+            return $"<color={color}>{Loc.T(EmotionCatalog.Name(Felt.Emotion))}</color> {figure}";
         }
         if (Rising != null) return TerminalScreen.Meter(RisingBy, 8, TerminalScreen.Amber);
-        return $"<color={TerminalScreen.Dim}>NONE</color>";
+        return $"<color={TerminalScreen.Dim}>{Loc.Desk("NONE")}</color>";
     }
 
     /// <summary>How much of the subject's file is open, and how near the next fragment is.</summary>
@@ -157,7 +157,7 @@ public class SubjectEmotions : MonoBehaviour
     {
         int percent = ScpArchive.Percent(profile.Id);
         if (percent >= 100) return $"<color={TerminalScreen.Green}>100%</color>";
-        if (ScpArchive.Exhausted(profile.Id, experiment.Protocol)) return $"{percent}% <color={TerminalScreen.Dim}>NO MORE HERE</color>";
+        if (ScpArchive.Exhausted(profile.Id, experiment.Protocol)) return $"{percent}% <color={TerminalScreen.Dim}>{Loc.T("NO MORE HERE")}</color>";
         return $"{percent}% {TerminalScreen.Meter(ScpArchive.NextFragment(profile.Id, experiment.Protocol), 6)}";
     }
 

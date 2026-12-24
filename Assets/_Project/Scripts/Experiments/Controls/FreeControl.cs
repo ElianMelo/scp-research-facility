@@ -51,7 +51,7 @@ public class FreeControl : PanelControl
     // Where the mouse has a slider, past its end or not; and when the wheel last moved it.
     float dragged, rolledAt = -10f;
 
-    public override string Label => low.Length > 0 ? $"{label}: {low} {TerminalScreen.Meter(value, 12, TerminalScreen.White)} {high}" : label;
+    public override string Label => low.Length > 0 ? $"{Name}{Loc.Colon}{Loc.T(low)} {TerminalScreen.Meter(value, 12, TerminalScreen.White)} {Loc.T(high)}" : Name;
     public override string Gesture => ByWheel;
     public override HandShape Shape => style == Style.Wheel ? HandShape.Rim : style == Style.Knob ? HandShape.Knob : HandShape.Pinch;
 

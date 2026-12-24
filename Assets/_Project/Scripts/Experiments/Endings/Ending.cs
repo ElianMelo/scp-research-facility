@@ -540,7 +540,7 @@ public abstract class Ending : MonoBehaviour
         return v;
     }
 
-    /// <summary>What is said, and the words under the picture for as long as it lasts.</summary>
+    /// <summary>What is said, and the words under the picture for as long as it lasts: in English here, and translated there. The voices speak English.</summary>
     protected AudioSource Say(AudioClip clip, string words, float volume, Vector3? at = null, float speed = 1f, float linger = 0.7f)
     {
         Write(words, (clip != null ? clip.length / Mathf.Max(0.1f, speed) : 1.5f) + linger);
@@ -549,7 +549,7 @@ public abstract class Ending : MonoBehaviour
 
     protected void Write(string words, float seconds)
     {
-        caption.text = GameSettings.Captions.On ? words : "";
+        caption.text = GameSettings.Captions.On ? Loc.T(words) : "";
         captionUntil = Time.time + seconds;
     }
 
@@ -617,7 +617,7 @@ public abstract class Ending : MonoBehaviour
         {
             if (keyboard.spaceKey.wasPressedThisFrame && Time.unscaledTime < hintUntil) skipped = true;
             else if (keyboard.anyKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) hintUntil = Time.unscaledTime + 3f;
-            hint.text = Time.unscaledTime < hintUntil ? $"[SPACE]  {Loc.T("SKIP")}" : "";
+            hint.text = Time.unscaledTime < hintUntil ? $"[{Loc.T("SPACE")}]  {Loc.T("SKIP")}" : "";
         }
     }
 
@@ -689,7 +689,7 @@ public abstract class Ending : MonoBehaviour
         LookNow(at);
         fov = lens;
         tear = 1f;
-        label.text = text;
+        Label(text);
         Sound(AnomalyAudio.Static(), 0.22f);
     }
 
@@ -713,9 +713,17 @@ public abstract class Ending : MonoBehaviour
         Camera00(from, from + aim, text, Mathf.Clamp(Vector3.Angle(a - from, b - from) * 0.62f + 30f, 38f, 74f));
     }
 
-    protected void Label(string text) => label.text = text;
+    /// <summary>What the camera prints in the corner of its picture, given in English.</summary>
+    protected void Label(string text) => label.text = Loc.T(text);
 
     // ---------------------------------------------------------------- the file on it: the game over screen
+
+    /// <summary>One line, smaller if it is too long for the page.</summary>
+    static void Fit(TextMeshProUGUI line, float room)
+    {
+        float wide = line.GetPreferredValues(line.text, Mathf.Infinity, Mathf.Infinity).x;
+        if (wide > room) line.fontSize *= room / wide;
+    }
 
     IEnumerator Filing()
     {
@@ -748,18 +756,21 @@ public abstract class Ending : MonoBehaviour
         var foot = Line(900, 30, FacilityUi.Dim);
         var scan = FacilityUi.ScanlineOverlay(canvas, 0.4f);
 
-        head.text = $"<b>SCP</b> FOUNDATION  //  INCIDENT {number}  //  {experiment.ChamberName}";
+        head.text = $"{Loc.T("<b>SCP</b> FOUNDATION")}  //  {Loc.F("INCIDENT {0}", number)}  //  {Loc.T(experiment.ChamberName)}";
+        Fit(head, 1200f);
         Sound(OfficeAudio.Switch(), 0.5f);
         yield return new WaitForSeconds(0.45f);
-        title.text = "CONTAINMENT LOST";
+        title.text = Loc.T("CONTAINMENT LOST");
+        Fit(title, 1200f);
         Sound(AnomalyAudio.Clunk(), 0.55f, 0.7f);
         yield return new WaitForSeconds(0.7f);
-        under.text = $"OPERATOR ON DUTY:  <color={FacilityUi.RedHex}>{verdict}</color>";
+        under.text = $"{Loc.T("OPERATOR ON DUTY")}{Loc.Colon} <color={FacilityUi.RedHex}>{Loc.T(verdict)}</color>";
+        Fit(under, 1200f);
         Sound(OfficeAudio.Switch(), 0.4f);
         yield return new WaitForSeconds(0.5f);
 
         // Typed out, a line at a time; a key finishes it, and another goes on to the report.
-        var all = string.Join("\n", lines);
+        var all = string.Join("\n", System.Array.ConvertAll(lines, Loc.T));
         text.text = all;
         text.maxVisibleCharacters = 0;
         float shown = 0f, since = 0f, tick = 0f;
@@ -776,7 +787,7 @@ public abstract class Ending : MonoBehaviour
                 text.maxVisibleCharacters = Mathf.FloorToInt(shown);
             }
             else since += dt;
-            foot.text = since > 0.6f ? $"[SPACE]  {Loc.T("RUN REPORT")}{FacilityUi.Caret}" : "";
+            foot.text = since > 0.6f ? $"[{Loc.T("SPACE")}]  {Loc.T("RUN REPORT")}{FacilityUi.Caret}" : "";
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             bool go = keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)

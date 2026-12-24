@@ -91,10 +91,12 @@ public abstract class ExperimentController : MonoBehaviour
     /// </summary>
     public virtual System.Collections.Generic.IEnumerable<PanelControl[]> Fallible { get { yield break; } }
     public string CamId => camId;
+    /// <summary>The chamber's name, in English as in the tables: show it through Loc.T.</summary>
     public string ChamberName => chamberName;
     public string SubjectId => subjectId;
     public string SessionId => session;
     public Protocol Protocol => protocol;
+    /// <summary>The protocol's name, in English as in the tables: show it through Loc.T.</summary>
     public string ProtocolName => experimentName;
     /// <summary>The subject in the chamber: the loadout's once the room has loaded, else the protocol's partner.</summary>
     public SubjectProfile Profile => profile ?? SubjectCatalog.Of(Loadout.For(protocol));
@@ -137,6 +139,7 @@ public abstract class ExperimentController : MonoBehaviour
         faults = gameObject.AddComponent<ControlFaults>();
         faults.Configure(this);
         PlaceSubject(Loadout.For(protocol));
+        gameObject.AddComponent<PrintedLetters>();
         emotions = gameObject.AddComponent<SubjectEmotions>();
         emotions.Configure(this);
     }
@@ -180,14 +183,14 @@ public abstract class ExperimentController : MonoBehaviour
             subjectMotion = subjectModel.GetComponent<SubjectMotion>() != null;
         }
         if (feedCamera != null) screen.FeedFps = feedCamera.FramesPerSecond;
-        screen.Log($"Session {session} initialized.");
-        screen.Log($"{subjectId} containment verified. Protocol: {experimentName}.");
-        if (newPairing) screen.Log($"No {subjectId} {experimentName} sessions on file. The first one archived counts double.", TerminalScreen.Amber);
+        screen.Log(Loc.F("Session {0} initialized.", session));
+        screen.Log(Loc.F("{0} containment verified. Protocol: {1}.", subjectId, Loc.T(experimentName)));
+        if (newPairing) screen.Log(Loc.F("No session of {0} in {1} on file. The first one archived counts double.", subjectId, Loc.T(experimentName)), TerminalScreen.Amber);
         GameManager.OnGameStateChanged += OnGameStateChanged;
         ResearchProgress.Changed += OnResearchChanged;
         ApplyResearchGrid();
         int unfitted = FindObjectsByType<PanelControl>(FindObjectsSortMode.None).Count(c => c.Sealed);
-        if (unfitted > 0) screen.Log($"{unfitted} desk controls not fitted. The research grid authorizes them.", TerminalScreen.Dim);
+        if (unfitted > 0) screen.Log(Loc.F("Desk controls not fitted: {0}. The research grid authorizes them.", unfitted), TerminalScreen.Dim);
         screen.Log(StandbyHint, TerminalScreen.Amber);
         Refresh();
     }
@@ -209,7 +212,7 @@ public abstract class ExperimentController : MonoBehaviour
         agitationScale = Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.AgitationReduction));
         fittedNow = 0;
         ApplyResearch();
-        if (fittedNow > 0) screen.Log(fittedNow == 1 ? "New control fitted to the desk." : $"{fittedNow} new controls fitted to the desk.", TerminalScreen.Green);
+        if (fittedNow > 0) screen.Log(Loc.F("New controls fitted to the desk: {0}.", fittedNow), TerminalScreen.Green);
     }
 
     int fittedNow;
@@ -322,11 +325,12 @@ public abstract class ExperimentController : MonoBehaviour
         data = 0f;
         pendingAgitation = 0f;
         System.Array.Clear(levels, 0, levels.Length);
-        screen.Log($"Experiment started: {experimentName}.", TerminalScreen.Green);
+        screen.Log(Loc.F("Experiment started: {0}.", Loc.T(experimentName)), TerminalScreen.Green);
         OnSessionStarted();
         SessionStarted?.Invoke();
     }
 
+    /// <summary>Ends the session and archives its data. The reason is for the log, in English.</summary>
     protected void StopSession(string reason = "Experiment stopped.")
     {
         if (phase != Phase.Running) return;
@@ -334,7 +338,7 @@ public abstract class ExperimentController : MonoBehaviour
         PowerOff();
         screen.Log(reason);
         int earned = Mathf.FloorToInt(data);
-        screen.Log($"Data archived: {earned} units.", TerminalScreen.Green);
+        screen.Log(Loc.F("Data archived: {0} units.", earned), TerminalScreen.Green);
         AwardKnowledge(earned);
         OnSessionStopped();
         SessionStopped?.Invoke();
@@ -371,8 +375,8 @@ public abstract class ExperimentController : MonoBehaviour
         float kept = Mathf.Min(0.9f, 0.5f + drills * 0.05f);
         data *= kept;
         screen.Alert("CONTAINMENT BREACH");
-        screen.Log($"{subjectId} CONTAINMENT BREACH.", TerminalScreen.Red);
-        screen.Log($"Lockdown engaged. {(1f - kept) * 100f:0}% of the session data lost.", TerminalScreen.Red);
+        screen.Log(Loc.F("{0} CONTAINMENT BREACH.", subjectId), TerminalScreen.Red);
+        screen.Log(Loc.F("Lockdown engaged. {0}% of the session data lost.", $"{(1f - kept) * 100f:0}"), TerminalScreen.Red);
         ResetEnvironment();
         OnSessionStopped();
         Breached?.Invoke();
@@ -389,7 +393,7 @@ public abstract class ExperimentController : MonoBehaviour
         phase = Phase.Lost;
         PowerOff();
         screen.Alert("CONTAINMENT LOST");
-        screen.Log($"{cause}.", TerminalScreen.Red);
+        screen.Log($"{Loc.Parts(cause)}.", TerminalScreen.Red);
         if (wasRunning || data > 0f)
         {
             data *= 0.5f;
@@ -410,7 +414,7 @@ public abstract class ExperimentController : MonoBehaviour
         phase = Phase.Standby;
         agitation = 0.35f;
         screen.Alert(null);
-        screen.Log($"Lockdown lifted. {subjectId} recontained.", TerminalScreen.Amber);
+        screen.Log(Loc.F("Lockdown lifted. {0} recontained.", subjectId), TerminalScreen.Amber);
         AwardKnowledge(Mathf.FloorToInt(data));
         data = 0f;
         LockdownLifted?.Invoke();
@@ -471,12 +475,12 @@ public abstract class ExperimentController : MonoBehaviour
         {
             pairing = 1f;
             NewPairingThisRun = true;
-            screen.Log($"NEW PAIRING ON FILE: {subjectId} / {experimentName}. Data counted double.", TerminalScreen.Amber);
+            screen.Log(Loc.F("NEW PAIRING ON FILE: {0} / {1}. Data counted double.", subjectId, Loc.T(experimentName)), TerminalScreen.Amber);
         }
         ResearchProgress.RecordSession(p.Id, protocol);
         int credited = Mathf.RoundToInt(amount * (1f + pairing + ResearchProgress.Stat(UpgradeStat.KnowledgeBonus)));
         ResearchProgress.AddKnowledge(credited);
-        screen.Log(credited > amount ? $"+{credited} KNOWLEDGE credited ({amount} data, +{credited - amount} bonus)." : $"+{credited} KNOWLEDGE credited.", TerminalScreen.Green);
+        screen.Log(credited > amount ? Loc.F("+{0} KNOWLEDGE credited ({1} data, +{2} bonus).", credited, amount, credited - amount) : Loc.F("+{0} KNOWLEDGE credited.", credited), TerminalScreen.Green);
         Credited?.Invoke(amount, credited);
     }
 
@@ -498,30 +502,30 @@ public abstract class ExperimentController : MonoBehaviour
     /// </summary>
     void Refresh()
     {
-        screen.SetHeader($"{camId} - {chamberName}\n<size=80%><color={TerminalScreen.Dim}>EXPERIMENT</color> {experimentName}</size>");
+        screen.SetHeader($"{camId} - {Loc.T(chamberName)}\n<size=80%><color={TerminalScreen.Dim}>{Loc.T("EXPERIMENT")}</color> {Loc.T(experimentName)}</size>");
         screen.SetFooter($"{subjectId}  {BehaviourWord()}");
 
         const string dim = TerminalScreen.Dim;
         string lockdown = phase == Phase.Breach ? $"  <color={TerminalScreen.Red}>{Mathf.CeilToInt(lockdownLeft)}s</color>" : "";
         var sb = new StringBuilder();
-        sb.AppendLine($"<color={ClassColor()}>{subjectId} // {objectClass}</color>");
-        sb.AppendLine($"<color={dim}>STATUS</color><pos=44%>{StatusWord()}{lockdown}");
-        sb.AppendLine($"<color={dim}>ELAPSED</color><pos=44%>{FormatTime(elapsed)}");
-        sb.AppendLine($"<color={dim}>DATA</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>NOT REC</color>" : "")}{(faults.Count > 0 ? $" <color={TerminalScreen.Red}>x{faults.DataScale:0.0} FAULT</color>" : "")}");
-        sb.AppendLine($"<color={dim}>POWER</color><pos=44%>{PowerValue()}");
-        sb.AppendLine($"<color={dim}>KNOWLEDGE</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
-        sb.AppendLine($"<color={dim}>EMOTION</color><pos=44%>{emotions.StatusWord()}");
-        sb.Append($"<color={dim}>FILE</color><pos=44%>{emotions.FileWord()}");
+        sb.AppendLine($"<color={ClassColor()}>{subjectId} // {Loc.T(objectClass)}</color>");
+        sb.AppendLine($"<color={dim}>{Loc.T("STATUS")}</color><pos=44%>{StatusWord()}{lockdown}");
+        sb.AppendLine($"<color={dim}>{Loc.T("ELAPSED")}</color><pos=44%>{FormatTime(elapsed)}");
+        sb.AppendLine($"<color={dim}>{Loc.T("DATA")}</color><pos=44%><color={TerminalScreen.White}>{data:0.0}</color>{(phase == Phase.Running && !recording ? $" <color={TerminalScreen.Amber}>{Loc.T("NOT REC")}</color>" : "")}{(faults.Count > 0 ? $" <color={TerminalScreen.Red}>x{faults.DataScale:0.0} {Loc.T("FAULT")}</color>" : "")}");
+        sb.AppendLine($"<color={dim}>{Loc.T("POWER")}</color><pos=44%>{PowerValue()}");
+        sb.AppendLine($"<color={dim}>{Loc.T("KNOWLEDGE")}</color><pos=44%>{GlobalValuesManager.TotalKnowledge:0}");
+        sb.AppendLine($"<color={dim}>{Loc.T("EMOTION")}</color><pos=44%>{emotions.StatusWord()}");
+        sb.Append($"<color={dim}>{Loc.T("FILE")}</color><pos=44%>{emotions.FileWord()}");
         screen.SetStatus(sb.ToString());
 
         string objective = (interference != null ? interference.Objective() : null) ?? (phase == Phase.Breach || phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
         {
-            Phase.Breach => $"<color={TerminalScreen.Red}>LOCKDOWN. Controls refused until {subjectId} is recontained.</color>",
-            Phase.Lost => $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>",
-            Phase.Running => $"<color={TerminalScreen.Green}>> {RunningHint}</color>",
-            _ => $"<color={TerminalScreen.Amber}>> {StandbyHint}</color>",
+            Phase.Breach => $"<color={TerminalScreen.Red}>{Loc.F("LOCKDOWN. Controls refused until {0} is recontained.", subjectId)}</color>",
+            Phase.Lost => $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>",
+            Phase.Running => $"<color={TerminalScreen.Green}>> {Loc.T(RunningHint)}</color>",
+            _ => $"<color={TerminalScreen.Amber}>> {Loc.T(StandbyHint)}</color>",
         };
-        screen.SetReadout(ReadoutTitle, Readout(), objective);
+        screen.SetReadout(Loc.T(ReadoutTitle), Readout(), objective);
     }
 
     string ClassColor() => objectClass switch
@@ -533,25 +537,25 @@ public abstract class ExperimentController : MonoBehaviour
 
     string StatusWord() => (interference != null ? interference.StatusWord() : null) ?? phase switch
     {
-        Phase.Breach => $"<color={TerminalScreen.Red}>BREACH</color>",
-        Phase.Lost => $"<color={TerminalScreen.Red}>CONTAINMENT LOST</color>",
-        Phase.Running => $"<color={TerminalScreen.Green}>UNDER TEST</color>",
-        _ => $"<color={TerminalScreen.Green}>CONTAINED</color>",
+        Phase.Breach => $"<color={TerminalScreen.Red}>{Loc.T("BREACH")}</color>",
+        Phase.Lost => $"<color={TerminalScreen.Red}>{Loc.Desk("CONTAINMENT LOST")}</color>",
+        Phase.Running => $"<color={TerminalScreen.Green}>{Loc.T("UNDER TEST")}</color>",
+        _ => $"<color={TerminalScreen.Green}>{Loc.T("CONTAINED")}</color>",
     };
 
     protected string BehaviourWord()
     {
-        if (Ending.Relief) return $"<color={TerminalScreen.Green}>DOCILE</color>";
-        if (phase == Phase.Breach || phase == Phase.Lost) return $"<color={TerminalScreen.Red}>HOSTILE</color>";
-        if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>WATCHING</color>";
-        if (agitation > 0.8f) return $"<color={TerminalScreen.Red}>AGGRESSIVE</color>";
-        if (agitation > 0.5f) return $"<color={TerminalScreen.Amber}>AGITATED</color>";
-        if (agitation > 0.2f) return "ALERT";
-        return "DORMANT";
+        if (Ending.Relief) return $"<color={TerminalScreen.Green}>{Loc.T("DOCILE")}</color>";
+        if (phase == Phase.Breach || phase == Phase.Lost) return $"<color={TerminalScreen.Red}>{Loc.T("HOSTILE")}</color>";
+        if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>{Loc.T("WATCHING")}</color>";
+        if (agitation > 0.8f) return $"<color={TerminalScreen.Red}>{Loc.T("AGGRESSIVE")}</color>";
+        if (agitation > 0.5f) return $"<color={TerminalScreen.Amber}>{Loc.T("AGITATED")}</color>";
+        if (agitation > 0.2f) return Loc.T("ALERT");
+        return Loc.T("DORMANT");
     }
 
     protected string AgitationLine() =>
-        $"AGITATION {TerminalScreen.Meter(agitation, 16, agitation > 0.8f ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
+        $"{Loc.T("AGITATION")} {TerminalScreen.Meter(agitation, 16, agitation > 0.8f ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
 
     protected static string FormatTime(float seconds)
     {
@@ -573,7 +577,7 @@ public abstract class ExperimentController : MonoBehaviour
 
     // ---------------------------------------------------------------- per experiment
 
-    /// <summary>What to do to start: shown under the readout while on standby, and in the log at the start.</summary>
+    /// <summary>What to do to start: shown under the readout while on standby, and in the log at the start. All three are given in English.</summary>
     protected abstract string StandbyHint { get; }
     /// <summary>What to do while the session runs, shown under the readout.</summary>
     protected abstract string RunningHint { get; }
@@ -641,8 +645,8 @@ public abstract class ExperimentController : MonoBehaviour
     void Remark(float before)
     {
         var p = Profile;
-        if (before < 0.5f && agitation >= 0.5f) screen.Log(string.Format(p.AgitatedLine, subjectId), TerminalScreen.Amber);
-        if (before < 0.8f && agitation >= 0.8f) screen.Log(string.Format(p.HostileLine, subjectId), TerminalScreen.Red);
+        if (before < 0.5f && agitation >= 0.5f) screen.Log(Loc.F(p.AgitatedLine, subjectId), TerminalScreen.Amber);
+        if (before < 0.8f && agitation >= 0.8f) screen.Log(Loc.F(p.HostileLine, subjectId), TerminalScreen.Red);
     }
 
     // ---------------------------------------------------------------- interference

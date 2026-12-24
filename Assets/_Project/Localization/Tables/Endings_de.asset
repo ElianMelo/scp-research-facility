@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: VORFALL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: BEDIENER IM DIENST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: VERSTORBEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: Hallo?   ...ist da jemand drin?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: Bitte.   Sie haben die anderen geholt.   Lass mich rein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: Da bist du ja.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      INFRAROT   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      INFRAROT   +00:40:12
+
+      STIMME
+      ERKANNT:  BEDIENER IM DIENST'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: Ein Biss, in den Hinterkopf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: "Vierzig Minuten sp\xE4ter wurde das Stimmschloss am Ende des Flurs
+      von au\xDFen ge\xF6ffnet. Laut Protokoll fragt der Bediener zweimal, ob da
+      jemand sei. Es ist die richtige Stimme. Zwei aus dem Einsatzteam haben geantwortet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: "Die Stimmschl\xF6sser wurden von allen T\xFCren dieses Trakts entfernt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Guten Abend, Doktor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: Sie sehen nicht gesund aus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: Schh.   Ich rieche sie an Ihnen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: Die Pestilenz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: Haben Sie keine Angst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: Ganz ruhig.   Das Schlimmste ist vorbei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: Ah.   Da ist sie.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: Sie sind geheilt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: 'NEUE BEZEICHNUNG: SCP-049-2'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: "Drei Stunden sp\xE4ter am Pult gefunden. Aufrecht. Atmend. Kein
+      Puls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: "Es reagierte nicht auf seinen Namen. Die Schnitte waren mit gro\xDFer
+      Sorgfalt verschlossen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: "SCP-049 ging auf Bitte in seine Zelle zur\xFCck und wusch sich
+      die H\xE4nde. Es sagt, die Operation sei gelungen, und es bedaure, dass die
+      Freundschaft so kurz war."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: 'BEOBACHTER ERFORDERLICH: 3'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: 'BEOBACHTER ANWESEND:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: 'BEOBACHTER ERFORDERLICH:  3
+
+      BEOBACHTER ANWESEND:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      +00:02:31
+
+      BEOBACHTER ANWESEND: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      +00:02:32
+
+      BEOBACHTER ANWESEND: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: Herzversagen. Keine Verletzungen. Unter dem Pult gefunden, mit offenen
+      Augen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: SCP-650 ist jederzeit von drei Personen zu beobachten. Eine hatte
+      Dienst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: "Seitdem hat sie sich nicht bewegt. Sie kauert in der Ecke des Kontrollraums,
+      das Gesicht zur Wand, und alle, die sie gesehen haben, sagen dasselbe: Sie
+      sieht ver\xE4ngstigt aus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: "SCP-106 wieder einged\xE4mmt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: "Entwarnung. Die Abl\xF6sung ist unterwegs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: "ZUR\xDCCKGEKEHRT.  VERSTORBEN."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: "Zwei Stunden vermisst. Lebend im eigenen Stuhl gefunden, beide
+      Kn\xF6chel gebrochen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: Dem Bergungsteam wurde gesagt, es sei vorbei, es habe losgelassen.
+      Dann kam die Bitte, das Deckenlicht anzulassen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: "F\xFCnfzig Minuten sp\xE4ter kam es zur\xFCck. Es ist bekannt,
+      dass SCP-106 manche seiner Opfer freil\xE4sst. Man nimmt an, dass es gern von
+      vorn anf\xE4ngt."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

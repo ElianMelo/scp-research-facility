@@ -97,6 +97,7 @@ public static class GameSettings
     {
         Loc.Begin(Language);
         foreach (var p in Pref.All) p.Load();
+        Loc.Tell();
         hush = 1f;
         Application.focusChanged -= Away;
         Application.focusChanged += Away;

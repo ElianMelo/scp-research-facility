@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Endings_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 8308e1a203a8ddf4f8a8a52a5a809ba9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 55742664704
+    m_Localized: INCIDENTE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247616
+    m_Localized: "OPERADOR DE PLANT\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247617
+    m_Localized: "\xD3BITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247618
+    m_Localized: "Ol\xE1?   ...tem algu\xE9m a\xED?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247619
+    m_Localized: Por favor.   Levaram os outros.   Me deixe entrar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247620
+    m_Localized: "A\xED est\xE1 voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247621
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      INFRAVERMELHO   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247622
+    m_Localized: "CAM 00   SALA DE CONTROLE\nINFRAVERMELHO   +00:40:12\nVOZ IDENTIFICADA: 
+      OPERADOR DE PLANT\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247623
+    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247624
+    m_Localized: "Quarenta minutos depois, a trava de voz no fim do corredor foi
+      aberta por fora. No registro, o operador pergunta duas vezes se tem algu\xE9m
+      a\xED. A voz \xE9 a dele. Dois membros da equipe de resposta atenderam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247625
+    m_Localized: As travas de voz foram retiradas de todas as portas desta ala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247626
+    m_Localized: Boa noite, doutor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247627
+    m_Localized: "Voc\xEA n\xE3o parece bem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247628
+    m_Localized: "Shh.   Eu sinto o cheiro dela em voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247629
+    m_Localized: "A Pestil\xEAncia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247630
+    m_Localized: "N\xE3o tenha medo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247631
+    m_Localized: "Fique quieto.   O pior j\xE1 passou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55755247632
+    m_Localized: "Ah.   A\xED est\xE1 ela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441920
+    m_Localized: "A sua cura est\xE1 completa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441921
+    m_Localized: "REDESIGNA\xC7\xC3O: SCP-049-2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441922
+    m_Localized: "Encontrado na mesa tr\xEAs horas depois. Sentado ereto. Respirando.
+      Sem pulso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441923
+    m_Localized: "N\xE3o respondeu ao pr\xF3prio nome. As incis\xF5es tinham sido
+      fechadas com muito cuidado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441924
+    m_Localized: "SCP-049 voltou \xE0 cela quando lhe pediram e lavou as m\xE3os.
+      Diz que a opera\xE7\xE3o foi um sucesso e que lamenta n\xE3o terem sido amigos
+      por mais tempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441925
+    m_Localized: 'OBSERVADORES EXIGIDOS: 3'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441926
+    m_Localized: 'OBSERVADORES PRESENTES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441927
+    m_Localized: 'OBSERVADORES EXIGIDOS:  3
+
+      OBSERVADORES PRESENTES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441928
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +00:02:31
+
+      OBSERVADORES
+      PRESENTES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441929
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +00:02:32
+
+      OBSERVADORES
+      PRESENTES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441930
+    m_Localized: "Parada card\xEDaca. Sem ferimentos. Encontrado debaixo da mesa,
+      de olhos abertos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441931
+    m_Localized: "SCP-650 deve ser observada por tr\xEAs pessoas o tempo todo. Havia
+      uma de plant\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441932
+    m_Localized: "N\xE3o se moveu desde ent\xE3o. Est\xE1 agachada no canto da sala
+      de controle, de cara para a parede, e todos que a viram dizem a mesma coisa:
+      ela parece assustada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441933
+    m_Localized: SCP-106 contido de novo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441934
+    m_Localized: "Tudo limpo. A rendi\xE7\xE3o est\xE1 a caminho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441935
+    m_Localized: "DEVOLU\xC7\xC3O.  \xD3BITO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441936
+    m_Localized: "Duas horas de desaparecimento. Encontrado na pr\xF3pria cadeira,
+      vivo, com os dois tornozelos quebrados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441937
+    m_Localized: "Disse \xE0 equipe de resgate que tinha acabado, que ele o deixara
+      ir. Pediu que deixassem a luz do teto acesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55759441938
+    m_Localized: "Ele voltou cinquenta minutos depois. Sabe-se que SCP-106 solta
+      algumas das pessoas que leva. Acredita-se que goste de come\xE7ar de novo."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

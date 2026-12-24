@@ -74,7 +74,8 @@ public static class ScpArchive
     static Record Mend(Record r, SubjectId id)
     {
         var keys = new HashSet<string>(ScpFile.Of(id).Fragments.Select(f => f.Key));
-        r.fragments = (r.fragments ?? new List<string>()).Where(keys.Contains).Distinct().ToList();
+        // A file without any text is one whose table didn't load: what was found is kept.
+        r.fragments = (r.fragments ?? new List<string>()).Where(k => keys.Count == 0 || keys.Contains(k)).Distinct().ToList();
         r.unread = (r.unread ?? new List<string>()).Where(r.fragments.Contains).Distinct().ToList();
         r.combinations ??= new List<string>();
         Array.Resize(ref r.reached, EmotionCatalog.Count);
@@ -133,7 +134,7 @@ public static class ScpArchive
     public static float LogProgress(SubjectId id, Protocol protocol)
     {
         var section = ScpFile.Of(id).Section(ScpFile.Log(protocol));
-        return section.Fragments.Count(f => Declassified(id, f)) / (float)section.Fragments.Count;
+        return section.Fragments.Count(f => Declassified(id, f)) / Math.Max(1f, section.Fragments.Count);
     }
 
     static float Cost(Record r) => FirstFragment + FragmentStep * r.fragments.Count;

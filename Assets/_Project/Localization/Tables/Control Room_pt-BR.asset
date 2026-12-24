@@ -1,0 +1,2477 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Control Room_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: e5855f4b31b32fe41bb1d49801f1a7b4, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 58624151552
+    m_Localized: "POT\xCANCIA T\xC9RMICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928768
+    m_Localized: "LUZES DA C\xC2MARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928769
+    m_Localized: "INJE\xC7\xC3O DE FRIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928770
+    m_Localized: "INJE\xC7\xC3O DE CALOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928771
+    m_Localized: UMIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928772
+    m_Localized: "PRESS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928773
+    m_Localized: "VENTILA\xC7\xC3O DE EMERG\xCANCIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928774
+    m_Localized: "GRAVA\xC7\xC3O DE DADOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928775
+    m_Localized: EXPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928776
+    m_Localized: FIM DO TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928777
+    m_Localized: LUZES DOS CORREDORES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928778
+    m_Localized: PORTA OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928779
+    m_Localized: PORTA LESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928780
+    m_Localized: PORTA DOS FUNDOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928781
+    m_Localized: PASSARELA OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928782
+    m_Localized: PASSARELA LESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928783
+    m_Localized: CORREDOR OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928784
+    m_Localized: CORREDOR LESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928785
+    m_Localized: CORREDOR OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928786
+    m_Localized: CORREDOR LESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928787
+    m_Localized: CORREDOR DOS FUNDOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928788
+    m_Localized: CORREDOR DAS FONTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928789
+    m_Localized: "V\xC3O LESTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928790
+    m_Localized: SALA DE CONTROLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928791
+    m_Localized: "FREQU\xCANCIA PORTADORA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928792
+    m_Localized: TRANSMITIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928793
+    m_Localized: "FIM DA SESS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928794
+    m_Localized: EMISSORES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928795
+    m_Localized: INTENSIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928796
+    m_Localized: SINTONIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928797
+    m_Localized: PULSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928798
+    m_Localized: "EMISS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928799
+    m_Localized: CHAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928800
+    m_Localized: "MODO DE INJE\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928801
+    m_Localized: INJETAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928802
+    m_Localized: "PURGAR A C\xC2MARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928803
+    m_Localized: AMOSTRA DO AR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928804
+    m_Localized: INICIAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928805
+    m_Localized: PARAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928806
+    m_Localized: GRAVAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928807
+    m_Localized: GRAVAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928808
+    m_Localized: "VENTILA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928809
+    m_Localized: "DISPERS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928810
+    m_Localized: "VAZ\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928811
+    m_Localized: AGENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928812
+    m_Localized: MODO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928813
+    m_Localized: PERFIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928814
+    m_Localized: FRASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928815
+    m_Localized: "ENTONA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928816
+    m_Localized: PORTADORA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928817
+    m_Localized: "BALAN\xC7O DO AR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928818
+    m_Localized: NEUTRALIZADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928819
+    m_Localized: ONDA SEGURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58640928820
+    m_Localized: BLINDAGEM DE RAIOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123072
+    m_Localized: CONTRAMEDIDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123073
+    m_Localized: CIRCULAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123074
+    m_Localized: VAPOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123075
+    m_Localized: EXPOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123076
+    m_Localized: AJUSTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123077
+    m_Localized: FASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123078
+    m_Localized: ESCUDO ALFA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123079
+    m_Localized: ESCUDO BETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123080
+    m_Localized: ESCUDO GAMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123081
+    m_Localized: ALFA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123082
+    m_Localized: BETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123083
+    m_Localized: GAMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123084
+    m_Localized: PAPEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123085
+    m_Localized: "ALUM\xCDNIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123086
+    m_Localized: CHUMBO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123087
+    m_Localized: "\xC1CIDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123088
+    m_Localized: "C\xC1USTICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123089
+    m_Localized: "\xD3LEO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123090
+    m_Localized: DRENO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123091
+    m_Localized: FINO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123092
+    m_Localized: GROSSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123093
+    m_Localized: "A COLUNA EST\xC1 CHEIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123094
+    m_Localized: "FALTA L\xCDQUIDO NA COLUNA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123095
+    m_Localized: LIG.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123096
+    m_Localized: DESL.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123097
+    m_Localized: FECHADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123098
+    m_Localized: ABERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123099
+    m_Localized: EM ESPERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123100
+    m_Localized: EM CURSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123101
+    m_Localized: SEGURO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123102
+    m_Localized: ARMADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123103
+    m_Localized: ARMAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123104
+    m_Localized: DESARMADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123105
+    m_Localized: "G\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123106
+    m_Localized: NEBULIZADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123107
+    m_Localized: CRIOGENIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123108
+    m_Localized: QUENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123109
+    m_Localized: "INCINERA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123110
+    m_Localized: "V\xC1CUO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123111
+    m_Localized: NEUTRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123112
+    m_Localized: ALEGRIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123113
+    m_Localized: DESESPERO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123114
+    m_Localized: "\xC1CIDO SULF\xDARICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123115
+    m_Localized: GLICEROL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123116
+    m_Localized: "SODA C\xC1USTICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123117
+    m_Localized: SOLVENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123118
+    m_Localized: SOLV.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123119
+    m_Localized: "\xD3LEO MINERAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123120
+    m_Localized: ULTRAVIOLETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123121
+    m_Localized: RAIOS X
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123122
+    m_Localized: INFRAVERMELHO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123123
+    m_Localized: MICRO-ONDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123124
+    m_Localized: "VIS\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123125
+    m_Localized: "Ol\xE1?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123126
+    m_Localized: "Quantos anos voc\xEA tem?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123127
+    m_Localized: Me ajude, por favor!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123128
+    m_Localized: "Qual \xE9 o seu nome?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123129
+    m_Localized: "O que voc\xEA quer?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123130
+    m_Localized: "OL\xC1?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123131
+    m_Localized: 'QUANTOS
+
+      ANOS TEM?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123132
+    m_Localized: 'ME
+
+      AJUDE!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123133
+    m_Localized: "QUAL \xC9 O\nSEU NOME?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123134
+    m_Localized: "O QUE\nVOC\xCA QUER?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123135
+    m_Localized: CRIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123136
+    m_Localized: INCIN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123137
+    m_Localized: UV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123138
+    m_Localized: INFRAV.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123139
+    m_Localized: MICRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123140
+    m_Localized: PEST.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123141
+    m_Localized: GLICER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123142
+    m_Localized: SODA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123143
+    m_Localized: AMOSTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123144
+    m_Localized: VENTIL.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123145
+    m_Localized: LUZES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123146
+    m_Localized: SECO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123147
+    m_Localized: "\xDAMIDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123148
+    m_Localized: "POT\xCANCIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123149
+    m_Localized: CHEIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123150
+    m_Localized: ATIVIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123151
+    m_Localized: UMIDADE %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123152
+    m_Localized: "PRESS\xC3O kPa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123153
+    m_Localized: "SA\xCDDA dB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123154
+    m_Localized: PORTADORA Hz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123155
+    m_Localized: RESPOSTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123156
+    m_Localized: DOSE mSv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123157
+    m_Localized: ABSORVIDO %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123158
+    m_Localized: CARGA DO PULSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123159
+    m_Localized: DENSIDADE %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123160
+    m_Localized: TOXICIDADE %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123161
+    m_Localized: "PROTOCOLO T\xC9RMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123162
+    m_Localized: "PROTOCOLO FON\xC9TICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123163
+    m_Localized: "RADIOL\xD3GICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123164
+    m_Localized: "PROTOCOLO QU\xCDMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123165
+    m_Localized: MESA DE CONTROLE 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123166
+    m_Localized: MESA DE CONTROLE 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123167
+    m_Localized: MESA DE CONTROLE 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123168
+    m_Localized: MESA DE CONTROLE 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123169
+    m_Localized: ESTADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123170
+    m_Localized: TEMPO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123171
+    m_Localized: DADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123172
+    m_Localized: ENERGIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123173
+    m_Localized: SEM GRAVAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123174
+    m_Localized: FALHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123175
+    m_Localized: "VIOLA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123176
+    m_Localized: EM TESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123177
+    m_Localized: CONTIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123178
+    m_Localized: "D\xD3CIL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123179
+    m_Localized: HOSTIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123180
+    m_Localized: OBSERVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123181
+    m_Localized: AGRESSIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123182
+    m_Localized: AGITADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123183
+    m_Localized: ALERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123184
+    m_Localized: INATIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123185
+    m_Localized: "AGITA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123186
+    m_Localized: NENHUMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123187
+    m_Localized: NADA MAIS AQUI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123188
+    m_Localized: "INTERFER\xCANCIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123189
+    m_Localized: REGISTRO DO EXPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123190
+    m_Localized: entrada ausente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123191
+    m_Localized: "SISTEMA DE CONTROLE T\xC9RMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123192
+    m_Localized: "EMISSOR DE \xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123193
+    m_Localized: "CONTROLE DE RADIA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123194
+    m_Localized: "SISTEMA DE INJE\xC7\xC3O QU\xCDMICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123195
+    m_Localized: ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123196
+    m_Localized: NA FAIXA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123197
+    m_Localized: VENTILANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123198
+    m_Localized: TEMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123199
+    m_Localized: UMID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123200
+    m_Localized: PRES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123201
+    m_Localized: TAXA DE DADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123202
+    m_Localized: TRANSMITINDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123203
+    m_Localized: PRONTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123204
+    m_Localized: SINTONIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123205
+    m_Localized: ENSAIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123206
+    m_Localized: CERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123207
+    m_Localized: BAIXA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123208
+    m_Localized: ALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123209
+    m_Localized: CARREGANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123210
+    m_Localized: FLUT. MASSA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123211
+    m_Localized: PURGANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123212
+    m_Localized: INJETANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123213
+    m_Localized: ATIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123214
+    m_Localized: ACHADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123215
+    m_Localized: DENS. DO VAPOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123216
+    m_Localized: "\xCDND. TOXICIDADE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123217
+    m_Localized: SEM CONTATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123218
+    m_Localized: SEGURE APERTADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123219
+    m_Localized: "FOR\xC7ANDO. SOLTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123220
+    m_Localized: "EST\xC1 CERTO. PUXE AT\xC9 O FIM"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123221
+    m_Localized: ESCAPOU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123222
+    m_Localized: SEM ENERGIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123223
+    m_Localized: NADA A RESOLVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123224
+    m_Localized: BLOQUEIO. PARE O EXPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123225
+    m_Localized: "Escolha um perfil e empurre a alavanca para come\xE7ar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123226
+    m_Localized: Mantenha TEMP na faixa com FRIO / CALOR. Acerte UMID e PRES.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123227
+    m_Localized: "Carregue uma frase, ajuste entona\xE7\xE3o e frequ\xEAncia, depois
+      TRANSMITIR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123228
+    m_Localized: Tente outras frases e tons. Aumente a SINTONIA; mantenha a entidade
+      calma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123229
+    m_Localized: "Escolha uma emiss\xE3o, sintonize e gire a chave para ARMAR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123230
+    m_Localized: "Sintonize para a maior ABSOR\xC7\xC3O. PULSO quando PRONTO. Aten\xE7\xE3o
+      \xE0 DOSE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123231
+    m_Localized: Escolha agente e modo, aperte INICIAR e depois INJETAR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123232
+    m_Localized: "INJETAR e observar a entidade. VENTILA\xC7\xC3O antes de a TOXICIDADE
+      chegar a 70\_%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123233
+    m_Localized: "BLOQUEIO. Controles recusados at\xE9 {0} ser contido de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123234
+    m_Localized: "BATA at\xE9 acender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123235
+    m_Localized: "MEXA para l\xE1 e para c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123236
+    m_Localized: PARE O EXPERIMENTO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123237
+    m_Localized: "Esta\xE7\xE3o {0}, {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123238
+    m_Localized: na parede
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123239
+    m_Localized: "na parede atr\xE1s de voc\xEA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123240
+    m_Localized: "na parede \xE0 sua direita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123241
+    m_Localized: "Sess\xE3o {0} iniciada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123242
+    m_Localized: "Conten\xE7\xE3o de {0} verificada. Protocolo: {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123243
+    m_Localized: "Nenhuma sess\xE3o de {0} em {1} no arquivo. A primeira arquivada
+      vale em dobro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123244
+    m_Localized: "Controles n\xE3o instalados na mesa: {0}. A grade de pesquisa os
+      autoriza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123245
+    m_Localized: 'Novos controles instalados na mesa: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123246
+    m_Localized: BLOQUEIO ATIVO. Controles recusados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123247
+    m_Localized: "INTERFER\xCANCIA NA SALA DE CONTROLE. Resolva primeiro na esta\xE7\xE3o
+      de contramedidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123248
+    m_Localized: 'Experimento iniciado: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123249
+    m_Localized: Experimento interrompido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123250
+    m_Localized: Experimento abortado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123251
+    m_Localized: "Sess\xE3o encerrada por falta de energia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123252
+    m_Localized: "Sess\xE3o encerrada: o operador deixou a sala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123253
+    m_Localized: "Sess\xE3o encerrada pelo operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123254
+    m_Localized: Emissores desarmados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123255
+    m_Localized: 'Dados arquivados: {0} unidades.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123256
+    m_Localized: "Grava\xE7\xE3o de dados LIGADA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123257
+    m_Localized: "Grava\xE7\xE3o de dados DESLIGADA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123258
+    m_Localized: "PROTOCOLO DE EMERG\xCANCIA ACIONADO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123259
+    m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123260
+    m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123261
+    m_Localized: "Bloqueio acionado. {0}% dos dados da sess\xE3o perdidos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123262
+    m_Localized: Bloqueio suspenso. {0} contido de novo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123263
+    m_Localized: "Sess\xE3o cortada. Metade dos dados recuperada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123264
+    m_Localized: BATERIA ESGOTADA. Emissores fora do ar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123265
+    m_Localized: "NOVA COMBINA\xC7\xC3O NO ARQUIVO: {0} / {1}. Dados contados em
+      dobro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123266
+    m_Localized: "+{0} DE CONHECIMENTO creditado ({1} de dados, +{2} de b\xF4nus)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123267
+    m_Localized: +{0} DE CONHECIMENTO creditado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123268
+    m_Localized: 'FALHA: {0}. Sem contato.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123269
+    m_Localized: '{0}: contato restaurado.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123270
+    m_Localized: "Bata at\xE9 o contato firmar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123271
+    m_Localized: "Mexa para l\xE1 e para c\xE1 at\xE9 o contato firmar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123272
+    m_Localized: '{0} se dissipando.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123273
+    m_Localized: 'SIGILO LEVANTADO: "{0}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123274
+    m_Localized: '{0}: {1}% do arquivo aberto.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123275
+    m_Localized: "{0} n\xE3o tem mais nada a acrescentar ao arquivo. Outros protocolos
+      t\xEAm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123276
+    m_Localized: "{0}: CONFIRMA\xC7\xC3O ap\xF3s {1} observa\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123277
+    m_Localized: "{0}. Observa\xE7\xF5es: {1}. O efeito ainda n\xE3o consta no arquivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123278
+    m_Localized: 'Provocada por: {0}. Anotado.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123279
+    m_Localized: "Atinja uma emo\xE7\xE3o vezes suficientes e o arquivo mostrar\xE1
+      quanto ela vale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123280
+    m_Localized: "Perfil t\xE9rmico: {0}. Alvo {1} \xB0C \xB1{2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123281
+    m_Localized: Umidade ajustada para {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123282
+    m_Localized: "Press\xE3o ajustada para {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123283
+    m_Localized: "Temperatura estabilizada em {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123284
+    m_Localized: "Temperatura fora da faixa ({0} \xB0C)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123285
+    m_Localized: "Luzes da c\xE2mara LIGADAS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123286
+    m_Localized: "Luzes da c\xE2mara DESLIGADAS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123287
+    m_Localized: "Ventila\xE7\xE3o de emerg\xEAncia fechada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123288
+    m_Localized: "Sistemas t\xE9rmicos em espera. Inicie o experimento primeiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123289
+    m_Localized: 'Cartucho carregado: "{0}"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123290
+    m_Localized: "Entona\xE7\xE3o: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123291
+    m_Localized: "Frequ\xEAncia portadora: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123292
+    m_Localized: "Reprodu\xE7\xE3o: \"{0}\" [{1}, {2}]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123293
+    m_Localized: "ANALISADOR: FRASE {0}  ENTONA\xC7\xC3O {1}  PORTADORA {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123294
+    m_Localized: "Padr\xE3o vocal gravado. Ensaio {0} conclu\xEDdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123295
+    m_Localized: '{0} se vira para o alto-falante.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123296
+    m_Localized: "BLOQUEIO ATIVO. Canal de \xE1udio cortado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123297
+    m_Localized: "Reprodu\xE7\xE3o em andamento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123298
+    m_Localized: Resposta fraca detectada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123299
+    m_Localized: Nenhuma resposta detectada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123300
+    m_Localized: Resposta registrada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123301
+    m_Localized: "Tipo de emiss\xE3o: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123302
+    m_Localized: "Intensidade de sa\xEDda: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123303
+    m_Localized: "OSCILOSC\xD3PIO: pico de absor\xE7\xE3o perto de {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123304
+    m_Localized: "Absor\xE7\xE3o forte em {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123305
+    m_Localized: 'Pulso disparado: {0} em {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123306
+    m_Localized: "Emissores n\xE3o armados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123307
+    m_Localized: Capacitores do pulso carregando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123308
+    m_Localized: A entidade absorveu o pulso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123309
+    m_Localized: Pulso disperso. Pouco absorvido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123310
+    m_Localized: 'Agente selecionado: {0} ({1}).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123311
+    m_Localized: "Linha de inje\xE7\xE3o trocada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123312
+    m_Localized: "Modo de inje\xE7\xE3o: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123313
+    m_Localized: "Dispers\xE3o: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123314
+    m_Localized: "Vaz\xE3o: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123315
+    m_Localized: "Ventila\xE7\xE3o ATIVA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123316
+    m_Localized: "Ventila\xE7\xE3o desligada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123317
+    m_Localized: BLOQUEIO ATIVO. Dosadores travados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123318
+    m_Localized: Purga em andamento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123319
+    m_Localized: "Inje\xE7\xE3o: {0}, {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123320
+    m_Localized: "Inje\xE7\xE3o interrompida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123321
+    m_Localized: 'Amostra do ar: densidade {0} mg/m3, toxicidade {1}%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123322
+    m_Localized: "PURGA DA C\xC2MARA acionada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123323
+    m_Localized: 'Resposta a {0} {1}: {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123324
+    m_Localized: Novo achado registrado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123325
+    m_Localized: "Purga conclu\xEDda. Ar da c\xE2mara normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123326
+    m_Localized: "INTERFER\xCANCIA: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123327
+    m_Localized: "INTERFER\xCANCIA NA SALA DE CONTROLE. Origem n\xE3o identificada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123328
+    m_Localized: "AN\xC1LISE: despertou com {0}. Comece longe disso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123329
+    m_Localized: "Esta\xE7\xE3o {0}: {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123330
+    m_Localized: "Interfer\xEAncia cr\xEDtica. PARE O EXPERIMENTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123331
+    m_Localized: "Interfer\xEAncia cr\xEDtica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123332
+    m_Localized: "BLOQUEIO: pare o experimento antes de usar a esta\xE7\xE3o de contramedidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123333
+    m_Localized: '{0}: a alavanca escapou.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123334
+    m_Localized: '{0}: AJUSTE ENCONTRADO. Tentativas: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123335
+    m_Localized: '{0}: em vigor. {1}: resolvida.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123336
+    m_Localized: Sala de controle normal. O experimento pode continuar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123337
+    m_Localized: "Fique na sua cadeira. A rendi\xE7\xE3o est\xE1 a caminho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123338
+    m_Localized: 'MOVIMENTO: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123339
+    m_Localized: Quente demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123340
+    m_Localized: Frio demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123341
+    m_Localized: "\xDAmido demais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123342
+    m_Localized: Seco demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123343
+    m_Localized: calor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123344
+    m_Localized: frio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123345
+    m_Localized: umidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123346
+    m_Localized: ar seco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123347
+    m_Localized: uma portadora grave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123348
+    m_Localized: uma portadora aguda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123349
+    m_Localized: "\xC1cido demais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123350
+    m_Localized: "Pouco \xE1cido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123351
+    m_Localized: "C\xE1ustico demais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123352
+    m_Localized: "Pouco c\xE1ustico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123353
+    m_Localized: "\xD3leo demais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123354
+    m_Localized: "Pouco \xF3leo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123355
+    m_Localized: Escudo alfa grosso demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123356
+    m_Localized: Escudo alfa fino demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123357
+    m_Localized: Escudo beta grosso demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123358
+    m_Localized: Escudo beta fino demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123359
+    m_Localized: Escudo gama grosso demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123360
+    m_Localized: Escudo gama fino demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123361
+    m_Localized: Ajuste alto demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123362
+    m_Localized: Ajuste baixo demais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123363
+    m_Localized: "Fase muito \xE0 direita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123364
+    m_Localized: "Fase muito \xE0 esquerda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123365
+    m_Localized: Alguma coisa fala nessa onda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123366
+    m_Localized: "{0} vocalizando. Sinais de agita\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123367
+    m_Localized: "{0} atacando as paredes da c\xE2mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123368
+    m_Localized: "H\xE1lito quente vindo do duto. Condensa\xE7\xE3o nos contatos:
+      {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123369
+    m_Localized: "Algu\xE9m no interfone diz que est\xE1 tudo bem com {0}. N\xE3o
+      h\xE1 ningu\xE9m no interfone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123370
+    m_Localized: "Marcas de garras no condu\xEDte atr\xE1s de {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123371
+    m_Localized: "Voz de homem na c\xE2mara, de ningu\xE9m da escala: \"Quem est\xE1
+      a\xED?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123372
+    m_Localized: Ele devolve o seu tom, um pouco errado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123373
+    m_Localized: "Voz de mulher na c\xE2mara: \"Ol\xE1? Tem algu\xE9m a\xED?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123374
+    m_Localized: "A sua pr\xF3pria voz, de dentro da c\xE2mara: \"{1}\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123375
+    m_Localized: "Muitas vozes ao mesmo tempo, todas de funcion\xE1rios: \"{1}\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123376
+    m_Localized: "A pele transl\xFAcida forma bolhas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58645123377
+    m_Localized: "Debate-se; vozes em v\xE1rios registros ao mesmo tempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511680
+    m_Localized: "O h\xE1lito se condensa na n\xE9voa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511681
+    m_Localized: "A pele fica turva onde a n\xE9voa pousa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511682
+    m_Localized: "A imita\xE7\xE3o se desfaz em ru\xEDdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511683
+    m_Localized: "Movimentos lentos, escorregadios de \xF3leo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511684
+    m_Localized: "{0} anda pela c\xE2mara murmurando em franc\xEAs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511685
+    m_Localized: '{0} junto ao vidro, exigindo ver os seus pacientes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511686
+    m_Localized: "SCP-049: \"Seu instrumento est\xE1 doente, doutor. {0}. Eu consigo
+      ouvir.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511687
+    m_Localized: "Alguma coisa mexeu na fia\xE7\xE3o de {0}. Pontos caprichados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511688
+    m_Localized: "SCP-049 toma o pulso da parede da c\xE2mara. {0} falha uma batida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511689
+    m_Localized: "{0}: \"Quem fala? Apare\xE7a.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511690
+    m_Localized: '{0}: "A sua voz treme. Um sintoma, talvez."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511691
+    m_Localized: "{0}: \"N\xE3o ou\xE7o doen\xE7a em voc\xEA. Ainda n\xE3o.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511692
+    m_Localized: "{0}: \"Chegue mais perto. S\xF3 quero examinar voc\xEA.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511693
+    m_Localized: "{0}: \"Ent\xE3o voc\xEA entende. A cura \xE9 tudo o que importa.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511694
+    m_Localized: "Ele cobre a m\xE1scara e se afasta da n\xE9voa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511695
+    m_Localized: Ele diz o nome do agente em voz alta e o chama de veneno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511696
+    m_Localized: Ele recolhe uma amostra num frasco que tira da maleta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511697
+    m_Localized: Vestes chamuscadas. Ele se ofende.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511698
+    m_Localized: Ele reclama do cheiro, longamente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511699
+    m_Localized: "Ele unge os instrumentos com o \xF3leo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511700
+    m_Localized: "{0}: flutua\xE7\xE3o de massa detectada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511701
+    m_Localized: "{0} se moveu. Observa\xE7\xE3o comprometida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511702
+    m_Localized: "Ningu\xE9m olhava para {0}. Algu\xE9m mexeu ali."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511703
+    m_Localized: "{0} vibra na portadora da superf\xEDcie de SCP-650."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511704
+    m_Localized: "Impress\xF5es digitais em {0}. Elas n\xE3o t\xEAm linhas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511705
+    m_Localized: "Sem resposta. A est\xE1tua n\xE3o se moveu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511706
+    m_Localized: "Microfone de contato: uma batida surda dentro da est\xE1tua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511707
+    m_Localized: "Microfone de contato: um zumbido fraco na superf\xEDcie da est\xE1tua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511708
+    m_Localized: "A superf\xEDcie da est\xE1tua vibra com a portadora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511709
+    m_Localized: "A est\xE1tua soa como um sino. Na grava\xE7\xE3o ela est\xE1 um
+      pouco mais perto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511710
+    m_Localized: "Superf\xEDcie corro\xEDda onde a n\xE9voa pousa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511711
+    m_Localized: "Nenhuma rea\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511712
+    m_Localized: "Uma pel\xEDcula na superf\xEDcie. Entre dois quadros, a pose mudou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511713
+    m_Localized: "Superf\xEDcie emba\xE7ada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511714
+    m_Localized: "O \xF3leo forma gotas na superf\xEDcie e escorre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511715
+    m_Localized: "{0} se aperta contra as paredes da c\xE2mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511716
+    m_Localized: "Corros\xE3o se espalhando pela veda\xE7\xE3o da c\xE2mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511717
+    m_Localized: "Res\xEDduo preto sob {0}. Os contatos est\xE3o corroendo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511718
+    m_Localized: "{0} ficou molhado. A mesa n\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511719
+    m_Localized: Os terminais de {0} envelheceram trinta anos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511720
+    m_Localized: "Um chiado molhado vem da c\xE2mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511721
+    m_Localized: '{0} sorri para o alto-falante.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511722
+    m_Localized: "{0} vira a cabe\xE7a para o alto-falante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511723
+    m_Localized: "{0} desliza at\xE9 o alto-falante, deixando pegadas pretas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511724
+    m_Localized: "{0} encosta o rosto na grade do alto-falante. A grade corr\xF3i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511725
+    m_Localized: "Corros\xE3o do tecido observada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511726
+    m_Localized: Agressividade maior.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511727
+    m_Localized: "Sem mudan\xE7a significativa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511728
+    m_Localized: Tecido superficial se desprendendo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511729
+    m_Localized: "Dissolu\xE7\xE3o da pele."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511730
+    m_Localized: "Redu\xE7\xE3o da mobilidade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511731
+    m_Localized: "{0} se deita no ch\xE3o. Algo como um ronronar, numa voz emprestada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511732
+    m_Localized: "{0} chama um nome sem parar. Ningu\xE9m do turno se chama assim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511733
+    m_Localized: "{0} est\xE1 de costas no canto. Todas as suas vozes se calaram."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511734
+    m_Localized: "{0} grita com tr\xEAs vozes de funcion\xE1rios ao mesmo tempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511735
+    m_Localized: "{0} para no meio de uma palavra. A cabe\xE7a se vira de repente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511736
+    m_Localized: "{0} tem \xE2nsias e raspa a mand\xEDbula nas chapas do piso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511737
+    m_Localized: "{0} cantarola e disp\xF5e os instrumentos em fila."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511738
+    m_Localized: "{0} se senta com as m\xE3os abertas e diz o nome dos seus pacientes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511739
+    m_Localized: "{0} se afasta da grade. \"Est\xE1 no ar, doutor.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511740
+    m_Localized: '{0} levanta a voz. Nunca tinha feito isso.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511741
+    m_Localized: "{0} deixa cair um instrumento e n\xE3o o pega."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511742
+    m_Localized: "{0} leva um pano \xE0 m\xE1scara. \"Que fedor.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511743
+    m_Localized: "Superf\xEDcie de {0} morna e est\xE1vel. O analista escreveu FELIZ
+      e depois um ponto de interroga\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511744
+    m_Localized: "A resson\xE2ncia de {0} cai um semitom por segundo. Um observador
+      pede para ser substitu\xEDdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511745
+    m_Localized: "{0} est\xE1 com os bra\xE7os sobre a cabe\xE7a. Ningu\xE9m os viu
+      subir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511746
+    m_Localized: "As fendas de {0} brilham por um quadro. O sism\xF3grafo salta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511747
+    m_Localized: "Todos os ponteiros da mesa se moveram ao mesmo tempo. {0} n\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511748
+    m_Localized: "{0} est\xE1 virada para a parede em todos os quadros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511749
+    m_Localized: "{0} est\xE1 rindo. N\xE3o h\xE1 som no canal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511750
+    m_Localized: "{0} desenha uma porta no ch\xE3o com um dedo. Ela n\xE3o se abre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511751
+    m_Localized: "{0} se encolhe contra o chumbo e foge das l\xE2mpadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511752
+    m_Localized: "{0} golpeia a parede da c\xE2mara. A marca continua a corro\xEA-la."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511753
+    m_Localized: "{0} parou. Est\xE1 olhando direto para a lente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511754
+    m_Localized: '{0} tosse alguma coisa preta e a examina.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511755
+    m_Localized: MUITAS VOZES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511756
+    m_Localized: "H\xC1LITO AMN\xC9STICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511757
+    m_Localized: "CA\xC7ADA EM BANDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511758
+    m_Localized: "O DIAGN\xD3STICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511759
+    m_Localized: O EXAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511760
+    m_Localized: OS CURADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511761
+    m_Localized: FORA DE VISTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511762
+    m_Localized: "ATR\xC1S DE VOC\xCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511763
+    m_Localized: VAZAMENTO RADIANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511764
+    m_Localized: "CORROS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511765
+    m_Localized: NAS PAREDES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511766
+    m_Localized: "DIMENS\xC3O DE BOLSO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511767
+    m_Localized: INTERFONE CORTADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511768
+    m_Localized: PURGA DOS DUTOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511769
+    m_Localized: HOLOFOTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511770
+    m_Localized: "CANAL DE \xC1UDIO CORTADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511771
+    m_Localized: LAVANDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511772
+    m_Localized: SALA DE CONTROLE SELADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511773
+    m_Localized: "LUZES DE EMERG\xCANCIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511774
+    m_Localized: "VARREDURA DE OBSERVA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511775
+    m_Localized: PERSIANAS DE CHUMBO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511776
+    m_Localized: SELANTE DE CHUMBO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511777
+    m_Localized: SUPORTES EM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511778
+    m_Localized: "ARQUIVO 939: imita as vozes das pessoas que levou. A equipe deve
+      ignor\xE1-las."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511779
+    m_Localized: "ARQUIVO 939: o h\xE1lito carrega AMN-C227. As celas ficam em press\xE3o
+      negativa para ret\xEA-lo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511780
+    m_Localized: "ARQUIVO 939: \xE9 cego, mas as costas sentem a luz. Luz forte o
+      mant\xE9m na cela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511781
+    m_Localized: "ARQUIVO 049: pergunta \xE0s pessoas se est\xE3o bem antes de toc\xE1-las.
+      N\xE3o converse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511782
+    m_Localized: 'ARQUIVO 049: a lavanda o acalma.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511783
+    m_Localized: "ARQUIVO 049: os seus \"curados\" (SCP-049-2) s\xE3o violentos e
+      sem mente. Deixe-os do lado de fora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511784
+    m_Localized: "ARQUIVO 650: s\xF3 se move quando ningu\xE9m olha. Mantenha-a \xE0
+      vista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511785
+    m_Localized: "ARQUIVO 650: aparece atr\xE1s de quem a observa. Encontre-a de
+      novo com a c\xE2mera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511786
+    m_Localized: 'ARQUIVO 650: absorve energia radiante. O que recebe, pode devolver.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511787
+    m_Localized: "ARQUIVO 106: o chumbo retarda sua passagem pela mat\xE9ria s\xF3lida.
+      A cela \xE9 revestida dele."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511788
+    m_Localized: "ARQUIVO 106: luz forte e repentina o empurra de volta \xE0 sua
+      dimens\xE3o de bolso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511789
+    m_Localized: "ARQUIVO 106: a cela \xE9 sustentada por suportes eletromagn\xE9ticos.
+      As grava\xE7\xF5es se degradam onde ele as leva."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511790
+    m_Localized: "INTERFONE C-2 aberto. Ningu\xE9m designado ao canal 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511791
+    m_Localized: "INTERFONE C-2: \"Ol\xE1? Tem algu\xE9m na mesa?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511792
+    m_Localized: "INTERFONE C-2: \"Est\xE1 quente demais aqui. Abra a porta.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511793
+    m_Localized: "INTERFONE C-2: \"Por favor. Eu ou\xE7o voc\xEA respirar.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511794
+    m_Localized: 'INTERFONE C-2: "Sou eu. Me deixe entrar."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511795
+    m_Localized: "INTERFONE C-2: \"Por que voc\xEA n\xE3o me responde?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511796
+    m_Localized: 'INTERFONE C-2: "Me ajude. ME AJUDE."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511797
+    m_Localized: "INTERFONE C-2: \"Estou bem atr\xE1s de voc\xEA.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511798
+    m_Localized: "Diferencial de press\xE3o invertido. Ar da c\xE2mara entrando no
+      duto da sala de controle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511799
+    m_Localized: "Monitor de ar: tra\xE7os de aerossol, sem odor. Suspeita de AMN-C227."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511800
+    m_Localized: Entradas do registro ausentes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511801
+    m_Localized: "Tempo de rea\xE7\xE3o do operador degradado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511802
+    m_Localized: "Voc\xEA n\xE3o se lembra de ter ajustado o perfil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511803
+    m_Localized: Entradas do registro ausentes. Entradas do registro ausentes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511804
+    m_Localized: "H\xE1 quanto tempo voc\xEA est\xE1 na mesa?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511805
+    m_Localized: "Monitor de ar: satura\xE7\xE3o de AMN-C227."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511806
+    m_Localized: Impacto na parede da sala de controle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511807
+    m_Localized: "As fossetas t\xE9rmicas seguem a mesa atrav\xE9s da parede."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511808
+    m_Localized: "A ilumina\xE7\xE3o da sala de controle est\xE1 falhando. Ele ca\xE7a
+      no escuro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511809
+    m_Localized: "Alguma coisa se move atr\xE1s dos pain\xE9is da parede."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511810
+    m_Localized: "Ele sabe onde voc\xEA est\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511811
+    m_Localized: Painel da parede cedendo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511812
+    m_Localized: "Luzes apagadas. Ele ca\xE7a no escuro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511813
+    m_Localized: "Canal de \xE1udio aberto. Nenhuma transmiss\xE3o na fila."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511814
+    m_Localized: "SCP-049: \"Doutor? \xC9 voc\xEA na mesa?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511815
+    m_Localized: "SCP-049: \"Voc\xEA n\xE3o parece bem, doutor.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511816
+    m_Localized: "SCP-049: \"Eu a ou\xE7o na sua respira\xE7\xE3o. A Pestil\xEAncia.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511817
+    m_Localized: "SCP-049: \"Vous \xEAtes malade, docteur.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511818
+    m_Localized: "SCP-049: \"Voc\xEA se sente bem?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511819
+    m_Localized: "SCP-049: \"Des\xE7a at\xE9 mim. Eu posso curar voc\xEA.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511820
+    m_Localized: "SCP-049: \"Voc\xEA se sente bem, doutor?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511821
+    m_Localized: 'Sensor de movimento: sala de controle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511822
+    m_Localized: "Uma sombra na parede atr\xE1s da mesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511823
+    m_Localized: "SCP-049: \"N\xE3o se mexa. N\xE3o vai doer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511824
+    m_Localized: "Alguma coisa est\xE1 de p\xE9 atr\xE1s da cadeira do operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511825
+    m_Localized: Luzes da sala de controle enfraquecendo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511826
+    m_Localized: "SCP-049: \"Deixe-me examinar voc\xEA.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511827
+    m_Localized: "Ele est\xE1 debru\xE7ado sobre voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511828
+    m_Localized: 'SCP-049: "Pronto. Agora eu a vejo."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511829
+    m_Localized: 'Porta da sala de controle: tentativa de arrombamento.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511830
+    m_Localized: "Leitor de crach\xE1: DR. M. CALDER. SITUA\xC7\xC3O: FALECIDO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511831
+    m_Localized: Alguma coisa bate na porta da sala de controle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511832
+    m_Localized: "SCP-049: \"Ele est\xE1 curado agora. Quer agradecer a voc\xEA.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511833
+    m_Localized: "O batente da porta est\xE1 cedendo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511834
+    m_Localized: "H\xE1 mais deles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511835
+    m_Localized: 'SCP-049: "Deixe-os entrar, doutor."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511836
+    m_Localized: "Falha na ilumina\xE7\xE3o da c\xE2mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511837
+    m_Localized: Contato visual perdido. Contato visual restabelecido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511838
+    m_Localized: "SCP-650 se aproximou da c\xE2mera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511839
+    m_Localized: Contato visual perdido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511840
+    m_Localized: "O circuito de ilumina\xE7\xE3o desarmou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511841
+    m_Localized: "SCP-650 est\xE1 diante da c\xE2mera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511842
+    m_Localized: Contato visual perdido. Contato visual perdido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511843
+    m_Localized: Ela se move toda vez que as luzes caem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511844
+    m_Localized: SCP-650 fora do quadro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511845
+    m_Localized: "Sensores de movimento da c\xE2mara: nenhum movimento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511846
+    m_Localized: "Um vulto na parede atr\xE1s da mesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511847
+    m_Localized: "N\xE3o se vire."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511848
+    m_Localized: "Ela est\xE1 bem atr\xE1s de voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511849
+    m_Localized: "Dos\xEDmetro da sala de controle: 0,4 mSv/h e subindo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511850
+    m_Localized: "SCP-650 est\xE1 reemitindo a energia absorvida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511851
+    m_Localized: "Dos\xEDmetro da sala de controle: 6 mSv/h."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511852
+    m_Localized: "Eletr\xF4nica da mesa saturando."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511853
+    m_Localized: "Alarme do dos\xEDmetro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511854
+    m_Localized: "Dos\xEDmetro da sala de controle: 90 mSv/h."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511855
+    m_Localized: "Alarme do dos\xEDmetro. Alarme do dos\xEDmetro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511856
+    m_Localized: "A est\xE1tua est\xE1 devolvendo tudo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511857
+    m_Localized: "Corros\xE3o na parede norte da sala de controle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511858
+    m_Localized: "Pain\xE9is da parede enferrujando."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511859
+    m_Localized: "Res\xEDduo preto infiltrando pela parede."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511860
+    m_Localized: "A parede est\xE1 apodrecendo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511861
+    m_Localized: "Corros\xE3o subindo para o teto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511862
+    m_Localized: "Ele est\xE1 atravessando a parede."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511863
+    m_Localized: "A integridade da parede est\xE1 cedendo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511864
+    m_Localized: "Ele est\xE1 atravessando."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511865
+    m_Localized: SCP-106 saiu do quadro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511866
+    m_Localized: "S\xEDsmico: impacto sob o piso da sala de controle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511867
+    m_Localized: Alguma coisa escala por dentro das paredes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511868
+    m_Localized: Impacto sob o piso da sala de controle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511869
+    m_Localized: Luzes falhando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511870
+    m_Localized: "Ele est\xE1 acima de voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511871
+    m_Localized: "Ele est\xE1 nas paredes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511872
+    m_Localized: "Ele est\xE1 brincando com voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511873
+    m_Localized: "Base de tempo do v\xEDdeo inst\xE1vel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511874
+    m_Localized: "Grava\xE7\xE3o degradada: o sinal passa por um espa\xE7o desconhecido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511875
+    m_Localized: "Desvio do rel\xF3gio: o terminal anda para tr\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511876
+    m_Localized: "A sala de controle n\xE3o est\xE1 onde estava."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511877
+    m_Localized: "Grava\xE7\xE3o degradada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511878
+    m_Localized: "O corredor l\xE1 fora sumiu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511879
+    m_Localized: "N\xE3o h\xE1 portas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511880
+    m_Localized: "Grava\xE7\xE3o degradada. Grava\xE7\xE3o degradada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511881
+    m_Localized: "Temperatura da sala de controle: {0} \xB0C. O aquecimento est\xE1
+      ligado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511882
+    m_Localized: "Temperatura da superf\xEDcie das paredes: {0} \xB0C. Nenhum inc\xEAndio
+      detectado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511883
+    m_Localized: "Vistoria estrutural: a sala de controle n\xE3o tem paredes. H\xE1
+      algu\xE9m atr\xE1s delas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511884
+    m_Localized: "N\xEDvel de luz: 10\_%. Todas as l\xE2mpadas constam LIGADAS. Lanterna:
+      {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511885
+    m_Localized: "Inspe\xE7\xE3o das paredes: {0} suturas. Continuam sendo costuradas
+      do outro lado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511886
+    m_Localized: "A ventila\xE7\xE3o est\xE1 desligada. As paredes respiram {0} vezes
+      por minuto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511887
+    m_Localized: "CAM 00: reprodu\xE7\xE3o da sala de controle. A grava\xE7\xE3o
+      \xE9 de agora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511888
+    m_Localized: "\xC1gua na sala de controle, subindo. Os ralos constam secos. Ocupantes
+      refletidos: 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511889
+    m_Localized: 'Sensor de gravidade: -9,81 m/s2. Prenda todos os objetos soltos.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511890
+    m_Localized: "Sensor de pintura: as paredes est\xE3o l\xEDquidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511891
+    m_Localized: 'ME DEIXE
+
+      ENTRAR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511892
+    m_Localized: 'ESTA FRIO
+
+      AQUI FORA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511893
+    m_Localized: POR FAVOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511894
+    m_Localized: 'OUVIMOS
+
+      VOCE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511895
+    m_Localized: ABRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511896
+    m_Localized: ME AJUDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511897
+    m_Localized: 'VOCE NAO
+
+      ESTA BEM'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511898
+    m_Localized: 'PULSO 112
+
+      SUBINDO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511899
+    m_Localized: 'ELA ESTA
+
+      EM VOCE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511900
+    m_Localized: 'NAO SE
+
+      MEXA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511901
+    m_Localized: DOUTOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511902
+    m_Localized: A CURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511903
+    m_Localized: 'NAO SE
+
+      VIRE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511904
+    m_Localized: 'OLHE
+
+      PARA MIM'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511905
+    m_Localized: 'ATRAS
+
+      DE VOCE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511906
+    m_Localized: 'CONTINUE
+
+      OLHANDO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511907
+    m_Localized: DESCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511908
+    m_Localized: SEM PORTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511909
+    m_Localized: FIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58653511910
+    m_Localized: 'AQUI
+
+      EMBAIXO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1452055826432
+    m_Localized: FIM DO TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576896
+    m_Localized: FRIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576897
+    m_Localized: "S\xCDTIO-19 // STATUS GERAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576898
+    m_Localized: BATERIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6022970576899
+    m_Localized: "SEGURAN\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6891053092864
+    m_Localized: "CONTEN\xC7\xC3O PERDIDA"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

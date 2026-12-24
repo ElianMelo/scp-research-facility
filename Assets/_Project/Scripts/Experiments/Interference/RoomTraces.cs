@@ -186,7 +186,7 @@ public class RoomTraces : MonoBehaviour
 
     static readonly string[] Of939 = { "LET ME IN", "ITS COLD\nOUT HERE", "PLEASE", "WE HEAR\nYOU", "OPEN IT", "HELP ME" };
     static readonly string[] Of049 = { "YOU ARE\nNOT WELL", "PULSE 112\nRISING", "IT IS IN\nYOU TOO", "HOLD STILL", "DOCTOR", "THE CURE" };
-    static readonly string[] Of650 = { "DONT TURN\nAROUND", "LOOK AT ME", "BEHIND YOU", "KEEP\nLOOKING" };
+    static readonly string[] Of650 = { "DONT TURN\nAROUND", "LOOK AT ME", "BEHIND\nYOU", "KEEP\nLOOKING" };
     static readonly string[] Of106 = { "########", "COME\nDOWN", "NO DOOR", "STAY", "DOWN HERE" };
 
     /// <summary>Something is written on the wall beside them. False if there is no wall for it.</summary>
@@ -200,14 +200,24 @@ public class RoomTraces : MonoBehaviour
         {
             int pick = Random.Range(0, from.Length);
             if (pick == lastText) pick = (pick + 1) % from.Length;
-            var size = Measure(from[pick]) * unit;
+            string text = Bare(Loc.T(from[pick]));
+            var size = Measure(text) * unit;
             if (!marks.Blank(size.x * 0.5f + 0.02f, size.y * 0.5f + 0.02f, out var at, out var n)) continue;
             lastText = pick;
-            Begin(nextHand, from[pick], at, n, unit);
+            Begin(nextHand, text, at, n, unit);
             nextHand = (nextHand + 1) % Words;
             return true;
         }
         return false;
+    }
+
+    /// <summary>Whoever scratches with a nail leaves the accents out.</summary>
+    static string Bare(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text.Normalize(System.Text.NormalizationForm.FormD))
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(c);
+        return sb.ToString();
     }
 
     const float Advance = 5.6f, LineHeight = 8.8f;
@@ -334,23 +344,28 @@ public class RoomTraces : MonoBehaviour
         'G' => new[] { "4536160501103041", "414323" },
         'H' => new[] { "0006", "4046", "0343" },
         'I' => new[] { "2026" },
+        'J' => new[] { "464130100112" },
         'K' => new[] { "0006", "4602", "1340" },
         'L' => new[] { "060040" },
         'M' => new[] { "0006234640" },
         'N' => new[] { "00064046" },
         'O' or '0' => new[] { "160501103041453616" },
         'P' => new[] { "0006", "063645443303" },
+        'Q' => new[] { "160501103041453616", "2240" },
         'R' => new[] { "0006", "063645443303", "2340" },
         'S' => new[] { "453616050413334241301001" },
         'T' => new[] { "0646", "2620" },
         'U' => new[] { "060110304146" },
         'V' => new[] { "062046" },
         'W' => new[] { "0610233046" },
+        'X' => new[] { "0046", "0640" },
         'Y' => new[] { "0623", "4623", "2320" },
+        'Z' => new[] { "06460040" },
         '1' => new[] { "152620" },
         '2' => new[] { "05163645440040" },
         // Five days, or five of something.
         '#' => new[] { "0106", "1115", "2026", "3136", "0145" },
+        '\'' => new[] { "2624" },
         ' ' => new string[0],
         _ => new[] { "2026" },
     };

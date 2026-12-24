@@ -341,14 +341,14 @@ public class RoomAfflictions : MonoBehaviour
         if (screen == null) return;
         screen.Log(kind switch
         {
-            Affliction.Cold => $"Control room temperature: {-Random.Range(24, 47)} °C. The heating is on.",
-            Affliction.Heat => $"Wall surface temperature: {Random.Range(410, 690)} °C. No fire detected.",
+            Affliction.Cold => Loc.F("Control room temperature: {0} °C. The heating is on.", -Random.Range(24, 47)),
+            Affliction.Heat => Loc.F("Wall surface temperature: {0} °C. No fire detected.", Random.Range(410, 690)),
             Affliction.Glass => "Structural survey: the control room has no walls. There is somebody behind them.",
-            Affliction.Dark => "Light level: 10 %. All lamps report ON. Hold F for the flashlight.",
-            Affliction.Stitch => $"Wall inspection: {Random.Range(140, 420)} sutures. Still being sewn from the other side.",
-            Affliction.Breath => $"Ventilation is off. The walls breathe {Random.Range(9, 15)} times a minute.",
+            Affliction.Dark => Loc.F("Light level: 10 %. All lamps report ON. Flashlight: {0}.", GameKeys.Name(GameKey.Flashlight)),
+            Affliction.Stitch => Loc.F("Wall inspection: {0} sutures. Still being sewn from the other side.", Random.Range(140, 420)),
+            Affliction.Breath => Loc.F("Ventilation is off. The walls breathe {0} times a minute.", Random.Range(9, 15)),
             Affliction.Record => "CAM 00: playback of the control room. The recording is of now.",
-            Affliction.Flood => $"Water in the control room, rising. The drains report dry. Occupants reflected: 2.",
+            Affliction.Flood => "Water in the control room, rising. The drains report dry. Occupants reflected: 2.",
             Affliction.Rise => "Gravity sensor: -9.81 m/s2. Secure all loose objects.",
             _ => "Paint sensor: the walls are liquid.",
         }, TerminalScreen.Amber);

@@ -120,7 +120,7 @@ public class TutorialHud : MonoBehaviour
         var notes = new StringBuilder();
         var threat = FindFirstObjectByType<ContainmentInterference>();
         if (threat != null && threat.Station != null)
-            notes.Append($"<color={FacilityUi.GreenHex}>{threat.Station.Procedure}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
+            notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T(threat.Station.Procedure)}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
         if (FindFirstObjectByType<EndRunButton>() != null)
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("END THE RUN")}</color>  {Loc.T("HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.")}");
         if (notes.Length > 0)

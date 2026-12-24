@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97269afb30aa84742ae3f3342603618a, type: 3}
+  m_Name: SCP File Art_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.AssetTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 5c28a0969a86a9a4cac6679243e1ddba, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6975492096
+    m_Localized: 8f60170df359b8e4fb4d748b6f998bd1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7239733248
+    m_Localized: 01a6d75b80a601f41bd28b1ba71bbce1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7462031360
+    m_Localized: 680bb00341729144b8122637a83358ca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7696912384
+    m_Localized: cb100c1143f458242ad8588cd64cbc59
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

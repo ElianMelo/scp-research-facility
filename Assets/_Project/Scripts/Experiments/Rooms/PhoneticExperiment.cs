@@ -98,9 +98,9 @@ public class PhoneticExperiment : ExperimentController
 
     protected override void Start()
     {
-        phraseCartridges.Changed += i => screen.Log($"Cartridge loaded: \"{Phrases[i]}\"");
-        emotionPanel.Changed += i => screen.Log($"Inflection: {Emotions[i]}.");
-        frequencyDial.Changed += i => screen.Log($"Carrier frequency: {Frequencies[i]}.");
+        phraseCartridges.Changed += i => screen.Log(Loc.F("Cartridge loaded: \"{0}\"", Loc.T(Phrases[i])));
+        emotionPanel.Changed += i => screen.Log(Loc.F("Inflection: {0}.", Loc.T(Emotions[i])));
+        frequencyDial.Changed += i => screen.Log(Loc.F("Carrier frequency: {0}.", Frequencies[i]));
         transmitButton.Pressed += Transmit;
         endButton.Pressed += () => StopSession("Session ended by operator.");
         // TRANSMIT fills up as the phrase plays, louder with the voice; it also opens the session.
@@ -151,7 +151,7 @@ public class PhoneticExperiment : ExperimentController
         if (!Running) StartSession();
         if (!Running) return;
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
-        screen.Log($"Playback: \"{Phrases[phrase]}\" [{Emotions[emotion]}, {Frequencies[freq]}]");
+        screen.Log(Loc.F("Playback: \"{0}\" [{1}, {2}]", Loc.T(Phrases[phrase]), Loc.T(Emotions[emotion]), Frequencies[freq]));
         transmitLeft = TransmitSeconds;
         silentFor = 0f;
         Transmitted?.Invoke(phrase, emotion, freq);
@@ -198,12 +198,13 @@ public class PhoneticExperiment : ExperimentController
 
         bool hostile = (emotion == 3 || emotion == 5) && emotion != targetEmotion;
         if (ResearchProgress.Has("p_analyzer"))
-            screen.Log($"ANALYZER: PHRASE {(phrase == targetPhrase ? "MATCH" : "--")}  INFLECTION {(emotion == targetEmotion ? "MATCH" : "--")}  CARRIER {(freq == targetFrequency ? "MATCH" : freq < targetFrequency ? "LOW" : "HIGH")}", TerminalScreen.Dim);
+            screen.Log(Loc.F("ANALYZER: PHRASE {0}  INFLECTION {1}  CARRIER {2}", Loc.T(phrase == targetPhrase ? "MATCHES" : "--"), Loc.T(emotion == targetEmotion ? "MATCHES" : "--"),
+                Loc.T(freq == targetFrequency ? "MATCHES" : freq < targetFrequency ? "TOO LOW" : "TOO HIGH")), TerminalScreen.Dim);
 
         if (match >= 0.95f)
         {
             screen.Log(Reply(4, phrase), TerminalScreen.White);
-            screen.Log($"Vocal pattern recorded. Trial {trial:00} complete.", TerminalScreen.Green);
+            screen.Log(Loc.F("Vocal pattern recorded. Trial {0} complete.", $"{trial:00}"), TerminalScreen.Green);
             Collect(25f);
             agitation -= 0.15f;
             trial++;
@@ -221,7 +222,7 @@ public class PhoneticExperiment : ExperimentController
         }
         else if (match >= 0.25f)
         {
-            screen.Log(hostile ? $"{subjectId} turns towards the speaker." : "Faint response detected.");
+            screen.Log(hostile ? Loc.F("{0} turns towards the speaker.", subjectId) : "Faint response detected.");
             Collect(1f);
         }
         else screen.Log("No response detected.", TerminalScreen.Dim);
@@ -235,7 +236,7 @@ public class PhoneticExperiment : ExperimentController
     {
         var replies = Profile.Replies;
         string line = replies != null && tier < replies.Length ? replies[tier] : "Response recorded.";
-        return string.Format(line, subjectId, Phrases[phrase]);
+        return Loc.F(line, subjectId, Loc.T(Phrases[phrase]));
     }
 
     // ---------------------------------------------------------------- what it heard
@@ -269,17 +270,18 @@ public class PhoneticExperiment : ExperimentController
 
     protected override string Readout()
     {
-        string status = transmitLeft > 0f ? $"<color={TerminalScreen.Amber}>TRANSMITTING</color>"
-            : Running ? $"<color={TerminalScreen.Green}>READY</color>" : $"<color={TerminalScreen.Dim}>STANDBY</color>";
+        string status = transmitLeft > 0f ? $"<color={TerminalScreen.Amber}>{Loc.T("TRANSMITTING")}</color>"
+            : Running ? $"<color={TerminalScreen.Green}>{Loc.T("READY")}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T("STANDBY")}</color>";
         string match = lastMatch < 0f ? $"<color={TerminalScreen.Dim}>--</color>"
             : $"{TerminalScreen.Meter(lastMatch, 20, lastMatch >= 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)} {lastMatch * 100f:0}%";
         int freq = frequencyDial.Index;
+        var name = TerminalScreen.Column(9, "OUTPUT", "RESPONSE");
         return
-            $"PHRASE <color={TerminalScreen.White}>\"{Phrases[phraseCartridges.Selected]}\"</color>   {status}\n" +
-            $"INFLECTION {Emotions[emotionPanel.Selected]}   CARRIER {Frequencies[freq]}\n" +
-            $"OUTPUT   {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : 0.08f, 0.6f + freq * 0.35f, Time.time, 56)}\n" +
-            $"RESPONSE {TerminalScreen.Wave(response, 0.4f, Time.time * 0.7f, 56)}\n" +
-            $"MATCH {match}   TRIAL {trial:00}\n" +
+            $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {status}\n" +
+            $"{Loc.T("INFLECTION")} {Loc.T(Emotions[emotionPanel.Selected])}   {Loc.T("CARRIER")} {Frequencies[freq]}\n" +
+            $"{name[0]}{TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : 0.08f, 0.6f + freq * 0.35f, Time.time, 56)}\n" +
+            $"{name[1]}{TerminalScreen.Wave(response, 0.4f, Time.time * 0.7f, 56)}\n" +
+            $"{Loc.T("MATCH")} {match}   {Loc.T("TRIAL")} {trial:00}\n" +
             $"{AgitationLine()}";
     }
 

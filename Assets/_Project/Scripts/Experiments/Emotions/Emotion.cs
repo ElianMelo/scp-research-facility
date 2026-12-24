@@ -70,7 +70,19 @@ public sealed class Elicitation
 
     string caption;
 
-    /// <summary>As the file writes it down: "DEEP COLD, NO LIGHT".</summary>
+    /// <summary>The same in the player's language, for a terminal or a file.</summary>
+    public string Written
+    {
+        get
+        {
+            var sb = new StringBuilder();
+            foreach (var e in Elements)
+                if (e.Kind != ElementKind.Unless) sb.Append(sb.Length > 0 ? " + " : "").Append(Loc.T(EmotionCatalog.Name(e)));
+            return sb.ToString();
+        }
+    }
+
+    /// <summary>As the file writes it down: "DEEP COLD, NO LIGHT". Always in English: it is saved under that.</summary>
     public string Caption
     {
         get

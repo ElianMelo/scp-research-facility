@@ -147,14 +147,14 @@ public class ThermalExperiment : ExperimentController
         profileStrip.Changed += i =>
         {
             var p = Profiles[i];
-            screen.Log($"Thermal profile: {p.Name}. Target {p.Temperature:0} °C ±{p.Band:0}.");
+            screen.Log(Loc.F("Thermal profile: {0}. Target {1} °C ±{2}.", Loc.T(p.Name), $"{p.Temperature:0}", $"{p.Band:0}"));
             inBandTime = 0f;
             grace = GraceSeconds;
         };
         coldButton.Pressed += () => Nudge(-1);
         hotButton.Pressed += () => Nudge(1);
-        humiditySlider.Changed += i => screen.Log($"Humidity set to {HumiditySteps[i]}.");
-        pressureSlider.Changed += i => screen.Log($"Pressure set to {PressureSteps[i]}.");
+        humiditySlider.Changed += i => screen.Log(Loc.F("Humidity set to {0}.", HumiditySteps[i]));
+        pressureSlider.Changed += i => screen.Log(Loc.F("Pressure set to {0}.", PressureSteps[i]));
         sessionLever.Changed += i => { if (i == 1) StartSession(); else StopSession(); };
         recordToggle.Changed += i => SetRecording(i == 1);
         lightsToggle.Changed += i => screen.Log(i == 1 ? "Chamber lights ON." : "Chamber lights OFF.");
@@ -216,8 +216,8 @@ public class ThermalExperiment : ExperimentController
         // Logged with a little hysteresis, so a reading wobbling on the edge doesn't flood the log.
         if (inBand && !wasInBand || !inBand && wasInBand && tempError > 1.15f)
         {
-            if (inBand) screen.Log($"Temperature stabilized at {temperature:0} °C.", TerminalScreen.Green);
-            else screen.Log($"Temperature out of range ({temperature:0} °C).", TerminalScreen.Amber);
+            if (inBand) screen.Log(Loc.F("Temperature stabilized at {0} °C.", $"{temperature:0}"), TerminalScreen.Green);
+            else screen.Log(Loc.F("Temperature out of range ({0} °C).", $"{temperature:0}"), TerminalScreen.Amber);
             wasInBand = inBand;
         }
 
@@ -293,14 +293,15 @@ public class ThermalExperiment : ExperimentController
     {
         var p = Current;
         string state = Running
-            ? (inBandTime > 0 ? $"<color={TerminalScreen.Green}>IN RANGE {FormatTime(inBandTime)}</color>" : $"<color={TerminalScreen.Amber}>OUT OF RANGE</color>")
-            : $"<color={TerminalScreen.Dim}>STANDBY</color>";
-        if (Venting) state = $"<color={TerminalScreen.Red}>VENTING</color>";
+            ? (inBandTime > 0 ? $"<color={TerminalScreen.Green}>{Loc.T("IN RANGE")} {FormatTime(inBandTime)}</color>" : $"<color={TerminalScreen.Amber}>{Loc.T("OUT OF RANGE")}</color>")
+            : $"<color={TerminalScreen.Dim}>{Loc.T("STANDBY")}</color>";
+        if (Venting) state = $"<color={TerminalScreen.Red}>{Loc.T("VENTING")}</color>";
+        var name = TerminalScreen.Column(6, "TEMP", "HUMID", "PRESS");
         return
-            $"PROFILE <color={TerminalScreen.White}>{p.Name,-12}</color> TARGET {p.Temperature,4:0} °C ±{Band:0}  POWER {powerKnob.Index + 1}/5  {state}\n" +
-            $"TEMP  {temperature,6:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - Band, p.Temperature + Band, 44)}\n" +
-            $"HUMID {humidity,6:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 44)}\n" +
-            $"PRESS {pressure,6:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 44)}\n" +
-            $"{AgitationLine()}   DATA RATE {rate:0.0}/s";
+            $"{Loc.T("PROFILE")} <color={TerminalScreen.White}>{Loc.T(p.Name),-12}</color> {Loc.T("TARGET")} {p.Temperature,4:0} °C ±{Band:0}  {Loc.Desk("POWER")} {powerKnob.Index + 1}/5  {state}\n" +
+            $"{name[0]}{temperature,6:0.0} °C  {TerminalScreen.Bar(temperature, -200f, 400f, p.Temperature - Band, p.Temperature + Band, 44)}\n" +
+            $"{name[1]}{humidity,6:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 44)}\n" +
+            $"{name[2]}{pressure,6:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 44)}\n" +
+            $"{AgitationLine()}   {Loc.T("DATA RATE")} {rate:0.0}/s";
     }
 }

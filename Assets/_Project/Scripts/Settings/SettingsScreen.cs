@@ -239,7 +239,7 @@ public class SettingsScreen
                 for (int i = 0; i < Loc.Count; i++)
                 {
                     int which = i;
-                    Press(Loc.Languages[i].name, "THE MENUS, THE SETTINGS, THE TUTORIAL AND THE REPORTS. THE FOUNDATION KEEPS ITS FILES AND TERMINALS IN ENGLISH.", () => GameSettings.Language.Index = which)
+                    Press(Loc.Languages[i].name, "THE WHOLE GAME: MENUS, TERMINALS, CONTROLS, REPORTS AND SCP FILES. WHAT IS SPOKEN STAYS ENGLISH, WITH CAPTIONS.", () => GameSettings.Language.Index = which)
                         .reading = () => Loc.Current == which ? "*" : "";
                 }
                 break;

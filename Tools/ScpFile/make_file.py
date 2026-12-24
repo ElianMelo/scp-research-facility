@@ -238,11 +238,74 @@ def letters():
         l[:int(n * 0.74), stem:] = 0
         box.setdefault("F", []).append(f)
         box.setdefault("L", []).append(l)
+    joined(box)
     return box
 
 
+# How far an accent stands over its letter, in the letter's own height.
+RISE = 0.27
+
+
+def joined(box):
+    """The letters that RESTRICTED DATA hasn't, for the other languages' stamps, put together from pieces of those it has."""
+    def on(w, *parts, h=170):
+        out = np.zeros((h, w), np.float32)
+        for g, x, y in parts:
+            x, y = round(x), round(y)
+            g = g[max(0, -y):, max(0, -x):]
+            part = out[max(0, y):, max(0, x):][:g.shape[0], :g.shape[1]]
+            np.maximum(part, g[:part.shape[0], :part.shape[1]], out=part)
+        return out
+
+    def sized(g, w, h):
+        return array(image(g).resize((round(w), round(h)), Image.BICUBIC))
+
+    def slanted(g, by):
+        """Leans a stem over: its foot ends up so far to the right of its head."""
+        h, w = g.shape
+        a = abs(by)
+        wide = np.pad(g, ((0, 0), (0, a)))
+        out = array(image(wide).transform((w + a, h), Image.AFFINE, (1, -a / h, 0, 0, 1, 0), Image.BICUBIC))
+        return out if by > 0 else out[:, ::-1]
+
+    def bit(turn):
+        """A short stroke, out of the middle of a stem with its two ends drawn in."""
+        stem = np.concatenate([I[:24], I[-24:]])
+        return array(image(np.pad(sized(stem, 24, 54), 20)).rotate(turn, Image.BICUBIC))
+
+    I, C, S = box["I"][0], box["C"][0], box["S"][0]
+    R, E, T, D = box["R"], box["E"], box["T"], box["D"]
+    J = I[::-1, ::-1]
+    iw = I.shape[1]
+    half = C[:, :50]
+    O = on(100, (half, 0, 0), (half[::-1, ::-1], 50, 0))
+    box["O"] = [O, O[::-1]]
+    box["N"] = [on(108, (I, 0, 0), (slanted(sized(I, iw * 0.96, 170), 72), 1, 0), (J, 108 - iw, 0))]
+    down = sized(I, iw * 0.86, 128)
+    box["M"] = [on(134, (I, 0, 0), (slanted(down, 50), 2, 0), (slanted(down[:, ::-1], -50), 132 - down.shape[1] - 50, 0), (J, 134 - iw, 0))]
+    bar = T[2][:27, 6:-6]
+    box["H"] = [on(106, (I, 0, 0), (sized(bar, 70, 27), 18, 70), (J, 106 - iw, 0))]
+    box["G"] = [on(97, (C, 0, 0), (sized(bar, 46, 25), 50, 86), (sized(I[70:], 30, 66), 66, 88))]
+    box["U"] = [on(102, (sized(O[84:], 102, 86), 0, 84), (sized(I[:120], 32, 112), 0, 0), (sized(J[:120], 32, 112), 70, 0))]
+    top = sized(T[0][:29], 98, 28)
+    box["Z"] = [on(98, (top, 0, 0), (slanted(sized(I, iw, 158), -(96 - iw)), 1, 6), (top[::-1, ::-1], 0, 142))]
+    box["P"] = [r.copy() for r in R]
+    for p in box["P"]:
+        p[96:, iw + 1:] = 0
+    box["B"] = [on(R[0].shape[1], (R[i][:98], 0, 0), (R[j][:98][::-1], 0, 72)) for i, j in ((0, 0), (1, 1))]
+    rise = round(170 * RISE)
+    for c, over in (("\u00c9", [(-48, 0)]), ("\u00c8", [(48, 0)]), ("\u00c4", [(None, -22), (None, 22)])):
+        box[c] = []
+        for g in box["A" if c == "\u00c4" else "E"]:
+            parts = [(g, 0, rise)]
+            for turn, dx in over:
+                b = sized(np.concatenate([I[:20], I[-20:]]), 30, 30) if turn is None else bit(turn)
+                parts.append((b, g.shape[1] / 2 + dx - b.shape[1] / 2, rise * 0.40 - b.shape[0] / 2))
+            box[c].append(on(g.shape[1], *parts, h=170 + rise))
+
+
 # How a letter can be turned over and still be itself, so that no two prints of it are alike.
-TURNS = {"A": "x", "T": "x", "I": "r", "S": "r", "C": "y", "D": "y", "E": "y"}
+TURNS = {"A": "x", "T": "x", "I": "r", "S": "r", "C": "y", "D": "y", "E": "y", "O": "x", "N": "r", "H": "x"}
 
 
 def stamp(name, lines, w, h, box, double=True, tight=1.0):
@@ -262,7 +325,8 @@ def stamp(name, lines, w, h, box, double=True, tight=1.0):
             turns = TURNS.get(c, "")
             t = turns[(n // len(box[c]) - 1) % len(turns)] if turns and n >= len(box[c]) else ""
             glyphs.append(g[::-1] if t == "y" else g[:, ::-1] if t == "x" else g[::-1, ::-1] if t == "r" else g)
-        size = room
+        rise = RISE if any(g is not None and g.shape[0] > 170 for g in glyphs) else 0
+        size = room / (1 + rise)
         while True:
             z = size / 170
             gap = size * 0.17 * tight
@@ -272,11 +336,12 @@ def stamp(name, lines, w, h, box, double=True, tight=1.0):
                 break
             size *= 0.98
         px = (w * k - total) / 2
-        py = pad + i * room * 1.22 + (room - size) / 2
+        py = pad + i * room * 1.22 + (room - size * (1 + rise)) / 2 + size * rise
         for g, wide in zip(glyphs, widths):
             if g is not None:
-                small = array(image(g).resize((max(1, round(wide)), round(size)), Image.LANCZOS))
-                y0, x0 = round(py), round(px)
+                tall = round(size) if g.shape[0] == 170 else round(size * g.shape[0] / 170)
+                small = array(image(g).resize((max(1, round(wide)), tall), Image.LANCZOS))
+                y0, x0 = round(py) + round(size) - tall, round(px)
                 part = out[y0:y0 + small.shape[0], x0:x0 + small.shape[1]]
                 np.maximum(part, small[:part.shape[0], :part.shape[1]], out=part)
             px += wide + gap
@@ -294,12 +359,25 @@ def stamp(name, lines, w, h, box, double=True, tight=1.0):
     white(name, array(image(out).resize((w, h), Image.LANCZOS)))
 
 
+# What the stamps say in each language: a secret file, an emotion that is certain, a file that is wholly open, one that is shut.
+# Tools > Localization > Make Missing Tables puts them in the "SCP File Art" table. A new letter goes in joined().
+WORDS = {
+    "": ("CLASSIFIED", "CERTIFIED", "DECLASSIFIED", "ACCESS RESTRICTED"),
+    "_pt-BR": ("CLASSIFICADO", "CERTIFICADO", "DESCLASSIFICADO", "ACESSO RESTRITO"),
+    "_es": ("CLASIFICADO", "CERTIFICADO", "DESCLASIFICADO", "ACCESO RESTRINGIDO"),
+    "_fr": ("CLASSIFI\u00c9", "CERTIFI\u00c9", "D\u00c9CLASSIFI\u00c9", "ACC\u00c8S RESTREINT"),
+    "_de": ("GEHEIM", "BEST\u00c4TIGT", "FREIGEGEBEN", "ZUGRIFF GESPERRT"),
+    "_it": ("CLASSIFICATO", "CERTIFICATO", "DECLASSIFICATO", "ACCESSO NEGATO"),
+}
+
+
 def stamps():
     box = letters()
-    stamp("Stamp_Classified", ["CLASSIFIED"], 560, 148, box)
-    stamp("Stamp_Confirmed", ["CERTIFIED"], 300, 84, box, False, 0.8)
-    stamp("Stamp_Researched", ["DECLASSIFIED"], 640, 150, box)
-    stamp("Stamp_Restricted", ["ACCESS", "RESTRICTED"], 560, 236, box)
+    for language, (secret, certain, opened, shut) in WORDS.items():
+        stamp("Stamp_Classified" + language, [secret], 560, 148, box)
+        stamp("Stamp_Confirmed" + language, [certain], 300, 84, box, False, 0.8)
+        stamp("Stamp_Researched" + language, [opened], 640, 150, box)
+        stamp("Stamp_Restricted" + language, shut.split(), 560, 236, box)
 
 
 # ---------------------------------------------------------------- things on the pages

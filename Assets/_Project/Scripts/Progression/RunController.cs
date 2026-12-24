@@ -29,7 +29,7 @@ public class RunController : MonoBehaviour
     RectTransform canvas, pausePanel, reportPanel;
     RawImage scanlines;
     Image dimmer;
-    TextMeshProUGUI pauseStatus, pausePrompt, reportTitle, reportCause, reportLines, reportTotal, reportHint;
+    TextMeshProUGUI pauseWhere, pauseStatus, pausePrompt, reportTitle, reportCause, reportLines, reportTotal, reportHint;
     FacilityUi.Row resumeRow, fileRow, settingsRow, gridRow, againRow, menuRow, reportFileRow;
     SettingsScreen settings;
     RectTransform settingsCanvas;
@@ -312,9 +312,8 @@ public class RunController : MonoBehaviour
         string where = experiment != null ? $"{experiment.CamId}  //  {experiment.SubjectId}" : SceneManager.GetActiveScene().name;
         Set(reportTitle, $"{Loc.T("RUN REPORT")}  <size=60%><color={FacilityUi.DimHex}>{Loc.T("FILE")} {(experiment != null ? experiment.SessionId : "#----")}</color></size>");
         bool bad = cause == "POWER DEPLETED" || cause.StartsWith("CONTAINMENT LOST");
-        // What was lost to has a name of its own after it, which stays as the terminal gave it.
-        int named = cause.IndexOf(": ", System.StringComparison.Ordinal);
-        string why = named < 0 ? Loc.T(cause) : Loc.T(cause.Substring(0, named)) + cause.Substring(named);
+        // What it was lost to has a name of its own after it.
+        string why = Loc.Parts(cause);
         Set(reportCause, $"<color={(bad ? FacilityUi.RedHex : FacilityUi.AmberHex)}>{why}</color>");
         var interference = experiment != null ? experiment.Interference : null;
         string interferences = interference == null || interference.Started == 0 ? "0"
@@ -323,7 +322,7 @@ public class RunController : MonoBehaviour
         reportText = new[]
         {
             Name("CHAMBER", 20) + where,
-            Name("PROTOCOL", 20) + $"{(experiment != null ? experiment.ProtocolName : "--")}" +
+            Name("PROTOCOL", 20) + $"{(experiment != null ? Loc.T(experiment.ProtocolName) : "--")}" +
                 (experiment != null && experiment.NewPairingThisRun ? $"  <color={FacilityUi.AmberHex}>{Loc.T("NEW PAIRING, DATA DOUBLED")}</color>" : ""),
             Name("SESSIONS RUN", 20) + sessions,
             Name("BREACHES", 20) + $"{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}",
@@ -353,9 +352,9 @@ public class RunController : MonoBehaviour
         {
             var e = (Emotion)i;
             int n = emotions.ReachedThisRun(e);
-            if (n > 0) list.Add((ScpArchive.Confirmed(Subject, e) ? $"<color={FacilityUi.GreenHex}>{EmotionCatalog.Name(e)}</color>" : EmotionCatalog.Name(e)) + (n > 1 ? $" x{n}" : ""));
+            if (n > 0) list.Add((ScpArchive.Confirmed(Subject, e) ? $"<color={FacilityUi.GreenHex}>{Loc.T(EmotionCatalog.Name(e))}</color>" : Loc.T(EmotionCatalog.Name(e))) + (n > 1 ? $" x{n}" : ""));
         }
-        return list.Count == 0 ? Loc.T("NONE") : list.Count > 3 ? $"<size=80%>{string.Join(", ", list)}</size>" : string.Join(", ", list);
+        return list.Count == 0 ? Loc.T("NONE THIS RUN") : list.Count > 3 ? $"<size=80%>{string.Join(", ", list)}</size>" : string.Join(", ", list);
     }
 
     /// <summary>What the run added to the subject's file.</summary>
@@ -364,7 +363,7 @@ public class RunController : MonoBehaviour
         var emotions = experiment != null ? experiment.Emotions : null;
         if (emotions == null) return "--";
         int now = ScpArchive.Percent(Subject);
-        string found = emotions.FragmentsThisRun == 0 ? Loc.T("NOTHING NEW") : $"<color={FacilityUi.AmberHex}>{(emotions.FragmentsThisRun == 1 ? Loc.T("+1 FRAGMENT") : Loc.F("+{0} FRAGMENTS", emotions.FragmentsThisRun))}</color>";
+        string found = emotions.FragmentsThisRun == 0 ? Loc.T("NOTHING NEW") : $"<color={FacilityUi.AmberHex}>{Loc.F("+{0} FRAGMENTS", emotions.FragmentsThisRun)}</color>";
         return now >= 100 ? $"{found}  <color={FacilityUi.GreenHex}>{Loc.T("FULLY RESEARCHED")}</color>" : $"{found}  {emotions.PercentAtStart}% <color={FacilityUi.DimHex}>></color> {now}%";
     }
 
@@ -372,12 +371,12 @@ public class RunController : MonoBehaviour
     static string NextStepHint()
     {
         int ready = ResearchProgress.AffordableCount();
-        if (ready > 0) return $"<color={FacilityUi.GreenHex}>{(ready == 1 ? Loc.T("1 UPGRADE READY IN THE RESEARCH GRID.") : Loc.F("{0} UPGRADES READY IN THE RESEARCH GRID.", ready))}</color>";
+        if (ready > 0) return $"<color={FacilityUi.GreenHex}>{Loc.F("{0} UPGRADES READY IN THE RESEARCH GRID.", ready)}</color>";
         var next = UpgradeCatalog.Nodes.Where(n => ResearchProgress.State(n) == NodeState.Available)
             .OrderBy(ResearchProgress.NextCost).FirstOrDefault();
         if (next == null) return $"<color={FacilityUi.DimHex}>{Loc.T("EVERY UPGRADE IN THE GRID IS AUTHORIZED.")}</color>";
         float missing = ResearchProgress.NextCost(next) - ResearchProgress.Knowledge;
-        return $"<color={FacilityUi.DimHex}>{Loc.T("NEXT IN REACH")}: </color>{next.Title}  <color={FacilityUi.AmberHex}>{Loc.F("{0} MORE KNOWLEDGE", FacilityUi.Num(missing))}</color>";
+        return $"<color={FacilityUi.DimHex}>{Loc.T("NEXT IN REACH")}: </color>{next.Name}  <color={FacilityUi.AmberHex}>{Loc.F("{0} MORE KNOWLEDGE", FacilityUi.Num(missing))}</color>";
     }
 
     void AnimateReport()
@@ -428,7 +427,7 @@ public class RunController : MonoBehaviour
         var title = FacilityUi.Text(pausePanel, "Title", 32, 24, pw - 64, 56, 54, TextAlignmentOptions.TopLeft);
         Loc.Sign(title, "RUN PAUSED");
         var sub = FacilityUi.Text(pausePanel, "Sub", 32, 84, pw - 64, 32, 28, TextAlignmentOptions.TopLeft);
-        sub.text = experiment != null ? $"{experiment.CamId}  //  {experiment.ChamberName}" : "EXPERIMENT ROOM";
+        pauseWhere = sub;
         sub.color = FacilityUi.Dim;
         FacilityUi.Rule(pausePanel, 32, 126, pw - 64);
         pauseStatus = FacilityUi.Text(pausePanel, "Status", 32, 140, pw - 64, 110, 30, TextAlignmentOptions.TopLeft);
@@ -443,7 +442,7 @@ public class RunController : MonoBehaviour
         const float rw = 980f, rh = 936f;
         reportPanel = FacilityUi.Panel(canvas, "Report", (1920 - rw) / 2f, (1080 - rh) / 2f, rw, rh, FacilityUi.PanelColor, true);
         var header = FacilityUi.Text(reportPanel, "Org", 32, 20, rw - 64, 30, 26, TextAlignmentOptions.TopLeft);
-        header.text = "<b>SCP</b> FOUNDATION  //  SITE-19 RESEARCH DIRECTORATE";
+        Loc.Sign(header, "<b>SCP</b> FOUNDATION  //  SITE-19 RESEARCH DIRECTORATE");
         header.color = FacilityUi.Dim;
         reportTitle = FacilityUi.Text(reportPanel, "Title", 32, 54, rw - 64, 60, 56, TextAlignmentOptions.TopLeft);
         reportCause = FacilityUi.Text(reportPanel, "Cause", 32, 116, rw - 64, 36, 32, TextAlignmentOptions.TopLeft);
@@ -468,6 +467,7 @@ public class RunController : MonoBehaviour
     /// <summary>The rows, in the player's language.</summary>
     void Reword()
     {
+        pauseWhere.text = experiment != null ? $"{experiment.CamId}  //  {Loc.T(experiment.ChamberName)}" : "";
         resumeRow.Text = $"[ESC]  {Loc.T("RESUME RUN")}";
         settingsRow.Text = $"[O]  {Loc.T("SETTINGS")}";
         gridRow.Text = $"[ENTER]  {Loc.T("OPEN RESEARCH GRID")}";

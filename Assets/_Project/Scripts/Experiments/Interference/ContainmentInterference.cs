@@ -196,10 +196,10 @@ public class ContainmentInterference : MonoBehaviour
             station.Arm(experiment, tolerance, Cleared);
             lean = station.Lean(experiment);
         }
-        Screen.Log(Identified ? $"INTERFERENCE: {info.Title}." : "INTERFERENCE IN THE CONTROL ROOM. Source unidentified.", TerminalScreen.Red);
-        if (Identified && lean != null) Screen.Log($"ANALYSIS: it woke on {lean}. Begin away from that.", TerminalScreen.White);
+        Screen.Log(Identified ? Loc.F("INTERFERENCE: {0}.", Loc.T(info.Title)) : "INTERFERENCE IN THE CONTROL ROOM. Source unidentified.", TerminalScreen.Red);
+        if (Identified && lean != null) Screen.Log(Loc.F("ANALYSIS: it woke on {0}. Begin away from that.", lean), TerminalScreen.White);
         // What to do there, the first time in a run.
-        if (station != null && Started == 1) Screen.Log($"{station.Procedure} station: {station.Task}.", TerminalScreen.White);
+        if (station != null && Started == 1) Screen.Log(Loc.F("Station {0}: {1}.", Loc.T(station.Procedure), Loc.T(station.Task)), TerminalScreen.White);
         Say(info.Stages[0][0], TerminalScreen.Amber);
         nextLine = Time.time + 3.5f;
         Began?.Invoke(anomaly);
@@ -255,13 +255,13 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>Why the station's handle won't be pulled, or null.</summary>
     string Interlock()
     {
-        if (lost || RunOver) return "NO POWER";
+        if (lost || RunOver) return Loc.T("NO POWER");
         if (experiment.IsRunning)
         {
             Screen.Log("INTERLOCK: stop the experiment before using the countermeasure station.", TerminalScreen.Amber);
-            return "INTERLOCK. STOP THE EXPERIMENT";
+            return Loc.T("INTERLOCK. STOP THE EXPERIMENT");
         }
-        return active == Anomaly.None ? "NOTHING TO CLEAR" : null;
+        return active == Anomaly.None ? Loc.T("NOTHING TO CLEAR") : null;
     }
 
     void OnSolved()
@@ -275,7 +275,7 @@ public class ContainmentInterference : MonoBehaviour
     void OnSlipped(string fault)
     {
         if (active == Anomaly.None || lost) return;
-        Screen.Log($"{station.Procedure}: the handle slipped. {fault}", TerminalScreen.Red);
+        Screen.Log($"{Loc.F("{0}: the handle slipped.", Loc.T(station.Procedure))} {fault}", TerminalScreen.Red);
         severity = Mathf.Min(1f, severity + slipPenalty / TotalSeconds);
         Slipped?.Invoke(active);
     }
@@ -289,10 +289,10 @@ public class ContainmentInterference : MonoBehaviour
         stage = 0;
         Cleared++;
         cooldownLeft = UnityEngine.Random.Range(cooldown.x, cooldown.y) * (1f + tolerance);
-        string pulls = station == null ? "" : station.Tests == 1 ? " in one pull" : $" in {station.Tests} pulls";
+        string found = station == null ? "" : Loc.F("{0} FOUND. Pulls: {1}.", Loc.T(station.Procedure), station.Tests) + " ";
         if (station != null) station.Disarm();
         experiment.Soothe(0.15f);
-        Screen.Log($"{(station != null ? station.Procedure : "STATION")} FOUND{pulls}. {info.Countermeasure} holding: {(Identified ? info.Title : "interference")} cleared.", TerminalScreen.Green);
+        Screen.Log(found + Loc.F("{0} holding. {1} cleared.", Loc.T(info.Countermeasure), Loc.T(Identified ? info.Title : "INTERFERENCE")), TerminalScreen.Green);
         if (Identified) Screen.Log(info.Hint, TerminalScreen.White);
         Screen.Log("Control room nominal. The experiment may resume.", TerminalScreen.Green);
         Ended?.Invoke(anomaly);
@@ -329,20 +329,20 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>The operator's next step while an interference lasts, for the terminal; null with none.</summary>
     public string Objective()
     {
-        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>> Stay in your seat. Relief is on its way.</color>" : $"<color={TerminalScreen.Red}>CONTAINMENT LOST.</color>";
+        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>> {Loc.T("Stay in your seat. Relief is on its way.")}</color>" : $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>";
         if (active == Anomaly.None) return null;
-        string what = Identified ? AnomalyInfo.Of(active).Title : "INTERFERENCE";
-        if (experiment.IsRunning) return $"<color={TerminalScreen.Red}>> {what}. STOP THE EXPERIMENT.</color>";
+        string what = Loc.T(Identified ? AnomalyInfo.Of(active).Title : "INTERFERENCE");
+        if (experiment.IsRunning) return $"<color={TerminalScreen.Red}>> {what}. {Loc.T("STOP THE EXPERIMENT.")}</color>";
         if (station == null) return $"<color={TerminalScreen.Amber}>> {what}.</color>";
         string place = Office.Current != null ? Office.Current.PanelPlace : "on the wall";
-        return $"<color={TerminalScreen.Amber}>> {what}. Use the {station.Procedure} station {place}.</color>";
+        return $"<color={TerminalScreen.Amber}>> {what}. {Loc.F("Station {0}, {1}.", Loc.T(station.Procedure), Loc.T(place))}</color>";
     }
 
     /// <summary>The status panel's word for the interference, or null with none.</summary>
     public string StatusWord()
     {
-        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>CONTAINED</color>" : $"<color={TerminalScreen.Red}>CONTAINMENT LOST</color>";
+        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>{Loc.T("CONTAINED")}</color>" : $"<color={TerminalScreen.Red}>{Loc.Desk("CONTAINMENT LOST")}</color>";
         if (active == Anomaly.None) return null;
-        return $"<color={(stage >= 3 ? TerminalScreen.Red : TerminalScreen.Amber)}>INTERFERENCE {new string('!', stage)}</color>";
+        return $"<color={(stage >= 3 ? TerminalScreen.Red : TerminalScreen.Amber)}>{Loc.T("INTERFERENCE")} {new string('!', stage)}</color>";
     }
 }

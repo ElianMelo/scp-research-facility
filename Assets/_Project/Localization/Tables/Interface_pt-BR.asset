@@ -1,0 +1,1796 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 7302b42b8969e284cbdcc607f88eef90, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586360
+  m_TableData:
+  - m_Id: 104094601216
+    m_Localized: JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575936
+    m_Localized: "CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575937
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575938
+    m_Localized: SAIR DO JOGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575939
+    m_Localized: CONHECIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575940
+    m_Localized: TURNOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575941
+    m_Localized: VOLTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104849575942
+    m_Localized: RODA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770240
+    m_Localized: ROLAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770241
+    m_Localized: MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770242
+    m_Localized: SETAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770243
+    m_Localized: NAVEGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770244
+    m_Localized: CONFIRMAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770245
+    m_Localized: ESCOLHER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770246
+    m_Localized: PROTOCOLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770247
+    m_Localized: ENTIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770248
+    m_Localized: MELHORIAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770249
+    m_Localized: ARQUIVOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770250
+    m_Localized: ARQUIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770251
+    m_Localized: NOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770252
+    m_Localized: "T\xC9RMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104853770253
+    m_Localized: "FON\xC9TICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964544
+    m_Localized: RADIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964545
+    m_Localized: "QU\xCDMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964546
+    m_Localized: ACESSO NEGADO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964547
+    m_Localized: AUTORIZE {0} NA GRADE DE PESQUISA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964548
+    m_Localized: "AUTORIZA\xC7\xC3O N\xC3O CONSTA NO ARQUIVO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964549
+    m_Localized: "AUTORIZA\xC7\xC3O NECESS\xC1RIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964550
+    m_Localized: "AUTORIZA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964551
+    m_Localized: DESIGNAR {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964552
+    m_Localized: DESIGNAR O PROTOCOLO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964553
+    m_Localized: 'INICIAR: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964554
+    m_Localized: ABRIR A GRADE DE PESQUISA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964555
+    m_Localized: LER OS ARQUIVOS SCP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964556
+    m_Localized: VOLTAR AO MENU PRINCIPAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964557
+    m_Localized: VOLTAR AO MURAL DO CASO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964558
+    m_Localized: "ORDEM DE SERVI\xC7O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964559
+    m_Localized: INICIAR EXPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964560
+    m_Localized: GRADE DE PESQUISA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104857964561
+    m_Localized: "{0:plural:{} DISPON\xCDVEL|{} DISPON\xCDVEIS}"
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 104870547456
+    m_Localized: ARQUIVOS SCP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547457
+    m_Localized: '{0:plural:{} NOVO|{} NOVOS}'
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 104870547458
+    m_Localized: CASO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547459
+    m_Localized: REGISTRO DE TESTES CRUZADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547460
+    m_Localized: '{0} DE CONHECIMENTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104870547461
+    m_Localized: NO ARQUIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741760
+    m_Localized: "Autorize este acesso na grade de pesquisa: ele libera uma entidade
+      e a sua c\xE2mara de uma vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741761
+    m_Localized: Avance mais na grade de pesquisa para liberar o sigilo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741762
+    m_Localized: "{0:plural:{} sess\xE3o|{} sess\xF5es}"
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 104874741763
+    m_Localized: '{0}% do arquivo aberto'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741764
+    m_Localized: "Nada. A primeira sess\xE3o de uma nova combina\xE7\xE3o vale o
+      dobro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741765
+    m_Localized: CHEGUE MAIS PERTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741766
+    m_Localized: MOSTRAR TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741767
+    m_Localized: TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741768
+    m_Localized: OCULTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741769
+    m_Localized: OLHAR EM VOLTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741770
+    m_Localized: ANDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741771
+    m_Localized: APERTAR OU SEGURAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741772
+    m_Localized: MEXER NO QUE SE SEGURA OU OLHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741773
+    m_Localized: "MOVER COM A M\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741774
+    m_Localized: OLHAR DE PERTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741775
+    m_Localized: INCLINAR-SE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741776
+    m_Localized: ABAIXAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104874741777
+    m_Localized: LANTERNA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936064
+    m_Localized: "PAUSA E CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936065
+    m_Localized: "VERDE \xC9 O CERTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936066
+    m_Localized: ENCERRAR O TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936067
+    m_Localized: "SEGURE O BOT\xC3O VERMELHO \xC0 DIREITA DA MESA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936068
+    m_Localized: puxe CIRCULAR, leia a parede, gire CALOR e VAPOR para onde a luz
+      corre, puxe de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936069
+    m_Localized: "misture um pouco de cada, puxe APLICAR, veja o que faz \xE0 parede,
+      ponha mais onde a luz da torneira cresce, puxe de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936070
+    m_Localized: puxe EXPOR, leia a parede, deslize os escudos para onde a luz corre,
+      puxe de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936071
+    m_Localized: puxe TRANSMITIR, leia a parede, gire AJUSTE e FASE para onde a luz
+      corre, puxe de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936072
+    m_Localized: SEGURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936073
+    m_Localized: APERTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936074
+    m_Localized: RODA, OU {0} + MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936075
+    m_Localized: "MEXA AT\xC9 SOLTAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936076
+    m_Localized: BATA NELE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936077
+    m_Localized: SEGURE PARA PUXAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936078
+    m_Localized: SEGURAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936079
+    m_Localized: CLIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936080
+    m_Localized: PULAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936081
+    m_Localized: "RELAT\xD3RIO DO TURNO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936082
+    m_Localized: LER O ARQUIVO DE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936083
+    m_Localized: '{0}% ABERTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936084
+    m_Localized: "AINDA N\xC3O ARQUIVADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936085
+    m_Localized: CONHECIMENTO CREDITADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936086
+    m_Localized: IMAGEM, SOM, TECLAS, IDIOMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936087
+    m_Localized: "O QUE SE SABE DA ENTIDADE E QUANTO VALEM SUAS EMO\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104878936088
+    m_Localized: "A C\xC2MARA FICA PARADA DURANTE A PAUSA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130368
+    m_Localized: TURNO EM PAUSA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130369
+    m_Localized: RETOMAR O TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130370
+    m_Localized: ABRIR A GRADE DE PESQUISA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130371
+    m_Localized: "NOVO TURNO NESTA C\xC2MARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130372
+    m_Localized: ENERGIA RESTANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130373
+    m_Localized: "DADOS DA SESS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130374
+    m_Localized: ESTE TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130375
+    m_Localized: "C\xC2MARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130376
+    m_Localized: "SESS\xD5ES FEITAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130377
+    m_Localized: "VIOLA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130378
+    m_Localized: "INTERFER\xCANCIAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130379
+    m_Localized: "EMO\xC7\xD5ES ATINGIDAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130380
+    m_Localized: ARQUIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130381
+    m_Localized: DADOS ARQUIVADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104883130382
+    m_Localized: "B\xD4NUS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324672
+    m_Localized: AJUDA DE CUSTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324673
+    m_Localized: CONHECIMENTO GANHO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324674
+    m_Localized: "TOTAL DA INSTALA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324675
+    m_Localized: TURNOS NO ARQUIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104887324676
+    m_Localized: RESOLVIDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182272
+    m_Localized: "CONTEN\xC7\xC3O PERDIDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182273
+    m_Localized: ENERGIA ESGOTADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182274
+    m_Localized: ENCERRADO PELO OPERADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182275
+    m_Localized: "NOVA COMBINA\xC7\xC3O, DADOS EM DOBRO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182276
+    m_Localized: NENHUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182277
+    m_Localized: NADA DE NOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104992182278
+    m_Localized: +{0:plural:{} FRAGMENTO|{} FRAGMENTOS}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 104996376576
+    m_Localized: PESQUISA COMPLETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376577
+    m_Localized: "{0:plural:{} MELHORIA DISPON\xCDVEL|{} MELHORIAS DISPON\xCDVEIS}
+      NA GRADE DE PESQUISA."
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 104996376578
+    m_Localized: "TODAS AS MELHORIAS DA GRADE EST\xC3O AUTORIZADAS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376579
+    m_Localized: "PR\xD3XIMA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376580
+    m_Localized: FALTAM {0} DE CONHECIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376581
+    m_Localized: JOGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376582
+    m_Localized: TELA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376583
+    m_Localized: "GR\xC1FICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376584
+    m_Localized: "\xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376585
+    m_Localized: CONTROLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376586
+    m_Localized: IDIOMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376587
+    m_Localized: "N\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376588
+    m_Localized: SIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376589
+    m_Localized: "P\xC1GINA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376590
+    m_Localized: ESCOLHER E MUDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376591
+    m_Localized: "RESTAURAR ESTA P\xC1GINA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376592
+    m_Localized: "TERMINAL DO S\xCDTIO-19"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376593
+    m_Localized: "ESTA P\xC1GINA VOLTOU AO PADR\xC3O."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376594
+    m_Localized: APERTE UMA TECLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376595
+    m_Localized: "{0} USAVA ESSA TECLA E AGORA N\xC3O TEM NENHUMA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376596
+    m_Localized: '{0} USAVA ESSA TECLA. AS DUAS TROCARAM DE LUGAR.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376597
+    m_Localized: MENSAGENS DE TUTORIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376598
+    m_Localized: A LINHA QUE OFERECE O TUTORIAL NA SALA E COMO SE USA CADA CONTROLE,
+      AO LADO DO NOME.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376599
+    m_Localized: LEGENDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376600
+    m_Localized: "O QUE SE DIZ QUANDO A CONTEN\xC7\xC3O \xC9 PERDIDA TAMB\xC9M APARECE
+      ESCRITO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376601
+    m_Localized: MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376602
+    m_Localized: "O PONTO NO MEIO DA VIS\xC3O E O ANEL SOBRE O QUE EST\xC1 AO ALCANCE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376603
+    m_Localized: CONFORTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376604
+    m_Localized: "TREMOR DA C\xC2MERA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376605
+    m_Localized: "QUANTO A VIS\xC3O TREME QUANDO A ENTIDADE CHEGA \xC0 SALA. SEM
+      ISSO, NADA SE PERDE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376606
+    m_Localized: REDUZIR PISCADAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376607
+    m_Localized: "AS L\xC2MPADAS BAIXAM E SOBEM EM VEZ DE PISCAR, E AS TELAS QUASE
+      N\xC3O FALHAM."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376608
+    m_Localized: "C\xC2MERA DO MENU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376609
+    m_Localized: "ENTRE OS LUGARES DO MENU PRINCIPAL A C\xC2MERA VIAJA, OU A IMAGEM
+      CORTA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376610
+    m_Localized: VIAJAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376611
+    m_Localized: CORTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376612
+    m_Localized: REGISTROS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376613
+    m_Localized: APAGAR TODO O PROGRESSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376614
+    m_Localized: "CONHECIMENTO, PESQUISA, SESS\xD5ES E ARQUIVOS SCP SE PERDEM PARA
+      SEMPRE. AS CONFIGURA\xC7\xD5ES FICAM."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104996376615
+    m_Localized: "APAGAR TODA A PESQUISA, SESS\xD5ES E ARQUIVOS?\nISTO N\xC3O PODE
+      SER DESFEITO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570880
+    m_Localized: APAGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570881
+    m_Localized: MANTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570882
+    m_Localized: TODO O PROGRESSO FOI APAGADO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570883
+    m_Localized: "MODO DE EXIBI\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570884
+    m_Localized: "SEM BORDAS \xC9 O MAIS R\xC1PIDO PARA TROCAR DE JANELA. VALE AO
+      APLICAR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570885
+    m_Localized: SEM BORDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570886
+    m_Localized: TELA CHEIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570887
+    m_Localized: JANELA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570888
+    m_Localized: "RESOLU\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570889
+    m_Localized: "O TAMANHO DA IMAGEM. O DO PR\xD3PRIO MONITOR \xC9 O MAIS N\xCDTIDO.
+      VALE AO APLICAR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570890
+    m_Localized: MONITOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570891
+    m_Localized: "O MONITOR EM QUE O JOGO EST\xC1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570892
+    m_Localized: APLICAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570893
+    m_Localized: "MUDA A JANELA. ELA VOLTA SOZINHA SE NINGU\xC9M CONFIRMAR QUE EST\xC1
+      BOM."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570894
+    m_Localized: "MANTER ESTE MODO DE EXIBI\xC7\xC3O?\nVOLTANDO EM {0} S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570895
+    m_Localized: "VOLTAR ATR\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570896
+    m_Localized: IMAGEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570897
+    m_Localized: V-SYNC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570898
+    m_Localized: "A IMAGEM NUNCA RASGA, COM UM POUCO MAIS DE ATRASO. \xC9 O MELHOR
+      PARA MONITORES G-SYNC OU FREESYNC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570899
+    m_Localized: LIMITE DE QUADROS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570900
+    m_Localized: "O M\xC1XIMO DE QUADROS POR SEGUNDO. MENOS CALOR E RU\xCDDO. COM
+      V-SYNC, QUEM DECIDE \xC9 O MONITOR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570901
+    m_Localized: BRILHO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570902
+    m_Localized: OS CANTOS ESCUROS DEVEM SER ESCUROS, COM ALGO QUE MAL SE DISTINGUE
+      NELES.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570903
+    m_Localized: "CAMPO DE VIS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570904
+    m_Localized: "QUANTO O OPERADOR V\xCA DE UMA VEZ. MAIS LARGO CANSA MENOS ALGUNS
+      OLHOS, E O MONITOR FICA MENOR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570905
+    m_Localized: QUALIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570906
+    m_Localized: "AJUSTA TUDO ABAIXO, MENOS A LENTE. A C\xC2MERA DA C\xC2MARA FICA
+      IGUAL EM QUALQUER UMA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570907
+    m_Localized: BAIXA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570908
+    m_Localized: "M\xC9DIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570909
+    m_Localized: ALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570910
+    m_Localized: ULTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570911
+    m_Localized: PERSONALIZADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570912
+    m_Localized: "ESCALA DE RESOLU\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570913
+    m_Localized: "ESCALA DE RENDERIZA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570914
+    m_Localized: "A SALA \xC9 DESENHADA MENOR E AMPLIADA, O QUE \xC9 MAIS R\xC1PIDO,
+      OU MAIOR, O QUE \xC9 MAIS SUAVE. O TEXTO FICA N\xCDTIDO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570915
+    m_Localized: "AMPLIA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570916
+    m_Localized: "COMO UMA IMAGEM MENOR \xC9 AMPLIADA. O FSR REAL\xC7A AS BORDAS;
+      O STP USA TAMB\xC9M OS QUADROS ANTERIORES."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570917
+    m_Localized: "AUTOM\xC1TICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570918
+    m_Localized: BILINEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570919
+    m_Localized: NITIDEZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570920
+    m_Localized: PARA FSR E TAA, QUE SUAVIZAM UM POUCO A IMAGEM.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570921
+    m_Localized: "SUAVIZA\xC7\xC3O DE BORDAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570922
+    m_Localized: "TIRA OS DEGRAUS DAS BORDAS. FXAA \xC9 O MAIS R\xC1PIDO, TAA O MAIS
+      EST\xC1VEL, MSAA O MAIS PESADO. O STP J\xC1 TEM O SEU."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570923
+    m_Localized: DETALHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570924
+    m_Localized: QUALIDADE DAS TEXTURAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570925
+    m_Localized: "USA MEM\xD3RIA DE V\xCDDEO E QUASE NENHUMA VELOCIDADE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570926
+    m_Localized: FILTRAGEM DE TEXTURAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570927
+    m_Localized: "MANT\xC9M PISOS E PAREDES N\xCDTIDOS QUANDO VISTOS DE LADO. N\xC3O
+      CUSTA QUASE NADA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570928
+    m_Localized: QUALIDADE DAS SOMBRAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570929
+    m_Localized: "A NITIDEZ E O ALCANCE DAS SOMBRAS. NUNCA SE DESLIGAM: \xC0S VEZES
+      A SOMBRA \xC9 TUDO O QUE H\xC1 PARA VER."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570930
+    m_Localized: "OCLUS\xC3O DE AMBIENTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570931
+    m_Localized: SOMBRA SUAVE ONDE AS COISAS SE ENCONTRAM.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570932
+    m_Localized: REFLEXOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570933
+    m_Localized: "O DETALHE DA IMAGEM NO VIDRO ESCURO E NA \xC1GUA. A PARTIR DO PR\xD3XIMO
+      TURNO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570934
+    m_Localized: LENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570935
+    m_Localized: BLOOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570936
+    m_Localized: "L\xC2MPADAS E TELAS BRILHAM NO AR \xDAMIDO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570937
+    m_Localized: "GRANULA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570938
+    m_Localized: "RU\xCDDO NO ESCURO. DESLIGADO \xC9 MAIS LIMPO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570939
+    m_Localized: VINHETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570940
+    m_Localized: "AS BORDAS DA VIS\xC3O CAEM NO ESCURO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570941
+    m_Localized: "ABERRA\xC7\xC3O CROM\xC1TICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570942
+    m_Localized: FRANJAS DE COR PERTO DAS BORDAS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570943
+    m_Localized: DESFOQUE DE MOVIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570944
+    m_Localized: "BORRA A VIS\xC3O QUANDO ELA GIRA DEPRESSA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570945
+    m_Localized: VOLUME GERAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570946
+    m_Localized: O VOLUME DE TUDO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570947
+    m_Localized: MIXAGEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570948
+    m_Localized: AMBIENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570949
+    m_Localized: O ZUMBIDO DA SALA, O VENTO NOS CORREDORES, O QUE SE MOVE NAS PAREDES.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570950
+    m_Localized: EFEITOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570951
+    m_Localized: "CONTROLES, M\xC1QUINAS, PASSOS, PORTAS. ALGUNS S\xC3O AVISOS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570952
+    m_Localized: VOZES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570953
+    m_Localized: "O INTERFONE, AS ENTIDADES E O QUE PARECE SER ALGU\xC9M."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570954
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570955
+    m_Localized: OS SONS DAS TELAS E DO PAPEL.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570956
+    m_Localized: "SA\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570957
+    m_Localized: MONO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570958
+    m_Localized: "OS DOIS OUVIDOS OUVEM O MESMO. ASSIM N\xC3O SE OUVE DE ONDE VEM
+      UM SOM."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570959
+    m_Localized: SILENCIAR EM SEGUNDO PLANO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570960
+    m_Localized: "EM SIL\xCANCIO ENQUANTO OUTRA JANELA EST\xC1 NA FRENTE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570961
+    m_Localized: VELOCIDADE DO MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570962
+    m_Localized: "A RAPIDEZ COM QUE O MOUSE GIRA A VIS\xC3O."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570963
+    m_Localized: INVERTER MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570964
+    m_Localized: EMPURRAR O MOUSE OLHA PARA BAIXO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570965
+    m_Localized: "A TECLA \xC9 SEGURADA, OU ALTERNA A CADA TOQUE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570966
+    m_Localized: ALTERNAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570967
+    m_Localized: TECLAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570968
+    m_Localized: "CLIQUE NUM ESPA\xC7O OU APERTE ENTER, DEPOIS A NOVA TECLA OU BOT\xC3O
+      DO MOUSE. ESC DEIXA COMO EST\xC1, DELETE ESVAZIA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570969
+    m_Localized: RESTAURAR TODAS AS TECLAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570970
+    m_Localized: "CADA TECLA VOLTA AO PADR\xC3O."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570971
+    m_Localized: "TODAS AS TECLAS VOLTARAM AO PADR\xC3O."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570972
+    m_Localized: ANDAR PARA A FRENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570973
+    m_Localized: "ANDAR PARA TR\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570974
+    m_Localized: ANDAR PARA A ESQUERDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570975
+    m_Localized: ANDAR PARA A DIREITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570976
+    m_Localized: "INCLINAR \xC0 ESQUERDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570977
+    m_Localized: "INCLINAR \xC0 DIREITA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570978
+    m_Localized: "ABERTO AP\xD3S\n{0:plural:{} SESS\xC3O|{} SESS\xD5ES}"
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 105000570979
+    m_Localized: RETIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570980
+    m_Localized: "DO ARQUIVO EST\xC1 ABERTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570981
+    m_Localized: FRAGMENTOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570982
+    m_Localized: '{0} DE {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570983
+    m_Localized: "EMO\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570984
+    m_Localized: FECHAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570985
+    m_Localized: OUTROS ARQUIVOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570986
+    m_Localized: "P\xC1GINAS {0} DE {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570987
+    m_Localized: "FUNDA\xC7\xC3O SCP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570988
+    m_Localized: ASSEGURAR. CONTER. PROTEGER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570989
+    m_Localized: 'ITEM #: {0}
+
+      CLASSE DO OBJETO: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570990
+    m_Localized: "CONFIDENCIAL! LEITORES N\xC3O AUTORIZADOS RECEBER\xC3O AMN\xC9STICOS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570991
+    m_Localized: ITEM #
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570992
+    m_Localized: CLASSE DO OBJETO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570993
+    m_Localized: "AUTORIZA\xC7\xC3O {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570994
+    m_Localized: AVISO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570995
+    m_Localized: "REGISTRO DE DESCLASSIFICA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570996
+    m_Localized: ARQUIVO GERAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570997
+    m_Localized: TESTE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570998
+    m_Localized: "PROCEDIMENTOS ESPECIAIS DE CONTEN\xC7\xC3O:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000570999
+    m_Localized: "{0}, EM CONTEN\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571000
+    m_Localized: "DESCRI\xC7\xC3O:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571001
+    m_Localized: REGISTRO DE TESTE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571002
+    m_Localized: "PROTOCOLO N\xC3O AUTORIZADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571003
+    m_Localized: "CONDICIONAMENTO T\xC9RMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571004
+    m_Localized: "RESPOSTA FON\xC9TICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571005
+    m_Localized: "EXPOSI\xC7\xC3O RADIOL\xD3GICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571006
+    m_Localized: "IMERS\xC3O QU\xCDMICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571007
+    m_Localized: "C\xC2MARA DE EXPERIMENTOS T\xC9RMICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571008
+    m_Localized: "C\xC2MARA DE TESTES FON\xC9TICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571009
+    m_Localized: "C\xC2MARA DE RADIA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571010
+    m_Localized: "C\xC2MARA DE EXPERIMENTOS QU\xCDMICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571011
+    m_Localized: SEM IMAGENS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571012
+    m_Localized: "SESS\xD5ES ARQUIVADAS: {0}\nREGISTRO ABERTO: {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571013
+    m_Localized: "S\xF3 o protocolo {0}\nabre este registro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571014
+    m_Localized: 'Autorize o protocolo
+
+      na grade de pesquisa.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571015
+    m_Localized: ADENDO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571016
+    m_Localized: PERFIL DE RESPOSTA EMOCIONAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571017
+    m_Localized: "O que se pode levar a entidade a sentir, e quanto vale uma sess\xE3o
+      enquanto isso dura. Os n\xFAmeros s\xE3o registrados quando uma emo\xE7\xE3o
+      foi atingida vezes suficientes, e melhoram a partir da\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571018
+    m_Localized: "EMO\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571019
+    m_Localized: AGRESSIVIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571020
+    m_Localized: CONSUMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571021
+    m_Localized: FELICIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571022
+    m_Localized: TRISTEZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571023
+    m_Localized: MEDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571024
+    m_Localized: RAIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571025
+    m_Localized: SURPRESA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571026
+    m_Localized: NOJO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571027
+    m_Localized: OBSERVADA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571028
+    m_Localized: OBSERVADA {0} DE {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571029
+    m_Localized: O QUE AS PROVOCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571030
+    m_Localized: '{0} DE {1} REGISTRADAS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571031
+    m_Localized: ou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571032
+    m_Localized: AUTORIZE "{0}" NA GRADE DE PESQUISA PARA ABRIR ESTE ARQUIVO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571033
+    m_Localized: "A AUTORIZA\xC7\xC3O PARA ESTE ARQUIVO TAMB\xC9M \xC9 SIGILOSA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571034
+    m_Localized: '[EDITADO]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571036
+    m_Localized: "Mantenha a c\xE2mara dentro de um perfil de temperatura, da criogenia
+      \xE0 incinera\xE7\xE3o. A umidade, a press\xE3o e as luzes moldam a resposta
+      da entidade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571037
+    m_Localized: "Transmita frases com a entona\xE7\xE3o e a frequ\xEAncia portadora
+      que escolher. Encontre a transmiss\xE3o a que a entidade responde sem provoc\xE1-la."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571038
+    m_Localized: "Varra a entidade com luz vis\xEDvel, ultravioleta, raios X, gama,
+      infravermelho e micro-ondas. Descubra o que ela absorve mantendo a dose baixa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571039
+    m_Localized: "Injete \xE1cidos, solventes e \xF3leos em forma de g\xE1s, n\xE9voa
+      ou neblina. Registre as rea\xE7\xF5es da entidade mantendo a toxicidade abaixo
+      do limite das veda\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571040
+    m_Localized: Com Muitas Vozes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571041
+    m_Localized: "Predadores de bando, sem olhos. Atraem a presa com as vozes de
+      pessoas que j\xE1 levaram. Seu h\xE1lito carrega um amn\xE9stico. Mantidos
+      no frio, em ar saturado e sob press\xE3o negativa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571042
+    m_Localized: "O calor o aflige, e ele chama com vozes roubadas. O ar rarefeito
+      ou seco faz seu h\xE1lito subir pelos dutos. O frio e a escurid\xE3o acordam
+      o ca\xE7ador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571043
+    m_Localized: "Responde com vozes emprestadas e guarda todas as que ouve. Os tons
+      assustados s\xE3o os que v\xE3o mais longe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571044
+    m_Localized: A luz forte no dorso o afugenta; ele sente o calor. A luz o faz
+      chamar; as fontes ionizantes acordam o bando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571045
+    m_Localized: "Os aeross\xF3is se misturam ao seu h\xE1lito nos dutos. O pesticida
+      o enfurece."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571046
+    m_Localized: "O M\xE9dico da Peste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571047
+    m_Localized: "Humanoide com a t\xFAnica e a m\xE1scara de um m\xE9dico da peste.
+      Educado e falante; acredita curar uma \"Pestil\xEAncia\" que s\xF3 ele percebe.
+      Seu toque \xE9 letal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571048
+    m_Localized: "Toma o calor e a umidade por febre e pergunta pela sa\xFAde do
+      operador. O frio agita os corpos que ele curou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571049
+    m_Localized: "Responde mais \xE0s palavras do que ao tom. Perguntas pessoais
+      e tons hostis ele ouve como sintomas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571050
+    m_Localized: "Sob a l\xE2mpada ele se v\xEA num consult\xF3rio e retribui o exame.
+      A dose adoece a ala; ele oferece curas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571051
+    m_Localized: "O ar viciado, para ele, \xE9 a Pestil\xEAncia. Agentes medicinais
+      o interessam; os c\xE1usticos o irritam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571052
+    m_Localized: "Est\xE1tua Assustadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571053
+    m_Localized: "Est\xE1tua humanoide preta que se desloca para tr\xE1s dos observadores
+      quando ningu\xE9m a vigia. Absorve energia radiante em frequ\xEAncias desconhecidas.
+      Mantenha a c\xE2mera sobre ela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571054
+    m_Localized: "Absorve o calor radiante e o devolve. No escuro ningu\xE9m a vigia,
+      e ela se move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571055
+    m_Localized: "Ela nunca responde. Microfones de contato captam a portadora ressoando
+      em sua superf\xEDcie: s\xF3 a frequ\xEAncia importa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571056
+    m_Localized: Absorve em todos os comprimentos de onda. O que recebe, devolve.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571057
+    m_Localized: "A neblina a esconde da c\xE2mera e, sem ser vista, ela se move.
+      Os agentes mal a marcam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571058
+    m_Localized: O Velho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571059
+    m_Localized: "Humanoide idoso que corr\xF3i toda mat\xE9ria que toca e atravessa
+      paredes s\xF3lidas. Uma luz forte e repentina o empurra para sua dimens\xE3o
+      de bolso. O chumbo o atrasa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571060
+    m_Localized: "Calor e umidade aceleram sua podrid\xE3o. O frio o atrasa; a escurid\xE3o
+      o deixa vagar pelas paredes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571061
+    m_Localized: "O medo o atrai. S\xFAplicas e vozes assustadas o trazem para mais
+      perto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571062
+    m_Localized: "Uma luz forte e repentina o empurra para sua dimens\xE3o de bolso,
+      e a sala vai junto. A luz o mant\xE9m fora das paredes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571063
+    m_Localized: Aos corrosivos ele responde na mesma moeda; o pesticida o enfurece;
+      os fluidos o confundem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571064
+    m_Localized: CALOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571065
+    m_Localized: FRIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571066
+    m_Localized: FRIO INTENSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571067
+    m_Localized: "CALOR S\xDABITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571068
+    m_Localized: "FRIO S\xDABITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571069
+    m_Localized: CALOR CORTADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571070
+    m_Localized: FIM DO FRIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571071
+    m_Localized: "BAIXA PRESS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571072
+    m_Localized: AR SECO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571073
+    m_Localized: "AR \xDAMIDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571074
+    m_Localized: AR EM MOVIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571075
+    m_Localized: AR PARADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571076
+    m_Localized: AR LIMPO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571077
+    m_Localized: AR SE LIMPANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571078
+    m_Localized: "ESCURID\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571079
+    m_Localized: LUZES CORTADAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571080
+    m_Localized: LUZES ACESAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571081
+    m_Localized: VOLTA DAS LUZES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571082
+    m_Localized: LUZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571083
+    m_Localized: "LUZ S\xDABITA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571084
+    m_Localized: LUZ CORTADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571085
+    m_Localized: "EST\xC1VEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571086
+    m_Localized: FORA DA FAIXA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571087
+    m_Localized: FONTE IONIZANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571088
+    m_Localized: SEM FONTE IONIZANTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571089
+    m_Localized: DOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571090
+    m_Localized: "ABSOR\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571091
+    m_Localized: NADA ABSORVIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571092
+    m_Localized: "ABSOR\xC7\xC3O PERDIDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571093
+    m_Localized: PULSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571094
+    m_Localized: PULSO ABSORVIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571095
+    m_Localized: VAPOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571096
+    m_Localized: NEBLINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571097
+    m_Localized: SEM NEBLINA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571098
+    m_Localized: CORROSIVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571099
+    m_Localized: PESTICIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571100
+    m_Localized: "\xD3LEO OU GLICEROL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571101
+    m_Localized: "\xD3LEO OU GLICEROL, DENSO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571102
+    m_Localized: TOXICIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571103
+    m_Localized: "TOXICIDADE TOLER\xC1VEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571104
+    m_Localized: TOXICIDADE ALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571105
+    m_Localized: PURGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571106
+    m_Localized: "SIL\xCANCIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571107
+    m_Localized: UMA VOZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571108
+    m_Localized: PERGUNTA PESSOAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571109
+    m_Localized: NENHUMA PERGUNTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571110
+    m_Localized: PEDIDO DE SOCORRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571111
+    m_Localized: TOM HOSTIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105000571112
+    m_Localized: "TOM CORT\xCAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765184
+    m_Localized: TOM ASSUSTADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765185
+    m_Localized: TOM ALEGRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765186
+    m_Localized: TOM TRISTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765187
+    m_Localized: PORTADORA AGUDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765188
+    m_Localized: PORTADORA GRAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765189
+    m_Localized: SINTONIA EXATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765190
+    m_Localized: SINTONIA INEXATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765191
+    m_Localized: "SINTONIA PR\xD3XIMA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105004765192
+    m_Localized: SEM SINTONIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694776004608
+    m_Localized: "sempre as mesmas palavras. ele s\xF3 repete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559040
+    m_Localized: por que lavanda??
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559041
+    m_Localized: "tr\xEAs observadores. SEMPRE tr\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1694809559042
+    m_Localized: "pisquei. e l\xE1 estava ela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4460315512832
+    m_Localized: NENHUMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150146506752
+    m_Localized: "FUNDA\xC7\xC3O <b>SCP</b>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449792
+    m_Localized: "FUNDA\xC7\xC3O <b>SCP</b>  //  DIRETORIA DE PESQUISA DO S\xCDTIO-19"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449793
+    m_Localized: "TURNO ENCERRADO PELO OPERADOR. Entregando o relat\xF3rio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11150188449794
+    m_Localized: "O JOGO INTEIRO: MENUS, TERMINAIS, CONTROLES, RELAT\xD3RIOS E ARQUIVOS
+      SCP. AS FALAS FICAM EM INGL\xCAS, COM LEGENDAS."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114497126400
+    m_Localized: BOT. ESQ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709312
+    m_Localized: BOT. DIR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709313
+    m_Localized: BOT. CENTRAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709314
+    m_Localized: MOUSE 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709315
+    m_Localized: MOUSE 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709316
+    m_Localized: CIMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709317
+    m_Localized: BAIXO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709318
+    m_Localized: ESQUERDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709319
+    m_Localized: DIREITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709320
+    m_Localized: "ESPA\xC7O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709321
+    m_Localized: CTRL ESQ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709322
+    m_Localized: CTRL DIR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709323
+    m_Localized: SHIFT ESQ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709324
+    m_Localized: SHIFT DIR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709325
+    m_Localized: ALT ESQ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17114509709326
+    m_Localized: ALT DIR.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586360
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 104857964561
+        - id: 104870547457
+        - id: 104874741762
+        - id: 104992182278
+        - id: 104996376577
+        - id: 105000570978

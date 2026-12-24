@@ -73,7 +73,7 @@ public class AirBalanceStation : CountermeasureStation
     {
         if (experiment is not ThermalExperiment room) return null;
         string warm = room.Temperature > 60f ? "heat" : room.Temperature < 0f ? "cold" : null, wet = room.Humidity > 60f ? "damp" : room.Humidity < 40f ? "dry air" : null;
-        return warm != null && wet != null ? $"{warm} and {wet}" : warm ?? wet;
+        return warm != null && wet != null ? $"{Loc.T(warm)}, {Loc.T(wet)}" : Loc.T(warm ?? wet);
     }
 
     protected override Vector4 Around => new Vector4(Way(0) < 0 ? Strength(0) : 0f, Way(0) > 0 ? Strength(0) : 0f, Way(1) > 0 ? Strength(1) : 0f, Way(1) < 0 ? Strength(1) : 0f);

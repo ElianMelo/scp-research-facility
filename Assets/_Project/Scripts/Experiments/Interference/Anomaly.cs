@@ -84,7 +84,7 @@ public sealed class AnomalyInfo
             Stages = new[]
             {
                 new[] { "Audio link open. No transmission queued.", "SCP-049: \"Doctor? Is that you at the desk?\"" },
-                new[] { "SCP-049: \"You sound unwell, doctor.\"", "SCP-049: \"I can hear it in your breathing. The Pestilence.\"", "SCP-049: \"Vous etes malade, docteur.\"" },
+                new[] { "SCP-049: \"You sound unwell, doctor.\"", "SCP-049: \"I can hear it in your breathing. The Pestilence.\"", "SCP-049: \"Vous êtes malade, docteur.\"" },
                 new[] { "SCP-049: \"Do you feel well?\"", "SCP-049: \"Come down to me. I can cure you.\"", "SCP-049: \"Do you feel well, doctor?\"" },
             },
         },

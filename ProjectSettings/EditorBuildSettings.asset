@@ -24,5 +24,7 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Experiments/Experiment_106_Chemical.unity
     guid: 79ec8949cddf3d04da1c12947746daf3
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: e93c021c87531e84e8d0c22394bdb584, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: c0f61676932ffb54680a0b5df71ad051, type: 2}
   m_UseUCBPForAssetBundles: 0

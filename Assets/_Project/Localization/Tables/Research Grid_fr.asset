@@ -1,0 +1,824 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Research Grid_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: de7b95c08b1ca8b41b90e753d9dde25b, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 5280131350621586407
+  m_TableData:
+  - m_Id: 56317284352
+    m_Localized: SITE-19  //  DIRECTION DE LA RECHERCHE  //  GRILLE DE RECHERCHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255872
+    m_Localized: "CHOISISSEZ UN N\u0152UD. MENEZ DES EXP\xC9RIENCES POUR GAGNER DU
+      SAVOIR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255873
+    m_Localized: AUTORISER LA RECHERCHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255874
+    m_Localized: "[GLISSER] D\xC9PLACER   [MOLETTE] ZOOM   [CLIC] AUTORISER   [TAB]
+      SUIVANT PR\xCAT   [F1] O5   [ESC] RETOUR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255875
+    m_Localized: "RIEN D'ABORDABLE. VOICI LE PROCHAIN N\u0152UD \xC0 PORT\xC9E."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255876
+    m_Localized: NIVEAU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255877
+    m_Localized: "NOUVELLE CHAMBRE AU TABLEAU D'ENQU\xCATE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255878
+    m_Localized: "COMMANDE MONT\xC9E SUR LE PUPITRE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255879
+    m_Localized: "AUTORIS\xC9\_: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255880
+    m_Localized: "AUTORIS\xC9\_: {0} D\xC9CLASSIFI\xC9\_: +{1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255881
+    m_Localized: "REFUS\xC9\_: SAVOIR INSUFFISANT. IL MANQUE {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255882
+    m_Localized: "{0}\_: C'EST SON DERNIER NIVEAU."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255883
+    m_Localized: "{0}\_: D\xC9J\xC0 AUTORIS\xC9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255884
+    m_Localized: "CLASSIFI\xC9. \xC0 AUTORISER D'ABORD\_: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255885
+    m_Localized: HABILITATION EN ATTENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255886
+    m_Localized: "N\u0152UDS AUTORIS\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255887
+    m_Localized: SAVOIR TOTAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255888
+    m_Localized: "AUTORIS\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255889
+    m_Localized: '{0} SV'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255890
+    m_Localized: "CLASSIFI\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255891
+    m_Localized: PUPITRE THERMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255892
+    m_Localized: "PUPITRE PHON\xC9TIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255893
+    m_Localized: PUPITRE RADIOLOGIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255894
+    m_Localized: PUPITRE CHIMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255895
+    m_Localized: INSTALLATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255896
+    m_Localized: "N\u0152UD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255897
+    m_Localized: "DOSSIER CLASSIFI\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255898
+    m_Localized: "Contenu retenu dans l'attente d'une habilitation. Autorisez tous
+      les pr\xE9requis ci-dessous pour d\xE9classifier ce dossier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255899
+    m_Localized: "CO\xDBT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255900
+    m_Localized: CHARTE FONDATRICE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255901
+    m_Localized: HABILITATION DU CONSEIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255902
+    m_Localized: HABILITATION DE CHAMBRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255903
+    m_Localized: AUTORISATION D'INSTALLATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255904
+    m_Localized: AUTORISATION D'OUTIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255905
+    m_Localized: "AM\xC9LIORATION DE PROTOCOLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255906
+    m_Localized: MAJEURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255907
+    m_Localized: ACTUEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255908
+    m_Localized: SUIVANT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255909
+    m_Localized: EFFET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255910
+    m_Localized: OUVRE UNE NOUVELLE CHAMBRE D'ESSAIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255911
+    m_Localized: MONTE UNE NOUVELLE COMMANDE AU PUPITRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255912
+    m_Localized: "PAY\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255913
+    m_Localized: "AUTORIS\xC9  //  TOUS LES NIVEAUX"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255914
+    m_Localized: AUTORISER NIVEAU {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255915
+    m_Localized: AUTORISER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255916
+    m_Localized: REQUIERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255917
+    m_Localized: '[TAB] POUR LES TROUVER.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255918
+    m_Localized: GAGNEZ DU SAVOIR DANS LES CHAMBRES D'ESSAIS POUR EN AUTORISER D'AUTRES.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255919
+    m_Localized: SCP-939  +  CONDITIONNEMENT THERMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255920
+    m_Localized: "SCP-049  +  R\xC9PONSE PHON\xC9TIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255921
+    m_Localized: SCP-650  +  EXPOSITION RADIOLOGIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255922
+    m_Localized: SCP-106  +  IMMERSION CHIMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255923
+    m_Localized: "+{0} s D'\xC9NERGIE PAR SESSION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255924
+    m_Localized: "+{0} s AVANT UNE BR\xC8CHE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255925
+    m_Localized: "-{0}\_% DE HAUSSE D'AGITATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255926
+    m_Localized: -{0} s DE CONFINEMENT, MOINS DE PERTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255927
+    m_Localized: "+{0}\_% DE SAVOIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255928
+    m_Localized: "+{0}\_% DE D\xC9BIT DE DONN\xC9ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255929
+    m_Localized: +{0} DE SAVOIR PAR SESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255930
+    m_Localized: "-{0}\_% D'ESCALADE DES INTERF\xC9RENCES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255931
+    m_Localized: "+{0}\_% DE PLAGE DU PROFIL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255932
+    m_Localized: "-{0}\_% DE D\xC9RIVE THERMIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255933
+    m_Localized: "+{0}\_% DE DONN\xC9ES THERMIQUES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255934
+    m_Localized: "-{0}\_% DE PROVOCATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255935
+    m_Localized: "+{0}\_% DE DONN\xC9ES PHON\xC9TIQUES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255936
+    m_Localized: "-{0}\_% DE RECHARGE DE SALVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255937
+    m_Localized: "-{0}\_% DE DOSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255938
+    m_Localized: "+{0}\_% DE DONN\xC9ES RADIOLOGIQUES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255939
+    m_Localized: "-{0}\_% D'ACCUMULATION TOXIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255940
+    m_Localized: "+{0}\_% DE DONN\xC9ES CHIMIQUES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255941
+    m_Localized: CHARTE DE RECHERCHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255942
+    m_Localized: "Le Site-19 autorise un sujet, SCP-939, et un protocole, le conditionnement
+      thermique\_: un injecteur, deux profils, une cellule d'\xE9nergie. Rien d'autre
+      n'est mont\xE9 sur le pupitre avant l'accord de la grille."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255943
+    m_Localized: CELLULES AUXILIAIRES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255944
+    m_Localized: "Des cellules en plus sur le bus du pupitre. L'\xE9nergie ne baisse
+      que pendant une exp\xE9rience\_; \xE0 plat, la session est finie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255945
+    m_Localized: "JOINTS RENFORC\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255946
+    m_Localized: "Des joints plus \xE9pais font gagner du temps, agitation au maximum,
+      avant que le confinement c\xE8de."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255947
+    m_Localized: "A\xC9ROSOL S\xC9DATIF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255948
+    m_Localized: "Un filet de s\xE9datif dans l'air de la chambre. Tous les sujets
+      s'agitent plus lentement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255949
+    m_Localized: "D\xC9RIVATION DU R\xC9ACTEUR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255950
+    m_Localized: "Une ligne du r\xE9acteur du site droit au pupitre. Des sessions
+      bien plus longues pour toutes les exp\xE9riences."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255951
+    m_Localized: "G\xC9N\xC9RATEUR DE SECOURS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255952
+    m_Localized: "Secours diesel de l'aile phon\xE9tique, reli\xE9 \xE0 tous les
+      pupitres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255953
+    m_Localized: CONFINEMENT RAPIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255954
+    m_Localized: "Des \xE9quipes d'intervention rod\xE9es. Les confinements durent
+      moins et une br\xE8che co\xFBte moins de donn\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255955
+    m_Localized: "C\u0152UR \xC0 FUSION FROIDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255956
+    m_Localized: "Une source d'\xE9nergie anormale pr\xEAt\xE9e par le Site-81. Les
+      sessions les plus longues que supporte le pupitre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255957
+    m_Localized: "COMPRESSION DE DONN\xC9ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255958
+    m_Localized: "Les donn\xE9es archiv\xE9es rapportent plus de savoir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255959
+    m_Localized: "CAPTEURS SURCADENC\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255960
+    m_Localized: "Chaque capteur de la chambre mesure plus vite. Toutes les exp\xE9riences
+      recueillent plus de donn\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255961
+    m_Localized: BOURSE DE RECHERCHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255962
+    m_Localized: "La Direction verse une somme fixe pour chaque rapport de session
+      d\xE9pos\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255963
+    m_Localized: SUBVENTION O5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255964
+    m_Localized: "Une subvention permanente du conseil. Un gros bonus sur tout le
+      savoir cr\xE9dit\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255965
+    m_Localized: ARCHIVES PROFONDES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255966
+    m_Localized: Recoupe les sessions avec les archives de la Fondation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255967
+    m_Localized: RELECTURE PAR LES PAIRS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255968
+    m_Localized: "D'autres sites v\xE9rifient la m\xE9thode. Les donn\xE9es de chaque
+      chambre sont plus propres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255969
+    m_Localized: ANALYSE AUTOMATIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255970
+    m_Localized: "Un moteur d'analyse agr\xE9\xE9 lit tous les journaux. Un gros
+      bonus sur tout le savoir cr\xE9dit\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255971
+    m_Localized: "D\xC9ROGATION \xC9THIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255972
+    m_Localized: "Le Comit\xE9 d'\xE9thique valide des protocoles \xE9tendus. Toutes
+      les exp\xE9riences recueillent bien plus de donn\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255973
+    m_Localized: EXERCICES DE RIPOSTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255974
+    m_Localized: "Des op\xE9rateurs entra\xEEn\xE9s aux stations de contre-mesures.
+      Les sujets atteignent moins souvent la salle de contr\xF4le, tout empire moins
+      vite, le bon r\xE9glage est plus large et la poign\xE9e tient mieux avant de
+      glisser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255975
+    m_Localized: "ANALYSE D'INTERF\xC9RENCE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255976
+    m_Localized: "Le terminal nomme chaque interf\xE9rence et ce qui l'a r\xE9veill\xE9e\_:
+      c'est l\xE0 qu'il faut commencer \xE0 chercher \xE0 la station de contre-mesures.
+      Jamais la r\xE9ponse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255977
+    m_Localized: PROFIL CHAUD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255978
+    m_Localized: "Monte CHAUD parmi les profils\_: 70\_\xB0C, plus de donn\xE9es
+      que FROID, mais la plupart des sujets supportent mal la chaleur (939 la d\xE9teste)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255979
+    m_Localized: PUISSANCE D'INJECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255980
+    m_Localized: "Monte le bouton PUISSANCE THERMIQUE. Chaque appui sur FROID ou
+      CHALEUR peut pousser jusqu'\xE0 cinq fois plus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255981
+    m_Localized: "R\xC9GLAGE D'HUMIDIT\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255982
+    m_Localized: "Monte le curseur HUMIDIT\xC9. Respecter l'humidit\xE9 du profil
+      supprime un tiers de la p\xE9nalit\xE9 de donn\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255983
+    m_Localized: "R\xC9GLAGE DE PRESSION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255984
+    m_Localized: "Monte le curseur PRESSION. Respecter la pression du profil supprime
+      le reste de la p\xE9nalit\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255985
+    m_Localized: PROFIL DE VIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255986
+    m_Localized: "Monte VIDE\_: videz la chambre jusqu'\xE0 5 kPa. Il faut le curseur
+      de pression pour en tirer profit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255987
+    m_Localized: "PROFIL CRYOG\xC9NIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255988
+    m_Localized: "Monte CRYOG\xC9NIE\_: -150\_\xB0C, une cible difficile \xE0 tenir
+      et beaucoup de donn\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255989
+    m_Localized: "Monte la VENTILATION D'URGENCE\_: elle interrompt la session, vide
+      la chambre et calme le sujet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255990
+    m_Localized: "PROFIL D'INCIN\xC9RATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255991
+    m_Localized: "Monte INCIN\xC9RATION\_: 300\_\xB0C. Le profil le plus pr\xE9cieux
+      et le plus court chemin vers une br\xE8che."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255992
+    m_Localized: "THERMOCOUPLES \xC9TALONN\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255993
+    m_Localized: "Des capteurs plus fins\_: la plage de temp\xE9rature de chaque
+      profil est plus large."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255994
+    m_Localized: ISOLATION THERMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255995
+    m_Localized: "La chambre garde sa temp\xE9rature\_: moins de d\xE9rive \xE0 corriger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255996
+    m_Localized: SPECTROGRAPHIE VOCALE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255997
+    m_Localized: Enregistre les vocalisations du sujet sous stress thermique avec
+      les mesures.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255998
+    m_Localized: "R\xC9GLAGE D'\xC9CLAIRAGE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338255999
+    m_Localized: "Monte l'interrupteur LUMI\xC8RES DE LA CHAMBRE. Certains sujets
+      se calment dans le noir (939)\_; d'autres bougent quand personne ne les voit
+      (650)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256000
+    m_Localized: "SCP-049 // PHON\xC9TIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256001
+    m_Localized: "Autorise les essais sur SCP-049 et ouvre la CAM 04 aux essais de
+      r\xE9ponse phon\xE9tique, avec lui ou tout sujet autoris\xE9. Au d\xE9part\_:
+      deux cartouches de phrases, une voix neutre et une porteuse fixe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256002
+    m_Localized: CARTOUCHES VOCALES II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256003
+    m_Localized: "Monte les cartouches \"Quel \xE2ge avez-vous\_?\" et \"\xC0 l'aide,
+      je vous en prie\_!\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256004
+    m_Localized: CADRAN DE PORTEUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256005
+    m_Localized: "Monte le cadran FR\xC9QUENCE PORTEUSE, fix\xE9e \xE0 432 Hz jusque-l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256006
+    m_Localized: "\xC9GALISEUR D'INTONATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256007
+    m_Localized: "Monte PEUR, TRISTESSE et JOIE sur l'\xE9galiseur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256008
+    m_Localized: INTONATIONS HOSTILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256009
+    m_Localized: "Monte COL\xC8RE et D\xC9SESPOIR. Un sujet les r\xE9clame parfois\_;
+      souvent, ils le provoquent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256012
+    m_Localized: ANALYSEUR SPECTRAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256013
+    m_Localized: "Le journal indique \xE0 quelle partie de chaque \xE9mission le
+      sujet a r\xE9pondu\_: phrase, intonation, porteuse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256014
+    m_Localized: ISOLATION ACOUSTIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256015
+    m_Localized: "Des panneaux de mousse adoucissent les \xE9missions hostiles et
+      aigu\xEBs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256016
+    m_Localized: ANALYSE DU STRESS VOCAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256017
+    m_Localized: "\xC9value le stress et l'intention dans les r\xE9ponses du sujet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256018
+    m_Localized: SCP-650 // RADIATIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256019
+    m_Localized: "Autorise les essais sur SCP-650 et ouvre la CAM 06 \xE0 l'exposition
+      radiologique, d'elle ou de tout sujet autoris\xE9. Au d\xE9part\_: \xE9metteurs
+      visible et infrarouge \xE0 basse intensit\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256020
+    m_Localized: "\xC9METTEUR UV/MICRO-ONDES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256021
+    m_Localized: "Monte ULTRAVIOLET et MICRO-ONDES parmi les \xE9missions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256022
+    m_Localized: "JOYSTICK D'INTENSIT\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256023
+    m_Localized: "Monte le joystick INTENSIT\xC9\_: jusqu'\xE0 trois fois la puissance,
+      et la dose."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256024
+    m_Localized: SOURCES IONISANTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256025
+    m_Localized: "Monte RAYONS X et GAMMA\_: sources de radium et d'uranium, les
+      plus pr\xE9cieuses quand le sujet les accepte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256026
+    m_Localized: SALVE DE CONDENSATEURS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256027
+    m_Localized: "Monte l'interrupteur prot\xE9g\xE9 SALVE\_: une \xE9norme d\xE9charge
+      dans le sujet, et un \xE9clair aveuglant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256028
+    m_Localized: SONDE D'ABSORPTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256029
+    m_Localized: "Le journal avertit quand le r\xE9glage approche de ce que le sujet
+      absorbe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256030
+    m_Localized: BANC DE CONDENSATEURS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256031
+    m_Localized: "Plus de condensateurs\_: la salve se recharge plus vite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256032
+    m_Localized: BLINDAGE DE PLOMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256033
+    m_Localized: "Murs doubl\xE9s de plomb\_: la dose monte plus lentement dans la
+      chambre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256034
+    m_Localized: "R\xC9SEAU DE SPECTROM\xC9TRIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256035
+    m_Localized: Mesure ce que le sujet absorbe sur tout le spectre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256036
+    m_Localized: SCP-106 // CHIMIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256037
+    m_Localized: "Autorise les essais sur SCP-106 et ouvre la CAM 07 \xE0 l'immersion
+      chimique, de lui ou de tout sujet autoris\xE9. Au d\xE9part\_: glyc\xE9rol
+      et huile min\xE9rale sous forme de gaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256038
+    m_Localized: "Monte le bouton VENTILATION\_: assainit l'air avant que la toxicit\xE9
+      grimpe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256039
+    m_Localized: AGENTS CORROSIFS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256040
+    m_Localized: "Monte ACIDE SULFURIQUE et SOUDE CAUSTIQUE sur le s\xE9lecteur d'agents."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256041
+    m_Localized: CADRAN D'INJECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256042
+    m_Localized: "Monte le cadran MODE D'INJECTION\_: n\xE9buliseur et brouillard
+      en plus du gaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256043
+    m_Localized: AGENTS ORGANIQUES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256044
+    m_Localized: "Monte PESTICIDE et SOLVANT, les agents les plus pr\xE9cieux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256045
+    m_Localized: VANNES DE DISPERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256046
+    m_Localized: "Monte les curseurs DISPERSION et D\xC9BIT, fix\xE9s au milieu jusque-l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256047
+    m_Localized: PURGE D'URGENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256048
+    m_Localized: "Monte le bo\xEEtier PURGE\_: vide toute la chambre d'un coup."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256049
+    m_Localized: "FILTRES \xC0 CHARBON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256050
+    m_Localized: "Des \xE9purateurs sur l'\xE9vacuation de la chambre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256051
+    m_Localized: "SPECTROM\xC8TRE DE MASSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256052
+    m_Localized: Lit ce que le sujet abandonne dans la brume.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256053
+    m_Localized: ACCORD DU CONSEIL O5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256054
+    m_Localized: "Le conseil lit votre dossier. Tout savoir cr\xE9dit\xE9 est doubl\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56338256055
+    m_Localized: "{0:plural:{} N\u0152UD PR\xCAT \xC0 \xCATRE AUTORIS\xC9|{} N\u0152UDS
+      PR\xCATS \xC0 \xCATRE AUTORIS\xC9S}."
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586407
+  - m_Id: 3051482353664
+    m_Localized: CARTOUCHES VOCALES III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3403438985216
+    m_Localized: "Monte la derni\xE8re cartouche de phrases\_: Que voulez-vous\_?"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5280131350621586407
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 56338256055

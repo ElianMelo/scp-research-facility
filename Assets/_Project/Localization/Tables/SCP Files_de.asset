@@ -1,0 +1,302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: SCP Files_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: f25c4ebc7dbe31245852b427ba11bf05, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 102152638464
+    m_Localized: "BEKANNT ALS|[[MIT VIELEN STIMMEN]]\nVERWAHRT IN|[[ZWEI VERSIEGELTEN
+      ZELLEN, ALS RUDEL]]\nGR\xD6SSE|[[2,2 M AUFGERICHTET, 250 KG]]\nERSTES ZEICHEN|[[JEMAND,
+      DEN SIE KENNEN, RUFT UM HILFE]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415680
+    m_Localized: "ANTWORTEN SIE NICHT AUF STIMMEN AUS DER ZELLE. [[DIE MENSCHEN,
+      DENEN SIE GEH\xD6RTEN, SIND TOT.]] MASKEN SIND JEDERZEIT ZU TRAGEN. [[SIE WERDEN
+      SICH NICHT ERINNERN, IHRE ABGENOMMEN ZU HABEN.]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415681
+    m_Localized: "SCP-939 ist [[ein Raubtier, das im Rudel jagt]], mit [[keinen Augen
+      und einer Haut, die das Licht durchl\xE4sst]]. Sein Kopf ist [[fast nur Kiefer]].
+      Statt zu sehen, hat es [[Gruben, die W\xE4rme sp\xFCren]], und [[eine Reihe
+      von R\xFCckenstacheln, die jede Luftbewegung und jeden Druckwechsel f\xFChlen]].
+      Es jagt, indem es [[menschliche Sprache nachahmt, mit den Stimmen von Menschen,
+      die es geholt hat]]. Es ist nicht bekannt, [[ob es auch nur ein Wort davon
+      versteht]]. Sein Atem enth\xE4lt [[AMN-C227, ein Amnestikum]]; wer ihm ausgesetzt
+      ist, verliert [[die letzte Stunde und manchmal den Grund, warum er gekommen
+      ist]]. Es hat [[so gut wie keine Verdauung. Es t\xF6tet nicht aus Hunger]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415682
+    m_Localized: "Die Zellen werden bei [[16\_\xB0C und 100\_% Luftfeuchtigkeit]]
+      gehalten, unter [[Unterdruck, damit Luft immer nur nach innen dringt]]. \xDCberwacht
+      werden sie allein mit [[Infrarotkameras]], und [[solange eine Instanz wach
+      ist, brennt kein wei\xDFes Licht]]. Im Trakt tr\xE4gt das Personal [[luftdichte
+      Atemmasken]] und verl\xE4sst ihn [[zu zweit, wobei jeder pr\xFCft, woran sich
+      der andere erinnert]]. Hilferufe von innen werden [[protokolliert und ignoriert,
+      nach wem sie auch klingen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415683
+    m_Localized: "Hitze ist [[das Einzige, dem es nicht entkommen kann]]. \xDCber
+      30\_\xB0C [[ruft es, jedes Mal mit einer \xE4lteren Stimme]]. K\xE4lte beruhigt
+      es, bis [[etwa -70\_\xB0C, dann h\xF6rt es auf zu reden und beginnt zu jagen]].
+      In feuchter Luft bei niedrigem Druck [[legt es sich hin. Dr.\_C. schrieb \u201EZufriedenheit\u201C
+      und musste es streichen]]. In d\xFCnner, trockener Luft [[wird es still und
+      stellt sich mit dem R\xFCcken zur Wand]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415684
+    m_Localized: "Es antwortet [[zuerst \xE4ngstlichen Stimmen]] und [[beh\xE4lt
+      jede Stimme, die es h\xF6rt]]. Eine schrille Tr\xE4gerfrequenz [[tut ihm weh]].
+      In der Stille [[tobt es nach einer halben Minute]]. Auf die Frage eines Technikers
+      antwortete es [[mit der Stimme seines Bruders]]. Der Techniker hatte [[nie
+      einen erw\xE4hnt]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415685
+    m_Localized: "Licht auf dem R\xFCcken [[vertreibt es: Die Flecken entlang der
+      Wirbels\xE4ule lassen sich nicht bedecken]]. Ins Infrarot [[lehnt es sich hinein,
+      als w\xE4re es Atem]]. Unter ionisierenden Quellen [[erwacht der Rest des Rudels,
+      zwei W\xE4nde weiter]]. Ein Strahlungssto\xDF [[lie\xDF alle Stimmen elf Sekunden
+      lang verstummen]]. Das Band dieses Versuchs ist [[leer ab der Minute, in der
+      jemand darauf lacht]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415686
+    m_Localized: "Sein Atem [[vermischt sich mit allem, was in der Luft ist, und
+      geht, wohin die Sch\xE4chte gehen]]. S\xE4ure [[tr\xFCbt die Haut; am Morgen
+      ist sie wieder klar]]. Pestizid [[macht es rasend]]; es [[befahl mit der Stimme
+      des Leiters, die Injektion abzubrechen]]. Im Glycerinnebel [[summt es]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415687
+    m_Localized: "[[Heute Nacht die Stimmen gez\xE4hlt. Einundvierzig.]] [[Eine davon
+      ist meine. Ich war nie in der Zelle.]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415688
+    m_Localized: "BEKANNT ALS|[[DER PESTDOKTOR]]\nVERWAHRT IN|[[EINER VERSCHLOSSENEN
+      ZELLE MIT SCHREIBTISCH]]\nGR\xD6SSE|[[1,9 M, 95 KG]]\nERSTES ZEICHEN|[[ES FRAGT,
+      OB SIE SICH WOHLF\xDCHLEN]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415689
+    m_Localized: "KEIN HAUTKONTAKT. [[SEINE BER\xDCHRUNG L\xC4SST DAS HERZ SOFORT
+      STILLSTEHEN.]] ZEIGEN SIE VOR IHM KEINERLEI SYMPTOME. [[AUCH M\xDCDIGKEIT Z\xC4HLT
+      DAZU.]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415690
+    m_Localized: "SCP-049 sieht aus wie [[ein Mann in Robe und Maske eines Pestdoktors]].
+      Beides l\xE4sst sich nicht ablegen: [[Stoff und Schnabel sind aus seinem K\xF6rper
+      gewachsen]]. Es spricht [[Englisch und ein altes Franz\xF6sisch]] und ist [[h\xF6flich
+      zu jedem]]. Es glaubt, dass [[die Welt an einer Krankheit stirbt, die es die
+      Pestilenz nennt]], und dass [[nur es selbst sehen kann, wer sie hat]]. Wen
+      es ber\xFChrt, der [[stirbt]]. Danach [[operiert es, mit Instrumenten aus einer
+      Tasche, die viel tiefer ist, als sie aussieht]], bis der K\xF6rper [[aufsteht.
+      Diese werden als SCP-049-2 gef\xFChrt]]. Sie sind [[nicht lebendig, nicht ruhig
+      und, seiner Meinung nach, geheilt]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415691
+    m_Localized: "Das Objekt wird in [[einer gesicherten Zelle f\xFCr Humanoide]]
+      gehalten und nur [[sediert und gefesselt verlegt, mit zwei bewaffneten Wachen]].
+      [[Lavendel]] wird gebracht, wenn es unruhig wird. Es darf [[Papier, Tinte und
+      tote Tiere zum Arbeiten]] haben; es darf nicht haben: [[einen lebenden Patienten]].
+      Gespr\xE4che finden [[durch eine Glasscheibe]] statt. Niemand darf es fragen,
+      [[wie die Pestilenz aussieht. Es wird sie zeigen wollen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415692
+    m_Localized: "Hitze und Feuchtigkeit h\xE4lt es f\xFCr [[Fieber und freut sich
+      \xFCber einen Patienten]]. Als die Kammer zu hei\xDF wurde, [[bat es, der Bediener
+      m\xF6ge den Kragen lockern]]. K\xE4lte l\xE4sst es [[von denen sprechen, f\xFCr
+      die es zu sp\xE4t kam]]. In der K\xE4lte [[drehen sich auch die Geheilten in
+      ihren Schubf\xE4chern um]]. In feuchter Luft und ohne Licht [[betet es. Nur
+      dann hat es je \xE4ngstlich geklungen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415693
+    m_Localized: "Es achtet auf [[die Worte, nicht auf die Stimme]]. Nach seinem
+      Namen gefragt, nannte es [[den der fragenden Person]]. Ein feindseliger Ton
+      ist f\xFCr es [[ein Symptom]], Stille [[ein Trauerfall]]. Auf eine \xDCbertragung
+      antwortete es mit [[einer Verbeugung und einem Rezept f\xFCr den Bediener]].
+      Die Dosis war [[richtig f\xFCr dessen Gewicht]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415694
+    m_Localized: "Eine Lampe [[schmeichelt ihm: endlich eine anst\xE4ndige Untersuchung]].
+      Es hielt [[die eigene Hand vor das R\xF6ntgenger\xE4t und benannte jeden Knochen]].
+      Infrarot verst\xE4rkt [[den Geruch dessen, was in der Tasche ist]]. Nach einem
+      Strahlungssto\xDF [[sprach es einen Tag lang nicht mit dem Trakt]]. Die Dosis
+      in der Kammer nennt es [[die Pestilenz, und vielleicht hat es damit recht]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415695
+    m_Localized: "Schlechte Luft ist [[das, wogegen seine Maske gemacht wurde]].
+      S\xE4ure nennt es [[eine Beleidigung der Medizin]]. Glycerin [[sammelt es dankend
+      in einem Fl\xE4schchen]]. Pestizid [[erkannte es am Geruch und nannte drei
+      St\xE4dte, in denen es ihm begegnet war]]. Als die Toxizit\xE4t stieg, [[bat
+      es, zuerst den Bediener hinauszubringen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415696
+    m_Localized: '[[Es hat sich heute nach meinem Husten erkundigt.]] [[Ich hatte
+      keinen Husten. Seit Dienstag habe ich einen.]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415697
+    m_Localized: "BEKANNT ALS|[[DIE ERSCHRECKENDE STATUE]]\nVERWAHRT IN|[[EINEM KAHLEN
+      RAUM OHNE SCHATTEN]]\nGR\xD6SSE|[[1,67 M]]\nERSTES ZEICHEN|[[KEINES. DAS IST
+      DIE SCHWIERIGKEIT]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415698
+    m_Localized: 'JEDERZEIT DREI BEOBACHTER. [[EINER REICHT NICHT. HINTER DEM STEHT
+      SIE.]] NICHT GLEICHZEITIG BLINZELN. [[NIEMAND WURDE JE VERLETZT. UM VERSETZUNG
+      BITTEN SIE TROTZDEM.]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415699
+    m_Localized: "SCP-650 ist [[die Statue einer menschlichen Gestalt]], schwarz,
+      mit [[keinem Gesicht]]. Man hat sie nie [[in Bewegung gesehen]]. Wenn niemand
+      hinsieht, ist sie [[woanders, in einer anderen Pose]]. Am liebsten steht sie
+      [[direkt hinter der Person, die sie beobachtet hat]]. Die Pose soll immer [[erschrecken]].
+      Sie macht [[kein Ger\xE4usch]] und hat [[keinen Schaden]] angerichtet. Es gibt
+      keine Probe von ihr: [[Der Mei\xDFel fand sich in einem anderen Raum]]. Wozu
+      sie da ist, [[wei\xDF man nicht. Niemand hat sie gefragt]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415700
+    m_Localized: "Mindestens [[drei Personen]] behalten sie im Blick, [[einzeln nacheinander
+      abgel\xF6st]]. Kameras sind nur f\xFCr [[Notf\xE4lle: Gefilmt zu werden hei\xDFt
+      f\xFCr sie nicht, gesehen zu werden]]. Die Beleuchtung hat [[zwei getrennte
+      Stromkreise]]. Geht der Blickkontakt verloren, [[bleibt das Personal stehen,
+      und jeder sieht hinter einen anderen]]. Niemand arbeitet [[allein im Trakt,
+      nicht einmal die Reinigung]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415701
+    m_Localized: "Sie nimmt W\xE4rme auf [[und f\xFChlt sich noch tagelang warm an]].
+      Gek\xFChlt [[klingt ihre Oberfl\xE4che, jede Stunde etwas tiefer]]. Im Dunkeln
+      [[bewegt sie sich. Die W\xE4rmebildkamera zeigt nur den Platz, den sie verlassen
+      hat]]. Bei niedrigem Druck [[bedeckt sie ihren Kopf]]. Nach dem Kryoversuch
+      stand die Kammert\xFCr [[offen. Sie l\xE4sst sich nur von au\xDFen \xF6ffnen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415702
+    m_Localized: "Sie hat nie [[geantwortet]]. Ein Mikrofon auf ihrer Oberfl\xE4che
+      empf\xE4ngt [[die Tr\xE4gerfrequenz, die wie in einer Glocke nachklingt]].
+      Die Worte [[sind gleichg\xFCltig]], es z\xE4hlt nur [[die Tonh\xF6he]]. Bei
+      der exakten Frequenz [[schaltete sich jedes Aufnahmeger\xE4t im Trakt von selbst
+      ein]]. In der Stille wirkt sie auf den Fotografien [[erleichtert]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415703
+    m_Localized: "Sie absorbiert [[bei jeder gepr\xFCften Wellenl\xE4nge]] und gibt
+      es zur\xFCck, [[sp\xE4ter, an wen auch immer am n\xE4chsten steht]]. Als der
+      Strahl abgeschaltet wurde, [[stand sie einen Meter n\xE4her an der Lampe]].
+      Gammastrahlung, die sie aufnimmt, [[kommt nicht als Gamma wieder heraus]].
+      Nach einem Strahlungssto\xDF zeigte das Dosimeter des Bedieners [[die Dosis,
+      eine Stunde vor dem Versuch]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415704
+    m_Localized: "S\xE4ure [[\xE4tzt sie. Am Morgen ist sie glatt]]. Im Nebel [[ist
+      sie nicht zu sehen, also bewegt sie sich]]; als er sich lichtete, [[stand sie
+      mit dem Gesicht zur Wand]]. \xD6l [[perlt an ihr ab, au\xDFer an zwei Handabdr\xFCcken]].
+      Sie wurden [[mit denen des gesamten Personals verglichen. Ein Paar passt]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415705
+    m_Localized: '[[Drei von uns in der Schicht, wie es die Vorschrift will.]] [[Im
+      Protokoll stehen vier Unterschriften.]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415706
+    m_Localized: "BEKANNT ALS|[[DER ALTE MANN]]\nVERWAHRT IN|[[EINER BLEIZELLE, AN
+      ELEKTROMAGNETEN AUFGEH\xC4NGT]]\nGR\xD6SSE|[[DIE EINES ALTEN MANNES. SIE SCHWANKT]]\nERSTES
+      ZEICHEN|[[EIN FLECK, WO KEINER WAR]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415707
+    m_Localized: "KEIN K\xD6RPERKONTAKT, NIEMALS. [[WAS ES BER\xDCHRT, FAULT WEITER.]]
+      W\xC4NDE SIND KEIN HINDERNIS. [[DURCH SIE KOMMT ES.]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415708
+    m_Localized: "SCP-106 sieht aus wie [[ein alter Mann, seit Langem tot]], nass
+      von [[einem schwarzen Schleim]]. Was es ber\xFChrt, [[korrodiert Sekunden sp\xE4ter
+      und h\xF6rt nicht mehr damit auf]]. Es geht durch [[W\xE4nde und klettert und
+      h\xE4ngt an ihnen, wie es ihm beliebt]]. Menschen nimmt es lebend mit, an [[einen
+      eigenen Ort]]. Aufnahmen von dort [[zerfallen beim Abspielen]]. Es bevorzugt
+      [[die Jungen und jene, die rennen]]. Es kann warten, [[monatelang, ohne sich
+      zu r\xFChren]]. Wer es am l\xE4ngsten beobachtet hat, ist sich einig: [[Es
+      am\xFCsiert sich]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415709
+    m_Localized: "Die Zelle ist [[mit Blei ausgekleidet]] und wird \xFCber dem Boden
+      gehalten von [[elektromagnetischen Halterungen]], damit [[sie nichts ber\xFChrt,
+      in das es \xFCbergehen k\xF6nnte]]. [[Flutlichter]] decken jede Seite ab. Ein
+      Fleck wird [[binnen einer Minute gemeldet, wie klein er auch ist]]. Personal,
+      das in der N\xE4he eines Flecks gefunden wird, wird [[gez\xE4hlt und dann noch
+      einmal gez\xE4hlt]]. Korrodierte Platten werden [[von au\xDFen ersetzt; niemand
+      geht hinein, um nachzusehen]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415710
+    m_Localized: "W\xE4rme und Dunkelheit [[beschleunigen die F\xE4ulnis und gefallen
+      ihm]]. Starke K\xE4lte [[bremst es mehr als jede T\xFCr bisher]]. Ohne Licht
+      [[ist es binnen einer Minute in den W\xE4nden]]. Pl\xF6tzlich abgek\xFChlt,
+      [[blickte es in die Kamera hinauf und verharrte so eine Stunde]]. Der Reif
+      an der Wand hinter ihm [[hatte die Form einer T\xFCr]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415711
+    m_Localized: "Es folgt der [[Angst. Ein Flehen holt es bis ans Gitter]]. Es hat
+      [[nie gesprochen]]. Eine fr\xF6hliche Stimme [[macht es w\xFCtend]]. In der
+      Stille [[hustet es, damit jemand wei\xDF, dass es da ist]]. Eines unserer B\xE4nder
+      kam zur\xFCck, [[aus einer Wand, vierzig Jahre alt]]. Die Stimme darauf war
+      [[die von jenem Tag]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415712
+    m_Localized: "Pl\xF6tzliches helles Licht [[treibt es hinab an seinen eigenen
+      Ort]]. Was es am Boden hinterl\xE4sst, [[ist tiefer als der Boden]]. Seine
+      F\xE4ulnis [[n\xE4hrt sich von ionisierenden Quellen]]. Unter einer ruhigen
+      Lampe [[sitzt es mit dem R\xFCcken zu uns]]. Blei [[bremst es. Was es aufh\xE4lt,
+      hat noch niemand gefunden]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415713
+    m_Localized: "S\xE4ure [[versetzt es in gute Laune]]. Pestizid [[macht es rasend]],
+      es sei denn, die Luft bewegt sich: Dann [[verkriecht es sich]]. Fl\xFCssigkeiten
+      [[verwirren es: Es verirrt sich in der eigenen Zelle]]. Die Analyse des R\xFCckstands
+      ergab: [[menschlich, mehrere Personen, keine davon aus neuerer Zeit]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102169415714
+    m_Localized: '[[Wieder den Fleck neben meinem Schreibtisch aufgewischt.]] [[Er
+      hat jetzt Stufen.]]'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
