@@ -251,7 +251,7 @@ public class SettingsScreen
     {
         (GameKey.Forward, "WALK FORWARD"), (GameKey.Back, "WALK BACK"), (GameKey.Left, "WALK LEFT"), (GameKey.Right, "WALK RIGHT"),
         (GameKey.Grab, "PRESS, OR HOLD ON TO"), (GameKey.ByHand, "MOVE IT BY HAND"), (GameKey.CloserLook, "CLOSER LOOK"),
-        (GameKey.LeanLeft, "LEAN LEFT"), (GameKey.LeanRight, "LEAN RIGHT"), (GameKey.Duck, "DUCK"), (GameKey.Flashlight, "FLASHLIGHT"), (GameKey.Tutorial, "SHOW TUTORIAL"),
+        (GameKey.LeanLeft, "LEAN LEFT"), (GameKey.LeanRight, "LEAN RIGHT"), (GameKey.Duck, "DUCK"), (GameKey.Flashlight, "FLASHLIGHT"), (GameKey.ReadFile, "PROTOCOL FILE"), (GameKey.Tutorial, "SHOW TUTORIAL"),
     };
 
     void ApplyWindow()

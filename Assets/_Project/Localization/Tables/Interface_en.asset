@@ -223,8 +223,8 @@ MonoBehaviour:
     m_Localized: '{0}% of the file open'
     m_Metadata:
       m_Items: []
-  - m_Id: 104874741764
-    m_Localized: Nothing. The first session of a new pairing counts double.
+  - m_Id: 64050721820672
+    m_Localized: NOT RECORDED
     m_Metadata:
       m_Items: []
   - m_Id: 104874741765
@@ -363,8 +363,8 @@ MonoBehaviour:
     m_Localized: '{0}% OPEN'
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936084
-    m_Localized: NOT YET ARCHIVED
+  - m_Id: 64050721820677
+    m_Localized: NEW PAIRING, KNOWLEDGE DOUBLED
     m_Metadata:
       m_Items: []
   - m_Id: 104878936085
@@ -403,8 +403,8 @@ MonoBehaviour:
     m_Localized: POWER LEFT
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130373
-    m_Localized: SESSION DATA
+  - m_Id: 64050721820676
+    m_Localized: KNOWLEDGE, LOST IF CONTAINMENT BREAKS
     m_Metadata:
       m_Items: []
   - m_Id: 104883130374
@@ -435,12 +435,12 @@ MonoBehaviour:
     m_Localized: SUBJECT FILE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130381
-    m_Localized: DATA ARCHIVED
+  - m_Id: 64050721820675
+    m_Localized: PER SECOND
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130382
-    m_Localized: KNOWLEDGE BONUS
+  - m_Id: 64050721820674
+    m_Localized: KNOWLEDGE, NOT YET FILED
     m_Metadata:
       m_Items: []
   - m_Id: 104887324672
@@ -475,8 +475,8 @@ MonoBehaviour:
     m_Localized: ENDED EARLY BY OPERATOR
     m_Metadata:
       m_Items: []
-  - m_Id: 104992182275
-    m_Localized: NEW PAIRING, DATA DOUBLED
+  - m_Id: 64050721820673
+    m_Localized: LOST IN THE BREACH
     m_Metadata:
       m_Items: []
   - m_Id: 104992182276
@@ -1312,24 +1312,25 @@ MonoBehaviour:
     m_Localized: '[REDACTED]'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571036
-    m_Localized: Hold the chamber inside a temperature profile, from cryogenics to
-      incineration. Humidity, pressure and the lights shape the subject's response.
+  - m_Id: 64050688266240
+    m_Localized: RECORDING
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571037
-    m_Localized: Broadcast phrases with a chosen inflection and carrier frequency.
-      Find the transmission the subject answers to without provoking it.
+  - m_Id: 101155082702849
+    m_Localized: Foul air is the Pestilence to it. Medical agents interest it; acid
+      it takes for an insult.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571038
-    m_Localized: Sweep visible, ultraviolet, X-ray, gamma, infrared and microwave
-      emissions across the subject. Find what it absorbs while keeping the dose down.
+  - m_Id: 101155082702848
+    m_Localized: 'Inject acids, solvents and oils, and hold the vapour at the density
+      the subject answers to. Each agent brings out another emotion: some pay, others
+      calm it.'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571039
-    m_Localized: Inject acids, solvents and oils as gas, mist or fog. Log the subject's
-      reactions while keeping toxicity below seal tolerance.
+  - m_Id: 101155078508555
+    m_Localized: 'Tune visible, ultraviolet, X-ray, gamma, infrared and microwave
+      emissions to where the subject absorbs them. Each brings out another emotion:
+      some pay, others calm it.'
     m_Metadata:
       m_Items: []
   - m_Id: 105000571040
@@ -1340,11 +1341,6 @@ MonoBehaviour:
     m_Localized: Pack predators with no eyes. They lure prey with the voices of people
       they have taken. Their breath carries an amnestic. Kept cold, saturated and
       under negative pressure.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571042
-    m_Localized: Heat distresses it and it calls out in stolen voices. Thin or dry
-      air sends its breath up the ducts. Cold and darkness wake the hunter.
     m_Metadata:
       m_Items: []
   - m_Id: 105000571043
@@ -1370,11 +1366,6 @@ MonoBehaviour:
       believes it cures a "Pestilence" only it perceives. Its touch is lethal.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571048
-    m_Localized: It reads heat and damp as fever and asks after the operator's health.
-      Cold stirs the bodies it has cured.
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571049
     m_Localized: It answers words more than tone. Personal questions and hostile
       tones it hears as symptoms.
@@ -1385,9 +1376,10 @@ MonoBehaviour:
       Dose sickens the wing; it offers cures.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571051
-    m_Localized: Foul air is the Pestilence to it. Medical agents interest it; caustics
-      anger it.
+  - m_Id: 101155078508554
+    m_Localized: 'Broadcast phrases with a chosen inflection and carrier frequency.
+      Each phrase, and silence too, brings out another emotion of the subject: some
+      pay, others calm it.'
     m_Metadata:
       m_Items: []
   - m_Id: 105000571052
@@ -1397,11 +1389,6 @@ MonoBehaviour:
   - m_Id: 105000571053
     m_Localized: Black humanoid statue that relocates behind observers when unwatched.
       Absorbs radiant energy at unknown frequencies. Keep the camera on it.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571054
-    m_Localized: It soaks up radiant heat and gives it back. In the dark nobody is
-      watching it, and it moves.
     m_Metadata:
       m_Items: []
   - m_Id: 105000571055
@@ -1428,11 +1415,6 @@ MonoBehaviour:
       Lead slows it.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571060
-    m_Localized: Heat and damp speed its rot. Cold slows it; darkness lets it roam
-      the walls.
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571061
     m_Localized: It is drawn to fear. Pleas and frightened voices bring it closer.
     m_Metadata:
@@ -1455,96 +1437,61 @@ MonoBehaviour:
     m_Localized: COLD
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571066
-    m_Localized: DEEP COLD
+  - m_Id: 88000378015748
+    m_Localized: 'Hold a target temperature that never stays, from cryogenics to
+      incineration. Each profile brings out another emotion of the subject: some
+      pay, others calm it.'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571067
-    m_Localized: SUDDEN HEAT
+  - m_Id: 88000373821440
+    m_Localized: NEUTRAL ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571068
-    m_Localized: SUDDEN COLD
+  - m_Id: 88000369627136
+    m_Localized: COLD ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571069
-    m_Localized: HEAT CUT OFF
+  - m_Id: 88000378015747
+    m_Localized: Heat and damp speed its rot, and that pleases it. Cold slows it
+      down, and it is easier to live with; fire is light, and drives it back. Darkness
+      lets it roam the walls.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571070
-    m_Localized: COLD LIFTED
+  - m_Id: 88000378015746
+    m_Localized: It soaks up radiant heat and gives it back, and seems to like it.
+      Deep cold makes it cower. In the dark nobody is watching it, and it moves.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571071
-    m_Localized: LOW PRESSURE
+  - m_Id: 88000378015745
+    m_Localized: It takes heat for fever, and is glad of a patient. In mild, still
+      air it smells the Pestilence; fire it takes for plague pyres. Cold stirs the
+      bodies it has cured.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571072
-    m_Localized: DRY AIR
+  - m_Id: 88000378015744
+    m_Localized: Air as cool as its cell keeps it at ease; air as warm as a body
+      it takes for prey. Fire enrages it. Thin or dry air sends its breath up the
+      ducts. Deep cold wakes the hunter.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571073
-    m_Localized: HUMID AIR
+  - m_Id: 88000373821441
+    m_Localized: HOT ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571074
-    m_Localized: MOVING AIR
+  - m_Id: 88000373821443
+    m_Localized: VACUUM ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571075
-    m_Localized: STILL AIR
+  - m_Id: 88000310906880
+    m_Localized: CRYOGENICS ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571076
-    m_Localized: CLEAN AIR
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571077
-    m_Localized: AIR CLEARING
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571078
-    m_Localized: DARKNESS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571079
-    m_Localized: LIGHTS CUT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571080
-    m_Localized: LIGHTS ON
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571081
-    m_Localized: LIGHTS BACK ON
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571082
-    m_Localized: LIGHT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571083
-    m_Localized: SUDDEN LIGHT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571084
-    m_Localized: LIGHT CUT OFF
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571085
-    m_Localized: HELD STEADY
+  - m_Id: 88000373821442
+    m_Localized: INCINERATION ON TARGET
     m_Metadata:
       m_Items: []
   - m_Id: 105000571086
     m_Localized: OUT OF RANGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571087
-    m_Localized: IONIZING SOURCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571088
-    m_Localized: NO IONIZING SOURCE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571089
@@ -1555,60 +1502,20 @@ MonoBehaviour:
     m_Localized: ABSORPTION
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571091
-    m_Localized: NOTHING ABSORBED
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571092
-    m_Localized: ABSORPTION LOST
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571093
     m_Localized: BURST
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571094
-    m_Localized: BURST ABSORBED
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571095
-    m_Localized: VAPOUR
     m_Metadata:
       m_Items: []
   - m_Id: 105000571096
     m_Localized: FOG
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571097
-    m_Localized: NO FOG
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571098
-    m_Localized: CORROSIVE
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571099
     m_Localized: PESTICIDE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571100
-    m_Localized: OIL OR GLYCEROL
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571101
-    m_Localized: OIL OR GLYCEROL, DENSE
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571102
     m_Localized: TOXICITY
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571103
-    m_Localized: TOLERABLE TOXICITY
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571104
-    m_Localized: HIGH TOXICITY
     m_Metadata:
       m_Items: []
   - m_Id: 105000571105
@@ -1617,66 +1524,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 105000571106
     m_Localized: SILENCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571107
-    m_Localized: A VOICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571108
-    m_Localized: PERSONAL QUESTION
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571109
-    m_Localized: NOT A QUESTION
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571110
-    m_Localized: PLEA FOR HELP
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571111
-    m_Localized: HOSTILE TONE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571112
-    m_Localized: CIVIL TONE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765184
-    m_Localized: FRIGHTENED TONE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765185
-    m_Localized: JOYFUL TONE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765186
-    m_Localized: SORROWFUL TONE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765187
-    m_Localized: SHRILL CARRIER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765188
-    m_Localized: LOW CARRIER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765189
-    m_Localized: EXACT MATCH
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765190
-    m_Localized: INEXACT MATCH
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765191
-    m_Localized: CLOSE MATCH
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765192
-    m_Localized: NO MATCH
     m_Metadata:
       m_Items: []
   - m_Id: 1694776004608
@@ -1780,6 +1627,148 @@ MonoBehaviour:
     m_Localized: R ALT
     m_Metadata:
       m_Items: []
+  - m_Id: 64050721820678
+    m_Localized: '{0} KNOWLEDGE LOST'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820679
+    m_Localized: PROTOCOL FILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820680
+    m_Localized: GATHERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820681
+    m_Localized: AT BEST {0} / s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820682
+    m_Localized: +{0:plural:{} FINDING|{} FINDINGS}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586359
+  - m_Id: 64050730209280
+    m_Localized: HOW IT IS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403584
+    m_Localized: 'NOT FITTED YET: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403585
+    m_Localized: NOT FITTED YET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88936269844480
+    m_Localized: Each finding is worth 14 seconds of knowledge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403587
+    m_Localized: AN ANOMALY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792192
+    m_Localized: STOP THE EXPERIMENT, THEN GO TO THE STATION ON THE WALL.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792193
+    m_Localized: Nothing. All that the first run of a new pairing gathers counts
+      double.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101154986233856
+    m_Localized: '"HELLO?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314240
+    m_Localized: '"HOW OLD ARE YOU?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314241
+    m_Localized: '"PLEASE HELP!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314242
+    m_Localized: '"WHAT IS YOUR NAME?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314243
+    m_Localized: '"WHAT DO YOU WANT?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314244
+    m_Localized: CARRIER AT 110 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314245
+    m_Localized: CARRIER AT 220 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314246
+    m_Localized: CARRIER AT 432 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314247
+    m_Localized: CARRIER AT 880 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314248
+    m_Localized: CARRIER AT 1760 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314249
+    m_Localized: CARRIER AT 3520 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314250
+    m_Localized: ULTRAVIOLET AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314251
+    m_Localized: X-RAY AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508544
+    m_Localized: GAMMA AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508545
+    m_Localized: INFRARED AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508546
+    m_Localized: MICROWAVE AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508547
+    m_Localized: VISIBLE LIGHT AT THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508548
+    m_Localized: SULFURIC ACID ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508549
+    m_Localized: PESTICIDE ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508550
+    m_Localized: GLYCEROL ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508551
+    m_Localized: CAUSTIC SODA ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508552
+    m_Localized: SOLVENT ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508553
+    m_Localized: MINERAL OIL ON TARGET
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1794,3 +1783,4 @@ MonoBehaviour:
         - id: 104992182278
         - id: 104996376577
         - id: 105000570978
+        - id: 64050721820682

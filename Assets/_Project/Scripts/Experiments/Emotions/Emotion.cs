@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
-using UnityEngine;
 
 /// <summary>What a subject can be brought to feel by the experiment.</summary>
 public enum Emotion { Happiness, Sadness, Fear, Anger, Surprise, Disgust }
@@ -20,84 +18,18 @@ public enum EmotionMetric
     Power,
 }
 
-/// <summary>How an element of a combination has to stand.</summary>
-public enum ElementKind
-{
-    /// <summary>At its level or above.</summary>
-    Is,
-    /// <summary>Below its level.</summary>
-    Without,
-    /// <summary>Below its level too, but only to keep two combinations apart: it is not part of what is written down.</summary>
-    Unless,
-    /// <summary>It has gone up by that much in the last few seconds.</summary>
-    Sudden,
-    /// <summary>It has gone down by that much in the last few seconds.</summary>
-    Eased,
-}
-
-/// <summary>One thing the chamber has to be doing for a combination to hold.</summary>
-public readonly struct Element
-{
-    public readonly Stimulus Stimulus;
-    public readonly ElementKind Kind;
-    public readonly float Level;
-
-    Element(Stimulus stimulus, ElementKind kind, float level) { Stimulus = stimulus; Kind = kind; Level = level; }
-
-    public static Element Is(Stimulus s, float level = 0.5f) => new Element(s, ElementKind.Is, level);
-    public static Element Without(Stimulus s, float level = 0.2f) => new Element(s, ElementKind.Without, level);
-    public static Element Unless(Stimulus s, float level = 0.5f) => new Element(s, ElementKind.Unless, level);
-    public static Element Sudden(Stimulus s, float by = 0.2f) => new Element(s, ElementKind.Sudden, by);
-    public static Element Eased(Stimulus s, float by = 0.2f) => new Element(s, ElementKind.Eased, by);
-
-    /// <summary>What it adds to how particular a combination is: the most particular one that holds is the one felt.</summary>
-    public int Weight => Kind switch { ElementKind.Unless => 0, ElementKind.Sudden => 2, ElementKind.Eased => 2, _ => 1 };
-}
-
-/// <summary>A combination of elements that brings an emotion on in one protocol's chamber.</summary>
+/// <summary>What brings an emotion on in one protocol's chamber: something the operator can choose at that desk.</summary>
 public sealed class Elicitation
 {
     public readonly Protocol Protocol;
-    public readonly Element[] Elements;
-    public readonly int Weight;
+    public readonly Stimulus Stimulus;
 
-    public Elicitation(Protocol protocol, Element[] elements)
-    {
-        Protocol = protocol;
-        Elements = elements;
-        foreach (var e in elements) Weight += e.Weight;
-    }
+    public Elicitation(Protocol protocol, Stimulus stimulus) { Protocol = protocol; Stimulus = stimulus; }
 
-    string caption;
-
+    /// <summary>As the file writes it down: "COLD ON TARGET". Always in English: it is saved under that.</summary>
+    public string Caption => EmotionCatalog.Name(Stimulus);
     /// <summary>The same in the player's language, for a terminal or a file.</summary>
-    public string Written
-    {
-        get
-        {
-            var sb = new StringBuilder();
-            foreach (var e in Elements)
-                if (e.Kind != ElementKind.Unless) sb.Append(sb.Length > 0 ? " + " : "").Append(Loc.T(EmotionCatalog.Name(e)));
-            return sb.ToString();
-        }
-    }
-
-    /// <summary>As the file writes it down: "DEEP COLD, NO LIGHT". Always in English: it is saved under that.</summary>
-    public string Caption
-    {
-        get
-        {
-            if (caption != null) return caption;
-            var sb = new StringBuilder();
-            foreach (var e in Elements)
-            {
-                if (e.Kind == ElementKind.Unless) continue;
-                if (sb.Length > 0) sb.Append(" + ");
-                sb.Append(EmotionCatalog.Name(e));
-            }
-            return caption = sb.ToString();
-        }
-    }
+    public string Written => Loc.T(Caption);
 }
 
 /// <summary>One subject's one emotion: what brings it on, what it does to the run, and what is seen of it.</summary>
@@ -117,10 +49,10 @@ public sealed class Response
 
     public float Of(EmotionMetric metric, bool confirmed) => (confirmed ? Confirmed : Observed)[(int)metric];
 
-    /// <summary>Adds a combination that brings it on in a chamber.</summary>
-    public Response By(Protocol protocol, params Element[] elements)
+    /// <summary>Adds what brings it on in a chamber.</summary>
+    public Response By(Protocol protocol, Stimulus stimulus)
     {
-        Elicitations.Add(new Elicitation(protocol, elements));
+        Elicitations.Add(new Elicitation(protocol, stimulus));
         return this;
     }
 

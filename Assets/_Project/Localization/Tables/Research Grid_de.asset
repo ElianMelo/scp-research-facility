@@ -241,16 +241,18 @@ MonoBehaviour:
     m_Localized: "-{0}\_% ERREGUNGSZUNAHME"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255926
-    m_Localized: -{0} s ABRIEGELUNG, WENIGER DATENVERLUST
+  - m_Id: 52956871626755
+    m_Localized: Baut den Schieber DRUCK ein. Luft mit dem Druck des Profils bringt
+      ein Viertel mehr Wissen.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255927
     m_Localized: "+{0}\_% WISSEN"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255928
-    m_Localized: "+{0}\_% DATENRATE"
+  - m_Id: 52956871626754
+    m_Localized: Baut den Schieber FEUCHTE ein. Luft, so feucht wie das Profil sie
+      will, bringt ein Viertel mehr Wissen.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255929
@@ -261,24 +263,26 @@ MonoBehaviour:
     m_Localized: "-{0}\_% ST\xD6RUNGSVERLAUF"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255931
-    m_Localized: "+{0}\_% PROFILBAND"
+  - m_Id: 76906506850306
+    m_Localized: "Baut VAKUUM ein, mehr wert, je n\xE4her die Kammer an 5 kPa ist
+      (der Druckschieber leert sie), und ein weiteres Gef\xFChl zum Wecken."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255932
     m_Localized: "-{0}\_% TEMPERATURDRIFT"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255933
-    m_Localized: "+{0}\_% THERMISCHE DATEN"
+  - m_Id: 52956871626752
+    m_Localized: HEIZREGLER
     m_Metadata:
       m_Items: []
   - m_Id: 56338255934
     m_Localized: "-{0}\_% PROVOKATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255935
-    m_Localized: "+{0}\_% PHONETISCHE DATEN"
+  - m_Id: 76906506850307
+    m_Localized: "Baut KRYOGENIK ein: Ziele von -175 bis -65 \xB0C, je k\xE4lter,
+      desto mehr wert, und ein weiteres Gef\xFChl zum Wecken."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255936
@@ -289,26 +293,26 @@ MonoBehaviour:
     m_Localized: "-{0}\_% DOSIS"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255938
-    m_Localized: "+{0}\_% RADIOLOGISCHE DATEN"
+  - m_Id: 52956867432456
+    m_Localized: Das Ethikkomitee genehmigt erweiterte Protokolle. Wissen kommt bei
+      allen Experimenten weit schneller herein.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255939
     m_Localized: "-{0}\_% TOXIZIT\xC4TSANSTIEG"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255940
-    m_Localized: "+{0}\_% CHEMISCHE DATEN"
+  - m_Id: 52956867432455
+    m_Localized: Die Analysemaschine sieht jedes Bild und schaut nie weg. Mehr Wissen
+      kommt von selbst herein.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255941
     m_Localized: FORSCHUNGSCHARTA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255942
-    m_Localized: 'Standort-19 gibt ein Objekt frei, SCP-939, und ein Protokoll, die
-      thermische Konditionierung: ein Injektor, zwei Profile, eine Energiezelle.
-      Mehr kommt erst ins Pult, wenn das Netz es freigibt.'
+  - m_Id: 52956867432454
+    m_Localized: DAUERBEOBACHTUNG
     m_Metadata:
       m_Items: []
   - m_Id: 56338255943
@@ -359,9 +363,9 @@ MonoBehaviour:
     m_Localized: SCHNELLE ABRIEGELUNG
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255954
-    m_Localized: "Ge\xFCbte Einsatzteams. Abriegelungen enden fr\xFCher, und ein
-      Ausbruch kostet weniger Sitzungsdaten."
+  - m_Id: 52956867432453
+    m_Localized: "Eine zugelassene Analysemaschine liest jedes Protokoll. Ein gro\xDFer
+      Bonus auf alles gesammelte Wissen."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -377,35 +381,35 @@ MonoBehaviour:
     m_Localized: DATENKOMPRESSION
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255958
-    m_Localized: Archivierte Sitzungsdaten bringen mehr Wissen ein.
+  - m_Id: 52956867432452
+    m_Localized: "Ein zweites Team liest die Instrumente, w\xE4hrend der Bediener
+      arbeitet. Mehr Wissen kommt von selbst herein."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255959
     m_Localized: "SENSOR-\xDCBERTAKTUNG"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255960
-    m_Localized: Jeder Sensor der Kammer misst schneller. Alle Experimente sammeln
-      mehr Daten.
+  - m_Id: 52956867432451
+    m_Localized: NACHTSCHICHT
     m_Metadata:
       m_Items: []
   - m_Id: 56338255961
     m_Localized: FORSCHUNGSSTIPENDIUM
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255962
-    m_Localized: "Die Direktion zahlt eine feste Summe f\xFCr jeden eingereichten
-      Durchgangsbericht."
+  - m_Id: 52956867432450
+    m_Localized: "Andere Standorte pr\xFCfen die Methode. Die Messwerte aus jeder
+      Kammer sind sauberer."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255963
     m_Localized: O5-FORSCHUNGSZUSCHUSS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255964
-    m_Localized: "Ein st\xE4ndiger Zuschuss des Rates. Ein gro\xDFer Bonus auf alles
-      gutgeschriebene Wissen."
+  - m_Id: 52956867432449
+    m_Localized: "Au\xDFen an jede Kammer geschraubt, h\xF6ren sie, was den Kameras
+      entgeht. Mehr Wissen kommt von selbst herein."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255965
@@ -420,27 +424,26 @@ MonoBehaviour:
     m_Localized: BEGUTACHTUNG
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255968
-    m_Localized: "Andere Standorte pr\xFCfen die Methode. Die Daten jeder Kammer
-      werden sauberer."
+  - m_Id: 52956867432448
+    m_Localized: KONTAKTMIKROFONE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255969
     m_Localized: AUTOMATISCHE ANALYSE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255970
-    m_Localized: "Ein zugelassenes Analysesystem liest jedes Protokoll. Ein gro\xDFer
-      Bonus auf alles gutgeschriebene Wissen."
+  - m_Id: 52956863238152
+    m_Localized: "Ein st\xE4ndiger Zuschuss des Rates. Ein gro\xDFer Bonus auf alles
+      gesammelte Wissen."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255971
     m_Localized: ETHIK-AUSNAHME
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255972
-    m_Localized: Das Ethikkomitee genehmigt erweiterte Protokolle. Alle Experimente
-      sammeln weit mehr Daten.
+  - m_Id: 52956863238151
+    m_Localized: "Die Direktion zahlt eine feste Summe f\xFCr jeden Durchgang, der
+      ohne Ausbruch endet."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255973
@@ -466,55 +469,51 @@ MonoBehaviour:
     m_Localized: PROFIL HEISS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255978
-    m_Localized: "Baut HEISS in die Profilleiste ein: 70\_\xB0C, bringt mehr Daten
-      als K\xC4LTE, doch die meisten Objekte vertragen Hitze schlecht (939 hasst
-      sie)."
+  - m_Id: 52956863238150
+    m_Localized: +{0} % WISSEN / s
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255979
-    m_Localized: INJEKTORLEISTUNG
+  - m_Id: 52956863238149
+    m_Localized: Jeder Sensor der Kammer misst schneller. Wissen kommt bei allen
+      Experimenten rascher herein.
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255980
-    m_Localized: "Baut den Drehregler HEIZLEISTUNG ein. Jeder Druck auf K\xC4LTE
-      oder HITZE kann bis zu f\xFCnfmal st\xE4rker wirken."
+  - m_Id: 52956863238148
+    m_Localized: +{0} PASSIVES WISSEN / s
     m_Metadata:
       m_Items: []
   - m_Id: 56338255981
     m_Localized: FEUCHTEREGLER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255982
-    m_Localized: Baut den Schieber FEUCHTE ein. Die passende Feuchte zum Profil nimmt
-      ein Drittel des Datenabzugs weg.
+  - m_Id: 52956863238147
+    m_Localized: Die Rekorder halten nie an. Mehr Wissen kommt von selbst herein,
+      in jeder Sekunde einer Sitzung.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255983
     m_Localized: DRUCKREGLER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255984
-    m_Localized: Baut den Schieber DRUCK ein. Der passende Druck zum Profil nimmt
-      den Rest des Abzugs weg.
+  - m_Id: 52956863238146
+    m_Localized: DAUERPROTOKOLL
     m_Metadata:
       m_Items: []
   - m_Id: 56338255985
     m_Localized: VAKUUMPROFIL
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255986
-    m_Localized: "Baut VAKUUM ein: die Kammer auf 5 kPa leeren. Z\xE4hlt nur mit
-      dem Druckschieber."
+  - m_Id: 52956863238145
+    m_Localized: "Was die Sensoren senden, wird dichter gepackt. Alles, was ein Durchgang
+      sammelt, z\xE4hlt mehr."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255987
     m_Localized: KRYOPROFIL
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255988
-    m_Localized: "Baut KRYOGENIK ein: -150\_\xB0C, ein schwer zu haltendes Ziel und
-      viele Daten."
+  - m_Id: 52956863238144
+    m_Localized: -{0} s ABRIEGELUNG, +{0} s BIS ZUM AUSBRUCH
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -526,17 +525,19 @@ MonoBehaviour:
     m_Localized: VERBRENNUNGSPROFIL
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255991
-    m_Localized: "Baut VERBRENNUNG ein: 300\_\xB0C. Das wertvollste Profil und der
-      schnellste Weg zum Ausbruch."
+  - m_Id: 52956859043840
+    m_Localized: "Ge\xFCbte Einsatzteams. Abriegelungen enden fr\xFCher, und bei
+      voller Erregung bleibt mehr Zeit, ehe die Eind\xE4mmung bricht und das Wissen
+      des Durchgangs mitnimmt."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992
     m_Localized: "PR\xC4ZISE THERMOELEMENTE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255993
-    m_Localized: 'Feinere Sensoren: Das Temperaturband jedes Profils ist breiter.'
+  - m_Id: 76906506850308
+    m_Localized: "Baut VERBRENNUNG ein: Ziele von 90 bis 370 \xB0C. Das wertvollste
+      Profil, und nichts, was es weckt, ist ruhig."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255994
@@ -685,9 +686,9 @@ MonoBehaviour:
     m_Localized: ABSORPTIONS-OSZILLOSKOP
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256029
-    m_Localized: Das Protokoll meldet, wenn die Abstimmung nahe an dem liegt, was
-      das Objekt absorbiert.
+  - m_Id: 90061203148800
+    m_Localized: Zeichnet die Spitze einer Emission in die Skala, sobald die Abstimmung
+      ihr nahe kommt.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256030
@@ -806,6 +807,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3403438985216
     m_Localized: 'Baut die letzte Satzkassette ein: Was wollen Sie?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850305
+    m_Localized: Baut den Drehregler HEIZLEISTUNG ein. Voll aufgedreht folgt die
+      Kammer dem Hebel TEMPERATUR doppelt so schnell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850304
+    m_Localized: "Baut HEISS in die Profilleiste ein: Ziele von 34 bis 126 \xB0C,
+      je hei\xDFer, desto mehr wert, und ein weiteres Gef\xFChl zum Wecken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906469101568
+    m_Localized: 'Standort-19 gibt ein Objekt frei, SCP-939, und ein Protokoll, die
+      thermische Konditionierung: ein Temperaturhebel, zwei Profile, eine Energiezelle.
+      Mehr kommt erst ins Pult, wenn das Netz es freigibt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821057
+    m_Localized: 'Feinere Sensoren: Um jede Zieltemperatur ist mehr Spielraum.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821058
+    m_Localized: +{0} % ZIELBAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821059
+    m_Localized: +{0} % THERMISCHES WISSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821060
+    m_Localized: +{0} % PHONETISCHES WISSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821061
+    m_Localized: +{0} % RADIOLOGISCHES WISSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821062
+    m_Localized: +{0} % CHEMISCHES WISSEN
     m_Metadata:
       m_Items: []
   references:

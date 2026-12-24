@@ -26,12 +26,12 @@ MonoBehaviour:
     m_Localized: "LUMI\xC8RES DE LA CHAMBRE"
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928769
-    m_Localized: INJECTION DE FROID
+  - m_Id: 52959115579404
+    m_Localized: OSCILLATION
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928770
-    m_Localized: INJECTION DE CHALEUR
+  - m_Id: 52959115579403
+    m_Localized: HORS CIBLE
     m_Metadata:
       m_Items: []
   - m_Id: 58640928771
@@ -630,8 +630,9 @@ MonoBehaviour:
     m_Localized: "DUR\xC9E"
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123171
-    m_Localized: "DONN\xC9ES"
+  - m_Id: 52959048470528
+    m_Localized: Aucune session de {0} en {1} au dossier. Tout ce que celle-ci recueille
+      compte double.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123172
@@ -730,8 +731,8 @@ MonoBehaviour:
     m_Localized: CIBLE
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123196
-    m_Localized: DANS LA PLAGE
+  - m_Id: 52959115579402
+    m_Localized: PRESQUE
     m_Metadata:
       m_Items: []
   - m_Id: 58645123197
@@ -750,8 +751,8 @@ MonoBehaviour:
     m_Localized: PRESS
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123201
-    m_Localized: "D\xC9BIT DE DONN\xC9ES"
+  - m_Id: 52959115579401
+    m_Localized: SUR LA CIBLE
     m_Metadata:
       m_Items: []
   - m_Id: 58645123202
@@ -786,10 +787,6 @@ MonoBehaviour:
     m_Localized: EN CHARGE
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123210
-    m_Localized: FLUCT. MASSE
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123211
     m_Localized: PURGE EN COURS
     m_Metadata:
@@ -808,10 +805,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123215
     m_Localized: "DENSIT\xC9 VAPEUR"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123216
-    m_Localized: "INDICE TOXICIT\xC9"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123217
@@ -846,13 +839,12 @@ MonoBehaviour:
     m_Localized: "VERROUILL\xC9. ARR\xCATEZ L'EXP\xC9RIENCE"
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123225
-    m_Localized: "Choisissez un profil, puis poussez le levier pour d\xE9marrer."
+  - m_Id: 52959115579400
+    m_Localized: "La temp\xE9rature oscille. {0} ressent chaque revirement."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123226
-    m_Localized: Gardez TEMP dans la plage avec FROID / CHALEUR. Ajustez HUMID et
-      PRESS.
+  - m_Id: 52959115579399
+    m_Localized: "Hors cible, \xE0 {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123227
@@ -860,9 +852,8 @@ MonoBehaviour:
       \xC9METTRE."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123228
-    m_Localized: "Essayez d'autres phrases et tons. Montez l'ACCORD\_; gardez le
-      sujet calme."
+  - m_Id: 52959115579398
+    m_Localized: "Sur la cible, \xE0 {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
@@ -870,18 +861,8 @@ MonoBehaviour:
       sur ARMER."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123230
-    m_Localized: "R\xE9glez pour l'ABSORPTION maximale. SALVE si PR\xCAT. Surveillez
-      la DOSE."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123231
     m_Localized: Choisissez agent et mode, pressez MARCHE, puis INJECTER.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123232
-    m_Localized: "INJECTER et observer le sujet. VENTILATION avant que la TOXICIT\xC9
-      atteigne 70\_%."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123233
@@ -924,9 +905,8 @@ MonoBehaviour:
     m_Localized: "Confinement de {0} v\xE9rifi\xE9. Protocole\_: {1}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123243
-    m_Localized: "Aucune session de {0} en {1} au dossier. La premi\xE8re archiv\xE9e
-      compte double."
+  - m_Id: 52959115579397
+    m_Localized: "NOUVELLE CIBLE : {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123244
@@ -963,8 +943,8 @@ MonoBehaviour:
     m_Localized: Session close faute de courant.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123252
-    m_Localized: "Session close\_: l'op\xE9rateur a quitt\xE9 la salle."
+  - m_Id: 52959115579396
+    m_Localized: "Cible : {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123253
@@ -975,8 +955,8 @@ MonoBehaviour:
     m_Localized: "\xC9metteurs d\xE9sarm\xE9s."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123255
-    m_Localized: "Donn\xE9es archiv\xE9es\_: {0} unit\xE9s."
+  - m_Id: 52959115579395
+    m_Localized: "Profil thermique : {0}. Au repos, {1} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123256
@@ -999,33 +979,33 @@ MonoBehaviour:
     m_Localized: "BR\xC8CHE DE CONFINEMENT\_: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123261
-    m_Localized: "Confinement enclench\xE9. {0}\_% des donn\xE9es de la session perdues."
+  - m_Id: 76908738220033
+    m_Localized: "\xC9VEILLE"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: "Confinement lev\xE9. {0} repris."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123263
-    m_Localized: "Session coup\xE9e. La moiti\xE9 des donn\xE9es r\xE9cup\xE9r\xE9e."
+  - m_Id: 76908742414336
+    m_Localized: TENEZ LA CIBLE POUR LE SAVOIR
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
     m_Localized: "BATTERIE VIDE. \xC9metteurs hors service."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123265
-    m_Localized: "NOUVELLE COMBINAISON AU DOSSIER\_: {0} / {1}. Donn\xE9es compt\xE9es
-      double."
+  - m_Id: 52959115579392
+    m_Localized: "Choisissez un profil, puis poussez le levier EXP\xC9RIENCE pour
+      d\xE9marrer."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123266
-    m_Localized: "+{0} DE SAVOIR cr\xE9dit\xE9 ({1} de donn\xE9es, +{2} de bonus)."
+  - m_Id: 52959111385094
+    m_Localized: 'La fiche du protocole est sur le porte-bloc : [{0}].'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123267
-    m_Localized: "+{0} DE SAVOIR cr\xE9dit\xE9."
+  - m_Id: 52959111385093
+    m_Localized: "{0} TROUV\xC9S"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123268
@@ -1078,8 +1058,8 @@ MonoBehaviour:
       vaut."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123280
-    m_Localized: "Profil thermique\_: {0}. Cible {1} \xB0C \xB1{2}."
+  - m_Id: 52959111385092
+    m_Localized: "R\xC9SULTAT : {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123281
@@ -1090,12 +1070,12 @@ MonoBehaviour:
     m_Localized: "Pression r\xE9gl\xE9e \xE0 {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123283
-    m_Localized: "Temp\xE9rature stabilis\xE9e \xE0 {0} \xB0C."
+  - m_Id: 52959111385091
+    m_Localized: Session close.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123284
-    m_Localized: "Temp\xE9rature hors plage ({0} \xB0C)."
+  - m_Id: 52959111385090
+    m_Localized: "+{0} DE SAVOIR vers\xE9 au dossier."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123285
@@ -1110,8 +1090,8 @@ MonoBehaviour:
     m_Localized: "Ventilation d'urgence ferm\xE9e."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123288
-    m_Localized: "Syst\xE8mes thermiques en attente. D\xE9marrez d'abord l'exp\xE9rience."
+  - m_Id: 76908738220032
+    m_Localized: LEVIER
     m_Metadata:
       m_Items: []
   - m_Id: 58645123289
@@ -2463,20 +2443,164 @@ MonoBehaviour:
     m_Localized: FROID
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576897
-    m_Localized: "SITE-19 // \xC9TAT G\xC9N\xC9RAL"
+  - m_Id: 52959111385089
+    m_Localized: "NOUVELLE COMBINAISON AU DOSSIER : {0} / {1}. Savoir compt\xE9 double."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576898
-    m_Localized: BATTERIE
+  - m_Id: 52959107190784
+    m_Localized: "Confinement enclench\xE9. Tout ce que la session a recueilli est
+      perdu : {0} DE SAVOIR."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576899
-    m_Localized: "S\xC9CURIT\xC9"
+  - m_Id: 52959111385088
+    m_Localized: "Session coup\xE9e. Tout ce qu'elle a recueilli est perdu : {0}
+      DE SAVOIR."
     m_Metadata:
       m_Items: []
   - m_Id: 6891053092864
     m_Localized: CONFINEMENT PERDU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908545282048
+    m_Localized: "TEMP\xC9RATURE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773697
+    m_Localized: LIEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773698
+    m_Localized: AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773699
+    m_Localized: BRUME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773700
+    m_Localized: NOUVELLE COMBINAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773701
+    m_Localized: AVIS D'ANOMALIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773702
+    m_Localized: LIRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773703
+    m_Localized: RANGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414337
+    m_Localized: AGITE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414338
+    m_Localized: APAISE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414340
+    m_Localized: "Le sujet s'agite. Passez \xE0 un profil qui l'apaise et tenez sa
+      CIBLE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063266746368
+    m_Localized: "ALL\xD4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063400964096
+    m_Localized: "\xC2GE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158400
+    m_Localized: AIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158401
+    m_Localized: NOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158402
+    m_Localized: VOULEZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158403
+    m_Localized: "\xC9METTEZ POUR LE SAVOIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158404
+    m_Localized: TENEZ LE PIC POUR LE SAVOIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158405
+    m_Localized: ENTEND ENCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158406
+    m_Localized: PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158407
+    m_Localized: SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158408
+    m_Localized: "LE PIC S'EST D\xC9PLAC\xC9. {0} n'absorbe plus rien \xE0 {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158409
+    m_Localized: 'NOUVELLE CIBLE : {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158410
+    m_Localized: 'Cible : {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158411
+    m_Localized: "Le sujet s'agite. Certaines phrases l'apaisent, et peut-\xEAtre
+      le silence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352704
+    m_Localized: "Chaque phrase \xE9veille sa propre \xE9motion. Un bon ACCORD rapporte
+      plus tant qu'il dure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352705
+    m_Localized: "Le sujet s'agite. Certaines porteuses l'apaisent, et peut-\xEAtre
+      le silence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352706
+    m_Localized: "Chaque porteuse \xE9veille sa propre \xE9motion. Un bon ACCORD
+      rapporte plus tant qu'il dure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352707
+    m_Localized: "Le sujet s'agite. Passez \xE0 une \xE9mission qui l'apaise et trouvez
+      son pic."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352708
+    m_Localized: "R\xE9glez jusqu'au pic d'ABSORPTION et restez-y. Chaque \xE9mission
+      \xE9veille sa propre \xE9motion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352709
+    m_Localized: "Le sujet s'agite. Passez \xE0 un agent qui l'apaise et tenez la
+      CIBLE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90507015720960
+    m_Localized: "INJECTER jusqu'\xE0 la CIBLE et y tenir la vapeur. Chaque agent
+      \xE9veille sa propre \xE9motion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352711
+    m_Localized: "L'air se vicie. VENTILATION avant que la TOXICIT\xC9 atteigne 70
+      %."
     m_Metadata:
       m_Items: []
   references:

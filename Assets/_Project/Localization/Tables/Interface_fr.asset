@@ -223,9 +223,8 @@ MonoBehaviour:
     m_Localized: "{0}\_% du dossier ouvert"
     m_Metadata:
       m_Items: []
-  - m_Id: 104874741764
-    m_Localized: "Rien. La premi\xE8re session d'une nouvelle combinaison compte
-      double."
+  - m_Id: 64050721820672
+    m_Localized: "NON ENREGISTR\xC9"
     m_Metadata:
       m_Items: []
   - m_Id: 104874741765
@@ -364,8 +363,8 @@ MonoBehaviour:
     m_Localized: "{0}\_% OUVERT"
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936084
-    m_Localized: "PAS ENCORE ARCHIV\xC9"
+  - m_Id: 64050721820677
+    m_Localized: "NOUVELLE COMBINAISON, SAVOIR DOUBL\xC9"
     m_Metadata:
       m_Items: []
   - m_Id: 104878936085
@@ -404,8 +403,8 @@ MonoBehaviour:
     m_Localized: "\xC9NERGIE"
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130373
-    m_Localized: "DONN\xC9ES"
+  - m_Id: 64050721820676
+    m_Localized: "SAVOIR, PERDU SI LE CONFINEMENT C\xC8DE"
     m_Metadata:
       m_Items: []
   - m_Id: 104883130374
@@ -436,12 +435,12 @@ MonoBehaviour:
     m_Localized: DOSSIER
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130381
-    m_Localized: "DONN\xC9ES ARCHIV\xC9ES"
+  - m_Id: 64050721820675
+    m_Localized: PAR SECONDE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130382
-    m_Localized: BONUS DE SAVOIR
+  - m_Id: 64050721820674
+    m_Localized: "SAVOIR NON D\xC9POS\xC9"
     m_Metadata:
       m_Items: []
   - m_Id: 104887324672
@@ -476,8 +475,8 @@ MonoBehaviour:
     m_Localized: "TERMIN\xC9E PAR L'OP\xC9RATEUR"
     m_Metadata:
       m_Items: []
-  - m_Id: 104992182275
-    m_Localized: "NOUVELLE COMBINAISON, DONN\xC9ES DOUBL\xC9ES"
+  - m_Id: 64050721820673
+    m_Localized: "PERDU DANS LA BR\xC8CHE"
     m_Metadata:
       m_Items: []
   - m_Id: 104992182276
@@ -1305,28 +1304,25 @@ MonoBehaviour:
     m_Localized: "[SUPPRIM\xC9]"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571036
-    m_Localized: "Maintenez la chambre dans un profil de temp\xE9rature, de la cryog\xE9nie
-      \xE0 l'incin\xE9ration. L'humidit\xE9, la pression et les lumi\xE8res mod\xE8lent
-      la r\xE9ponse du sujet."
+  - m_Id: 64050688266240
+    m_Localized: ENREGISTRE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571037
-    m_Localized: "Diffusez des phrases avec l'intonation et la fr\xE9quence porteuse
-      de votre choix. Trouvez la transmission \xE0 laquelle le sujet r\xE9pond sans
-      le provoquer."
+  - m_Id: 101155082702849
+    m_Localized: "L'air vici\xE9 est pour lui la Pestilence. Les agents m\xE9dicinaux
+      l'int\xE9ressent ; l'acide, il le prend pour une insulte."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571038
-    m_Localized: "Balayez le sujet de lumi\xE8re visible, d'ultraviolets, de rayons
-      X et gamma, d'infrarouge et de micro-ondes. Trouvez ce qu'il absorbe en gardant
-      la dose basse."
+  - m_Id: 101155082702848
+    m_Localized: "Injectez acides, solvants et huiles et tenez la vapeur \xE0 la
+      densit\xE9 \xE0 laquelle le sujet r\xE9pond. Chaque agent \xE9veille une autre
+      \xE9motion : certaines rapportent, d'autres l'apaisent."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571039
-    m_Localized: "Injectez acides, solvants et huiles sous forme de gaz, de brume
-      ou de brouillard. Consignez les r\xE9actions du sujet en gardant la toxicit\xE9
-      sous la tol\xE9rance des joints."
+  - m_Id: 101155078508555
+    m_Localized: "R\xE9glez lumi\xE8re visible, ultraviolets, rayons X et gamma,
+      infrarouge et micro-ondes l\xE0 o\xF9 le sujet les absorbe. Chacun \xE9veille
+      une autre \xE9motion : certaines rapportent, d'autres l'apaisent."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571040
@@ -1337,12 +1333,6 @@ MonoBehaviour:
     m_Localized: "Pr\xE9dateurs en meute, sans yeux. Ils attirent leur proie avec
       la voix de gens qu'ils ont emport\xE9s. Leur souffle porte un amn\xE9sique.
       Gard\xE9s au froid, en air satur\xE9 et sous pression n\xE9gative."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571042
-    m_Localized: "La chaleur le tourmente, et il appelle avec des voix vol\xE9es.
-      L'air rare ou sec fait monter son souffle dans les conduits. Le froid et l'obscurit\xE9
-      r\xE9veillent le chasseur."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571043
@@ -1370,11 +1360,6 @@ MonoBehaviour:
       Son toucher est mortel."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571048
-    m_Localized: "Il prend la chaleur et l'humidit\xE9 pour de la fi\xE8vre et s'enquiert
-      de la sant\xE9 de l'op\xE9rateur. Le froid agite les corps qu'il a gu\xE9ris."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571049
     m_Localized: "Il r\xE9pond aux mots plus qu'au ton. Les questions personnelles
       et les tons hostiles sont pour lui des sympt\xF4mes."
@@ -1385,9 +1370,10 @@ MonoBehaviour:
       dose rend l'aile malade\_; il propose des rem\xE8des."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571051
-    m_Localized: "L'air vici\xE9 est pour lui la Pestilence. Les agents m\xE9dicinaux
-      l'int\xE9ressent\_; les caustiques l'irritent."
+  - m_Id: 101155078508554
+    m_Localized: "Diffusez des phrases avec l'intonation et la porteuse de votre
+      choix. Chaque phrase, et le silence aussi, \xE9veille une autre \xE9motion
+      du sujet : certaines rapportent, d'autres l'apaisent."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571052
@@ -1398,11 +1384,6 @@ MonoBehaviour:
     m_Localized: "Statue humano\xEFde noire qui se place derri\xE8re les observateurs
       quand personne ne la surveille. Absorbe l'\xE9nergie rayonnante \xE0 des fr\xE9quences
       inconnues. Gardez la cam\xE9ra sur elle."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571054
-    m_Localized: Elle absorbe la chaleur rayonnante et la rend. Dans le noir personne
-      ne la surveille, et elle bouge.
     m_Metadata:
       m_Items: []
   - m_Id: 105000571055
@@ -1430,11 +1411,6 @@ MonoBehaviour:
       sa dimension de poche. Le plomb le ralentit."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571060
-    m_Localized: "La chaleur et l'humidit\xE9 acc\xE9l\xE8rent sa pourriture. Le
-      froid le ralentit\_; l'obscurit\xE9 le laisse errer dans les murs."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571061
     m_Localized: "La peur l'attire. Les supplications et les voix effray\xE9es le
       font approcher."
@@ -1458,96 +1434,64 @@ MonoBehaviour:
     m_Localized: FROID
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571066
-    m_Localized: GRAND FROID
+  - m_Id: 88000378015748
+    m_Localized: "Tenez une temp\xE9rature cible qui ne reste jamais en place, de
+      la cryog\xE9nie \xE0 l'incin\xE9ration. Chaque profil \xE9veille une autre
+      \xE9motion du sujet : certaines rapportent, d'autres l'apaisent."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571067
-    m_Localized: CHALEUR SOUDAINE
+  - m_Id: 88000373821440
+    m_Localized: NEUTRE SUR LA CIBLE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571068
-    m_Localized: FROID SOUDAIN
+  - m_Id: 88000369627136
+    m_Localized: FROID SUR LA CIBLE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571069
-    m_Localized: "CHALEUR COUP\xC9E"
+  - m_Id: 88000378015747
+    m_Localized: "La chaleur et l'humidit\xE9 acc\xE9l\xE8rent sa pourriture, et
+      cela lui pla\xEEt. Le froid le ralentit et le rend plus supportable ; le feu
+      est lumi\xE8re, et le repousse. L'obscurit\xE9 le laisse errer dans les murs."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571070
-    m_Localized: FIN DU FROID
+  - m_Id: 88000378015746
+    m_Localized: Elle absorbe la chaleur rayonnante et la rend, et semble aimer cela.
+      Le grand froid la fait se recroqueviller. Dans le noir personne ne la surveille,
+      et elle bouge.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571071
-    m_Localized: BASSE PRESSION
+  - m_Id: 88000378015745
+    m_Localized: "Il prend la chaleur pour de la fi\xE8vre, et se r\xE9jouit d'avoir
+      un patient. Dans l'air doux et immobile il sent la Pestilence ; le feu, il
+      le prend pour les b\xFBchers de la peste. Le froid agite les corps qu'il a
+      gu\xE9ris."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571072
-    m_Localized: AIR SEC
+  - m_Id: 88000378015744
+    m_Localized: "L'air frais comme celui de sa cellule l'apaise ; l'air ti\xE8de
+      comme un corps, il le prend pour une proie. Le feu l'enrage. L'air rare ou
+      sec fait monter son souffle dans les conduits. Le grand froid r\xE9veille le
+      chasseur."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571073
-    m_Localized: AIR HUMIDE
+  - m_Id: 88000373821441
+    m_Localized: CHAUD SUR LA CIBLE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571074
-    m_Localized: COURANT D'AIR
+  - m_Id: 88000373821443
+    m_Localized: VIDE SUR LA CIBLE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571075
-    m_Localized: AIR IMMOBILE
+  - m_Id: 88000310906880
+    m_Localized: "CRYOG\xC9NIE SUR LA CIBLE"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571076
-    m_Localized: AIR PUR
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571077
-    m_Localized: "L'AIR S'\xC9CLAIRCIT"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571078
-    m_Localized: "OBSCURIT\xC9"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571079
-    m_Localized: "LUMI\xC8RES COUP\xC9ES"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571080
-    m_Localized: "LUMI\xC8RES ALLUM\xC9ES"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571081
-    m_Localized: "RETOUR DES LUMI\xC8RES"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571082
-    m_Localized: "LUMI\xC8RE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571083
-    m_Localized: "LUMI\xC8RE SOUDAINE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571084
-    m_Localized: "LUMI\xC8RE COUP\xC9E"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571085
-    m_Localized: STABLE
+  - m_Id: 88000373821442
+    m_Localized: "INCIN\xC9RATION SUR LA CIBLE"
     m_Metadata:
       m_Items: []
   - m_Id: 105000571086
     m_Localized: HORS PLAGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571087
-    m_Localized: SOURCE IONISANTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571088
-    m_Localized: SANS SOURCE IONISANTE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571089
@@ -1558,60 +1502,20 @@ MonoBehaviour:
     m_Localized: ABSORPTION
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571091
-    m_Localized: "RIEN D'ABSORB\xC9"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571092
-    m_Localized: ABSORPTION PERDUE
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571093
     m_Localized: SALVE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571094
-    m_Localized: "SALVE ABSORB\xC9E"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571095
-    m_Localized: VAPEUR
     m_Metadata:
       m_Items: []
   - m_Id: 105000571096
     m_Localized: BROUILLARD
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571097
-    m_Localized: SANS BROUILLARD
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571098
-    m_Localized: CORROSIF
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571099
     m_Localized: PESTICIDE
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571100
-    m_Localized: "HUILE OU GLYC\xC9ROL"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571101
-    m_Localized: "HUILE OU GLYC\xC9ROL, DENSE"
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571102
     m_Localized: "TOXICIT\xC9"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571103
-    m_Localized: "TOXICIT\xC9 TOL\xC9RABLE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571104
-    m_Localized: "TOXICIT\xC9 \xC9LEV\xC9E"
     m_Metadata:
       m_Items: []
   - m_Id: 105000571105
@@ -1620,66 +1524,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 105000571106
     m_Localized: SILENCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571107
-    m_Localized: UNE VOIX
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571108
-    m_Localized: QUESTION PERSONNELLE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571109
-    m_Localized: AUCUNE QUESTION
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571110
-    m_Localized: "APPEL \xC0 L'AIDE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571111
-    m_Localized: TON HOSTILE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571112
-    m_Localized: TON COURTOIS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765184
-    m_Localized: "TON EFFRAY\xC9"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765185
-    m_Localized: TON JOYEUX
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765186
-    m_Localized: TON TRISTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765187
-    m_Localized: "PORTEUSE AIGU\xCB"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765188
-    m_Localized: PORTEUSE GRAVE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765189
-    m_Localized: ACCORD EXACT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765190
-    m_Localized: ACCORD INEXACT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765191
-    m_Localized: ACCORD PROCHE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765192
-    m_Localized: AUCUN ACCORD
     m_Metadata:
       m_Items: []
   - m_Id: 1694776004608
@@ -1783,6 +1627,148 @@ MonoBehaviour:
     m_Localized: ALT D.
     m_Metadata:
       m_Items: []
+  - m_Id: 64050721820678
+    m_Localized: '{0} DE SAVOIR PERDU'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820679
+    m_Localized: FICHE DU PROTOCOLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820680
+    m_Localized: RECUEILLI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820681
+    m_Localized: AU MIEUX {0} / s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820682
+    m_Localized: "+{0:plural:{} R\xC9SULTAT|{} R\xC9SULTATS}"
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586363
+  - m_Id: 64050730209280
+    m_Localized: "D\xC9ROULEMENT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403584
+    m_Localized: "PAS ENCORE MONT\xC9 : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403585
+    m_Localized: "PAS ENCORE MONT\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88936269844480
+    m_Localized: "Chaque r\xE9sultat vaut 14 secondes de savoir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403587
+    m_Localized: UNE ANOMALIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792192
+    m_Localized: "ARR\xCATEZ L'EXP\xC9RIENCE, PUIS ALLEZ \xC0 LA STATION AU MUR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792193
+    m_Localized: "Rien. Tout ce que recueille la premi\xE8re session d'une nouvelle
+      combinaison compte double."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101154986233856
+    m_Localized: "\xAB ALL\xD4\_? \xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314240
+    m_Localized: "\xAB QUEL \xC2GE AVEZ-VOUS\_? \xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314241
+    m_Localized: "\xAB \xC0 L'AIDE, JE VOUS EN PRIE\_! \xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314242
+    m_Localized: "\xAB COMMENT VOUS APPELEZ-VOUS\_? \xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314243
+    m_Localized: "\xAB QUE VOULEZ-VOUS\_? \xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314244
+    m_Localized: "PORTEUSE \xC0 110 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314245
+    m_Localized: "PORTEUSE \xC0 220 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314246
+    m_Localized: "PORTEUSE \xC0 432 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314247
+    m_Localized: "PORTEUSE \xC0 880 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314248
+    m_Localized: "PORTEUSE \xC0 1760 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314249
+    m_Localized: "PORTEUSE \xC0 3520 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314250
+    m_Localized: ULTRAVIOLET SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314251
+    m_Localized: RAYONS X SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508544
+    m_Localized: GAMMA SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508545
+    m_Localized: INFRAROUGE SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508546
+    m_Localized: MICRO-ONDES SUR LE PIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508547
+    m_Localized: "LUMI\xC8RE VISIBLE SUR LE PIC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508548
+    m_Localized: ACIDE SULFURIQUE SUR LA CIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508549
+    m_Localized: PESTICIDE SUR LA CIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508550
+    m_Localized: "GLYC\xC9ROL SUR LA CIBLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508551
+    m_Localized: SOUDE CAUSTIQUE SUR LA CIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508552
+    m_Localized: SOLVANT SUR LA CIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508553
+    m_Localized: "HUILE MIN\xC9RALE SUR LA CIBLE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1797,3 +1783,4 @@ MonoBehaviour:
         - id: 104992182278
         - id: 104996376577
         - id: 105000570978
+        - id: 64050721820682

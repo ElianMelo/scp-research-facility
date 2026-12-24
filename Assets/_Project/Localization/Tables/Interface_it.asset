@@ -223,8 +223,8 @@ MonoBehaviour:
     m_Localized: '{0}% del fascicolo aperto'
     m_Metadata:
       m_Items: []
-  - m_Id: 104874741764
-    m_Localized: Niente. La prima sessione di una nuova combinazione vale il doppio.
+  - m_Id: 64050721820672
+    m_Localized: NON REGISTRA
     m_Metadata:
       m_Items: []
   - m_Id: 104874741765
@@ -363,8 +363,8 @@ MonoBehaviour:
     m_Localized: '{0}% APERTO'
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936084
-    m_Localized: NON ANCORA ARCHIVIATI
+  - m_Id: 64050721820677
+    m_Localized: NUOVA COMBINAZIONE, CONOSCENZA RADDOPPIATA
     m_Metadata:
       m_Items: []
   - m_Id: 104878936085
@@ -403,8 +403,8 @@ MonoBehaviour:
     m_Localized: ENERGIA
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130373
-    m_Localized: DATI SESSIONE
+  - m_Id: 64050721820676
+    m_Localized: CONOSCENZA, PERSA SE IL CONTENIMENTO CEDE
     m_Metadata:
       m_Items: []
   - m_Id: 104883130374
@@ -435,12 +435,12 @@ MonoBehaviour:
     m_Localized: FASCICOLO
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130381
-    m_Localized: DATI ARCHIVIATI
+  - m_Id: 64050721820675
+    m_Localized: AL SECONDO
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130382
-    m_Localized: BONUS
+  - m_Id: 64050721820674
+    m_Localized: CONOSCENZA DA ARCHIVIARE
     m_Metadata:
       m_Items: []
   - m_Id: 104887324672
@@ -475,8 +475,8 @@ MonoBehaviour:
     m_Localized: TERMINATO DALL'OPERATORE
     m_Metadata:
       m_Items: []
-  - m_Id: 104992182275
-    m_Localized: NUOVA COMBINAZIONE, DATI RADDOPPIATI
+  - m_Id: 64050721820673
+    m_Localized: PERSA NELLA VIOLAZIONE
     m_Metadata:
       m_Items: []
   - m_Id: 104992182276
@@ -1311,25 +1311,25 @@ MonoBehaviour:
     m_Localized: '[OMISSIS]'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571036
-    m_Localized: "Mantieni la camera entro un profilo di temperatura, dalla criogenia
-      all'incenerimento. Umidit\xE0, pressione e luci modellano la risposta del soggetto."
+  - m_Id: 64050688266240
+    m_Localized: REGISTRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571037
-    m_Localized: Trasmetti frasi con l'intonazione e la frequenza portante che scegli.
-      Trova la trasmissione a cui il soggetto risponde senza provocarlo.
+  - m_Id: 101155082702849
+    m_Localized: "L'aria viziata per lui \xE8 la Pestilenza. Gli agenti medicinali
+      lo interessano; l'acido lo prende per un insulto."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571038
-    m_Localized: Investi il soggetto con luce visibile, ultravioletti, raggi X, gamma,
-      infrarossi e microonde. Scopri che cosa assorbe tenendo bassa la dose.
+  - m_Id: 101155082702848
+    m_Localized: "Inietta acidi, solventi e oli e tieni il vapore alla densit\xE0
+      a cui il soggetto risponde. Ogni agente suscita un'altra emozione: alcune rendono,
+      altre lo calmano."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571039
-    m_Localized: "Inietta acidi, solventi e oli come gas, foschia o nebbia. Registra
-      le reazioni del soggetto tenendo la tossicit\xE0 sotto la tolleranza delle
-      guarnizioni."
+  - m_Id: 101155078508555
+    m_Localized: 'Sintonizza luce visibile, ultravioletti, raggi X, gamma, infrarossi
+      e microonde dove il soggetto li assorbe. Ognuno suscita un''altra emozione:
+      alcune rendono, altre lo calmano.'
     m_Metadata:
       m_Items: []
   - m_Id: 105000571040
@@ -1340,11 +1340,6 @@ MonoBehaviour:
     m_Localized: Predatori in branco, senza occhi. Attirano la preda con le voci
       delle persone che hanno preso. Il loro alito contiene un amnestico. Tenuti
       al freddo, in aria satura e a pressione negativa.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571042
-    m_Localized: Il calore lo tormenta, e chiama con voci rubate. L'aria rarefatta
-      o secca fa salire il suo alito nei condotti. Freddo e buio svegliano il cacciatore.
     m_Metadata:
       m_Items: []
   - m_Id: 105000571043
@@ -1372,11 +1367,6 @@ MonoBehaviour:
       tocco \xE8 letale."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571048
-    m_Localized: "Scambia caldo e umidit\xE0 per febbre e chiede della salute dell'operatore.
-      Il freddo smuove i corpi che ha guarito."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571049
     m_Localized: "Risponde alle parole pi\xF9 che al tono. Le domande personali e
       i toni ostili per lui sono sintomi."
@@ -1387,9 +1377,10 @@ MonoBehaviour:
       La dose fa ammalare l'ala; lui offre cure."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571051
-    m_Localized: "L'aria viziata per lui \xE8 la Pestilenza. Gli agenti medicinali
-      lo interessano; i caustici lo irritano."
+  - m_Id: 101155078508554
+    m_Localized: 'Trasmetti frasi con l''intonazione e la portante che scegli. Ogni
+      frase, e anche il silenzio, suscita un''altra emozione del soggetto: alcune
+      rendono, altre lo calmano.'
     m_Metadata:
       m_Items: []
   - m_Id: 105000571052
@@ -1400,11 +1391,6 @@ MonoBehaviour:
     m_Localized: Statua umanoide nera che si sposta alle spalle degli osservatori
       quando nessuno la guarda. Assorbe energia radiante a frequenze sconosciute.
       Tenere la telecamera su di essa.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571054
-    m_Localized: Assorbe il calore radiante e lo restituisce. Al buio nessuno la
-      guarda, e si muove.
     m_Metadata:
       m_Items: []
   - m_Id: 105000571055
@@ -1431,11 +1417,6 @@ MonoBehaviour:
       Il piombo lo rallenta.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571060
-    m_Localized: "Caldo e umidit\xE0 accelerano la sua putrefazione. Il freddo lo
-      rallenta; il buio lo lascia vagare nelle pareti."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571061
     m_Localized: Lo attira la paura. Suppliche e voci spaventate lo fanno avvicinare.
     m_Metadata:
@@ -1458,96 +1439,61 @@ MonoBehaviour:
     m_Localized: FREDDO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571066
-    m_Localized: FREDDO INTENSO
+  - m_Id: 88000378015748
+    m_Localized: 'Tieni una temperatura che non sta mai ferma, dalla criogenia all''incenerimento.
+      Ogni profilo suscita un''altra emozione del soggetto: alcune rendono, altre
+      lo calmano.'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571067
-    m_Localized: CALORE IMPROVVISO
+  - m_Id: 88000373821440
+    m_Localized: NEUTRO SULLA MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571068
-    m_Localized: FREDDO IMPROVVISO
+  - m_Id: 88000369627136
+    m_Localized: FREDDO SULLA MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571069
-    m_Localized: CALORE INTERROTTO
+  - m_Id: 88000378015747
+    m_Localized: "Caldo e umidit\xE0 accelerano la sua putrefazione, e questo gli
+      piace. Il freddo lo rallenta e lo rende pi\xF9 trattabile; il fuoco \xE8 luce,
+      e lo respinge. Il buio lo lascia vagare nelle pareti."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571070
-    m_Localized: FINE DEL FREDDO
+  - m_Id: 88000378015746
+    m_Localized: Assorbe il calore radiante e lo restituisce, e sembra gradirlo.
+      Il gelo la fa rannicchiare. Al buio nessuno la guarda, e si muove.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571071
-    m_Localized: BASSA PRESSIONE
+  - m_Id: 88000378015745
+    m_Localized: "Scambia il caldo per febbre, ed \xE8 lieto di avere un paziente.
+      Nell'aria mite e ferma sente la Pestilenza; il fuoco lo scambia per i roghi
+      della peste. Il freddo smuove i corpi che ha guarito."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571072
-    m_Localized: ARIA SECCA
+  - m_Id: 88000378015744
+    m_Localized: L'aria fresca come nella sua cella lo tranquillizza; l'aria tiepida
+      come un corpo la scambia per preda. Il fuoco lo fa infuriare. L'aria rarefatta
+      o secca fa salire il suo alito nei condotti. Il gelo sveglia il cacciatore.
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571073
-    m_Localized: ARIA UMIDA
+  - m_Id: 88000373821441
+    m_Localized: CALDO SULLA MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571074
-    m_Localized: ARIA IN MOTO
+  - m_Id: 88000373821443
+    m_Localized: VUOTO SULLA MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571075
-    m_Localized: ARIA FERMA
+  - m_Id: 88000310906880
+    m_Localized: CRIOGENIA SULLA MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571076
-    m_Localized: ARIA PULITA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571077
-    m_Localized: L'ARIA SI SCHIARISCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571078
-    m_Localized: BUIO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571079
-    m_Localized: LUCI SPENTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571080
-    m_Localized: LUCI ACCESE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571081
-    m_Localized: RITORNO DELLE LUCI
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571082
-    m_Localized: LUCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571083
-    m_Localized: LUCE IMPROVVISA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571084
-    m_Localized: LUCE INTERROTTA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571085
-    m_Localized: STABILE
+  - m_Id: 88000373821442
+    m_Localized: INCENERIMENTO SULLA MIRA
     m_Metadata:
       m_Items: []
   - m_Id: 105000571086
     m_Localized: FUORI INTERVALLO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571087
-    m_Localized: SORGENTE IONIZZANTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571088
-    m_Localized: NESSUNA SORG. IONIZZANTE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571089
@@ -1558,60 +1504,20 @@ MonoBehaviour:
     m_Localized: ASSORBIMENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571091
-    m_Localized: NULLA DI ASSORBITO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571092
-    m_Localized: ASSORBIMENTO PERSO
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571093
     m_Localized: IMPULSO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571094
-    m_Localized: IMPULSO ASSORBITO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571095
-    m_Localized: VAPORE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571096
     m_Localized: NEBBIA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571097
-    m_Localized: NIENTE NEBBIA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571098
-    m_Localized: CORROSIVO
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571099
     m_Localized: PESTICIDA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571100
-    m_Localized: OLIO O GLICEROLO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571101
-    m_Localized: OLIO O GLICEROLO, DENSO
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571102
     m_Localized: "TOSSICIT\xC0"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571103
-    m_Localized: "TOSSICIT\xC0 TOLLERABILE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571104
-    m_Localized: "TOSSICIT\xC0 ALTA"
     m_Metadata:
       m_Items: []
   - m_Id: 105000571105
@@ -1620,66 +1526,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 105000571106
     m_Localized: SILENZIO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571107
-    m_Localized: UNA VOCE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571108
-    m_Localized: DOMANDA PERSONALE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571109
-    m_Localized: NESSUNA DOMANDA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571110
-    m_Localized: RICHIESTA D'AIUTO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571111
-    m_Localized: TONO OSTILE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571112
-    m_Localized: TONO CORTESE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765184
-    m_Localized: TONO SPAVENTATO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765185
-    m_Localized: TONO GIOIOSO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765186
-    m_Localized: TONO TRISTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765187
-    m_Localized: PORTANTE ACUTA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765188
-    m_Localized: PORTANTE GRAVE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765189
-    m_Localized: SINTONIA ESATTA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765190
-    m_Localized: SINTONIA INESATTA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765191
-    m_Localized: SINTONIA VICINA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765192
-    m_Localized: NESSUNA SINTONIA
     m_Metadata:
       m_Items: []
   - m_Id: 1694776004608
@@ -1783,6 +1629,148 @@ MonoBehaviour:
     m_Localized: ALT DX.
     m_Metadata:
       m_Items: []
+  - m_Id: 64050721820678
+    m_Localized: '{0} DI CONOSCENZA PERSA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820679
+    m_Localized: SCHEDA DEL PROTOCOLLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820680
+    m_Localized: RACCOLTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820681
+    m_Localized: AL MASSIMO {0} / s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820682
+    m_Localized: +{0:plural:{} RISULTATO|{} RISULTATI}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586362
+  - m_Id: 64050730209280
+    m_Localized: COME SI CONDUCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403584
+    m_Localized: 'NON ANCORA MONTATO: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403585
+    m_Localized: NON ANCORA MONTATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88936269844480
+    m_Localized: Ogni risultato vale 14 secondi di conoscenza.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403587
+    m_Localized: UN'ANOMALIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792192
+    m_Localized: FERMA L'ESPERIMENTO, POI VAI ALLA STAZIONE SUL MURO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792193
+    m_Localized: "Niente. Tutto ci\xF2 che raccoglie il primo turno di una nuova
+      combinazione vale il doppio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101154986233856
+    m_Localized: '"PRONTO?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314240
+    m_Localized: '"QUANTI ANNI HAI?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314241
+    m_Localized: '"AIUTO, TI PREGO!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314242
+    m_Localized: '"COME TI CHIAMI?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314243
+    m_Localized: '"CHE COSA VUOI?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314244
+    m_Localized: PORTANTE A 110 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314245
+    m_Localized: PORTANTE A 220 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314246
+    m_Localized: PORTANTE A 432 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314247
+    m_Localized: PORTANTE A 880 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314248
+    m_Localized: PORTANTE A 1760 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314249
+    m_Localized: PORTANTE A 3520 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314250
+    m_Localized: ULTRAVIOLETTO SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314251
+    m_Localized: RAGGI X SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508544
+    m_Localized: GAMMA SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508545
+    m_Localized: INFRAROSSO SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508546
+    m_Localized: MICROONDE SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508547
+    m_Localized: LUCE VISIBILE SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508548
+    m_Localized: ACIDO SOLFORICO SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508549
+    m_Localized: PESTICIDA SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508550
+    m_Localized: GLICEROLO SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508551
+    m_Localized: SODA CAUSTICA SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508552
+    m_Localized: SOLVENTE SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508553
+    m_Localized: OLIO MINERALE SULLA MIRA
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1797,3 +1785,4 @@ MonoBehaviour:
         - id: 104992182278
         - id: 104996376577
         - id: 105000570978
+        - id: 64050721820682

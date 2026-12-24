@@ -159,6 +159,70 @@ MonoBehaviour:
     m_Key: 106/note
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Key: protocol/thermal.purpose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Key: protocol/thermal.method
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Key: protocol/thermal.findings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Key: protocol/phonetic.purpose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Key: protocol/phonetic.method
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Key: protocol/phonetic.findings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Key: protocol/radiological.purpose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Key: protocol/radiological.method
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Key: protocol/radiological.findings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Key: protocol/chemical.purpose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Key: protocol/chemical.method
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Key: protocol/chemical.findings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Key: notice/title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Key: notice/intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Key: notice/steps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Key: notice/end
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items:
     - rid: 5280131350621586354

@@ -896,10 +896,16 @@ internal sealed class OfficeKit
     /// <summary>
     /// The place of the countermeasure station on a wall away from the desk, under a hooded lamp so that it
     /// can be found in the dark. StationKit puts the machine there once the room's protocol is known
-    /// (ExperimentSceneBuilder.AddInterference), its front to its own -Z.
+    /// (ExperimentSceneBuilder.AddInterference), its front to its own -Z. On a nail beside it, on the side given (-1 left,
+    /// 1 right), hangs the notice that says what to do when something happens in the room (PaperBoard).
     /// </summary>
-    internal void Countermeasures(in Line w, float x, float y)
+    internal void Countermeasures(in Line w, float x, float y, int side = -1, float proud = 0.002f)
     {
+        var notice = Spawn("PaperBoard", control, Vector3.zero);
+        notice.name = "AnomalyNotice";
+        float beside = x + side * (StationKit.HalfWidth + 0.055f + ControlKit.BoardWide * 0.5f);
+        notice.transform.SetPositionAndRotation(w.At(beside, y + 0.05f, proud), Quaternion.Euler(0f, w.yaw, 0f) * Quaternion.Euler(0f, 0f, side * 0.9f) * Quaternion.Euler(-90f, 0f, 0f));
+        shell.Bar(pipe, w.At(beside, y + 0.05f + ControlKit.BoardLong * 0.5f + 0.004f), w.At(beside, y + 0.05f + ControlKit.BoardLong * 0.5f + 0.006f, proud + 0.018f), 0.0035f, 8);
         const float half = StationKit.HalfWidth, up = StationKit.HalfHeight;
         var place = new GameObject("CountermeasureStation").transform;
         place.SetParent(control, false);

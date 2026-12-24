@@ -23,14 +23,6 @@ MonoBehaviour:
     m_Key: CHAMBER LIGHTS
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928769
-    m_Key: COLD INJECTION
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58640928770
-    m_Key: HEAT INJECTION
-    m_Metadata:
-      m_Items: []
   - m_Id: 58640928771
     m_Key: HUMIDITY
     m_Metadata:
@@ -635,10 +627,6 @@ MonoBehaviour:
     m_Key: ELAPSED
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123171
-    m_Key: DATA
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123172
     m_Key: POWER
     m_Metadata:
@@ -735,10 +723,6 @@ MonoBehaviour:
     m_Key: TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123196
-    m_Key: IN RANGE
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123197
     m_Key: VENTING
     m_Metadata:
@@ -753,10 +737,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123200
     m_Key: PRESS (DESK)
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123201
-    m_Key: DATA RATE
     m_Metadata:
       m_Items: []
   - m_Id: 58645123202
@@ -791,10 +771,6 @@ MonoBehaviour:
     m_Key: CHARGING
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123210
-    m_Key: MASS FLUCT
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123211
     m_Key: PURGING
     m_Metadata:
@@ -813,10 +789,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123215
     m_Key: VAPOR DENSITY
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123216
-    m_Key: TOXICITY INDEX
     m_Metadata:
       m_Items: []
   - m_Id: 58645123217
@@ -851,36 +823,16 @@ MonoBehaviour:
     m_Key: INTERLOCK. STOP THE EXPERIMENT
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123225
-    m_Key: Select a profile, then push the lever forward to start.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123226
-    m_Key: Hold TEMP in the band with COLD / HEAT. Match HUMID and PRESS.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123227
     m_Key: Load a phrase cartridge, set inflection and frequency, then TRANSMIT.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123228
-    m_Key: Try other phrases and tones. Raise MATCH; keep the subject calm.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
     m_Key: Pick an emission, tune it, then turn the key to ARMED.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123230
-    m_Key: Tune for highest ABSORPTION. BURST when READY. Watch DOSE.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123231
     m_Key: Choose an agent and mode, press START, then INJECT.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123232
-    m_Key: INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123233
@@ -923,10 +875,6 @@ MonoBehaviour:
     m_Key: '{0} containment verified. Protocol: {1}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123243
-    m_Key: No session of {0} in {1} on file. The first one archived counts double.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123244
     m_Key: 'Desk controls not fitted: {0}. The research grid authorizes them.'
     m_Metadata:
@@ -960,20 +908,12 @@ MonoBehaviour:
     m_Key: Session closed on power loss.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123252
-    m_Key: 'Session closed: operator left the room.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123253
     m_Key: Session ended by operator.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123254
     m_Key: Emitters disarmed.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123255
-    m_Key: 'Data archived: {0} units.'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123256
@@ -996,32 +936,12 @@ MonoBehaviour:
     m_Key: '{0} CONTAINMENT BREACH.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123261
-    m_Key: Lockdown engaged. {0}% of the session data lost.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Key: Lockdown lifted. {0} recontained.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123263
-    m_Key: Session cut off. Half of its data recovered.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123264
     m_Key: BATTERY DEPLETED. Emitters offline.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123265
-    m_Key: 'NEW PAIRING ON FILE: {0} / {1}. Data counted double.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123266
-    m_Key: +{0} KNOWLEDGE credited ({1} data, +{2} bonus).
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123267
-    m_Key: +{0} KNOWLEDGE credited.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123268
@@ -1072,24 +992,12 @@ MonoBehaviour:
     m_Key: Reach an emotion often enough and the file will show what it is worth.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123280
-    m_Key: "Thermal profile: {0}. Target {1} \xB0C \xB1{2}."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123281
     m_Key: Humidity set to {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123282
     m_Key: Pressure set to {0}.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123283
-    m_Key: "Temperature stabilized at {0} \xB0C."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123284
-    m_Key: "Temperature out of range ({0} \xB0C)."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123285
@@ -1102,10 +1010,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123287
     m_Key: Emergency vent closed.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123288
-    m_Key: Thermal systems on standby. Start the experiment first.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123289
@@ -2428,20 +2332,236 @@ MonoBehaviour:
     m_Key: COLD (DESK)
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576897
-    m_Key: SITE-19 // FACILITY STATUS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6022970576898
-    m_Key: BATTERY
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6022970576899
-    m_Key: SECURITY
-    m_Metadata:
-      m_Items: []
   - m_Id: 6891053092864
     m_Key: CONTAINMENT LOST (DESK)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959048470528
+    m_Key: No run of {0} in {1} on file. All that this one gathers counts double.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959107190784
+    m_Key: 'Lockdown engaged. All that this run gathered is lost: {0} KNOWLEDGE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385088
+    m_Key: 'Session cut off. All that this run gathered is lost: {0} KNOWLEDGE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385089
+    m_Key: 'NEW PAIRING ON FILE: {0} / {1}. Knowledge counted double.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385090
+    m_Key: +{0} KNOWLEDGE filed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385091
+    m_Key: Session closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385092
+    m_Key: 'FINDING: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385093
+    m_Key: '{0} FOUND'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959111385094
+    m_Key: 'The protocol''s file is on the clipboard: [{0}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579392
+    m_Key: Select a profile, then push the EXPERIMENT lever forward to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579395
+    m_Key: "Thermal profile: {0}. It rests at {1} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579396
+    m_Key: "Target: {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579397
+    m_Key: "NEW TARGET: {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579398
+    m_Key: "On the target, at {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579399
+    m_Key: "Off the target, at {0} \xB0C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579400
+    m_Key: The temperature is swinging. {0} feels every turn of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579401
+    m_Key: ON TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579402
+    m_Key: NEARLY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579403
+    m_Key: OFF TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959115579404
+    m_Key: SWING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773697
+    m_Key: RAPPORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773698
+    m_Key: AIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773699
+    m_Key: MIST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773700
+    m_Key: NEW PAIRING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773701
+    m_Key: ANOMALY NOTICE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773702
+    m_Key: READ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773703
+    m_Key: PUT AWAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908545282048
+    m_Key: TEMPERATURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908738220032
+    m_Key: LEVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908738220033
+    m_Key: BRINGS OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414336
+    m_Key: HOLD THE TARGET TO FIND OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414337
+    m_Key: STIRS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414338
+    m_Key: CALMS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414340
+    m_Key: It is stirring. Change to a profile that calms it, and hold its TARGET.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063266746368
+    m_Key: HELLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063400964096
+    m_Key: AGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158400
+    m_Key: HELP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158401
+    m_Key: NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158402
+    m_Key: WANT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158403
+    m_Key: TRANSMIT TO FIND OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158404
+    m_Key: HOLD THE PEAK TO FIND OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158405
+    m_Key: STILL HEARS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158406
+    m_Key: PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158407
+    m_Key: ON THE PEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158408
+    m_Key: THE PEAK HAS MOVED. {0} takes nothing in at {1} any more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158409
+    m_Key: 'NEW TARGET: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158410
+    m_Key: 'Target: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158411
+    m_Key: It is stirring. Some phrases calm it, and so may silence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352704
+    m_Key: Each phrase brings out its own emotion. A good MATCH pays more until it
+      fades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352705
+    m_Key: It is stirring. Some carriers calm it, and so may silence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352706
+    m_Key: Each carrier brings out its own emotion. A good MATCH pays more until
+      it fades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352707
+    m_Key: It is stirring. Change to an emission that calms it, and find its peak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352708
+    m_Key: Tune until ABSORPTION peaks, and stay there. Each emission brings out
+      its own emotion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352709
+    m_Key: It is stirring. Change to an agent that calms it, and hold the TARGET.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352711
+    m_Key: The air is turning foul. VENTILATION before TOXICITY reaches 70 %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90507015720960
+    m_Key: INJECT until the vapour is on the TARGET and hold it. Each agent brings
+      out its own emotion.
     m_Metadata:
       m_Items: []
   m_Metadata:

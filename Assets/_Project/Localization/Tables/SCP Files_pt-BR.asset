@@ -293,6 +293,158 @@ MonoBehaviour:
       tem degraus.]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: "Descobrir o que a temperatura faz com uma entidade, e o que ela
+      sente. Cada perfil \xE9 mantido em um alvo, o alvo muda de lugar, e o que a
+      entidade demonstra \xE9 registrado enquanto a sess\xE3o durar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: "Escolha um perfil e empurre EXPERIMENTO. O conhecimento chega a
+      cada segundo; n\xE3o \xE9 preciso parar para receb\xEA-lo.\nA alavanca TEMPERATURA
+      mostra para onde leva a c\xE2mara: \xE0 esquerda, mais frio; \xE0 direita,
+      mais quente. Mantenha TEMP no ALVO.\nCada perfil desperta outra emo\xE7\xE3o.
+      Umas rendem e agitam a entidade, outras a acalmam: troque a tempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: "Mantenha a temperatura no alvo.|No alvo, o conhecimento chega [[tr\xEAs
+      quartos mais r\xE1pido]], e o perfil [[desperta sua emo\xE7\xE3o]].\nLeve a
+      entidade a uma emo\xE7\xE3o.|Cada perfil tem [[uma emo\xE7\xE3o pr\xF3pria,
+      outra em cada entidade]]. Ela dura [[enquanto o alvo for mantido]].\nFique
+      em uma emo\xE7\xE3o que agita a entidade.|Ela rende [[cerca do dobro]] e pode
+      romper a conten\xE7\xE3o [[em meio minuto]].\nMude para um perfil que a acalme.|Uma
+      emo\xE7\xE3o tranquila acalma a entidade [[em poucos segundos]]. Parar o experimento
+      [[n\xE3o acalma nada]].\nSiga o alvo at\xE9 o pr\xF3ximo lugar.|Ele nunca fica
+      [[muito mais de meio minuto]], e se muda para [[bem longe a cada vez]].\nJogue
+      a alavanca de um lado para o outro.|Cada virada [[atravessa a entidade]]. Uma
+      mudan\xE7a lenta [[custa menos que duas r\xE1pidas]].\nLeve a c\xE2mara longe,
+      para o lado do perfil.|Os perfis frios rendem [[quanto mais frio estiver]],
+      os quentes [[quanto mais quente]], o v\xE1cuo [[quanto mais rarefeito o ar]].\nD\xEA
+      \xE0 c\xE2mara o ar pr\xF3prio do perfil.|Umidade e press\xE3o que combinam
+      com o perfil rendem [[um quarto a mais cada uma]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: "Descobrir o que uma voz faz com uma entidade, e o que ela sente.
+      Frases gravadas s\xE3o tocadas para ela, cada vez em outro tom e altura, e
+      tudo o que responder \xE9 registrado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: "Escolha uma frase e aperte TRANSMITIR. A primeira abre a sess\xE3o,
+      e dali em diante o conhecimento chega a cada segundo.\nEnquanto ainda \xE9
+      ouvida, cada frase desperta outra emo\xE7\xE3o, e o sil\xEAncio tamb\xE9m.
+      Umas rendem e agitam a entidade, outras a acalmam: troque a tempo.\nSINTONIA
+      diz o quanto frase, entona\xE7\xE3o e portadora est\xE3o perto do que a entidade
+      espera. Uma boa rende mais at\xE9 passar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: "Chegue a uma sintonia de 60 %.|Um v\xEDnculo [[multiplica o que
+      chega]], e some [[em um quarto de minuto]]. Quanto melhor a sintonia, [[mais
+      tempo ela \xE9 ouvida]].\nLeve a entidade a uma emo\xE7\xE3o.|Cada frase tem
+      [[uma emo\xE7\xE3o pr\xF3pria, outra em cada entidade]]. Uma entidade [[ouve
+      a altura, n\xE3o as palavras]].\nFique em uma emo\xE7\xE3o que agita a entidade.|Ela
+      rende [[cerca do dobro]] e pode romper a conten\xE7\xE3o [[em meio minuto]].\nMude
+      para uma frase que a acalme.|Uma emo\xE7\xE3o tranquila acalma a entidade [[em
+      poucos segundos]]. Encerrar a sess\xE3o [[n\xE3o acalma nada]].\nN\xE3o diga
+      nada at\xE9 a \xFAltima frase passar.|O sil\xEAncio [[tamb\xE9m \xE9 ouvido]].
+      Ele acalma algumas entidades, e outras [[n\xE3o o suportam]].\nAche a sintonia
+      exata.|Frase, entona\xE7\xE3o e portadora [[contam uma a uma]]: mude [[uma
+      coisa de cada vez]]. Depois a entidade [[quer ouvir outra coisa]].\nSuba a
+      portadora aos degraus mais altos.|Tons estridentes [[deixam quase toda entidade
+      tensa]].\nFale com raiva ou desespero sem que ningu\xE9m pe\xE7a.|Uma voz hostil
+      [[provoca a entidade]], n\xE3o importa [[quais sejam as palavras]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: "Descobrir o que a luz e a radia\xE7\xE3o fazem com uma entidade,
+      e o que ela sente. Ela absorve cada emiss\xE3o em um lugar do dial, e esse
+      lugar \xE9 procurado \xE0 m\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: "Escolha uma emiss\xE3o e gire a chave. O conhecimento chega a cada
+      segundo com os emissores armados.\nGire SINTONIA devagar at\xE9 o pico de ABSOR\xC7\xC3O
+      e fique nele. Depois de um tempo o pico muda de lugar. Fique de olho na DOSE.\nCada
+      emiss\xE3o desperta outra emo\xE7\xE3o. Umas rendem e agitam a entidade, outras
+      a acalmam: ache uma calma antes de precisar dela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: "Gire o dial at\xE9 a entidade absorver.|Cada emiss\xE3o entra [[em
+      um lugar do dial]]. Quanto mais perto dele, [[mais r\xE1pido vem o conhecimento]].\nLeve
+      a entidade a uma emo\xE7\xE3o.|Cada emiss\xE3o tem [[uma emo\xE7\xE3o pr\xF3pria,
+      outra em cada entidade]]. Ela dura [[enquanto o pico for mantido]].\nFique
+      em uma emo\xE7\xE3o que agita a entidade.|Ela rende [[cerca do dobro]] e pode
+      romper a conten\xE7\xE3o [[em meio minuto]].\nMude para uma emiss\xE3o que
+      a acalme.|Uma emo\xE7\xE3o tranquila acalma a entidade [[em poucos segundos]],
+      se [[o pico j\xE1 for conhecido]]. Desarmar [[n\xE3o acalma nada]].\nMantenha
+      um pico enquanto ele durar.|Depois de [[cerca de meio minuto]] ele [[se desloca
+      no dial]]. Os picos das outras [[ficam onde est\xE3o]].\nSuba a intensidade
+      enquanto ela absorve.|Mais pot\xEAncia traz [[mais conhecimento e mais dose]],
+      e o que quer que a entidade sinta, [[ela sente mais forte]].\nMantenha uma
+      dose no medidor por vinte segundos.|A dose [[se acumula]]. Ela cai [[duas vezes
+      mais r\xE1pido com o feixe desligado]].\nDispare um pulso no pico.|O que \xE9
+      absorvido volta [[como conhecimento, na hora]]. O clar\xE3o [[\xE9 sentido
+      por todas elas]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: "Descobrir o que o ar envenenado faz com uma entidade, e o que ela
+      sente. O vapor de cada agente \xE9 mantido em um alvo, o alvo muda de lugar,
+      e cada mudan\xE7a na entidade \xE9 registrada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: "Escolha um agente, aperte INICIAR e depois INJETAR. O conhecimento
+      chega a cada segundo, e mais r\xE1pido quanto mais denso o vapor.\nMantenha
+      o vapor no ALVO: INJETAR o adensa, e sozinho ele se dissipa.\nCada agente desperta
+      outra emo\xE7\xE3o. Umas rendem e agitam a entidade, outras a acalmam: troque
+      a tempo. Acima de 70 % de TOXICIDADE as veda\xE7\xF5es cedem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: "Mantenha o vapor no alvo.|No alvo, o conhecimento chega [[tr\xEAs
+      quartos mais r\xE1pido]]. Ele nunca fica [[muito mais de meio minuto]].\nLeve
+      a entidade a uma emo\xE7\xE3o.|Cada agente tem [[uma emo\xE7\xE3o pr\xF3pria,
+      outra em cada entidade]]. Ela dura [[enquanto o alvo for mantido]].\nFique
+      em uma emo\xE7\xE3o que agita a entidade.|Ela rende [[cerca do dobro]] e pode
+      romper a conten\xE7\xE3o [[em meio minuto]].\nMude para um agente que a acalme.|A
+      linha [[troca na hora]], e uma emo\xE7\xE3o tranquila acalma a entidade [[em
+      poucos segundos]]. Parar [[n\xE3o acalma nada]].\nInjete um agente pela primeira
+      vez.|Cada resposta que ainda n\xE3o consta vale [[dez segundos de conhecimento,
+      na hora]].\nDeixe a toxicidade passar de 70 %.|Dali em diante [[as veda\xE7\xF5es
+      cedem]], e a agita\xE7\xE3o [[sobe sozinha]].\nVentile a c\xE2mara depois que
+      o ar ficar ruim.|A ventila\xE7\xE3o leva [[o vapor junto com o veneno]]. Contra
+      um fluxo forte, [[os dois podem ficar ligados]].\nPurgue a c\xE2mara.|Uma purga
+      [[limpa tudo em segundos]], e [[a entidade a sente como um golpe]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: ANOMALIA NA SALA DE CONTROLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: "Luzes falhando, vozes, marcas nas paredes, algu\xE9m nos corredores:
+      a entidade est\xE1 entrando nesta sala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: "PARE O EXPERIMENTO|Nada pode ser consertado com a sess\xE3o em
+      curso. Parar tamb\xE9m d\xE1 mais tempo.\nVENHA A ESTA ESTA\xC7\xC3O|{0} \xE9
+      a \xFAnica coisa que acaba com isso.\nACHE O AJUSTE|Puxe a manivela. As luzes
+      correm para onde cada controle deve ir. Gire-os, puxe de novo. Verde \xE9 o
+      certo.\nMANIVELA AT\xC9 O FIM: ACABOU|Volte \xE0 mesa e comece o experimento
+      de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: "Se ningu\xE9m agir, a conten\xE7\xE3o cai em cerca de meio minuto,
+      e tudo o que este turno reuniu se perde."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

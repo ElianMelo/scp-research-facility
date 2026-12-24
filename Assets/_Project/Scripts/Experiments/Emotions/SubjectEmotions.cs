@@ -9,9 +9,6 @@ using UnityEngine;
 /// </summary>
 public class SubjectEmotions : MonoBehaviour
 {
-    /// <summary>Agitation a second from the mood itself, for each whole point its aggression is above or below 1.</summary>
-    const float Temper = 0.014f;
-
     ExperimentController experiment;
     SubjectProfile profile;
     EmotionSense sense;
@@ -37,7 +34,7 @@ public class SubjectEmotions : MonoBehaviour
         experiment = room;
         profile = room.Profile;
         motion = room.Subject != null ? room.Subject.GetComponent<SubjectMotion>() : null;
-        sense = new EmotionSense(profile.Emotions, room.Protocol, SubjectCatalog.StimulusCount);
+        sense = new EmotionSense(profile.Emotions, room.Protocol);
         sense.Reached += OnReached;
         sense.Faded += r => Log(Loc.F("{0} subsiding.", Loc.T(EmotionCatalog.Name(r.Emotion))), TerminalScreen.Dim);
         PercentAtStart = ScpArchive.Percent(profile.Id);
@@ -70,15 +67,41 @@ public class SubjectEmotions : MonoBehaviour
     /// <summary>What the emotion it feels multiplies a metric by: 1 when it feels nothing.</summary>
     public float Scale(EmotionMetric metric) => Felt == null ? 1f : Felt.Of(metric, ScpArchive.Confirmed(profile.Id, Felt.Emotion));
 
-    /// <summary>What the mood itself does to its agitation, a second.</summary>
-    public float Stirring => (Scale(EmotionMetric.Aggression) - 1f) * Temper;
+    /// <summary>What the mood itself does to its agitation, a second: it stirs the subject, or calms it.</summary>
+    public float Stirring
+    {
+        get
+        {
+            float by = Scale(EmotionMetric.Aggression) - 1f;
+            return by * (by > 0f ? experiment.Temper.x : experiment.Temper.y);
+        }
+    }
+
+    /// <summary>
+    /// What is on file about what a choice at the desk brings on (a thermal profile, a phrase, an emission, an agent): the
+    /// emotion once it has been seen to, else null; and which way it takes the subject, as arrows: ^^ stirs it, vv calms it.
+    /// </summary>
+    public Response Brings(Stimulus choice, out string way, out bool confirmed)
+    {
+        way = "?";
+        confirmed = false;
+        foreach (var r in profile.Emotions)
+            foreach (var by in r.Elicitations)
+            {
+                if (by.Protocol != experiment.Protocol || by.Stimulus != choice) continue;
+                if (!ScpArchive.Known(profile.Id, r.Emotion, by)) return null;
+                confirmed = ScpArchive.Confirmed(profile.Id, r.Emotion);
+                float much = r.Of(EmotionMetric.Aggression, confirmed);
+                way = much switch { <= 0.4f => "vvv", < 0.7f => "vv", < 1f => "v", < 1.4f => "^", < 1.8f => "^^", _ => "^^^" };
+                return r;
+            }
+        return null;
+    }
 
     static void Drain(float scale)
     {
         if (GameManager.Instance != null) GameManager.Instance.DrainScale = scale;
     }
-
-    public void Hit(Stimulus stimulus, float amount) => sense.Hit(stimulus, amount);
 
     /// <summary>One frame of a running session, with the levels of everything the chamber is doing.</summary>
     public void Tick(float dt, float[] levels, bool recording)

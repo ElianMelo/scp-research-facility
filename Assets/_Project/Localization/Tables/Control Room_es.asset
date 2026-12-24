@@ -26,12 +26,12 @@ MonoBehaviour:
     m_Localized: "LUCES DE LA C\xC1MARA"
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928769
-    m_Localized: "INYECCI\xD3N DE FR\xCDO"
+  - m_Id: 52959115579404
+    m_Localized: "OSCILACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928770
-    m_Localized: "INYECCI\xD3N DE CALOR"
+  - m_Id: 52959115579403
+    m_Localized: LEJOS
     m_Metadata:
       m_Items: []
   - m_Id: 58640928771
@@ -630,8 +630,9 @@ MonoBehaviour:
     m_Localized: TIEMPO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123171
-    m_Localized: DATOS
+  - m_Id: 52959048470528
+    m_Localized: "Ning\xFAn turno de {0} en {1} archivado. Todo lo que re\xFAna este
+      cuenta doble."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123172
@@ -730,8 +731,8 @@ MonoBehaviour:
     m_Localized: META
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123196
-    m_Localized: EN RANGO
+  - m_Id: 52959115579402
+    m_Localized: CASI
     m_Metadata:
       m_Items: []
   - m_Id: 58645123197
@@ -750,8 +751,8 @@ MonoBehaviour:
     m_Localized: PRES
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123201
-    m_Localized: RITMO DE DATOS
+  - m_Id: 52959115579401
+    m_Localized: EN LA META
     m_Metadata:
       m_Items: []
   - m_Id: 58645123202
@@ -786,10 +787,6 @@ MonoBehaviour:
     m_Localized: CARGANDO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123210
-    m_Localized: FLUCT. MASA
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123211
     m_Localized: PURGANDO
     m_Metadata:
@@ -808,10 +805,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123215
     m_Localized: DENS. DE VAPOR
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123216
-    m_Localized: "\xCDND. TOXICIDAD"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123217
@@ -846,39 +839,28 @@ MonoBehaviour:
     m_Localized: "BLOQUEO. DET\xC9N EL EXPERIMENTO"
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123225
-    m_Localized: Elige un perfil y empuja la palanca para empezar.
+  - m_Id: 52959115579400
+    m_Localized: "La temperatura oscila. {0} nota cada vaiv\xE9n."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123226
-    m_Localized: "Mant\xE9n TEMP en la franja con FR\xCDO / CALOR. Ajusta HUM y PRES."
+  - m_Id: 52959115579399
+    m_Localized: "Fuera de la meta, a {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123227
     m_Localized: "Carga una frase, ajusta entonaci\xF3n y frecuencia, y TRANSMITIR."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123228
-    m_Localized: "Prueba otras frases y tonos. Sube la SINTON\xCDA; mant\xE9n en
-      calma al sujeto."
+  - m_Id: 52959115579398
+    m_Localized: "En la meta, a {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
     m_Localized: "Elige una emisi\xF3n, sinton\xEDzala y gira la llave a ARMAR."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123230
-    m_Localized: "Sintoniza la mayor ABSORCI\xD3N. R\xC1FAGA con LISTO. Vigila la
-      DOSIS."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123231
     m_Localized: Elige agente y modo, pulsa INICIAR y luego INYECTAR.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123232
-    m_Localized: "INYECTAR y observar al sujeto. VENTILACI\xD3N antes de que la TOXICIDAD
-      llegue al 70\_%."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123233
@@ -921,9 +903,8 @@ MonoBehaviour:
     m_Localized: "Contenci\xF3n de {0} verificada. Protocolo: {1}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123243
-    m_Localized: "Ninguna sesi\xF3n de {0} en {1} archivada. La primera que se archive
-      cuenta doble."
+  - m_Id: 52959115579397
+    m_Localized: "NUEVA META: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123244
@@ -960,8 +941,8 @@ MonoBehaviour:
     m_Localized: "Sesi\xF3n cerrada por falta de energ\xEDa."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123252
-    m_Localized: "Sesi\xF3n cerrada: el operador dej\xF3 la sala."
+  - m_Id: 52959115579396
+    m_Localized: "Meta: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123253
@@ -972,8 +953,8 @@ MonoBehaviour:
     m_Localized: Emisores desarmados.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123255
-    m_Localized: 'Datos archivados: {0} unidades.'
+  - m_Id: 52959115579395
+    m_Localized: "Perfil t\xE9rmico: {0}. En reposo, {1} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123256
@@ -996,32 +977,32 @@ MonoBehaviour:
     m_Localized: "BRECHA DE CONTENCI\xD3N: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123261
-    m_Localized: "Cierre activado. {0}% de los datos de la sesi\xF3n perdidos."
+  - m_Id: 76908738220033
+    m_Localized: DESPIERTA
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Cierre levantado. {0} contenido de nuevo.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123263
-    m_Localized: "Sesi\xF3n cortada. Se recupera la mitad de los datos."
+  - m_Id: 76908742414336
+    m_Localized: "MANT\xC9N LA META PARA AVERIGUARLO"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
     m_Localized: "BATER\xCDA AGOTADA. Emisores fuera de servicio."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123265
-    m_Localized: "NUEVA COMBINACI\xD3N ARCHIVADA: {0} / {1}. Los datos cuentan doble."
+  - m_Id: 52959115579392
+    m_Localized: Elige un perfil y empuja la palanca EXPERIMENTO para empezar.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123266
-    m_Localized: +{0} DE CONOCIMIENTO abonado ({1} de datos, +{2} extra).
+  - m_Id: 52959111385094
+    m_Localized: "La ficha del protocolo est\xE1 en la tablilla: [{0}]."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123267
-    m_Localized: +{0} DE CONOCIMIENTO abonado.
+  - m_Id: 52959111385093
+    m_Localized: '{0} HALLAZGOS'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123268
@@ -1073,8 +1054,8 @@ MonoBehaviour:
       cu\xE1nto vale."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123280
-    m_Localized: "Perfil t\xE9rmico: {0}. Meta {1} \xB0C \xB1{2}."
+  - m_Id: 52959111385092
+    m_Localized: 'HALLAZGO: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123281
@@ -1085,12 +1066,12 @@ MonoBehaviour:
     m_Localized: "Presi\xF3n ajustada a {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123283
-    m_Localized: "Temperatura estabilizada en {0} \xB0C."
+  - m_Id: 52959111385091
+    m_Localized: "Sesi\xF3n cerrada."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123284
-    m_Localized: "Temperatura fuera de rango ({0} \xB0C)."
+  - m_Id: 52959111385090
+    m_Localized: +{0} DE CONOCIMIENTO archivado.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123285
@@ -1105,8 +1086,8 @@ MonoBehaviour:
     m_Localized: "Ventilaci\xF3n de emergencia cerrada."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123288
-    m_Localized: "Sistemas t\xE9rmicos en espera. Inicia antes el experimento."
+  - m_Id: 76908738220032
+    m_Localized: PALANCA
     m_Metadata:
       m_Items: []
   - m_Id: 58645123289
@@ -2453,20 +2434,165 @@ MonoBehaviour:
     m_Localized: "FR\xCDO"
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576897
-    m_Localized: SITIO-19 // ESTADO GENERAL
+  - m_Id: 52959111385089
+    m_Localized: "NUEVA COMBINACI\xD3N ARCHIVADA: {0} / {1}. El conocimiento cuenta
+      doble."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576898
-    m_Localized: "BATER\xCDA"
+  - m_Id: 52959107190784
+    m_Localized: "Cierre activado. Se pierde todo lo que reuni\xF3 este turno: {0}
+      DE CONOCIMIENTO."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576899
-    m_Localized: SEGURIDAD
+  - m_Id: 52959111385088
+    m_Localized: "Sesi\xF3n cortada. Se pierde todo lo que reuni\xF3 este turno:
+      {0} DE CONOCIMIENTO."
     m_Metadata:
       m_Items: []
   - m_Id: 6891053092864
     m_Localized: "CONTENCI\xD3N PERDIDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908545282048
+    m_Localized: TEMPERATURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773697
+    m_Localized: "V\xCDNCULO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773698
+    m_Localized: AIRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773699
+    m_Localized: NIEBLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773700
+    m_Localized: "COMBINACI\xD3N NUEVA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773701
+    m_Localized: "AVISO DE ANOMAL\xCDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773702
+    m_Localized: LEER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773703
+    m_Localized: GUARDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414337
+    m_Localized: AGITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414338
+    m_Localized: CALMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414340
+    m_Localized: "El sujeto se agita. Cambia a un perfil que lo calme y mant\xE9n
+      su META."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063266746368
+    m_Localized: HOLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063400964096
+    m_Localized: EDAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158400
+    m_Localized: AYUDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158401
+    m_Localized: NOMBRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158402
+    m_Localized: QUIERES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158403
+    m_Localized: TRANSMITE PARA AVERIGUARLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158404
+    m_Localized: "MANT\xC9N EL PICO PARA AVERIGUARLO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158405
+    m_Localized: "A\xDAN OYE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158406
+    m_Localized: PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158407
+    m_Localized: EN EL PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158408
+    m_Localized: EL PICO SE HA MOVIDO. {0} ya no absorbe nada en {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158409
+    m_Localized: 'NUEVA META: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158410
+    m_Localized: 'Meta: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158411
+    m_Localized: "El sujeto se agita. Algunas frases lo calman, y quiz\xE1 tambi\xE9n
+      el silencio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352704
+    m_Localized: "Cada frase despierta su propia emoci\xF3n. Una buena SINTON\xCDA
+      rinde m\xE1s hasta apagarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352705
+    m_Localized: "El sujeto se agita. Algunas portadoras lo calman, y quiz\xE1 tambi\xE9n
+      el silencio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352706
+    m_Localized: "Cada portadora despierta su propia emoci\xF3n. Una buena SINTON\xCDA
+      rinde m\xE1s hasta apagarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352707
+    m_Localized: "El sujeto se agita. Cambia a una emisi\xF3n que lo calme y busca
+      su pico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352708
+    m_Localized: "Sintoniza hasta el pico de ABSORCI\xD3N y qu\xE9date ah\xED. Cada
+      emisi\xF3n despierta su propia emoci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352709
+    m_Localized: "El sujeto se agita. Cambia a un agente que lo calme y mant\xE9n
+      la META."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90507015720960
+    m_Localized: "INYECTAR hasta que el vapor llegue a la META y mantenerlo. Cada
+      agente despierta su propia emoci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352711
+    m_Localized: "El aire se est\xE1 viciando. VENTILACI\xD3N antes de que la TOXICIDAD
+      llegue al 70 %."
     m_Metadata:
       m_Items: []
   references:

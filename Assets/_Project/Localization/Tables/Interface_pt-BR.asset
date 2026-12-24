@@ -223,9 +223,8 @@ MonoBehaviour:
     m_Localized: '{0}% do arquivo aberto'
     m_Metadata:
       m_Items: []
-  - m_Id: 104874741764
-    m_Localized: "Nada. A primeira sess\xE3o de uma nova combina\xE7\xE3o vale o
-      dobro."
+  - m_Id: 64050721820672
+    m_Localized: "SEM GRAVA\xC7\xC3O"
     m_Metadata:
       m_Items: []
   - m_Id: 104874741765
@@ -364,8 +363,8 @@ MonoBehaviour:
     m_Localized: '{0}% ABERTO'
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936084
-    m_Localized: "AINDA N\xC3O ARQUIVADO"
+  - m_Id: 64050721820677
+    m_Localized: "NOVA COMBINA\xC7\xC3O, CONHECIMENTO EM DOBRO"
     m_Metadata:
       m_Items: []
   - m_Id: 104878936085
@@ -404,8 +403,8 @@ MonoBehaviour:
     m_Localized: ENERGIA RESTANTE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130373
-    m_Localized: "DADOS DA SESS\xC3O"
+  - m_Id: 64050721820676
+    m_Localized: "CONHECIMENTO, PERDIDO SE A CONTEN\xC7\xC3O FALHAR"
     m_Metadata:
       m_Items: []
   - m_Id: 104883130374
@@ -436,12 +435,12 @@ MonoBehaviour:
     m_Localized: ARQUIVO
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130381
-    m_Localized: DADOS ARQUIVADOS
+  - m_Id: 64050721820675
+    m_Localized: POR SEGUNDO
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130382
-    m_Localized: "B\xD4NUS"
+  - m_Id: 64050721820674
+    m_Localized: CONHECIMENTO A ARQUIVAR
     m_Metadata:
       m_Items: []
   - m_Id: 104887324672
@@ -476,8 +475,8 @@ MonoBehaviour:
     m_Localized: ENCERRADO PELO OPERADOR
     m_Metadata:
       m_Items: []
-  - m_Id: 104992182275
-    m_Localized: "NOVA COMBINA\xC7\xC3O, DADOS EM DOBRO"
+  - m_Id: 64050721820673
+    m_Localized: "PERDIDO NA VIOLA\xC7\xC3O"
     m_Metadata:
       m_Items: []
   - m_Id: 104992182276
@@ -1305,26 +1304,25 @@ MonoBehaviour:
     m_Localized: '[EDITADO]'
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571036
-    m_Localized: "Mantenha a c\xE2mara dentro de um perfil de temperatura, da criogenia
-      \xE0 incinera\xE7\xE3o. A umidade, a press\xE3o e as luzes moldam a resposta
-      da entidade."
+  - m_Id: 64050688266240
+    m_Localized: GRAVANDO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571037
-    m_Localized: "Transmita frases com a entona\xE7\xE3o e a frequ\xEAncia portadora
-      que escolher. Encontre a transmiss\xE3o a que a entidade responde sem provoc\xE1-la."
+  - m_Id: 101155082702849
+    m_Localized: "O ar viciado, para ele, \xE9 a Pestil\xEAncia. Agentes medicinais
+      o interessam; o \xE1cido ele toma por um insulto."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571038
-    m_Localized: "Varra a entidade com luz vis\xEDvel, ultravioleta, raios X, gama,
-      infravermelho e micro-ondas. Descubra o que ela absorve mantendo a dose baixa."
+  - m_Id: 101155082702848
+    m_Localized: "Injete \xE1cidos, solventes e \xF3leos e mantenha o vapor na densidade
+      a que a entidade responde. Cada agente desperta outra emo\xE7\xE3o: umas rendem,
+      outras a acalmam."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571039
-    m_Localized: "Injete \xE1cidos, solventes e \xF3leos em forma de g\xE1s, n\xE9voa
-      ou neblina. Registre as rea\xE7\xF5es da entidade mantendo a toxicidade abaixo
-      do limite das veda\xE7\xF5es."
+  - m_Id: 101155078508555
+    m_Localized: "Sintonize luz vis\xEDvel, ultravioleta, raios X, gama, infravermelho
+      e micro-ondas onde a entidade os absorve. Cada um desperta outra emo\xE7\xE3o:
+      umas rendem, outras a acalmam."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571040
@@ -1335,12 +1333,6 @@ MonoBehaviour:
     m_Localized: "Predadores de bando, sem olhos. Atraem a presa com as vozes de
       pessoas que j\xE1 levaram. Seu h\xE1lito carrega um amn\xE9stico. Mantidos
       no frio, em ar saturado e sob press\xE3o negativa."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571042
-    m_Localized: "O calor o aflige, e ele chama com vozes roubadas. O ar rarefeito
-      ou seco faz seu h\xE1lito subir pelos dutos. O frio e a escurid\xE3o acordam
-      o ca\xE7ador."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571043
@@ -1368,11 +1360,6 @@ MonoBehaviour:
       Seu toque \xE9 letal."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571048
-    m_Localized: "Toma o calor e a umidade por febre e pergunta pela sa\xFAde do
-      operador. O frio agita os corpos que ele curou."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571049
     m_Localized: "Responde mais \xE0s palavras do que ao tom. Perguntas pessoais
       e tons hostis ele ouve como sintomas."
@@ -1383,9 +1370,10 @@ MonoBehaviour:
       A dose adoece a ala; ele oferece curas."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571051
-    m_Localized: "O ar viciado, para ele, \xE9 a Pestil\xEAncia. Agentes medicinais
-      o interessam; os c\xE1usticos o irritam."
+  - m_Id: 101155078508554
+    m_Localized: "Transmita frases com a entona\xE7\xE3o e a portadora que escolher.
+      Cada frase, e tamb\xE9m o sil\xEAncio, desperta outra emo\xE7\xE3o da entidade:
+      umas rendem, outras a acalmam."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571052
@@ -1396,11 +1384,6 @@ MonoBehaviour:
     m_Localized: "Est\xE1tua humanoide preta que se desloca para tr\xE1s dos observadores
       quando ningu\xE9m a vigia. Absorve energia radiante em frequ\xEAncias desconhecidas.
       Mantenha a c\xE2mera sobre ela."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571054
-    m_Localized: "Absorve o calor radiante e o devolve. No escuro ningu\xE9m a vigia,
-      e ela se move."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571055
@@ -1427,11 +1410,6 @@ MonoBehaviour:
       de bolso. O chumbo o atrasa."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571060
-    m_Localized: "Calor e umidade aceleram sua podrid\xE3o. O frio o atrasa; a escurid\xE3o
-      o deixa vagar pelas paredes."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571061
     m_Localized: "O medo o atrai. S\xFAplicas e vozes assustadas o trazem para mais
       perto."
@@ -1455,96 +1433,61 @@ MonoBehaviour:
     m_Localized: FRIO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571066
-    m_Localized: FRIO INTENSO
+  - m_Id: 88000378015748
+    m_Localized: "Mantenha uma temperatura-alvo que nunca fica parada, da criogenia
+      \xE0 incinera\xE7\xE3o. Cada perfil desperta outra emo\xE7\xE3o da entidade:
+      umas rendem, outras a acalmam."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571067
-    m_Localized: "CALOR S\xDABITO"
+  - m_Id: 88000373821440
+    m_Localized: NEUTRO NO ALVO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571068
-    m_Localized: "FRIO S\xDABITO"
+  - m_Id: 88000369627136
+    m_Localized: FRIO NO ALVO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571069
-    m_Localized: CALOR CORTADO
+  - m_Id: 88000378015747
+    m_Localized: "Calor e umidade aceleram sua podrid\xE3o, e isso o agrada. O frio
+      o atrasa e o deixa mais trat\xE1vel; o fogo \xE9 luz, e o faz recuar. A escurid\xE3o
+      o deixa vagar pelas paredes."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571070
-    m_Localized: FIM DO FRIO
+  - m_Id: 88000378015746
+    m_Localized: "Absorve o calor radiante e o devolve, e parece gostar. O frio intenso
+      a faz se encolher. No escuro ningu\xE9m a vigia, e ela se move."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571071
-    m_Localized: "BAIXA PRESS\xC3O"
+  - m_Id: 88000378015745
+    m_Localized: "Toma o calor por febre, e se alegra em ter um paciente. No ar ameno
+      e parado sente a Pestil\xEAncia; o fogo toma por fogueiras da peste. O frio
+      agita os corpos que ele curou."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571072
-    m_Localized: AR SECO
+  - m_Id: 88000378015744
+    m_Localized: "Ar fresco como o da sua cela o deixa \xE0 vontade; ar morno como
+      um corpo ele toma por presa. O fogo o enfurece. O ar rarefeito ou seco faz
+      seu h\xE1lito subir pelos dutos. O frio intenso acorda o ca\xE7ador."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571073
-    m_Localized: "AR \xDAMIDO"
+  - m_Id: 88000373821441
+    m_Localized: QUENTE NO ALVO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571074
-    m_Localized: AR EM MOVIMENTO
+  - m_Id: 88000373821443
+    m_Localized: "V\xC1CUO NO ALVO"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571075
-    m_Localized: AR PARADO
+  - m_Id: 88000310906880
+    m_Localized: CRIOGENIA NO ALVO
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571076
-    m_Localized: AR LIMPO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571077
-    m_Localized: AR SE LIMPANDO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571078
-    m_Localized: "ESCURID\xC3O"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571079
-    m_Localized: LUZES CORTADAS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571080
-    m_Localized: LUZES ACESAS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571081
-    m_Localized: VOLTA DAS LUZES
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571082
-    m_Localized: LUZ
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571083
-    m_Localized: "LUZ S\xDABITA"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571084
-    m_Localized: LUZ CORTADA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571085
-    m_Localized: "EST\xC1VEL"
+  - m_Id: 88000373821442
+    m_Localized: "INCINERA\xC7\xC3O NO ALVO"
     m_Metadata:
       m_Items: []
   - m_Id: 105000571086
     m_Localized: FORA DA FAIXA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571087
-    m_Localized: FONTE IONIZANTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571088
-    m_Localized: SEM FONTE IONIZANTE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571089
@@ -1555,60 +1498,20 @@ MonoBehaviour:
     m_Localized: "ABSOR\xC7\xC3O"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571091
-    m_Localized: NADA ABSORVIDO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571092
-    m_Localized: "ABSOR\xC7\xC3O PERDIDA"
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571093
     m_Localized: PULSO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571094
-    m_Localized: PULSO ABSORVIDO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571095
-    m_Localized: VAPOR
     m_Metadata:
       m_Items: []
   - m_Id: 105000571096
     m_Localized: NEBLINA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571097
-    m_Localized: SEM NEBLINA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571098
-    m_Localized: CORROSIVO
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571099
     m_Localized: PESTICIDA
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571100
-    m_Localized: "\xD3LEO OU GLICEROL"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571101
-    m_Localized: "\xD3LEO OU GLICEROL, DENSO"
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571102
     m_Localized: TOXICIDADE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571103
-    m_Localized: "TOXICIDADE TOLER\xC1VEL"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571104
-    m_Localized: TOXICIDADE ALTA
     m_Metadata:
       m_Items: []
   - m_Id: 105000571105
@@ -1617,66 +1520,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 105000571106
     m_Localized: "SIL\xCANCIO"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571107
-    m_Localized: UMA VOZ
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571108
-    m_Localized: PERGUNTA PESSOAL
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571109
-    m_Localized: NENHUMA PERGUNTA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571110
-    m_Localized: PEDIDO DE SOCORRO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571111
-    m_Localized: TOM HOSTIL
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571112
-    m_Localized: "TOM CORT\xCAS"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765184
-    m_Localized: TOM ASSUSTADO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765185
-    m_Localized: TOM ALEGRE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765186
-    m_Localized: TOM TRISTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765187
-    m_Localized: PORTADORA AGUDA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765188
-    m_Localized: PORTADORA GRAVE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765189
-    m_Localized: SINTONIA EXATA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765190
-    m_Localized: SINTONIA INEXATA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765191
-    m_Localized: "SINTONIA PR\xD3XIMA"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765192
-    m_Localized: SEM SINTONIA
     m_Metadata:
       m_Items: []
   - m_Id: 1694776004608
@@ -1780,6 +1623,148 @@ MonoBehaviour:
     m_Localized: ALT DIR.
     m_Metadata:
       m_Items: []
+  - m_Id: 64050721820678
+    m_Localized: '{0} DE CONHECIMENTO PERDIDO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820679
+    m_Localized: FICHA DO PROTOCOLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820680
+    m_Localized: REUNIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820681
+    m_Localized: "NO M\xC1XIMO {0} / s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820682
+    m_Localized: +{0:plural:{} ACHADO|{} ACHADOS}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586360
+  - m_Id: 64050730209280
+    m_Localized: COMO SE CONDUZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403584
+    m_Localized: "AINDA N\xC3O INSTALADO: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403585
+    m_Localized: "AINDA N\xC3O INSTALADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88936269844480
+    m_Localized: Cada achado vale 14 segundos de conhecimento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403587
+    m_Localized: UMA ANOMALIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792192
+    m_Localized: "PARE O EXPERIMENTO E V\xC1 AT\xC9 A ESTA\xC7\xC3O NA PAREDE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792193
+    m_Localized: "Nada. Tudo o que o primeiro turno de uma nova combina\xE7\xE3o
+      reunir vale o dobro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101154986233856
+    m_Localized: "\"OL\xC1?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314240
+    m_Localized: "\"QUANTOS ANOS VOC\xCA TEM?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314241
+    m_Localized: '"ME AJUDE, POR FAVOR!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314242
+    m_Localized: "\"QUAL \xC9 O SEU NOME?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314243
+    m_Localized: "\"O QUE VOC\xCA QUER?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314244
+    m_Localized: PORTADORA EM 110 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314245
+    m_Localized: PORTADORA EM 220 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314246
+    m_Localized: PORTADORA EM 432 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314247
+    m_Localized: PORTADORA EM 880 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314248
+    m_Localized: PORTADORA EM 1760 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314249
+    m_Localized: PORTADORA EM 3520 HZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314250
+    m_Localized: ULTRAVIOLETA NO PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314251
+    m_Localized: RAIOS X NO PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508544
+    m_Localized: GAMA NO PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508545
+    m_Localized: INFRAVERMELHO NO PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508546
+    m_Localized: MICRO-ONDAS NO PICO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508547
+    m_Localized: "LUZ VIS\xCDVEL NO PICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508548
+    m_Localized: "\xC1CIDO SULF\xDARICO NO ALVO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508549
+    m_Localized: PESTICIDA NO ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508550
+    m_Localized: GLICEROL NO ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508551
+    m_Localized: "SODA C\xC1USTICA NO ALVO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508552
+    m_Localized: SOLVENTE NO ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508553
+    m_Localized: "\xD3LEO MINERAL NO ALVO"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1794,3 +1779,4 @@ MonoBehaviour:
         - id: 104992182278
         - id: 104996376577
         - id: 105000570978
+        - id: 64050721820682

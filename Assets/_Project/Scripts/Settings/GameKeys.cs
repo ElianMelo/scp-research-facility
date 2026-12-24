@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
 /// <summary>What the operator can do with a key or a button of the mouse, and the player can put on another.</summary>
-public enum GameKey { Forward, Back, Left, Right, LeanLeft, LeanRight, Duck, Flashlight, CloserLook, Grab, ByHand, Tutorial }
+public enum GameKey { Forward, Back, Left, Right, LeanLeft, LeanRight, Duck, Flashlight, CloserLook, Grab, ByHand, Tutorial, ReadFile }
 
 /// <summary>
 /// The operator's keys: for each thing two places for a key or a mouse button, both changeable from the settings
@@ -23,6 +23,7 @@ public static class GameKeys
         { "<Keyboard>/w", "<Keyboard>/upArrow" }, { "<Keyboard>/s", "<Keyboard>/downArrow" }, { "<Keyboard>/a", "<Keyboard>/leftArrow" }, { "<Keyboard>/d", "<Keyboard>/rightArrow" },
         { "<Keyboard>/q", "" }, { "<Keyboard>/e", "" }, { "<Keyboard>/c", "<Keyboard>/leftCtrl" }, { "<Keyboard>/f", "" },
         { "<Keyboard>/space", "<Mouse>/middleButton" }, { "<Mouse>/leftButton", "" }, { "<Mouse>/rightButton", "" }, { "<Keyboard>/h", "" },
+        { "<Keyboard>/tab", "" },
     };
 
     public static readonly int Count = Enum.GetValues(typeof(GameKey)).Length;

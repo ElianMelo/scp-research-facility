@@ -415,8 +415,11 @@ public class OperatorHands : MonoBehaviour
                 chosenFor = control;
                 var to = Vector3.ProjectOnPlane(control.HandPoint - head, Vector3.up);
                 var facing = to.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(to) : body;
-                // The right hand by choice; the other one where that arm would lie in what stands beside the control.
-                active = InTheWay(right, control, head, facing) > InTheWay(left, control, head, facing) + (active == left ? 0.004f : 0.01f) ? left : right;
+                // The right hand by choice; the other one where that arm would lie in what stands beside the control, or over at
+                // the left of the desk, where it would lie across everything in between, the control itself first of all.
+                var off = head - operatorView.HomePosition;
+                bool across = off.x * off.x + off.z * off.z < 0.36f && Vector3.Dot(to, operatorView.HomeRotation * Vector3.right) < -0.22f;
+                active = InTheWay(right, control, head, facing) + (across ? 0.03f : 0f) > InTheWay(left, control, head, facing) + (active == left ? 0.004f : 0.01f) ? left : right;
             }
             grip = control.Grasp(head, active.side);
         }

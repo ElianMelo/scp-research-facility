@@ -241,16 +241,18 @@ MonoBehaviour:
     m_Localized: "-{0}% DE AUMENTO DE AGITACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255926
-    m_Localized: -{0} s DE CIERRE, MENOS DATOS PERDIDOS
+  - m_Id: 52956871626755
+    m_Localized: "Instala el deslizador PRESI\xD3N. El aire a la presi\xF3n propia
+      del perfil vale un cuarto m\xE1s de conocimiento."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255927
     m_Localized: +{0}% DE CONOCIMIENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255928
-    m_Localized: +{0}% DE RITMO DE DATOS
+  - m_Id: 52956871626754
+    m_Localized: "Instala el deslizador HUMEDAD. El aire con la humedad que pide
+      el perfil vale un cuarto m\xE1s de conocimiento."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255929
@@ -261,24 +263,27 @@ MonoBehaviour:
     m_Localized: -{0}% DE ESCALADA DE INTERFERENCIAS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255931
-    m_Localized: +{0}% DE FRANJA DEL PERFIL
+  - m_Id: 76906506850306
+    m_Localized: "Instala VAC\xCDO, que vale m\xE1s cuanto m\xE1s cerca de 5 kPa
+      est\xE9 la c\xE1mara (la vac\xEDa el deslizador de presi\xF3n), y otra emoci\xF3n
+      que despertar."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255932
     m_Localized: -{0}% DE DERIVA DE TEMPERATURA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255933
-    m_Localized: "+{0}% DE DATOS T\xC9RMICOS"
+  - m_Id: 52956871626752
+    m_Localized: POTENCIA DEL CALOR
     m_Metadata:
       m_Items: []
   - m_Id: 56338255934
     m_Localized: "-{0}% DE PROVOCACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255935
-    m_Localized: "+{0}% DE DATOS FON\xC9TICOS"
+  - m_Id: 76906506850307
+    m_Localized: "Instala CRIOGENIA: metas de -175 a -65 \xB0C, que valen m\xE1s
+      cuanto m\xE1s fr\xEDo, y otra emoci\xF3n que despertar."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255936
@@ -289,26 +294,26 @@ MonoBehaviour:
     m_Localized: -{0}% DE DOSIS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255938
-    m_Localized: "+{0}% DE DATOS RADIOL\xD3GICOS"
+  - m_Id: 52956867432456
+    m_Localized: "El Comit\xE9 de \xC9tica aprueba protocolos ampliados. El conocimiento
+      llega mucho antes en todos los experimentos."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255939
     m_Localized: "-{0}% DE ACUMULACI\xD3N DE TOXICIDAD"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255940
-    m_Localized: "+{0}% DE DATOS QU\xCDMICOS"
+  - m_Id: 52956867432455
+    m_Localized: "El motor de an\xE1lisis mira todas las c\xE1maras y nunca aparta
+      la vista. Llega m\xE1s conocimiento por s\xED solo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255941
     m_Localized: "CARTA DE INVESTIGACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255942
-    m_Localized: "El Sitio-19 autoriza un sujeto, SCP-939, y un protocolo, el acondicionamiento
-      t\xE9rmico: un inyector, dos perfiles, una c\xE9lula de energ\xEDa. Nada m\xE1s
-      se instala en la mesa hasta que la red lo autorice."
+  - m_Id: 52956867432454
+    m_Localized: VIGILANCIA PERPETUA
     m_Metadata:
       m_Items: []
   - m_Id: 56338255943
@@ -359,9 +364,9 @@ MonoBehaviour:
     m_Localized: "CIERRE R\xC1PIDO"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255954
-    m_Localized: "Equipos de respuesta entrenados. Los cierres acaban antes y una
-      brecha cuesta menos datos de la sesi\xF3n."
+  - m_Id: 52956867432453
+    m_Localized: "Un motor de an\xE1lisis aprobado lee todos los registros. Un gran
+      extra sobre todo el conocimiento reunido."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -377,34 +382,35 @@ MonoBehaviour:
     m_Localized: "COMPRESI\xD3N DE DATOS"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255958
-    m_Localized: "Los datos archivados se abonan como m\xE1s conocimiento."
+  - m_Id: 52956867432452
+    m_Localized: "Un segundo equipo lee los instrumentos mientras el operador trabaja.
+      Llega m\xE1s conocimiento por s\xED solo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255959
     m_Localized: OVERCLOCK DE SENSORES
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255960
-    m_Localized: "Todos los sensores de la c\xE1mara miden m\xE1s r\xE1pido. Todos
-      los experimentos recogen m\xE1s datos."
+  - m_Id: 52956867432451
+    m_Localized: TURNO DE NOCHE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255961
     m_Localized: "BECA DE INVESTIGACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255962
-    m_Localized: "La Direcci\xF3n paga una suma fija por cada informe de turno entregado."
+  - m_Id: 52956867432450
+    m_Localized: "Otros sitios revisan el m\xE9todo. Las lecturas de todas las c\xE1maras
+      son m\xE1s limpias."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255963
     m_Localized: "SUBVENCI\xD3N O5"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255964
-    m_Localized: "Una subvenci\xF3n permanente del consejo. Un gran extra sobre todo
-      el conocimiento abonado."
+  - m_Id: 52956867432449
+    m_Localized: "Atornillados por fuera de cada c\xE1mara, oyen lo que el v\xEDdeo
+      no capta. Llega m\xE1s conocimiento por s\xED solo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255965
@@ -419,27 +425,26 @@ MonoBehaviour:
     m_Localized: "REVISI\xD3N POR PARES"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255968
-    m_Localized: "Otros sitios revisan el m\xE9todo. Los datos de todas las c\xE1maras
-      son m\xE1s limpios."
+  - m_Id: 52956867432448
+    m_Localized: "MICR\xD3FONOS DE CONTACTO"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255969
     m_Localized: "AN\xC1LISIS AUTOM\xC1TICO"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255970
-    m_Localized: "Un motor de an\xE1lisis aprobado lee todos los registros. Un gran
-      extra sobre todo el conocimiento abonado."
+  - m_Id: 52956863238152
+    m_Localized: "Una subvenci\xF3n permanente del consejo. Un gran extra sobre todo
+      el conocimiento reunido."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255971
     m_Localized: "DISPENSA \xC9TICA"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255972
-    m_Localized: "El Comit\xE9 de \xC9tica aprueba protocolos ampliados. Todos los
-      experimentos recogen muchos m\xE1s datos."
+  - m_Id: 52956863238151
+    m_Localized: "La Direcci\xF3n paga una suma fija por cada turno que termina con
+      la contenci\xF3n intacta."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255973
@@ -466,54 +471,51 @@ MonoBehaviour:
     m_Localized: PERFIL CALIENTE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255978
-    m_Localized: "Instala CALIENTE entre los perfiles: 70\_\xB0C, da m\xE1s datos
-      que FR\xCDO, pero la mayor\xEDa de los sujetos lleva mal el calor (939 lo odia)."
+  - m_Id: 52956863238150
+    m_Localized: +{0}% DE CONOCIMIENTO / s
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255979
-    m_Localized: POTENCIA DEL INYECTOR
+  - m_Id: 52956863238149
+    m_Localized: "Todos los sensores de la c\xE1mara miden m\xE1s r\xE1pido. El conocimiento
+      llega antes en todos los experimentos."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255980
-    m_Localized: "Instala el mando POTENCIA T\xC9RMICA. Cada pulsaci\xF3n de FR\xCDO
-      o CALOR puede empujar hasta cinco veces m\xE1s."
+  - m_Id: 52956863238148
+    m_Localized: +{0} DE CONOCIMIENTO PASIVO / s
     m_Metadata:
       m_Items: []
   - m_Id: 56338255981
     m_Localized: CONTROL DE HUMEDAD
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255982
-    m_Localized: "Instala el deslizador HUMEDAD. Igualar la humedad del perfil quita
-      un tercio de la penalizaci\xF3n de datos."
+  - m_Id: 52956863238147
+    m_Localized: "Las grabadoras nunca paran. Llega m\xE1s conocimiento por s\xED
+      solo, cada segundo de sesi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255983
     m_Localized: "CONTROL DE PRESI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255984
-    m_Localized: "Instala el deslizador PRESI\xD3N. Igualar la presi\xF3n del perfil
-      quita el resto de la penalizaci\xF3n."
+  - m_Id: 52956863238146
+    m_Localized: REGISTRO CONTINUO
     m_Metadata:
       m_Items: []
   - m_Id: 56338255985
     m_Localized: "PERFIL DE VAC\xCDO"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255986
-    m_Localized: "Instala VAC\xCDO: vac\xEDa la c\xE1mara hasta 5 kPa. Necesita el
-      deslizador de presi\xF3n para puntuar."
+  - m_Id: 52956863238145
+    m_Localized: "Lo que env\xEDan los sensores va m\xE1s comprimido. Todo lo que
+      re\xFAne un turno vale m\xE1s."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255987
     m_Localized: "PERFIL CRIOG\xC9NICO"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255988
-    m_Localized: "Instala CRIOGENIA: -150\_\xB0C, una meta dif\xEDcil de mantener
-      y muchos datos."
+  - m_Id: 52956863238144
+    m_Localized: -{0} s DE CIERRE, +{0} s HASTA LA BRECHA
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -525,18 +527,19 @@ MonoBehaviour:
     m_Localized: "PERFIL DE INCINERACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255991
-    m_Localized: "Instala INCINERACI\xD3N: 300\_\xB0C. El perfil m\xE1s valioso y
-      el camino m\xE1s corto a una brecha."
+  - m_Id: 52956859043840
+    m_Localized: "Equipos de respuesta entrenados. Los cierres acaban antes, y hay
+      m\xE1s tiempo con la agitaci\xF3n al m\xE1ximo antes de que ceda la contenci\xF3n
+      y se lleve el conocimiento del turno."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992
     m_Localized: TERMOPARES CALIBRADOS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255993
-    m_Localized: "Sensores m\xE1s finos: la franja de temperatura de cada perfil
-      es m\xE1s ancha."
+  - m_Id: 76906506850308
+    m_Localized: "Instala INCINERACI\xD3N: metas de 90 a 370 \xB0C. El perfil m\xE1s
+      valioso, y nada de lo que despierta es tranquilo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255994
@@ -683,9 +686,9 @@ MonoBehaviour:
     m_Localized: "SONDA DE ABSORCI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256029
-    m_Localized: "El registro avisa cuando la sinton\xEDa se acerca a lo que absorbe
-      el sujeto."
+  - m_Id: 90061203148800
+    m_Localized: "Marca el pico de una emisi\xF3n en la escala en cuanto la sinton\xEDa
+      se acerca."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256030
@@ -806,6 +809,47 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3403438985216
     m_Localized: "Instala el \xFAltimo cartucho de frases: \xBFQu\xE9 quieres?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850305
+    m_Localized: "Instala el mando POTENCIA T\xC9RMICA. Al m\xE1ximo, la c\xE1mara
+      sigue la palanca TEMPERATURA el doble de r\xE1pido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850304
+    m_Localized: "Instala CALIENTE entre los perfiles: metas de 34 a 126 \xB0C, que
+      valen m\xE1s cuanto m\xE1s calor, y otra emoci\xF3n que despertar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906469101568
+    m_Localized: "El Sitio-19 autoriza un sujeto, SCP-939, y un protocolo, el acondicionamiento
+      t\xE9rmico: una palanca de temperatura, dos perfiles, una c\xE9lula de energ\xEDa.
+      Nada m\xE1s se instala en la mesa hasta que la red lo autorice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821057
+    m_Localized: "Sensores m\xE1s finos: hay m\xE1s margen alrededor de cada temperatura
+      meta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821058
+    m_Localized: +{0}% DE MARGEN EN LA META
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821059
+    m_Localized: "+{0}% DE CONOCIMIENTO T\xC9RMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821060
+    m_Localized: "+{0}% DE CONOCIMIENTO FON\xC9TICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821061
+    m_Localized: "+{0}% DE CONOCIMIENTO RADIOL\xD3GICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821062
+    m_Localized: "+{0}% DE CONOCIMIENTO QU\xCDMICO"
     m_Metadata:
       m_Items: []
   references:

@@ -4,11 +4,14 @@ using UnityEngine;
 /// <summary>
 /// Chemical immersion, on whichever subject is in the chamber. The selector picks the agent, the
 /// dial the injection mode, the sliders the dispersion and flow. INJECT sprays the agent into the
-/// chamber: the denser the mist, the more data and the more toxic the chamber gets. Each agent and
-/// mode first seen on the subject is a new finding, its response from its profile. Ventilation
-/// clears the air slowly, the purge box all at once; a chamber left too toxic agitates any subject
-/// towards a breach. The mist, the fog, and how corrosive, irritant, fluid and toxic it is are the
-/// subject's stimuli (SCP-106 answers corrosives in kind, and fluids confuse it).
+/// chamber: the denser the vapour, the more knowledge comes in and the more toxic the chamber gets. There is one
+/// density that the subject answers to, the target, which moves on after a while. Held there each agent brings
+/// out one emotion, another in every subject: some pay and stir it up, others calm it. The line changes over at
+/// once, so another agent is the way to calm it. The vapour thins by itself, the faster the denser it is: with
+/// INJECT alone it is held by hand, with the two sliders it can be made to settle where it is wanted. Each agent
+/// and mode first seen on the subject is a new finding, its response from its profile. Ventilation clears the air
+/// slowly, the purge box all at once; a chamber left too toxic agitates any subject towards a breach. The mist,
+/// the fog, and how corrosive, irritant, fluid and toxic it is are the subject's stimuli too.
 /// </summary>
 public class ChemicalExperiment : ExperimentController
 {
@@ -58,6 +61,15 @@ public class ChemicalExperiment : ExperimentController
 
     bool injecting, ventilating;
     float density, toxicity, purgeLeft;
+    // The density the subject answers to, how long it stays, and how near the vapour is to it, 0 to 1.
+    float target = 0.45f, targetLeft, closeness, onTarget;
+    static readonly Vector2 TargetStays = new Vector2(20f, 34f);
+    const float TargetWorth = 0.75f, TargetFrom = 0.3f, TargetTo = 0.8f, Band = 0.07f;
+    /// <summary>What an open line adds a second at full flow and middling dispersion, and the share of the vapour that is lost.</summary>
+    const float Inflow = 0.27f, Loss = 0.14f;
+    float sampleAt;
+    bool foul;
+    const float SampleEvery = 10f;
     readonly HashSet<int> findings = new HashSet<int>();
 
     public void ConfigureControls(ZoneSelector agents, StepControl mode, StepControl dispersion, StepControl flow, PushButton[] buttons, PushButton purge)
@@ -123,7 +135,8 @@ public class ChemicalExperiment : ExperimentController
     };
 
     protected override string StandbyHint => "Choose an agent and mode, press START, then INJECT.";
-    protected override string RunningHint => "INJECT and watch the subject. VENTILATION before TOXICITY hits 70 %.";
+    protected override string RunningHint => toxicity > 50f && !strip[3].Sealed ? "The air is turning foul. VENTILATION before TOXICITY reaches 70 %."
+        : NeedsCalm ? "It is stirring. Change to an agent that calms it, and hold the TARGET." : "INJECT until the vapour is on the TARGET and hold it. Each agent brings out its own emotion.";
     protected override string ReadoutTitle => "CHEMICAL INJECTION SYSTEM";
 
     Agent Current => Agents[agentSelector.Selected];
@@ -141,7 +154,8 @@ public class ChemicalExperiment : ExperimentController
         // What is on is lit; what would work now is half lit.
         strip[0].LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         strip[1].LitBy(() => Running ? GlowSignal.On : phase == Phase.Standby ? 0.36f : GlowSignal.Idle);
-        strip[2].LitBy(() => injecting ? GlowSignal.On : Running ? 0.4f : GlowSignal.Idle);
+        // INJECT asks for a hand while the vapour is too thin.
+        strip[2].LitBy(() => injecting ? GlowSignal.On : !Running ? GlowSignal.Idle : density < target - Band ? GlowSignal.Ready : 0.4f);
         strip[3].LitBy(() => ventilating ? GlowSignal.On : GlowSignal.Idle);
         strip[4].LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         strip[5].LitBy(() => recording ? GlowSignal.On : GlowSignal.Idle);
@@ -160,6 +174,23 @@ public class ChemicalExperiment : ExperimentController
         base.Start();
     }
 
+    /// <summary>Another density for the subject to answer to, a good way from the last one.</summary>
+    void DrawTarget(bool tell)
+    {
+        float before = target;
+        for (int i = 0; i < 12; i++)
+        {
+            target = Mathf.Round(Random.Range(TargetFrom, TargetTo) * 100f) / 100f;
+            if (Mathf.Abs(target - before) > 0.16f) break;
+        }
+        targetLeft = Random.Range(TargetStays.x, TargetStays.y);
+        onTarget = 0f;
+        if (tell) UiSounds.Clunk();
+        screen.Log(Loc.F(tell ? "NEW TARGET: {0} mg/m3." : "Target: {0} mg/m3.", $"{target * 100f:0}"), TerminalScreen.Amber);
+    }
+
+    protected override void OnSessionStarted() => DrawTarget(false);
+
     void ToggleInjection()
     {
         if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Dispensers locked.", TerminalScreen.Red); return; }
@@ -175,7 +206,10 @@ public class ChemicalExperiment : ExperimentController
     void SampleAir()
     {
         screen.Log(Loc.F("Air sample: density {0} mg/m3, toxicity {1}%.", $"{density * 100f:0.0}", $"{toxicity:0}"));
-        if (Running && density > 0.1f) Collect(1f);
+        // The same air twice says nothing new.
+        if (!Running || density <= 0.1f || Time.time < sampleAt) return;
+        sampleAt = Time.time + SampleEvery;
+        Collect(2f);
     }
 
     void Purge()
@@ -186,6 +220,7 @@ public class ChemicalExperiment : ExperimentController
         injecting = false;
         PurgeStarted?.Invoke();
         Jolt(Stimulus.Purge, 1f);
+        if (Running) Study.Found("purge");
         screen.Log("PURGE CHAMBER engaged.", TerminalScreen.Red);
     }
 
@@ -196,19 +231,29 @@ public class ChemicalExperiment : ExperimentController
         float flow = flowSlider.Normalized, dispersion = 0.5f + dispersionSlider.Normalized;
 
         if (purgeLeft > 0f) PurgeStep(dt);
-        else if (injecting) density += flow * 0.1f * mode.gain * dispersion * dt;
-        density -= dt * (ventilating ? 0.12f : 0.012f / mode.linger);
+        else if (injecting) density += flow * Inflow * mode.gain * dispersion * dt;
+        density -= dt * (density * Loss / mode.linger + (ventilating ? 0.12f : 0f));
         density = Mathf.Clamp01(density);
+        if ((targetLeft -= dt) <= 0f) DrawTarget(true);
+        float off = Mathf.Abs(density - target);
+        closeness = purgeLeft > 0f ? 0f : 1f - Mathf.Clamp01((off - Band) / (2f * Band));
+        onTarget = off <= Band ? onTarget + dt : 0f;
 
         toxicity += density * agent.Toxicity * dt * 5f * toxicScale;
         toxicity -= dt * (ventilating ? 3f : 0.25f);
         toxicity = Mathf.Clamp(toxicity, 0f, 100f);
 
-        Collect(density * agent.Value * mode.value * dt * 2f);
+        Boost("MIST", 1f + density * (0.4f + agent.Value) * mode.value);
+        Boost("TARGET", 1f + TargetWorth * closeness * closeness);
+        Study.Hold("target", onTarget > 0f, 4f, dt);
+        Study.Hold("toxic", toxicity > 70f, 1f, dt);
+        foul |= toxicity > 30f;
+        if (foul && ventilating && toxicity < 12f) { foul = false; Study.Found("air"); }
 
-        // Past seal tolerance any subject is pushed towards a breach; otherwise it settles, and its
-        // profile answers the mist itself.
-        agitation += dt * ((toxicity > 70f ? 0.06f : 0f) - 0.02f);
+        // At its density the agent brings out its emotion: that is what stirs the subject, or calms it. Its profile answers
+        // the mist itself besides, and past seal tolerance any subject is pushed towards a breach.
+        Sense(Stimulus.Acid + agentSelector.Selected, closeness);
+        if (toxicity > 70f) agitation += 0.06f * dt;
         Sense(Stimulus.Mist, density);
         Sense(Stimulus.Fog, modeDial.Index == 2 ? density : 0f);
         Sense(Stimulus.Corrosive, density * agent.Corrosive);
@@ -225,6 +270,7 @@ public class ChemicalExperiment : ExperimentController
             screen.Log(Loc.F("Response to {0} {1}: {2}", agent.Formula, Loc.T(Modes[modeDial.Index]), Loc.T(response)), TerminalScreen.White);
             screen.Log("New finding recorded.", TerminalScreen.Green);
             Collect(10f);
+            Study.Found("first");
         }
         UpdateChamber();
     }
@@ -232,6 +278,7 @@ public class ChemicalExperiment : ExperimentController
     protected override void Idle(float dt)
     {
         injecting = false;
+        closeness = onTarget = 0f;
         if (purgeLeft > 0f) PurgeStep(dt);
         density = Mathf.MoveTowards(density, 0f, dt * (ventilating ? 0.12f : 0.03f));
         toxicity = Mathf.MoveTowards(toxicity, 0f, dt * (ventilating ? 3f : 0.8f));
@@ -268,15 +315,24 @@ public class ChemicalExperiment : ExperimentController
     {
         var a = Current;
         string state = purgeLeft > 0f ? $"<color={TerminalScreen.Red}>{Loc.T("PURGING")}</color>"
-            : injecting ? $"<color={TerminalScreen.Amber}>{Loc.T("INJECTING")}</color>"
-            : Running ? $"<color={TerminalScreen.Green}>{Loc.T("READY")}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T("STANDBY")}</color>";
-        var name = TerminalScreen.Column(15, "VAPOR DENSITY", "TOXICITY INDEX");
+            : !Running ? $"<color={TerminalScreen.Dim}>{Loc.T("STANDBY")}</color>"
+            : onTarget > 0f ? $"<color={TerminalScreen.Green}>{Loc.T("ON TARGET")} {onTarget:0} s</color>"
+            : closeness > 0f ? $"<color={TerminalScreen.Amber}>{Loc.T("NEARLY")}</color>" : $"<color={TerminalScreen.Amber}>{Loc.T("OFF TARGET")}</color>";
+        string line = injecting ? $"<color={TerminalScreen.Amber}>{Loc.T("INJECTING")}</color>" : ventilating ? $"<color={TerminalScreen.Green}>{Loc.T("VENTILATION")}</color>" : "";
         return
-            $"{Loc.T("AGENT")} <color={TerminalScreen.White}>{Loc.T(a.Name)} ({a.Formula})</color>   {state}\n" +
-            $"{Loc.T("MODE")} {Loc.T(Modes[modeDial.Index])}   {Loc.T("DISPERSION")} {Loc.T(DispersionSteps[dispersionSlider.Index])}   {Loc.T("FLOW")} {FlowSteps[flowSlider.Index]}\n" +
-            $"{name[0]}{density * 100f,5:0.0} mg/m3 {TerminalScreen.Meter(density, 32, TerminalScreen.Amber)}\n" +
-            $"{name[1]}{toxicity,5:0.0} %     {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 34)}\n" +
-            $"{Loc.T("VENTILATION")}: {(ventilating ? $"<color={TerminalScreen.Green}>{Loc.T("ACTIVE")}</color>" : Loc.Desk("OFF"))}   {Loc.T("FINDINGS")}: {findings.Count}/{Agents.Length * Modes.Length}   {Loc.T("REC")}: {Loc.Desk(recording ? "ON" : "OFF")}\n" +
-            $"{AgitationLine()}";
+            $"{Loc.T("AGENT")} <color={TerminalScreen.White}>{Loc.T(a.Name)} ({a.Formula})</color>   {state}   {line}\n" +
+            $"{Loc.T("MODE")} {Loc.T(Modes[modeDial.Index])}   {Loc.T("DISPERSION")} {Loc.T(DispersionSteps[dispersionSlider.Index])}   {Loc.T("FLOW")} {FlowSteps[flowSlider.Index]}   {Loc.T("FINDINGS")} {findings.Count}/{Agents.Length * Modes.Length}\n" +
+            $"{Loc.T("VAPOR DENSITY")} {density * 100f,3:0} mg/m3 {(Running ? TerminalScreen.Bar(density, 0f, 1f, target - Band, target + Band, 34) : TerminalScreen.Bar(density, 0f, 1f, -9f, -8f, 34))} {Loc.T("TARGET")} <color={TerminalScreen.White}>{(Running ? $"{target * 100f:0}" : "--")}</color>\n" +
+            $"{Brought(Stimulus.Acid + agentSelector.Selected, "HOLD THE TARGET TO FIND OUT")}\n{Moods(Choices())}\n" +
+            $"{AgitationLine()}   {Loc.T("TOXICITY")} {toxicity,3:0} % {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 16)}";
+    }
+
+    /// <summary>What the keys of the agent selector have printed on them.</summary>
+    static readonly string[] KeyNames = { "ACID", "PEST.", "GLYCER.", "SODA", "SOLVENT", "OIL" };
+
+    IEnumerable<(string, Stimulus, bool)> Choices()
+    {
+        for (int i = 0; i < KeyNames.Length; i++)
+            if (!agentSelector.Zone(i).Sealed) yield return (KeyNames[i], Stimulus.Acid + i, i == agentSelector.Selected);
     }
 }

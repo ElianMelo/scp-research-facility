@@ -673,7 +673,7 @@ public class ScpFileScreen : MonoBehaviour
         return t;
     }
 
-    static void Fit(TMP_Text t, float smallest)
+    internal static void Fit(TMP_Text t, float smallest)
     {
         t.fontSizeMax = t.fontSize;
         t.fontSizeMin = smallest;
@@ -878,7 +878,7 @@ public class ScpFileScreen : MonoBehaviour
     TMP_FontAsset Hand => theme.hand != null ? theme.hand : FacilityUi.Font;
     Texture2D Paper(int i) => theme.papers.Length > 0 ? theme.papers[i % theme.papers.Length] : null;
 
-    static TextMeshProUGUI Type(Transform parent, string name, float x, float y, float w, float h, float size, Color color, TextAlignmentOptions align, TMP_FontAsset font)
+    internal static TextMeshProUGUI Type(Transform parent, string name, float x, float y, float w, float h, float size, Color color, TextAlignmentOptions align, TMP_FontAsset font)
     {
         var bars = TextBars.Make(parent);
         var t = FacilityUi.Text(parent, name, x, y, w, h, size, align);
@@ -890,14 +890,14 @@ public class ScpFileScreen : MonoBehaviour
     }
 
     /// <summary>A label with only so much room, which not every language gets by with: it is set smaller where it has to be.</summary>
-    static void Say(Transform parent, string name, float x, float y, float w, float h, float size, Color color, TextAlignmentOptions align, TMP_FontAsset font, string text)
+    internal static void Say(Transform parent, string name, float x, float y, float w, float h, float size, Color color, TextAlignmentOptions align, TMP_FontAsset font, string text)
     {
         var t = Type(parent, name, x, y, w, h, size, color, align, font);
         Fit(t, size * 0.6f);
         t.text = text;
     }
 
-    static RawImage Picture(Transform parent, string name, Texture texture, float x, float y, float w, float h, Color color)
+    internal static RawImage Picture(Transform parent, string name, Texture texture, float x, float y, float w, float h, Color color)
     {
         var image = new GameObject(name, typeof(RectTransform)).AddComponent<SoftImage>();
         FacilityUi.Place(image.rectTransform, parent, x, y, w, h);
@@ -907,17 +907,18 @@ public class ScpFileScreen : MonoBehaviour
         return image;
     }
 
-    static RawImage Box(Transform parent, string name, float x, float y, float w, float h, Color color) =>
+    internal static RawImage Box(Transform parent, string name, float x, float y, float w, float h, Color color) =>
         Picture(parent, name, null, x, y, w, h, color);
 
     /// <summary>A stamp, by its middle, a little askew; nothing without its picture.</summary>
-    static void Stamped(Transform parent, Texture texture, float cx, float cy, float w, float h, Color ink, float angle)
+    internal static RawImage Stamped(Transform parent, Texture texture, float cx, float cy, float w, float h, Color ink, float angle)
     {
-        if (texture == null) return;
+        if (texture == null) return null;
         if (ink.a >= 1f) ink.a = 0.82f;
         var image = Picture(parent, "Stamp", texture, cx, cy, w, h, ink);
         image.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        return image;
     }
 
     Sprite shadow;

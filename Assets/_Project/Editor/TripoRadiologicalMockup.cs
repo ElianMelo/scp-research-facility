@@ -64,7 +64,7 @@ public static class TripoRadiologicalMockup
         // On two rows curving round the seat, each part turned to face it:
         //   back row:  tuning dial and spectrum | key switch | intensity stick (centre)
         // The guarded gamma burst switch hangs overhead in its own box, so it is never hit by mistake.
-        //   front row: mug | emission keys (centre) | dosimeters
+        //   front row: emission keys (centre) | dosimeters
         var area = deskSurface.GetComponent<Renderer>().bounds;
         // The tuner: a dial, and a glass strip of the spectrum past it that its pointer runs along.
         PlaceDial("TuningPlate", root, deskSurface, U(area, -0.39f), V(area, BackRow(area, -0.39f) - 0.075f), FacingYaw(area, -0.39f, BackRow(area, -0.39f)));
@@ -80,9 +80,9 @@ public static class TripoRadiologicalMockup
             ("UV", new Color(0.2f, 0.07f, 0.45f)), ("X-RAY", new Color(0.1f, 0.4f, 0.45f)), ("GAMMA", new Color(0.12f, 0.36f, 0.06f)),
             ("INFRA", new Color(0.4f, 0.025f, 0.02f)), ("MICRO", new Color(0.6f, 0.3f, 0.03f)), ("VISIBLE", new Color(0.55f, 0.52f, 0.42f)));
         DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.41f, FrontRow(area, 0.41f) + 0.06f, true);
-        DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.61f, FrontRow(area, -0.61f) + 0.1f, false);
 
         PlaceStop(root, deskSurface);
+        PlaceFile(root, deskSurface);
 
         // Side cabinets under the slits, their middles kept clear for the view down the halls: the chart
         // recorder and the warning beacon on the right, the Geiger meter on the left. The fan is on
@@ -92,7 +92,7 @@ public static class TripoRadiologicalMockup
         kit.OnTop("RadBeacon", cabinet, -0.25f, -0.18f, 0f);
         var leftCabinet = kit.SideCabinet(-1.36f, 0.84f, -41f);
         kit.OnTop("GeigerMeter", leftCabinet, -0.17f, 0.04f, 14f);
-        kit.OnTop("Notebook", leftCabinet, 0.17f, -0.17f, -18f);
+        kit.OnTop("Mug", leftCabinet, 0.17f, -0.17f, -18f);
         kit.Fan(new Vector3(1.68f, kit.fileTop, -1.92f), 200f);
 
         // The gamma burst: a big red button behind a ring guard, on a box hung over the desk.

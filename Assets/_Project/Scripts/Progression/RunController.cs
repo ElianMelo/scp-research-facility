@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// One run in an experiment room: from entering the room until the desk's power is spent (it only
 /// drains while a session runs) or the operator ends it early with the red button on the desk
 /// (EndRunButton). Esc pauses the run, with the subject's file to read and the settings (SettingsScreen); the end of a
-/// run archives the session, pays the stipend, files the run and shows the run report, from which the operator
+/// run files the knowledge that it gathered (RunLedger) with its stipend and shows the run report, from which the operator
 /// opens the file or the research grid, starts a new run or leaves.
 /// </summary>
 public class RunController : MonoBehaviour
@@ -24,7 +24,7 @@ public class RunController : MonoBehaviour
     string cause;
 
     // This run's figures.
-    int sessions, breaches, rawData, credited, stipend;
+    int sessions, breaches, credited, stipend;
 
     RectTransform canvas, pausePanel, reportPanel;
     RawImage scanlines;
@@ -45,7 +45,6 @@ public class RunController : MonoBehaviour
         experiment = FindFirstObjectByType<ExperimentController>();
         if (experiment != null)
         {
-            experiment.Credited += OnCredited;
             experiment.SessionStarted += OnSessionStarted;
             experiment.Breached += OnBreached;
         }
@@ -62,7 +61,6 @@ public class RunController : MonoBehaviour
     {
         if (experiment != null)
         {
-            experiment.Credited -= OnCredited;
             experiment.SessionStarted -= OnSessionStarted;
             experiment.Breached -= OnBreached;
         }
@@ -104,7 +102,6 @@ public class RunController : MonoBehaviour
         if (mode == Mode.Ending) endingAt = Time.unscaledTime;
     }
 
-    void OnCredited(int raw, int total) { rawData += raw; credited += total; }
     void OnSessionStarted() => sessions++;
     void OnBreached() => breaches++;
 
@@ -255,11 +252,11 @@ public class RunController : MonoBehaviour
     {
         var values = GlobalValuesManager.Instance;
         string power = values != null ? $"{values.Battery:0} / {values.MaxBattery:0} s" : "--";
-        float unarchived = experiment != null ? experiment.UnarchivedData : 0f;
+        var ledger = experiment != null ? experiment.Ledger : null;
         Set(pauseStatus,
             Name("POWER LEFT", 18) + $"{power}\n" +
-            Name("SESSION DATA", 18) + $"{unarchived:0.0} <color={FacilityUi.DimHex}>{Loc.T("NOT YET ARCHIVED")}</color>\n" +
-            Name("THIS RUN", 18) + $"<color={FacilityUi.GreenHex}>+{credited}</color> <color={FacilityUi.DimHex}>{Loc.T("KNOWLEDGE CREDITED")}</color>");
+            Name("THIS RUN", 18) + (ledger == null ? "--" : $"<color={FacilityUi.GreenHex}>+{FacilityUi.Num(ledger.Gathered)}</color> <color={FacilityUi.DimHex}>{Loc.T("KNOWLEDGE, LOST IF CONTAINMENT BREAKS")}</color>\n") +
+            Name("FACILITY TOTAL", 18) + $"{FacilityUi.Num(ResearchProgress.Knowledge)} <color={FacilityUi.DimHex}>{Loc.T("ON FILE")}</color>");
         Set(pausePrompt, $"<color={FacilityUi.GreenHex}>> {Loc.T(selected == 2 ? "PICTURE, SOUND, KEYS, LANGUAGE" : selected == 1 ? "WHAT IS KNOWN OF THE SUBJECT, AND WHAT ITS EMOTIONS ARE WORTH" : "THE CHAMBER IS HELD WHILE PAUSED")}{FacilityUi.Caret}</color>");
     }
 
@@ -295,8 +292,10 @@ public class RunController : MonoBehaviour
     {
         if (mode == Mode.Report) return;
         mode = Mode.Report;
-        if (experiment != null) experiment.ArchiveBeforeLeaving();
-        stipend = Mathf.RoundToInt(ResearchProgress.Stat(UpgradeStat.RunStipend));
+        if (experiment != null) credited = experiment.Bank();
+        // Nobody is paid for a room that was lost.
+        bool lost = experiment != null && experiment.ContainmentLost;
+        stipend = lost ? 0 : Mathf.RoundToInt(ResearchProgress.Stat(UpgradeStat.RunStipend));
         if (stipend > 0) ResearchProgress.AddKnowledge(stipend);
         ResearchProgress.RecordRun();
 
@@ -308,7 +307,7 @@ public class RunController : MonoBehaviour
         reportAge = 0f;
         PaintFileRows();
 
-        float bonus = ResearchProgress.Stat(UpgradeStat.KnowledgeBonus);
+        var ledger = experiment != null ? experiment.Ledger : new RunLedger();
         string where = experiment != null ? $"{experiment.CamId}  //  {experiment.SubjectId}" : SceneManager.GetActiveScene().name;
         Set(reportTitle, $"{Loc.T("RUN REPORT")}  <size=60%><color={FacilityUi.DimHex}>{Loc.T("FILE")} {(experiment != null ? experiment.SessionId : "#----")}</color></size>");
         bool bad = cause == "POWER DEPLETED" || cause.StartsWith("CONTAINMENT LOST");
@@ -323,15 +322,17 @@ public class RunController : MonoBehaviour
         {
             Name("CHAMBER", 20) + where,
             Name("PROTOCOL", 20) + $"{(experiment != null ? Loc.T(experiment.ProtocolName) : "--")}" +
-                (experiment != null && experiment.NewPairingThisRun ? $"  <color={FacilityUi.AmberHex}>{Loc.T("NEW PAIRING, DATA DOUBLED")}</color>" : ""),
+                // On a line of its own: beside the protocol's name it runs off the report in most languages.
+                (experiment != null && experiment.NewPairing && credited > 0 ? $"\n{new string(' ', 20)}<color={FacilityUi.AmberHex}>{Loc.T("NEW PAIRING, KNOWLEDGE DOUBLED")}</color>" : ""),
             Name("SESSIONS RUN", 20) + sessions,
-            Name("BREACHES", 20) + $"{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}",
+            Name("BREACHES", 20) + $"{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}" +
+                (ledger.Lost >= 1f ? $"  <color={FacilityUi.RedHex}>{Loc.F("{0} KNOWLEDGE LOST", FacilityUi.Num(ledger.Lost))}</color>" : ""),
             Name("INTERFERENCES", 20) + interferences,
             Name("EMOTIONS REACHED", 20) + EmotionsReached(),
             Name("SUBJECT FILE", 20) + FileProgress(),
-            Name("DATA ARCHIVED", 20) + rawData,
-            Name("KNOWLEDGE BONUS", 20) + $"+{bonus * 100f:0}%",
-            Name("RUN STIPEND", 20) + $"+{stipend}",
+            Name("PROTOCOL FILE", 20) + FindingsMade(),
+            Name("GATHERED", 20) + $"{FacilityUi.Num(credited)}  <color={FacilityUi.DimHex}>{Loc.F("AT BEST {0} / s", ledger.Best.ToString("0.0"))}</color>",
+            Name("RUN STIPEND", 20) + $"+{FacilityUi.Num(stipend)}",
         };
         Set(reportTotal,
             Name("KNOWLEDGE EARNED", 20) + $"<color={FacilityUi.GreenHex}>+{FacilityUi.Num(credited + stipend)}</color>\n" +
@@ -365,6 +366,15 @@ public class RunController : MonoBehaviour
         int now = ScpArchive.Percent(Subject);
         string found = emotions.FragmentsThisRun == 0 ? Loc.T("NOTHING NEW") : $"<color={FacilityUi.AmberHex}>{Loc.F("+{0} FRAGMENTS", emotions.FragmentsThisRun)}</color>";
         return now >= 100 ? $"{found}  <color={FacilityUi.GreenHex}>{Loc.T("FULLY RESEARCHED")}</color>" : $"{found}  {emotions.PercentAtStart}% <color={FacilityUi.DimHex}>></color> {now}%";
+    }
+
+    /// <summary>What the run found out about the protocol, and how much of its sheet is filled in.</summary>
+    string FindingsMade()
+    {
+        if (experiment == null) return "--";
+        int found = experiment.Study.FoundThisRun, known = ProtocolSheet.KnownCount(experiment.Protocol), all = ProtocolSheet.Count(experiment.Protocol);
+        string what = found == 0 ? Loc.T("NOTHING NEW") : $"<color={FacilityUi.AmberHex}>{Loc.F("+{0} FINDINGS", found)}</color>";
+        return $"{what}  <color={FacilityUi.DimHex}>{known} / {all}</color>";
     }
 
     /// <summary>What the grid has for the operator now: how many nodes are affordable, or the cheapest one still out of reach.</summary>

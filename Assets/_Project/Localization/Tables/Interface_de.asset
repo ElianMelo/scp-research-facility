@@ -223,8 +223,8 @@ MonoBehaviour:
     m_Localized: "{0}\_% der Akte offen"
     m_Metadata:
       m_Items: []
-  - m_Id: 104874741764
-    m_Localized: "Nichts. Die erste Sitzung einer neuen Paarung z\xE4hlt doppelt."
+  - m_Id: 64050721820672
+    m_Localized: KEINE AUFNAHME
     m_Metadata:
       m_Items: []
   - m_Id: 104874741765
@@ -363,8 +363,8 @@ MonoBehaviour:
     m_Localized: "{0}\_% OFFEN"
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936084
-    m_Localized: NOCH NICHT ARCHIVIERT
+  - m_Id: 64050721820677
+    m_Localized: NEUE PAARUNG, WISSEN VERDOPPELT
     m_Metadata:
       m_Items: []
   - m_Id: 104878936085
@@ -404,8 +404,8 @@ MonoBehaviour:
     m_Localized: RESTENERGIE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130373
-    m_Localized: SITZUNGSDATEN
+  - m_Id: 64050721820676
+    m_Localized: WISSEN, VERLOREN BEI EINEM AUSBRUCH
     m_Metadata:
       m_Items: []
   - m_Id: 104883130374
@@ -436,12 +436,12 @@ MonoBehaviour:
     m_Localized: AKTE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130381
-    m_Localized: DATEN ARCHIVIERT
+  - m_Id: 64050721820675
+    m_Localized: PRO SEKUNDE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130382
-    m_Localized: WISSENSBONUS
+  - m_Id: 64050721820674
+    m_Localized: WISSEN, NICHT ABGELEGT
     m_Metadata:
       m_Items: []
   - m_Id: 104887324672
@@ -476,8 +476,8 @@ MonoBehaviour:
     m_Localized: VOM BEDIENER VORZEITIG BEENDET
     m_Metadata:
       m_Items: []
-  - m_Id: 104992182275
-    m_Localized: NEUE PAARUNG, DATEN VERDOPPELT
+  - m_Id: 64050721820673
+    m_Localized: BEIM AUSBRUCH VERLOREN
     m_Metadata:
       m_Items: []
   - m_Id: 104992182276
@@ -1306,26 +1306,25 @@ MonoBehaviour:
     m_Localized: "[GESCHW\xC4RZT]"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571036
-    m_Localized: "Halten Sie die Kammer in einem Temperaturprofil, von Kryogenik
-      bis Verbrennung. Feuchtigkeit, Druck und Licht pr\xE4gen die Reaktion des Objekts."
+  - m_Id: 64050688266240
+    m_Localized: AUFNAHME
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571037
-    m_Localized: "Senden Sie S\xE4tze mit gew\xE4hlter Betonung und Tr\xE4gerfrequenz.
-      Finden Sie die \xDCbertragung, auf die das Objekt antwortet, ohne es zu reizen."
+  - m_Id: 101155082702849
+    m_Localized: "Schlechte Luft ist f\xFCr es die Pestilenz. Medizinische Stoffe
+      interessieren es; S\xE4ure nimmt es als Beleidigung."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571038
-    m_Localized: "Bestrahlen Sie das Objekt mit sichtbarem Licht, UV, R\xF6ntgen,
-      Gamma, Infrarot und Mikrowellen. Finden Sie heraus, was es absorbiert, und
-      halten Sie die Dosis niedrig."
+  - m_Id: 101155082702848
+    m_Localized: "Injizieren Sie S\xE4uren, L\xF6sungsmittel und \xD6le und halten
+      Sie den Dampf bei der Dichte, auf die das Objekt antwortet. Jeder Stoff weckt
+      ein anderes Gef\xFChl: Manche bringen viel ein, andere beruhigen es."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571039
-    m_Localized: "Injizieren Sie S\xE4uren, L\xF6sungsmittel und \xD6le als Gas,
-      Dunst oder Nebel. Protokollieren Sie die Reaktionen und halten Sie die Toxizit\xE4t
-      unter der Toleranz der Dichtungen."
+  - m_Id: 101155078508555
+    m_Localized: "Stimmen Sie sichtbares Licht, UV, R\xF6ntgen, Gamma, Infrarot und
+      Mikrowellen dorthin ab, wo das Objekt sie absorbiert. Jede weckt ein anderes
+      Gef\xFChl: Manche bringen viel ein, andere beruhigen es."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571040
@@ -1336,12 +1335,6 @@ MonoBehaviour:
     m_Localized: "Augenlose Raubtiere, die im Rudel jagen. Sie locken ihre Beute
       mit den Stimmen von Menschen, die sie geholt haben. Ihr Atem enth\xE4lt ein
       Amnestikum. Kalt, feuchtigkeitsges\xE4ttigt und unter Unterdruck verwahrt."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571042
-    m_Localized: "Hitze qu\xE4lt es, und es ruft mit gestohlenen Stimmen. D\xFCnne
-      oder trockene Luft treibt seinen Atem die Sch\xE4chte hinauf. K\xE4lte und
-      Dunkelheit wecken den J\xE4ger."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571043
@@ -1369,11 +1362,6 @@ MonoBehaviour:
       ist t\xF6dlich."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571048
-    m_Localized: "Hitze und Feuchtigkeit h\xE4lt es f\xFCr Fieber und fragt nach
-      dem Befinden des Bedieners. K\xE4lte regt die K\xF6rper, die es geheilt hat."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571049
     m_Localized: "Es antwortet eher auf Worte als auf den Ton. Pers\xF6nliche Fragen
       und feindselige T\xF6ne h\xF6rt es als Symptome."
@@ -1384,9 +1372,10 @@ MonoBehaviour:
       die Untersuchung. Die Dosis macht den Trakt krank; es bietet Heilung an."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571051
-    m_Localized: "Schlechte Luft ist f\xFCr es die Pestilenz. Medizinische Stoffe
-      interessieren es; \xE4tzende machen es w\xFCtend."
+  - m_Id: 101155078508554
+    m_Localized: "Senden Sie S\xE4tze mit gew\xE4hlter Betonung und Tr\xE4gerfrequenz.
+      Jeder Satz, und auch die Stille, weckt ein anderes Gef\xFChl: Manche bringen
+      viel ein, andere beruhigen das Objekt."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571052
@@ -1397,11 +1386,6 @@ MonoBehaviour:
     m_Localized: Schwarze humanoide Statue, die unbeobachtet hinter ihre Beobachter
       wechselt. Absorbiert Strahlungsenergie bei unbekannten Frequenzen. Die Kamera
       auf sie gerichtet halten.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571054
-    m_Localized: "Sie nimmt Strahlungsw\xE4rme auf und gibt sie zur\xFCck. Im Dunkeln
-      beobachtet sie niemand, und sie bewegt sich."
     m_Metadata:
       m_Items: []
   - m_Id: 105000571055
@@ -1429,11 +1413,6 @@ MonoBehaviour:
       Taschendimension. Blei bremst ihn."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571060
-    m_Localized: "Hitze und Feuchtigkeit beschleunigen seine F\xE4ulnis. K\xE4lte
-      bremst es; Dunkelheit l\xE4sst es durch die W\xE4nde streifen."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571061
     m_Localized: "Angst zieht es an. Flehen und ver\xE4ngstigte Stimmen locken es
       n\xE4her."
@@ -1457,96 +1436,62 @@ MonoBehaviour:
     m_Localized: "K\xC4LTE"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571066
-    m_Localized: "STARKE K\xC4LTE"
+  - m_Id: 88000378015748
+    m_Localized: "Halten Sie eine Zieltemperatur, die nie bleibt, von Kryogenik bis
+      Verbrennung. Jedes Profil weckt ein anderes Gef\xFChl des Objekts: manche lohnen
+      sich, andere beruhigen es."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571067
-    m_Localized: "PL\xD6TZLICHE HITZE"
+  - m_Id: 88000373821440
+    m_Localized: NEUTRAL IM ZIEL
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571068
-    m_Localized: "PL\xD6TZLICHE K\xC4LTE"
+  - m_Id: 88000369627136
+    m_Localized: "K\xC4LTE IM ZIEL"
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571069
-    m_Localized: HITZE ABGESTELLT
+  - m_Id: 88000378015747
+    m_Localized: "Hitze und Feuchtigkeit beschleunigen seine F\xE4ulnis, und das
+      gef\xE4llt ihm. K\xE4lte bremst es und macht es ertr\xE4glicher; Feuer ist
+      Licht und treibt es zur\xFCck. Dunkelheit l\xE4sst es durch die W\xE4nde streifen."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571070
-    m_Localized: "K\xC4LTE VORBEI"
+  - m_Id: 88000378015746
+    m_Localized: "Sie nimmt Strahlungsw\xE4rme auf und gibt sie zur\xFCck, und scheint
+      es zu m\xF6gen. In starker K\xE4lte kauert sie sich zusammen. Im Dunkeln beobachtet
+      sie niemand, und sie bewegt sich."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571071
-    m_Localized: NIEDRIGER DRUCK
+  - m_Id: 88000378015745
+    m_Localized: "Hitze h\xE4lt es f\xFCr Fieber und freut sich \xFCber einen Patienten.
+      In milder, stiller Luft riecht es die Pestilenz; Feuer h\xE4lt es f\xFCr Pestfeuer.
+      K\xE4lte regt die K\xF6rper, die es geheilt hat."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571072
-    m_Localized: TROCKENE LUFT
+  - m_Id: 88000378015744
+    m_Localized: "Luft so k\xFChl wie in seiner Zelle beruhigt es; k\xF6rperwarme
+      Luft h\xE4lt es f\xFCr Beute. Feuer macht es rasend. D\xFCnne oder trockene
+      Luft treibt seinen Atem die Sch\xE4chte hinauf. Starke K\xE4lte weckt den J\xE4ger."
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571073
-    m_Localized: FEUCHTE LUFT
+  - m_Id: 88000373821441
+    m_Localized: HEISS IM ZIEL
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571074
-    m_Localized: BEWEGTE LUFT
+  - m_Id: 88000373821443
+    m_Localized: VAKUUM IM ZIEL
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571075
-    m_Localized: STEHENDE LUFT
+  - m_Id: 88000310906880
+    m_Localized: KRYOGENIK IM ZIEL
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571076
-    m_Localized: SAUBERE LUFT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571077
-    m_Localized: LUFT KLART AUF
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571078
-    m_Localized: DUNKELHEIT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571079
-    m_Localized: LICHT AUS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571080
-    m_Localized: LICHT AN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571081
-    m_Localized: LICHT WIEDER AN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571082
-    m_Localized: LICHT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571083
-    m_Localized: "PL\xD6TZLICHES LICHT"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571084
-    m_Localized: LICHT ABGESTELLT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571085
-    m_Localized: STABIL GEHALTEN
+  - m_Id: 88000373821442
+    m_Localized: VERBRENNUNG IM ZIEL
     m_Metadata:
       m_Items: []
   - m_Id: 105000571086
     m_Localized: AUSSER BEREICH
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571087
-    m_Localized: IONISIERENDE QUELLE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571088
-    m_Localized: KEINE IONIS. QUELLE
     m_Metadata:
       m_Items: []
   - m_Id: 105000571089
@@ -1557,60 +1502,20 @@ MonoBehaviour:
     m_Localized: ABSORPTION
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571091
-    m_Localized: NICHTS ABSORBIERT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571092
-    m_Localized: ABSORPTION VERLOREN
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571093
     m_Localized: STRAHLUNGSSTOSS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571094
-    m_Localized: STOSS ABSORBIERT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571095
-    m_Localized: DAMPF
     m_Metadata:
       m_Items: []
   - m_Id: 105000571096
     m_Localized: NEBEL
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571097
-    m_Localized: KEIN NEBEL
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571098
-    m_Localized: "\xC4TZENDER STOFF"
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571099
     m_Localized: PESTIZID
     m_Metadata:
       m_Items: []
-  - m_Id: 105000571100
-    m_Localized: "\xD6L ODER GLYCERIN"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571101
-    m_Localized: "\xD6L ODER GLYCERIN, DICHT"
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571102
     m_Localized: "TOXIZIT\xC4T"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571103
-    m_Localized: "ERTR\xC4GLICHE TOXIZIT\xC4T"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571104
-    m_Localized: "HOHE TOXIZIT\xC4T"
     m_Metadata:
       m_Items: []
   - m_Id: 105000571105
@@ -1619,66 +1524,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 105000571106
     m_Localized: STILLE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571107
-    m_Localized: EINE STIMME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571108
-    m_Localized: "PERS\xD6NLICHE FRAGE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571109
-    m_Localized: KEINE FRAGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571110
-    m_Localized: HILFERUF
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571111
-    m_Localized: FEINDSELIGER TON
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105000571112
-    m_Localized: "H\xD6FLICHER TON"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765184
-    m_Localized: "\xC4NGSTLICHER TON"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765185
-    m_Localized: "FR\xD6HLICHER TON"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765186
-    m_Localized: TRAURIGER TON
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765187
-    m_Localized: "SCHRILLER TR\xC4GER"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765188
-    m_Localized: "TIEFER TR\xC4GER"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765189
-    m_Localized: GENAUER TREFFER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765190
-    m_Localized: UNGENAUER TREFFER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765191
-    m_Localized: FAST EIN TREFFER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 105004765192
-    m_Localized: KEIN TREFFER
     m_Metadata:
       m_Items: []
   - m_Id: 1694776004608
@@ -1782,6 +1627,148 @@ MonoBehaviour:
     m_Localized: ALT R
     m_Metadata:
       m_Items: []
+  - m_Id: 64050721820678
+    m_Localized: '{0} WISSEN VERLOREN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820679
+    m_Localized: PROTOKOLLBLATT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820680
+    m_Localized: GESAMMELT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820681
+    m_Localized: "H\xD6CHSTENS {0} / s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050721820682
+    m_Localized: +{0:plural:{} BEFUND|{} BEFUNDE}
+    m_Metadata:
+      m_Items:
+      - rid: 5280131350621586358
+  - m_Id: 64050730209280
+    m_Localized: "DURCHF\xDCHRUNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403584
+    m_Localized: 'NOCH NICHT EINGEBAUT: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403585
+    m_Localized: NOCH NICHT EINGEBAUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88936269844480
+    m_Localized: Jeder Befund ist 14 Sekunden Wissen wert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050734403587
+    m_Localized: EINE ANOMALIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792192
+    m_Localized: DAS EXPERIMENT ANHALTEN, DANN ZUR STATION AN DER WAND GEHEN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64050742792193
+    m_Localized: "Nichts. Alles aus dem ersten Durchgang einer neuen Paarung z\xE4hlt
+      doppelt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101154986233856
+    m_Localized: '"HALLO?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314240
+    m_Localized: '"WIE ALT SIND SIE?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314241
+    m_Localized: '"BITTE HELFEN SIE MIR!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314242
+    m_Localized: '"WIE HEISSEN SIE?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314243
+    m_Localized: '"WAS WOLLEN SIE?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314244
+    m_Localized: "TR\xC4GER BEI 110 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314245
+    m_Localized: "TR\xC4GER BEI 220 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314246
+    m_Localized: "TR\xC4GER BEI 432 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314247
+    m_Localized: "TR\xC4GER BEI 880 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314248
+    m_Localized: "TR\xC4GER BEI 1760 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314249
+    m_Localized: "TR\xC4GER BEI 3520 HZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314250
+    m_Localized: ULTRAVIOLETT AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155074314251
+    m_Localized: "R\xD6NTGEN AUF DER SPITZE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508544
+    m_Localized: GAMMA AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508545
+    m_Localized: INFRAROT AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508546
+    m_Localized: MIKROWELLEN AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508547
+    m_Localized: SICHTBARES LICHT AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508548
+    m_Localized: "SCHWEFELS\xC4URE IM ZIEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508549
+    m_Localized: PESTIZID IM ZIEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508550
+    m_Localized: GLYCERIN IM ZIEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508551
+    m_Localized: NATRONLAUGE IM ZIEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508552
+    m_Localized: "L\xD6SUNGSMITTEL IM ZIEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101155078508553
+    m_Localized: "MINERAL\xD6L IM ZIEL"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1796,3 +1783,4 @@ MonoBehaviour:
         - id: 104992182278
         - id: 104996376577
         - id: 105000570978
+        - id: 64050721820682

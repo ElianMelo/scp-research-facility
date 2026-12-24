@@ -18,7 +18,7 @@ public class TutorialHud : MonoBehaviour
         (GameKeys.Name(GameKey.Forward) + Tie + GameKeys.Name(GameKey.Left) + Tie + GameKeys.Name(GameKey.Back) + Tie + GameKeys.Name(GameKey.Right), "WALK"),
         (GameKeys.Name(GameKey.Grab), "PRESS, OR HOLD ON TO"), (Loc.T("WHEEL"), "WORK WHAT IS HELD OR LOOKED AT"), (GameKeys.Name(GameKey.ByHand), "MOVE IT BY HAND"),
         (GameKeys.Name(GameKey.CloserLook), "CLOSER LOOK"), (GameKeys.Name(GameKey.LeanLeft) + " " + GameKeys.Name(GameKey.LeanRight), "LEAN"),
-        (GameKeys.Name(GameKey.Duck), "DUCK"), (GameKeys.Name(GameKey.Flashlight), "FLASHLIGHT"), ("ESC", "PAUSE AND SETTINGS"),
+        (GameKeys.Name(GameKey.Duck), "DUCK"), (GameKeys.Name(GameKey.Flashlight), "FLASHLIGHT"), (GameKeys.Name(GameKey.ReadFile), "PROTOCOL FILE"), ("ESC", "PAUSE AND SETTINGS"),
     };
 
     /// <summary>Four letters stand together, WASD; longer names need room between them.</summary>
@@ -120,7 +120,10 @@ public class TutorialHud : MonoBehaviour
         var notes = new StringBuilder();
         var threat = FindFirstObjectByType<ContainmentInterference>();
         if (threat != null && threat.Station != null)
+        {
+            notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("AN ANOMALY")}</color>  {Loc.T("STOP THE EXPERIMENT, THEN GO TO THE STATION ON THE WALL.")}\n");
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T(threat.Station.Procedure)}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
+        }
         if (FindFirstObjectByType<EndRunButton>() != null)
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("END THE RUN")}</color>  {Loc.T("HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.")}");
         if (notes.Length > 0)

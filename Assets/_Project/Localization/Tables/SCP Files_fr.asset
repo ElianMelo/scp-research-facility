@@ -303,6 +303,163 @@ MonoBehaviour:
       y a des marches dedans, maintenant.]]"
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: "D\xE9couvrir ce que la temp\xE9rature fait \xE0 un sujet, et ce
+      qu'il ressent. Chaque profil est tenu sur une cible, la cible se d\xE9place,
+      et ce que le sujet manifeste est consign\xE9 tant que dure la s\xE9ance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: "Choisissez un profil, puis poussez EXP\xC9RIENCE. Le savoir arrive
+      \xE0 chaque seconde ; inutile d'arr\xEAter pour le recevoir.\nLe levier TEMP\xC9RATURE
+      indique o\xF9 il m\xE8ne la chambre : \xE0 gauche plus froid, \xE0 droite plus
+      chaud. Gardez TEMP sur la CIBLE.\nChaque profil \xE9veille une autre \xE9motion.
+      Certaines rapportent et agitent le sujet, d'autres l'apaisent : changez \xE0
+      temps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: "Tenez la temp\xE9rature sur la cible.|Sur la cible, le savoir arrive
+      [[trois quarts plus vite]], et le profil [[\xE9veille son \xE9motion]].\nAmenez
+      le sujet \xE0 une \xE9motion.|Chaque profil a [[son \xE9motion \xE0 lui, une
+      autre chez chaque sujet]]. Elle dure [[tant que la cible est tenue]].\nRestez
+      sur une \xE9motion qui agite le sujet.|Elle rapporte [[environ le double]]
+      et peut rompre le confinement [[en une demi-minute]].\nPassez \xE0 un profil
+      qui l'apaise.|Une \xE9motion calme apaise le sujet [[en quelques secondes]].
+      Arr\xEAter l'exp\xE9rience [[n'apaise rien]].\nSuivez la cible l\xE0 o\xF9
+      elle va ensuite.|Elle ne reste jamais [[bien plus d'une demi-minute]], et se
+      d\xE9place [[assez loin \xE0 chaque fois]].\nJetez le levier d'un c\xF4t\xE9
+      \xE0 l'autre.|Chaque retour [[traverse le sujet]]. Un changement lent [[co\xFBte
+      moins que deux rapides]].\nMenez la chambre loin, du c\xF4t\xE9 du profil.|Les
+      profils froids rapportent [[plus il fait froid]], les chauds [[plus il fait
+      chaud]], le vide [[plus l'air est rare]].\nDonnez \xE0 la chambre l'air propre
+      au profil.|L'humidit\xE9 et la pression qui vont au profil valent [[un quart
+      de plus chacune]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: "\xC9tablir ce qu'une voix fait \xE0 un sujet, et ce qu'il ressent.
+      On lui passe des phrases enregistr\xE9es, chaque fois sur un autre ton et \xE0
+      une autre hauteur, et tout ce qui r\xE9pond est consign\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: "Choisissez une phrase et appuyez sur \xC9METTRE. La premi\xE8re
+      ouvre la session, et d\xE8s lors le savoir arrive \xE0 chaque seconde.\nTant
+      qu'elle s'entend encore, chaque phrase \xE9veille une autre \xE9motion, et
+      le silence aussi. Certaines rapportent et agitent le sujet, d'autres l'apaisent
+      : changez \xE0 temps.\nACCORD dit \xE0 quel point phrase, intonation et porteuse
+      approchent de ce que le sujet attend. Un bon rapporte plus tant qu'il dure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: "Atteindre un accord de 60 %.|Un lien [[multiplie ce qui arrive]],
+      et dispara\xEEt [[en un quart de minute]]. Meilleur est l'accord, [[plus longtemps
+      il s'entend]].\nAmenez le sujet \xE0 une \xE9motion.|Chaque phrase a [[une
+      \xE9motion \xE0 elle, une autre chez chaque sujet]]. Un sujet [[entend la hauteur,
+      pas les mots]].\nRestez sur une \xE9motion qui agite le sujet.|Elle rapporte
+      [[environ le double]] et peut rompre le confinement [[en une demi-minute]].\nPasser
+      \xE0 une phrase qui l'apaise.|Une \xE9motion tranquille calme le sujet [[en
+      quelques secondes]]. Clore la session [[n'apaise rien]].\nNe rien dire jusqu'\xE0
+      ce que la derni\xE8re phrase s'\xE9teigne.|Le silence [[s'entend aussi]]. Il
+      apaise certains sujets, et d'autres [[ne le supportent pas]].\nTrouver l'accord
+      exact.|Phrase, intonation et porteuse [[comptent une \xE0 une]] : changez [[une
+      chose \xE0 la fois]]. Ensuite le sujet [[veut entendre autre chose]].\nMontez
+      la porteuse aux plus hauts degr\xE9s.|Les sons stridents [[crispent la plupart
+      des sujets]].\nParlez avec col\xE8re ou d\xE9sespoir sans qu'on le demande.|Une
+      voix hostile [[provoque le sujet]], quels que soient [[les mots]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: "\xC9tablir ce que la lumi\xE8re et les radiations font \xE0 un
+      sujet, et ce qu'il ressent. Il absorbe chaque \xE9mission \xE0 un endroit du
+      cadran, et cet endroit se cherche \xE0 la main."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: "Choisissez une \xE9mission et tournez la cl\xE9. Le savoir arrive
+      \xE0 chaque seconde tant que les \xE9metteurs sont arm\xE9s.\nTournez R\xC9GLAGE
+      lentement jusqu'au pic d'ABSORPTION et restez-y. Au bout d'un moment, le pic
+      se d\xE9place. Surveillez la DOSE.\nChaque \xE9mission \xE9veille une autre
+      \xE9motion. Certaines rapportent et agitent le sujet, d'autres l'apaisent :
+      trouvez-en une calme avant d'en avoir besoin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: "Tourner le cadran jusqu'\xE0 ce que le sujet absorbe.|Chaque \xE9mission
+      entre [[\xE0 un endroit du cadran]]. Plus on en est pr\xE8s, [[plus le savoir
+      vient vite]].\nAmenez le sujet \xE0 une \xE9motion.|Chaque \xE9mission a [[une
+      \xE9motion \xE0 elle, une autre chez chaque sujet]]. Elle dure [[tant que le
+      pic est tenu]].\nRestez sur une \xE9motion qui agite le sujet.|Elle rapporte
+      [[environ le double]] et peut rompre le confinement [[en une demi-minute]].\nPasser
+      \xE0 une \xE9mission qui l'apaise.|Une \xE9motion tranquille calme le sujet
+      [[en quelques secondes]], si [[son pic est d\xE9j\xE0 connu]]. D\xE9sarmer
+      [[n'apaise rien]].\nTenir un pic tant qu'il dure.|Au bout [[d'une demi-minute]],
+      il [[se d\xE9place sur le cadran]]. Les pics des autres [[restent o\xF9 ils
+      sont]].\nMonter l'intensit\xE9 pendant qu'il absorbe.|Plus de puissance apporte
+      [[plus de savoir et plus de dose]], et ce que le sujet ressent, [[il le ressent
+      plus fort]].\nGardez une dose au cadran vingt secondes.|La dose [[s'accumule]].
+      Elle baisse [[deux fois plus vite faisceau coup\xE9]].\nTirez une salve dans
+      le pic.|Ce qui est absorb\xE9 revient [[en savoir, aussit\xF4t]]. L'\xE9clair,
+      [[tous le ressentent]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: "\xC9tablir ce que l'air vici\xE9 fait \xE0 un sujet, et ce qu'il
+      ressent. La vapeur de chaque agent est tenue sur une cible, la cible se d\xE9place,
+      et chaque changement chez le sujet est consign\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: "Choisissez un agent, pressez MARCHE, puis INJECTER. Le savoir arrive
+      \xE0 chaque seconde, et plus vite quand la vapeur est dense.\nTenez la vapeur
+      sur la CIBLE : INJECTER l'\xE9paissit, et d'elle-m\xEAme elle se dissipe.\nChaque
+      agent \xE9veille une autre \xE9motion. Certaines rapportent et agitent le sujet,
+      d'autres l'apaisent : changez \xE0 temps. Au-del\xE0 de 70 % de TOXICIT\xC9,
+      les joints l\xE2chent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: "Tenir la vapeur sur la cible.|Sur la cible, le savoir arrive [[trois
+      quarts plus vite]]. Elle ne reste jamais [[beaucoup plus d'une demi-minute]].\nAmenez
+      le sujet \xE0 une \xE9motion.|Chaque agent a [[une \xE9motion \xE0 lui, une
+      autre chez chaque sujet]]. Elle dure [[tant que la cible est tenue]].\nRestez
+      sur une \xE9motion qui agite le sujet.|Elle rapporte [[environ le double]]
+      et peut rompre le confinement [[en une demi-minute]].\nPasser \xE0 un agent
+      qui l'apaise.|La conduite [[change aussit\xF4t]], et une \xE9motion tranquille
+      calme le sujet [[en quelques secondes]]. Arr\xEAter [[n'apaise rien]].\nInjectez
+      un agent pour la premi\xE8re fois.|Chaque r\xE9ponse encore inconnue vaut [[dix
+      secondes de savoir, aussit\xF4t]].\nLaissez la toxicit\xE9 d\xE9passer 70 %.|\xC0
+      partir de l\xE0, [[les joints c\xE8dent]], et l'agitation [[monte toute seule]].\nA\xE9rer
+      la chambre une fois l'air vici\xE9.|La ventilation emporte [[la vapeur avec
+      le poison]]. Contre un d\xE9bit fort, [[les deux peuvent marcher ensemble]].\nPurgez
+      la chambre.|Une purge [[nettoie tout en quelques secondes]], et [[le sujet
+      la ressent comme un coup]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: "ANOMALIE DANS LA SALLE DE CONTR\xD4LE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: "Lumi\xE8res qui flanchent, voix, marques sur les murs, quelqu'un
+      dans les couloirs : le sujet p\xE9n\xE8tre dans cette salle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: "ARR\xCATEZ L'EXP\xC9RIENCE|Rien ne peut \xEAtre r\xE9par\xE9 pendant
+      une session. L'arr\xEAter fait aussi gagner du temps.\nVENEZ \xC0 CETTE STATION|{0}
+      est la seule chose qui y mette fin.\nTROUVEZ LE R\xC9GLAGE|Tirez la poign\xE9e.
+      Les lumi\xE8res courent dans le sens o\xF9 chaque commande doit aller. Tournez,
+      tirez encore. Le vert est bon.\nPOIGN\xC9E \xC0 FOND : C'EST FINI|Retournez
+      au pupitre et relancez l'exp\xE9rience."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: "Si personne n'agit, le confinement c\xE8de en une demi-minute environ,
+      et tout ce que la session a recueilli est perdu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

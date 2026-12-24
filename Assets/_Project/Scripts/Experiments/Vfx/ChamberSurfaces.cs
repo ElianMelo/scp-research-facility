@@ -3,18 +3,26 @@ using UnityEngine;
 /// <summary>
 /// What the experiment leaves on the chamber and on the CCTV camera's glass: the levels of the
 /// ChamberSurface shader (frost, char, liquid, acid, powder, fluorescence, a spectrum on the wall, the
-/// bands of pressure waves) and of the Lens shader. Both are quads in front of the feed camera; a
+/// bands of pressure waves) and of the Lens shader, and in the thermal chamber the clouds in its air. All are quads in front of the feed camera; a
 /// room's ChamberVfx sets the levels from its experiment every frame and starts the waves.
 /// </summary>
 public class ChamberSurfaces : MonoBehaviour
 {
     [SerializeField] Renderer surface;
     [SerializeField] Renderer lens;
+    [Tooltip("Vapour in the air (ChamberClouds): only a chamber whose humidity is worked has it.")]
+    [SerializeField] Renderer clouds;
 
     const int MaxWaves = 8;
 
     /// <summary>Frost over the room, char over it, how hot the source is; 0 to 1.</summary>
     public float Frost, Heat, Hot;
+    /// <summary>How red with heat all of it is, how dried out, and how high its ceiling is, for the icicles (a very high one has none).</summary>
+    public float Warm, Dry, Ceiling = 1000f;
+    /// <summary>Clouds in the air, and whether they lie on the floor (1) or hang under the ceiling (0); the lamp that lights them, and whom they keep clear of.</summary>
+    public float Clouds, CloudsLow = 0.5f;
+    public Color CloudColor = Color.white, CloudShade = Color.grey;
+    public Vector3 CloudLamp, CloudClear;
     /// <summary>Liquid on it, how much of an oil's colours that has, acid eating in, powder settling.</summary>
     public float Film, Oil, Etch, Crust;
     /// <summary>What glows under ultraviolet, the spectrum behind the subject, dust drawn to the pump.</summary>
@@ -35,7 +43,7 @@ public class ChamberSurfaces : MonoBehaviour
     readonly Wave[] waves = new Wave[MaxWaves];
     readonly Vector4[] spheres = new Vector4[MaxWaves], colours = new Vector4[MaxWaves], shapes = new Vector4[MaxWaves];
     readonly Vector4[] cold = new Vector4[3], hot = new Vector4[3];
-    Material surfaceMat, lensMat;
+    Material surfaceMat, lensMat, cloudMat;
     int next;
 
     static readonly int FrostId = Shader.PropertyToID("_Frost"), HeatId = Shader.PropertyToID("_Heat"), HotId = Shader.PropertyToID("_Hot"),
@@ -46,14 +54,27 @@ public class ChamberSurfaces : MonoBehaviour
         PrismDirId = Shader.PropertyToID("_PrismDir"), ColdId = Shader.PropertyToID("_ColdSeeds"), HeatSeedsId = Shader.PropertyToID("_HeatSeeds"),
         WavesId = Shader.PropertyToID("_Waves"), WaveColorsId = Shader.PropertyToID("_WaveColors"), WaveShapesId = Shader.PropertyToID("_WaveShapes"),
         IceId = Shader.PropertyToID("_Ice"), MistId = Shader.PropertyToID("_Mist"), DropsId = Shader.PropertyToID("_Drops"), HitsId = Shader.PropertyToID("_Hits"),
-        DropColorId = Shader.PropertyToID("_DropColor");
+        DropColorId = Shader.PropertyToID("_DropColor"), WarmId = Shader.PropertyToID("_Warm"), DryId = Shader.PropertyToID("_Dry"), CeilingId = Shader.PropertyToID("_Ceiling"),
+        AmountId = Shader.PropertyToID("_Amount"), LowId = Shader.PropertyToID("_Low"), ColorId = Shader.PropertyToID("_Color"), ShadeId = Shader.PropertyToID("_Shade"),
+        LampId = Shader.PropertyToID("_Lamp"), ClearId = Shader.PropertyToID("_Clear"), RoomFromId = Shader.PropertyToID("_RoomFrom"), RoomToId = Shader.PropertyToID("_RoomTo");
 
     public void Configure(Renderer surfaceQuad, Renderer lensQuad) { surface = surfaceQuad; lens = lensQuad; }
+
+    /// <summary>The quad that draws the vapour, and the chamber it hangs in.</summary>
+    public void ConfigureClouds(Renderer quad, Bounds chamber) { clouds = quad; room = chamber; }
+
+    [SerializeField, HideInInspector] Bounds room;
 
     void Awake()
     {
         if (surface != null) surfaceMat = surface.material;
         if (lens != null) lensMat = lens.material;
+        if (clouds != null)
+        {
+            cloudMat = clouds.material;
+            cloudMat.SetVector(RoomFromId, room.min);
+            cloudMat.SetVector(RoomToId, room.max);
+        }
         for (int i = 0; i < 3; i++) cold[i] = hot[i] = new Vector4(0f, -50f, 0f, 90f);
     }
 
@@ -94,11 +115,14 @@ public class ChamberSurfaces : MonoBehaviour
                 colours[i] = new Vector4(w.colour.r, w.colour.g, w.colour.b, level);
                 shapes[i] = new Vector4(w.crests, Mathf.Max(0.02f, w.width * (0.7f + 0.8f * age)), w.bend, 0f);
             }
-            bool on = sweeping || Frost + Heat + Hot + Film + Etch + Crust + Fluor + Prism + Pull > 0.004f;
+            bool on = sweeping || Frost + Warm + Dry + Heat + Hot + Film + Etch + Crust + Fluor + Prism + Pull > 0.004f;
             surface.enabled = on;
             if (on)
             {
                 surfaceMat.SetFloat(FrostId, Mathf.Clamp01(Frost));
+                surfaceMat.SetFloat(WarmId, Mathf.Clamp01(Warm));
+                surfaceMat.SetFloat(DryId, Mathf.Clamp01(Dry));
+                surfaceMat.SetFloat(CeilingId, Ceiling);
                 surfaceMat.SetFloat(HeatId, Mathf.Clamp01(Heat));
                 surfaceMat.SetFloat(HotId, Mathf.Clamp01(Hot));
                 surfaceMat.SetFloat(FilmId, Mathf.Clamp01(Film));
@@ -120,6 +144,19 @@ public class ChamberSurfaces : MonoBehaviour
                 surfaceMat.SetVectorArray(WavesId, spheres);
                 surfaceMat.SetVectorArray(WaveColorsId, colours);
                 surfaceMat.SetVectorArray(WaveShapesId, shapes);
+            }
+        }
+        if (cloudMat != null)
+        {
+            clouds.enabled = Clouds > 0.004f;
+            if (clouds.enabled)
+            {
+                cloudMat.SetFloat(AmountId, Mathf.Clamp01(Clouds));
+                cloudMat.SetFloat(LowId, Mathf.Clamp01(CloudsLow));
+                cloudMat.SetColor(ColorId, CloudColor);
+                cloudMat.SetColor(ShadeId, CloudShade);
+                cloudMat.SetVector(LampId, CloudLamp);
+                cloudMat.SetVector(ClearId, new Vector4(CloudClear.x, CloudClear.y, CloudClear.z, 1.25f));
             }
         }
         if (lensMat != null)

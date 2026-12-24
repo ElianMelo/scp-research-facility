@@ -64,7 +64,7 @@ public static class TripoPhoneticMockup
 
         // Desktop, on two rows curving round the seat, each part turned to face it:
         //   back row:  equalizer (tone) | transmit and end session
-        //   front row: the phrase cartridges (centred) | the talkback mic on the left
+        //   front row: the phrase cartridges (centred)
         // The carrier's frequency dial is on the front of the generator to the left of the desk, out
         // of easy reach: the operator has to turn away from the window to tune it.
         var area = deskSurface.GetComponent<Renderer>().bounds;
@@ -75,9 +75,8 @@ public static class TripoPhoneticMockup
         TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.25f), V(area, BackRow(area, 0.25f) - 0.05f), FacingYaw(area, 0.25f, BackRow(area, 0.25f)));
         Tag("TRANSMIT", root, deskSurface, 0.082f, BackRow(area, 0.09f) - 0.125f);
         Tag("END SESSION", root, deskSurface, 0.232f, BackRow(area, 0.25f) - 0.125f);
-        // Out at the side, clear of the arm as it goes from one control to another; the right wing has the button that ends the run.
-        DeskAt(Spawn("TalkbackMic", root, Vector3.zero), deskSurface, -0.66f, FrontRow(area, -0.66f) + 0.17f, false, 32f);
         PlaceStop(root, deskSurface);
+        PlaceFile(root, deskSurface);
         for (int i = 0; i < Phrases.Length; i++)
         {
             // A cartridge lies from (u, v) back up the desk, so v is its near end.
@@ -91,7 +90,7 @@ public static class TripoPhoneticMockup
         kit.OnTop("CartDeck", cabinet, 0.12f, 0.05f, -8f);
         var leftCabinet = kit.SideCabinet(-1.36f, 0.98f, -34f, drawers: false);
         kit.OnTop("PencilHolder", cabinet, -0.22f, -0.2f, 0f);
-        kit.OnTop("Notebook", leftCabinet, 0.19f, -0.17f, 24f);
+        kit.OnTop("TalkbackMic", leftCabinet, 0.2f, -0.13f, 32f);
         var spot = kit.OnTop("Mug", leftCabinet, -0.15f, 0.1f, 0f);
         if (spot != null)
         {

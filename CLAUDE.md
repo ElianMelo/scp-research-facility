@@ -6,10 +6,10 @@ Unity 6 (URP) game. This file records the design decisions; follow them when add
 
 An incremental game about running experiments on SCP entities.
 
-- You start with **one SCP, one experiment and one tool** (SCP-939, the thermal protocol and one injector).
+- You start with **one SCP, one experiment and one tool** (SCP-939, the thermal protocol and one temperature lever).
 - A **skill/upgrade tree** unlocks more tools inside an experiment first; each of its keystones then clears **a new SCP and a new experiment together**.
 - **Mix and match:** any cleared SCP can be run in any cleared experiment, so the four subjects and four protocols make 16 pairings. Each pairing plays differently because the subject reacts in its own way to what the chamber does.
-- Running experiments earns the research that pays for the tree.
+- Running experiments earns the **knowledge** that pays for the tree, every second that one runs. It is the only currency.
 
 ## How it should feel
 
@@ -32,7 +32,7 @@ An incremental game about running experiments on SCP entities.
 Asked for: a clean screen. **What explains the game is a soft tutorial**: hidden until it is asked for, and it can be switched off for good.
 
 - **One line on the screen, `[H] SHOW TUTORIAL`**, and H opens the panel with the keys, the room's station and how to end the run (`TutorialHud`). Nothing else explains keys on the screen.
-- **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log.
+- **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log. **Two papers are the exceptions the user asked for**: the protocol sheet and the notice beside the station (see "Papers in the control room").
 - **How a control is worked** (`[WHEEL, OR RIGHT BUTTON + MOUSE]`) stands beside its name only while the tutorial is on. What the operator has to know at that moment always shows: the control's name and value, STEP CLOSER, and what a failed control needs.
 - TUTORIAL MESSAGES in the settings, off, hides the H line, the panel and the bracketed text (see "Settings").
 - To silence the game for a scene set `GameSettings.Hush`, never `AudioListener.volume`, which is the player's.
@@ -73,7 +73,7 @@ Asked for with a picture of a horror game's menu (an old television, a dark room
 - **The camera only moves from one context to another**, about a second, eased, and never turns by itself within one: no sway, no parallax. MENU CAMERA: CUT in the settings makes every move a short fade.
 - **Everything works by mouse and by keys**, with one line of keys at the bottom right.
 - **A screen on glass** is a `WorldScreen`: a canvas far below the room, filmed for the tube, and the pointer is found through the curved glass. Things on the board are `BoardItem`s: they lift under the pointer, what isn't cleared lies face down with bars and a stamp, and a click on it says what clears it.
-- **The board is the experiment scheduler**: pick a cleared subject, then a cleared protocol (1–4), Enter to begin; red wool ties the two to the still. The **cross-test record** shows the sessions on file for every pairing, and how much of each SCP file is open. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. A run goes back to the board or to the grid, not to the title.
+- **The board is the experiment scheduler**: pick a cleared subject, then a cleared protocol (1–4), Enter to begin; red wool ties the two to the still. The **cross-test record** shows the sessions on file for every pairing, and how much of each SCP file is open. All that the first run of a new pairing gathers counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. A run goes back to the board or to the grid, not to the title.
 - `MainMenu` is the director, the places and screens are in `Scripts/Menu`, the room is modelled by `Editor/MenuRoomBuilder.cs` (`MainMenuBuilder` takes the 16 stills, builds the file's theme and the scene).
 - **The credits roll** (`CreditsScreen`) names every source with a licence that asks for it: when one is added to a credits file, add it there too.
 
@@ -139,6 +139,7 @@ In every room the countermeasure station (on a wall behind or beside the chair),
 | Right button | while it is down, the mouse moves the control instead of the view |
 | Space, middle button | a closer look, and back |
 | Q/E, C or Ctrl, F | lean out, duck, flashlight (about 13 s, then it recharges) |
+| Tab | the protocol sheet, and away again |
 | H, Esc | the tutorial panel; pause and settings |
 
 These are the keys as they come: all but Esc and the wheel can be changed in the settings (`GameKeys`).
@@ -176,7 +177,7 @@ Asked for with photos of researchers at microscopes: **a research doctor's arms*
 - **Fingers stay planted on the part:** they go round with a knob. One that is carried too far, or can't stay without sinking in, lifts and steps to a better place; when the whole hand would have to jump (a wheel, a knob turned far), it lets go, moves round and takes hold again. What turns inside the hand (the release handle's ball) has `Grip.slips`.
 - **At the desk the arm is bent, not the hand** (the user's correction, with a sketch, after straight sleeves with a twisted wrist hid the buttons): the elbow is out to its own side, the forearm comes across from there and the hand carries on in its line, so that both the hand and the control can be seen. Never turn the wrist to show a control. `OperatorHands` does it (`elbowOut`, `Lie`): it tries ways for the elbow to be swung and takes the one nearest to its liking that is clear of everything with the wrist nearly straight.
 - **A hand is relaxed before it is right** (the user's correction, with an arrow at a thumb that hung straight down: "left hand feels unnatural"): a pointing hand has its thumb forward beside the index finger, the other fingers half closed and the wrist nearly in line with the forearm (`PressPose`, `Dips`); one that waits by something is half open (`LoosePose`), never a flat "stop"; and no finger of a fist sticks out straight to touch what it holds while the one beside it is curled (`Strays`). Judge both hands from the operator's own eyes.
-- The right hand takes a control, unless its sleeve would lie in something there: then it is the left. That is made out once for each control, so the hands don't change over on the way.
+- The right hand takes a control, unless its sleeve would lie in something there, or it is well over on the left of the desk, where that arm would hide it: then it is the left. That is made out once for each control, so the hands don't change over on the way.
 - A new control needs a right `Grasp` (`Grip.OfLever`, `OfKnob`, `OfPinch`, `OfRim`), a right `HandPoint` and, if its face doesn't look along its own up, an `Outward`. Its moving part goes in `Grip.part` (`Touched` for a button), with a mesh that can be read: without one the fingers close on its rough shape only.
 
 ### Out in the halls
@@ -208,6 +209,81 @@ Each experiment (protocol) has one chamber and one desk. **Any subject can be lo
 
 Effects in the chamber must come from what the experiment is doing (state and events of the room's `ExperimentController`), not generic ambience.
 
+### The thermal protocol
+
+Asked for after two playtests, in place of COLD and HEAT buttons with a target to be reached once, and then of a lever that only heated:
+
+- **The TEMPERATURE lever reads a temperature.** Upright is where the profile rests; to the left it is colder, to the right hotter. It stays where it is put, the chamber follows by itself in a few seconds, and its ring turns as blue or as red as it is set.
+- **The target is drawn at random** within the profile's range, and drawn anew every 20 to 34 s, always a good way off. Never oftener: it must be possible to get there and stay a while. Right on it the rate is 1.75 times what it is.
+- **Each profile brings out one emotion of the subject**, for exactly as long as it is held on its target, so choosing a profile is choosing what to discover (`EmotionCatalog`, one `Held(...)` for each):
+
+| SCP | CRYOGENICS | COLD | NEUTRAL | HOT | INCINERATION | VACUUM |
+|---|---|---|---|---|---|---|
+| 939 | fear | **happiness** | surprise | disgust | anger | **sadness** |
+| 049 | surprise | **sadness** | fear | **happiness** | anger | disgust |
+| 650 | fear | **sadness** | disgust | **happiness** | anger | surprise |
+| 106 | **sadness** | **disgust** | anger | happiness | fear | surprise |
+
+- **Risk and reward:** the emotions that pay (about twice as much) fill the agitation in about 15 to 20 s; the ones in bold calm it again in about 8, and pay little. Whoever stays in one that pays has a breach after about half a minute and loses the run. Going over in time is the game, so a new profile is reached in a rush (`RushSeconds`).
+- **Stopping the experiment calms nothing** (the user's correction: "just turning off the experiment and reduce the agitation its not a great design"). In standby the agitation stays where it is, in every protocol. Never make a stop the answer to an agitated subject; the emergency vent, which throws the session away, is the only exception.
+- **The profile says which way pays**: HOT is worth more the hotter it gets, COLD the colder, NEUTRAL neither.
+- **A temperature that swings stirs the subject**, so the lever is moved with care, not to and fro. A change of profile and the start of a session are let off.
+- The terminal says what the profile brings out and which way it takes the subject (`^^` stirs, `vv` calms), and the same for every profile on the desk, as far as it has been seen.
+- **The chamber looks the way it is** (asked for), on the CCTV and never in the control room, where frost and heat belong to the anomaly: cold drains it to blue and grows frost, ice and icicles; heat shakes the air and turns everything red; humid air hangs in **volumetric clouds** (`ChamberClouds`), on the floor when cold and under the ceiling when hot; dry air bleaches it, cracks the paint and leaves dust.
+- The numbers are at the top of `ThermalExperiment`; what an emotion does to the agitation is `ExperimentController.Temper`, the same in every room.
+
+### The other three protocols
+
+Asked for ("yes, all three") after the thermal one: **every desk has six things to choose from, each of them brings out one emotion of the subject, another in every subject, and the same risk and reward goes for all of them**: what pays fills the agitation in 10 to 35 s, what calms brings it down in about 8, changing over is quick, and ending the session calms nothing. What a desk begins with always holds one that pays and one that calms, for all four subjects.
+
+| Protocol | What is chosen | When it brings its emotion out | What multiplies the knowledge besides |
+|---|---|---|---|
+| Phonetic | The phrase, and **silence** (4 s with nothing said). SCP-650 hears only the pitch: for it the **carrier** is the choice (`HearsPitch`) | For as long as the phrase is still in its ear: 6 to 12 s, longer the better it matched. TRANSMIT's ring runs down with it. Another cartridge breaks the last one off | RAPPORT: how near the phrase, inflection and carrier are to what the subject waits for in this trial. The dial and the equalizer make it worth more |
+| Radiological | The emission | On its **peak**, one hidden place on the dial for each emission. Found peaks are drawn on the terminal's scale. The peak in use moves on after 20 to 34 s of being held; the others stay where they are, so it pays to know a calm one in advance | ABSORPTION, more with intensity and with the harder emissions. A stronger beam makes every emotion stronger |
+| Chemical | The agent | With the vapour on the **target density**, drawn anew every 20 to 34 s. It stays the same when the agent is changed, so that is instant | MIST (the denser and the harsher, the more) and TARGET (up to 1.75 times). Vapour thins by itself: by hand with INJECT, or settled with FLOW and DISPERSION |
+
+What goes with what follows each subject's file (`EmotionCatalog`, one `By(protocol, stimulus)` for each). **Bold** calms; 106's happiness never does.
+
+| SCP | HELLO | AGE | HELP | NAME | WANT | Silence |
+|---|---|---|---|---|---|---|
+| 939 | **happiness** | disgust | **sadness** | surprise | fear | anger |
+| 049 | **happiness** | surprise | fear | anger | disgust | **sadness** |
+| 106 | surprise | anger | happiness | **sadness** | fear | **disgust** |
+
+SCP-650 by carrier: 110 Hz **sadness**, 220 disgust, 432 surprise, 880 fear, 1760 and 3520 anger, silence **happiness**.
+
+| SCP | VISIBLE | INFRARED | UV | MICROWAVE | X-RAY | GAMMA |
+|---|---|---|---|---|---|---|
+| 939 | fear | **happiness** | disgust | **sadness** | surprise | anger |
+| 049 | **happiness** | fear | disgust | **sadness** | surprise | anger |
+| 650 | surprise | **happiness** | disgust | **sadness** | fear | anger |
+| 106 | **sadness** | surprise | fear | **disgust** | anger | happiness |
+
+| SCP | GLYCEROL | OIL | ACID | CAUSTIC | SOLVENT | PESTICIDE |
+|---|---|---|---|---|---|---|
+| 939 | **happiness** | fear | disgust | surprise | **sadness** | anger |
+| 049 | **happiness** | surprise | anger | **sadness** | disgust | fear |
+| 650 | fear | **happiness** | anger | disgust | **sadness** | surprise |
+| 106 | **sadness** | surprise | happiness | **disgust** | fear | anger |
+
+- **Every terminal has the same two lines**: what the choice at hand brings out and which way it takes the subject, and the same for all that is fitted, with what is at work in brackets (`Brought`, `Moods` in `ExperimentController`). Nothing is told before it has been seen.
+- The subject's own answers to what the chamber does (`Feels`) still count, at a quarter (`Touchiness`; half in the thermal room), and still provoke its interferences in full.
+- After changing any of this, play the rooms with `AgentScripts/ui/RoomRun.cs` (a careful and a greedy player, first tools or all).
+
+### Papers in the control room
+
+Asked for: a file that explains the experiment while it runs, "like SCP file (use the visual reference the SCP Files in the game with description and discover)", and "a small file alongside the wall explaining when an anomaly happens you should stop the experiment and perform the fix on the wall". Both are real papers in the room (`PaperBoard`), and come up large at the right of the view when they are clicked (`RunPapers`, `PaperSheet`).
+
+| Paper | Where it is | What is on it |
+|---|---|---|
+| Protocol sheet | A clipboard on the left wing of every desk (`TripoMockupKit.PlaceFile`), or Tab from anywhere | What the protocol is for, how it is run, and **eight findings** |
+| Anomaly notice | On a nail beside every countermeasure station (`OfficeKit.Countermeasures`) | Stop the experiment, come here, find the setting, handle all the way round |
+
+- **Reading stops nothing:** the run goes on, the picture stays clear beside the sheet, and the operator can walk and work. Nothing is laid over the paper.
+- **A finding is a rule of the protocol under a bar**, with a line that hints at what to try. Doing it (`Study.Found` in the room) takes the bar off and pays 14 s of knowledge. One that needs a tool says NOT FITTED YET. They are kept across runs.
+- The texts are in the SCP Files table (`protocol/thermal.findings`, `notice/steps`), with the same rules for brackets and order as the SCP files. **A rule that is changed in the code is changed there too.**
+- Keep the desk's left wing round the clipboard clear, and the notice in reach from the station and with nothing in front of it.
+
 ### Any subject in any chamber
 
 - **The room never names the subject.** It turns what the desk is doing into **stimuli** (`Stimulus` in `Scripts/Experiments/Subjects/SubjectCatalog.cs`): heat, cold, vacuum, dry and damp air, airflow, darkness, glare, ionizing radiation, dose, absorbed energy, mist, fog, corrosive, irritant, fluid and toxic agents, silence, voices, questions, pleas, hostile and frightened tones, shrill tones, a close vocal match, and one-off flashes, surges and purges. It calls `Sense(stimulus, level)` every frame and `Jolt(stimulus, amount)` for sudden events. The room still sets its own data, the operator's targets and the "out of band" strain.
@@ -227,7 +303,7 @@ Everything a subject does in the game (its behaviour, its interferences, the ter
 *Game additions for mixing:* the files say little about most protocols, so these reactions are the game's own (each subject's file notes in `SubjectCatalog` say them in the terminal's voice):
 
 - **939:** light makes it call out in its stolen voices; ionizing sources wake the pack; aerosols carry its breath up the ducts; pesticide enrages it; frightened tones are the voices it answers best.
-- **049:** it takes heat and damp for fever and asks after the operator's health; cold stirs the bodies it has cured; a brightly lit subject is a patient to it and it returns the examination; dose and foul air are the Pestilence to it; personal questions and hostile tones sound like symptoms; caustics anger it.
+- **049:** it takes heat and damp for fever and asks after the operator's health; cold stirs the bodies it has cured; a brightly lit subject is a patient to it and it returns the examination; dose and foul air are the Pestilence to it; personal questions and hostile tones sound like symptoms; acid is an insult to it, and lye is what plague graves were filled with.
 - **650:** it never answers, but contact microphones pick up a carrier ringing in its surface, so only the frequency matters; it soaks up radiant heat as well as light; fog hides it from the camera, so it moves; the chemical agents barely mark it.
 - **106:** heat and damp speed its rot and cold slows it; darkness lets it roam the walls; fear, pleas and frightened voices draw it closer; pesticide enrages it; fluids confuse it.
 
@@ -245,10 +321,10 @@ Happiness, sadness, fear, anger, surprise and disgust (`Scripts/Experiments/Emot
 | Aggression | how fast agitation rises, and how much a jolt provokes an interference |
 | Power use | how fast the desk's power drains |
 
-- **Combinations, not single stimuli:** a recipe (`Elicitation`) belongs to one protocol and holds a few elements, mostly two or three: a stimulus that is there, one that is missing, a sudden one, or one that has just stopped. Every subject can be brought to all six in every protocol, each in its own way, following its file (939 is happy when its voices are answered and prey is near; 049 when somebody is well, or being cured; 650 likes being watched; 106 likes fear and rot). What a desk's basic tools can reach is two to five of them.
-- **One at a time:** a combination has to hold for about 3 s, then the emotion lasts 6 to 16 s, and the same one can't come straight back. The terminal names it (EMOTION), and the subject's animation and its log line show it.
-- **Confirming one:** each subject's emotion has to be reached **a number of times drawn at random between 5 and 15**. The file counts how often it has been reached but never says how often is needed. Until then the figures are under bars, though they already work. **Confirming it shows the figures and makes them better**: knowledge goes up, aggression and power use go down (anger's knowledge 1.2x becomes 1.5x).
-- Usual figures are in `EmotionCatalog.Metrics`, and a subject can have its own (`Worth`). The best payers are surprise, fear and anger; they are also what makes a session dangerous and dear. Happiness and sadness are the quiet ones.
+- **One choice, one emotion:** each emotion is brought on by one thing that can be chosen at each desk (`Elicitation`: a protocol and a `Stimulus`): a profile, a phrase or silence, an emission, an agent, held where the subject answers to it. It replaced combinations of two or three conditions, which nobody could aim for. Every subject can be brought to all six in every protocol, each in its own way, following its file. The tables are in "The thermal protocol" and "The other three protocols".
+- **One at a time:** the condition has to hold for about 3 s, then the emotion lasts for exactly as long as the condition does, give or take a second. Another choice puts another in its place; the same one can't come straight back. The terminal names it (EMOTION), and the subject's animation and its log line show it.
+- **Confirming one:** each subject's emotion has to be reached **a number of times drawn at random between 5 and 15**. The file counts how often it has been reached but never says how often is needed. Until then the figures are under bars, though they already work. **Confirming it shows the figures and makes them better**: knowledge goes up, aggression and power use go down (anger's knowledge 2.0x becomes 2.6x).
+- Usual figures are in `EmotionCatalog.Metrics`, and a subject can have its own (`Worth`). The best payers are surprise, fear and anger; they are also what makes a session dangerous and dear. Happiness and sadness are the quiet ones: they bring agitation down (106 is the exception: what calms it is disgust).
 - **To add a metric** (a second coin was mentioned): a value in `EmotionMetric` and an entry in `EmotionCatalog.Metrics`. The file's table and the save make room for it by themselves; only `SubjectEmotions.Scale(metric)` has to be used where it counts.
 
 ### The SCP file
@@ -259,9 +335,9 @@ A folder on a dark desk (`ScpFileScreen`), after the user's pictures of SCP pape
 |---|---|
 | 1–2 | Cover sheet (facts, warning, how much of each part is open), containment procedures, description |
 | 3–4 | The four test logs, each with a still of that pairing |
-| 5–6 | The emotions with their figures, what brings each one on (a combination is written down once it has been used), Dr. C.'s note |
+| 5–6 | The emotions with their figures, what brings each one on (written down once it has been used), Dr. C.'s note |
 
-- **Everything starts under bars** but the sentences that hold it together. Running experiments declassifies one fragment after another (`ScpArchive.Study`): the general pages with any protocol, **a test log only with its own protocol**, so 100 % needs all four, and the emotions as well. Each fragment takes a little longer than the last; an emotion makes it go half as fast again, and a combination that is new gives a push.
+- **Everything starts under bars** but the sentences that hold it together. Running experiments declassifies one fragment after another (`ScpArchive.Study`): the general pages with any protocol, **a test log only with its own protocol**, so 100 % needs all four, and the emotions as well. Each fragment takes a little longer than the last; an emotion makes it go half as fast again, and a way to it that is new gives a push.
 - What was declassified since the file was last read **comes out from under its bar while it is looked at**, with the highlighter over it.
 - A subject that isn't cleared has a file too, with nothing in it but bars.
 - The text is in the **SCP Files** table, in our own words, following "SCP lore"; `[[double brackets]]` in it hold what is under bars. **Every language has as many brackets as English, in the same order and with the same facts in them**, because what is open is saved by its place. `ScpFile` reads it. The game's own additions have to stay in line with "Any subject in any chamber".
@@ -278,8 +354,8 @@ A folder on a dark desk (`ScpFileScreen`), after the user's pictures of SCP pape
 While an experiment runs, the subject can reach into the control room (`Scripts/Experiments/Interference`). Each SCP has **three interferences**, each drawn from its lore and **provoked by what the experiment does to it**. Each one has a **countermeasure**.
 
 - **The loop:** something odd happens in the control room and the terminal logs it → the operator **stops the experiment** (the station's handle is interlocked while it runs, and a run can't restart while an interference lasts) → at the **countermeasure station** on the wall they turn round and **find the setting that clears it** (see "Countermeasure stations") → when they find it, the interference's own countermeasure takes hold, and the experiment can resume. Forcing the handle makes the interference worse.
-- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Each stage is felt to come (the lights sag, the building groans, somebody is on the walls). If it is ignored to the end, **containment is lost**: everything the interference was doing is cut off, and the operator dies of the subject in its **ending** (see "Endings"). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". Half the session's data is credited.
-- **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The base rate grows with agitation; `ExperimentController.Provocation()` adds what the room is doing to the subject (the stimuli it senses, weighed by the subject's profile), and jolts (a burst, a phrase) add sudden spikes through `ContainmentInterference.Provoke()`.
+- **Escalation:** three stages, about 26 s in all, at half speed while the experiment is stopped. Each stage is felt to come (the lights sag, the building groans, somebody is on the walls). If it is ignored to the end, **containment is lost**: everything the interference was doing is cut off, and the operator dies of the subject in its **ending** (see "Endings"). The run ends early with the report's cause "CONTAINMENT LOST: <interference>". **Everything the run had gathered is lost** (asked for; see "Progression").
+- **When they come:** a charge builds only while the experiment runs, after a grace period, with a cooldown after each one. The grace is 20 s and the cooldown 28 to 44 s, so that a run of one minute, which is what the first ones last, has about one of them. The base rate grows with agitation; `ExperimentController.Provocation()` adds what the room is doing to the subject (the stimuli it senses, weighed by the subject's profile), and jolts (a burst, a phrase) add sudden spikes through `ContainmentInterference.Provoke()`.
 - **Research:** COUNTERMEASURE DRILLS (slower escalation, a wider sweet spot, a handle that bears more) and INTERFERENCE ANALYSIS (the terminal names the interference and what it woke on, which is where to begin looking; without it the source is "unidentified"). Research never prints the answer. F1 → TRIGGER INTERFERENCE starts one.
 
 | SCP | Interference | What happens in the control room | Provoked by | Countermeasure |
@@ -445,6 +521,7 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - **The experiment leaves its mark on the chamber** (`ChamberSurfaces`, `ChamberSurface`): frost, char and coals, damp, acid, powder, oil with its colours, stains under ultraviolet, the laser's spectrum on the wall, and the band a pressure front sweeps over the floor and walls. It is painted on what the CCTV camera sees, never on the subject, which has its own shell (`VfxSurface`).
 - **Pressure fronts are spheres** that bend the room behind them (`VfxWavefront`), never flat rings. **Fire** has its own shader (`VfxFire`).
+- **A card that bends the picture** (`VfxDistortion`) bends the bare room: it cuts a hole in what `ChamberSurface` and `ChamberClouds` have painted. Where those are drawn, let the surface shader do the shaking (`_Warm`).
 - **On the lens** (`VfxLens`): ice, mist, drops and radiation hits, only round the edges.
 - **Each agent looks different** (`AgentLook` in `ChemicalChamberVfx`): how thick its vapour is, what it leaves, how slowly that dries.
 - **The subject must stay visible** through all of it. Keep gas thin, and break up networks of cracks: at this resolution they read as giraffe skin.
@@ -471,13 +548,17 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 ## Progression
 
-- A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
-- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
-- **What to run is chosen on the main menu's case board** (see "The main menu"). Sessions per pairing, the files and the emotions are saved with the rest of the progress.
+- **Knowledge comes in by itself for every second an experiment runs** (asked for: "passive"); it never takes stopping one to get it. What the operator does multiplies it (`ExperimentController.Boost`): the target, the emotions, the protocol's own work; a control fault cuts it. CONTINUOUS LOGGING raises what comes in anyway.
+- **It is the run's until the run ends** (`RunLedger`): then it is filed, and only then can it be spent. **If containment breaks, all of it is lost.** Quitting in the middle of a run files it, unless an interference is on.
+- **All of it is on one card, at the top left** (`KnowledgeCard`; asked for, after data and knowledge stood in two corners): gathered in this run, how much a second, the power left, the facility's total, and what is multiplying the rate just now. Don't put any of these figures anywhere else.
+- **Pace** (asked for): a run should pay for **one to three new nodes**, from the first run to the last wing. When a price, a rate or the power is changed, work out a whole playthrough again with a careful player and a careless one. Power lasts 60 s at the start (120 s were too long for the user), and its upgrades are big ones for that (AUXILIARY CELLS +15 s each, up to COLD FUSION +90 s).
+- A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then says what was filed or lost. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
+- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost a few runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
+- **What to run is chosen on the main menu's case board** (see "The main menu"). Sessions per pairing, the files, the findings and the emotions are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
 - F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, the SCP file, and triggers for an interference, a control fault, each emotion and each subject's game over).
-- Screens such as the grid, pause, settings, report and override share one look (`FacilityUi`, green on black); the SCP file and the case board are made of paper.
+- Screens such as the grid, pause, settings, report and override share one look (`FacilityUi`, green on black); the SCP file, the protocol sheet, the notice and the case board are made of paper.
 
 ## Concept art prompts
 
@@ -507,7 +588,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - desks and chambers: `Assets/_Project/Editor/Tripo*Mockup.cs` (shared placement in `TripoMockupKit.cs`);
   - control rooms and halls: `OfficeLayouts.cs`, one plan per room, built with the set in `OfficeKit.cs` (walls, windows, doors, lamps, routes); their textures come from `OfficeTextureBuilder.cs` (runtime in `Scripts/Experiments/Office`, shaders in `Shaders/Office`). `ExperimentSceneBuilder.AddOffice` wires them. **No two surfaces may share a plane** where they can be seen, or they flicker through each other (the user found it on the door jambs): `Slat` lets each material stand a hair further out than the one it is laid on (`Over`). Give a plate laid on another at least 0.3 mm;
   - controls, terminal, wiring: `ExperimentSceneBuilder.cs`;
-  - the models of the controls, desks, gauges and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
+  - the models of the controls, desks, gauges, clipboards and side cabinets: `ControlKit.cs`; props from the store packs: `PropKit.cs` (each baked to real size, foot at the origin, front to -Z), placed in `OfficeLayouts.cs`;
   - the operator's arms and body: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`. A number kept in a scene wins over the one in the script: after changing a serialized default of the operator's, rebuild the rooms;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow`, `ControlLegend` and `ControlSpill` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);

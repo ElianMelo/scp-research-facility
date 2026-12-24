@@ -297,6 +297,163 @@ MonoBehaviour:
       hat jetzt Stufen.]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: "Herausfinden, was Temperatur mit einem Objekt macht und was es
+      f\xFChlt. Jedes Profil wird auf einem Ziel gehalten, das Ziel wandert, und
+      was das Objekt zeigt, wird aufgezeichnet, solange die Sitzung l\xE4uft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: "Ein Profil w\xE4hlen, dann EXPERIMENT nach vorn schieben. Wissen
+      kommt jede Sekunde herein; anhalten muss man daf\xFCr nicht.\nDer Hebel TEMPERATUR
+      zeigt, wohin er die Kammer bringt: links k\xE4lter, rechts hei\xDFer. TEMP
+      auf dem ZIEL halten.\nJedes Profil weckt ein anderes Gef\xFChl. Manche lohnen
+      sich und reizen das Objekt, andere beruhigen es: rechtzeitig wechseln."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: "Die Temperatur auf dem Ziel halten.|Auf dem Ziel kommt Wissen [[um
+      drei Viertel schneller]] herein, und das Profil [[weckt sein Gef\xFChl]].\nDas
+      Objekt zu einem Gef\xFChl bringen.|Jedes Profil hat [[sein eigenes Gef\xFChl,
+      bei jedem Objekt ein anderes]]. Es h\xE4lt an, [[solange das Ziel gehalten
+      wird]].\nBei einem Gef\xFChl bleiben, das das Objekt reizt.|Es lohnt [[etwa
+      das Doppelte]] und kann die Eind\xE4mmung brechen, [[in einer halben Minute]].\nAuf
+      ein Profil wechseln, das es beruhigt.|Ein ruhiges Gef\xFChl beruhigt das Objekt
+      [[in ein paar Sekunden]]. Das Experiment anzuhalten [[beruhigt gar nichts]].\nDem
+      Ziel an seinen n\xE4chsten Ort folgen.|Es bleibt nie [[viel l\xE4nger als eine
+      halbe Minute]], und es wandert [[jedes Mal ein gutes St\xFCck]].\nDen Hebel
+      von Seite zu Seite werfen.|Jede Wende [[geht durch das Objekt]]. Ein langsamer
+      Wechsel [[kostet weniger als zwei schnelle]].\nDie Kammer weit bringen, wohin
+      das Profil neigt.|Kalte Profile lohnen, [[je k\xE4lter es ist]], hei\xDFe,
+      [[je hei\xDFer es ist]], Vakuum, [[je d\xFCnner die Luft]].\nDer Kammer die
+      Luft des Profils geben.|Feuchte und Druck, die zum Profil passen, sind [[je
+      ein Viertel mehr]] wert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: "Herausfinden, was eine Stimme mit einem Objekt macht und was es
+      f\xFChlt. Ihm werden aufgenommene S\xE4tze vorgespielt, jedes Mal in anderem
+      Ton und anderer H\xF6he, und was antwortet, wird festgehalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: "Einen Satz w\xE4hlen und SENDEN dr\xFCcken. Der erste \xF6ffnet
+      die Sitzung, und von da an kommt jede Sekunde Wissen.\nSolange er nachklingt,
+      weckt jeder Satz ein anderes Gef\xFChl, und die Stille auch. Manche bringen
+      viel und regen das Objekt auf, andere beruhigen es: rechtzeitig wechseln.\nTREFFER
+      sagt, wie nah Satz, Betonung und Tr\xE4ger an dem sind, worauf das Objekt wartet.
+      Ein guter bringt mehr, bis er vergeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: "Einen Treffer von 60 % erreichen.|Eine Bindung [[vervielfacht,
+      was hereinkommt]], und ist [[nach einer Viertelminute]] weg. Je besser der
+      Treffer, [[desto l\xE4nger klingt er nach]].\nDas Objekt zu einem Gef\xFChl
+      bringen.|Jeder Satz hat [[ein eigenes Gef\xFChl, in jedem Objekt ein anderes]].
+      Ein Objekt [[h\xF6rt die Tonh\xF6he, nicht die Worte]].\nBei einem Gef\xFChl
+      bleiben, das das Objekt reizt.|Es lohnt [[etwa das Doppelte]] und kann die
+      Eind\xE4mmung brechen, [[in einer halben Minute]].\nZu einem Satz wechseln,
+      der es beruhigt.|Ein stilles Gef\xFChl beruhigt das Objekt [[in wenigen Sekunden]].
+      Die Sitzung zu beenden [[beruhigt nichts]].\nNichts sagen, bis der letzte Satz
+      verklungen ist.|Stille [[wird auch geh\xF6rt]]. Manche Objekte beruhigt sie,
+      andere [[ertragen sie nicht]].\nDen genauen Treffer finden.|Satz, Betonung
+      und Tr\xE4ger [[z\xE4hlen einzeln]]: immer nur [[eines auf einmal]] \xE4ndern.
+      Danach will das Objekt [[etwas anderes h\xF6ren]].\nDen Tr\xE4ger auf die h\xF6chsten
+      Stufen drehen.|Schrille T\xF6ne [[machen die meisten Objekte unruhig]].\nUngefragt
+      in Wut oder Verzweiflung sprechen.|Eine feindselige Stimme [[reizt das Objekt]],
+      egal, [[was sie sagt]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: "Herausfinden, was Licht und Strahlung mit einem Objekt machen und
+      was es f\xFChlt. Jede Emission nimmt es an einer Stelle der Skala auf, und
+      diese Stelle wird von Hand gesucht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: "Eine Emission w\xE4hlen und den Schl\xFCssel drehen. Wissen kommt
+      jede Sekunde herein, solange die Strahler scharf sind.\nABSTIMMUNG langsam
+      drehen, bis die ABSORPTION ihre Spitze hat, und dort bleiben. Nach einer Weile
+      wandert sie. Auf die DOSIS achten.\nJede Emission weckt ein anderes Gef\xFChl.
+      Manche bringen viel und regen das Objekt auf, andere beruhigen es: eine ruhige
+      finden, ehe man sie braucht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: "Drehen, bis das Objekt absorbiert.|Jede Emission dringt [[an einer
+      Stelle der Skala]] ein. Je n\xE4her daran, [[desto schneller kommt Wissen]].\nDas
+      Objekt zu einem Gef\xFChl bringen.|Jede Emission hat [[ein eigenes Gef\xFChl,
+      in jedem Objekt ein anderes]]. Es h\xE4lt an, [[solange die Spitze gehalten
+      wird]].\nBei einem Gef\xFChl bleiben, das das Objekt reizt.|Es lohnt [[etwa
+      das Doppelte]] und kann die Eind\xE4mmung brechen, [[in einer halben Minute]].\nZu
+      einer Emission wechseln, die es beruhigt.|Ein stilles Gef\xFChl beruhigt das
+      Objekt [[in wenigen Sekunden]], wenn [[die Spitze schon bekannt ist]]. Entsch\xE4rfen
+      [[beruhigt nichts]].\nEine Spitze halten, solange sie bleibt.|Nach [[etwa einer
+      halben Minute]] [[wandert sie auf der Skala]]. Die Spitzen der anderen [[bleiben,
+      wo sie sind]].\nDie Intensit\xE4t steigern, w\xE4hrend es absorbiert.|Mehr
+      Leistung bringt [[mehr Wissen und mehr Dosis]], und was das Objekt auch f\xFChlt,
+      [[f\xFChlt es st\xE4rker]].\nZwanzig Sekunden lang eine Dosis auf der Anzeige
+      halten.|Die Dosis [[summiert sich]]. Sie sinkt [[doppelt so schnell bei abgeschaltetem
+      Strahl]].\nEinen Sto\xDF in den Spitzenwert abgeben.|Was absorbiert wird, kommt
+      [[sofort als Wissen]] zur\xFCck. Den Blitz [[sp\xFCren sie alle]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: "Herausfinden, was schlechte Luft mit einem Objekt macht und was
+      es f\xFChlt. Der Dampf jedes Stoffs wird auf einem Ziel gehalten, das Ziel
+      wandert, und jede Ver\xE4nderung am Objekt wird festgehalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: "Einen Stoff w\xE4hlen, START dr\xFCcken, dann INJIZIEREN. Wissen
+      kommt jede Sekunde, und schneller, je dichter der Dampf.\nDen Dampf im ZIEL
+      halten: INJIZIEREN verdichtet ihn, von selbst wird er d\xFCnner.\nJeder Stoff
+      weckt ein anderes Gef\xFChl. Manche bringen viel und regen das Objekt auf,
+      andere beruhigen es: rechtzeitig wechseln. \xDCber 70 % TOXIZIT\xC4T geben
+      die Dichtungen nach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: "Den Dampf auf dem Ziel halten.|Auf dem Ziel kommt Wissen [[drei
+      Viertel schneller]]. Es bleibt nie [[viel l\xE4nger als eine halbe Minute]].\nDas
+      Objekt zu einem Gef\xFChl bringen.|Jeder Stoff hat [[ein eigenes Gef\xFChl,
+      in jedem Objekt ein anderes]]. Es h\xE4lt an, [[solange das Ziel gehalten wird]].\nBei
+      einem Gef\xFChl bleiben, das das Objekt reizt.|Es lohnt [[etwa das Doppelte]]
+      und kann die Eind\xE4mmung brechen, [[in einer halben Minute]].\nZu einem Stoff
+      wechseln, der es beruhigt.|Die Leitung [[wechselt sofort]], und ein stilles
+      Gef\xFChl beruhigt das Objekt [[in wenigen Sekunden]]. Anhalten [[beruhigt
+      nichts]].\nEinen Stoff zum ersten Mal injizieren.|Jede Reaktion, die noch nicht
+      verzeichnet ist, ist [[sofort zehn Sekunden Wissen]] wert.\nDie Toxizit\xE4t
+      \xFCber 70 % steigen lassen.|Von da an [[geben die Dichtungen nach]], und die
+      Erregung [[steigt von selbst]].\nDie Kammer l\xFCften, nachdem die Luft schlecht
+      wurde.|Die L\xFCftung nimmt [[den Dampf mit dem Gift]] fort. Gegen einen starken
+      Zufluss [[kann beides zugleich laufen]].\nDie Kammer sp\xFClen.|Eine Sp\xFClung
+      [[reinigt alles in Sekunden]], und [[das Objekt sp\xFCrt sie wie einen Schlag]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: ANOMALIE IM KONTROLLRAUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: "Das Licht versagt, Stimmen, Spuren an den W\xE4nden, jemand in
+      den G\xE4ngen: Das Objekt greift in diesen Raum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: "DAS EXPERIMENT ANHALTEN|Solange eine Sitzung l\xE4uft, l\xE4sst
+      sich nichts beheben. Anhalten verschafft auch Zeit.\nZU DIESER STATION KOMMEN|Nur
+      {0} macht dem ein Ende.\nDIE EINSTELLUNG FINDEN|Am Griff ziehen. Die Lichter
+      laufen dorthin, wohin jeder Regler muss. Drehen, wieder ziehen. Gr\xFCn ist
+      richtig.\nGRIFF GANZ HERUM: ES IST VORBEI|Zur\xFCck ans Pult und das Experiment
+      neu starten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: "Greift niemand ein, bricht die Eind\xE4mmung in etwa einer halben
+      Minute, und alles aus diesem Durchgang ist verloren."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

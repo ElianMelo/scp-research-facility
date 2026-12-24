@@ -26,12 +26,12 @@ MonoBehaviour:
     m_Localized: LUCI DELLA CAMERA
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928769
-    m_Localized: INIEZIONE DI FREDDO
+  - m_Id: 52959115579404
+    m_Localized: OSCILLAZIONE
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928770
-    m_Localized: INIEZIONE DI CALORE
+  - m_Id: 52959115579403
+    m_Localized: FUORI MIRA
     m_Metadata:
       m_Items: []
   - m_Id: 58640928771
@@ -636,8 +636,9 @@ MonoBehaviour:
     m_Localized: TEMPO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123171
-    m_Localized: DATI
+  - m_Id: 52959048470528
+    m_Localized: "Nessun turno di {0} in {1} agli atti. Tutto ci\xF2 che questo raccoglie
+      vale doppio."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123172
@@ -736,8 +737,8 @@ MonoBehaviour:
     m_Localized: MIRA
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123196
-    m_Localized: NELL'INTERVALLO
+  - m_Id: 52959115579402
+    m_Localized: QUASI
     m_Metadata:
       m_Items: []
   - m_Id: 58645123197
@@ -756,8 +757,8 @@ MonoBehaviour:
     m_Localized: PRESS
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123201
-    m_Localized: FLUSSO DATI
+  - m_Id: 52959115579401
+    m_Localized: SULLA MIRA
     m_Metadata:
       m_Items: []
   - m_Id: 58645123202
@@ -792,10 +793,6 @@ MonoBehaviour:
     m_Localized: IN CARICA
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123210
-    m_Localized: FLUTT. MASSA
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123211
     m_Localized: SPURGO
     m_Metadata:
@@ -814,10 +811,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123215
     m_Localized: "DENSIT\xC0 VAPORE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123216
-    m_Localized: "INDICE TOSSICIT\xC0"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123217
@@ -852,39 +845,28 @@ MonoBehaviour:
     m_Localized: BLOCCO. FERMA L'ESPERIMENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123225
-    m_Localized: Scegli un profilo, poi spingi la leva per iniziare.
+  - m_Id: 52959115579400
+    m_Localized: La temperatura oscilla. {0} sente ogni inversione.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123226
-    m_Localized: Tieni TEMP nella fascia con FREDDO / CALORE. Regola UMID e PRESS.
+  - m_Id: 52959115579399
+    m_Localized: "Fuori mira, a {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123227
     m_Localized: Carica una frase, regola intonazione e frequenza, poi TRASMETTI.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123228
-    m_Localized: Prova altre frasi e altri toni. Alza la SINTONIA; tieni calmo il
-      soggetto.
+  - m_Id: 52959115579398
+    m_Localized: "Sulla mira, a {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
     m_Localized: Scegli un'emissione, sintonizzala, poi gira la chiave su ARMA.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123230
-    m_Localized: Cerca il massimo ASSORBIMENTO. IMPULSO quando PRONTO. Attento alla
-      DOSE.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123231
     m_Localized: Scegli agente e modo, premi AVVIO, poi INIETTA.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123232
-    m_Localized: "INIETTA e osserva il soggetto. VENTILAZIONE prima che la TOSSICIT\xC0
-      arrivi al 70\_%."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123233
@@ -927,9 +909,8 @@ MonoBehaviour:
     m_Localized: 'Contenimento di {0} verificato. Protocollo: {1}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123243
-    m_Localized: Nessuna sessione di {0} in {1} agli atti. La prima archiviata vale
-      doppio.
+  - m_Id: 52959115579397
+    m_Localized: "NUOVA MIRA: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123244
@@ -966,8 +947,8 @@ MonoBehaviour:
     m_Localized: Sessione chiusa per mancanza di corrente.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123252
-    m_Localized: 'Sessione chiusa: l''operatore ha lasciato la sala.'
+  - m_Id: 52959115579396
+    m_Localized: "Mira: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123253
@@ -978,8 +959,8 @@ MonoBehaviour:
     m_Localized: Emettitori disarmati.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123255
-    m_Localized: "Dati archiviati: {0} unit\xE0."
+  - m_Id: 52959115579395
+    m_Localized: "Profilo termico: {0}. A riposo, {1} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123256
@@ -1002,32 +983,32 @@ MonoBehaviour:
     m_Localized: 'VIOLAZIONE DEL CONTENIMENTO: {0}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123261
-    m_Localized: Isolamento attivato. {0}% dei dati della sessione persi.
+  - m_Id: 76908738220033
+    m_Localized: SUSCITA
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Isolamento revocato. {0} di nuovo contenuto.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123263
-    m_Localized: "Sessione troncata. Recuperata met\xE0 dei dati."
+  - m_Id: 76908742414336
+    m_Localized: TIENI LA MIRA PER SCOPRIRLO
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
     m_Localized: BATTERIA SCARICA. Emettitori fuori servizio.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123265
-    m_Localized: 'NUOVO ABBINAMENTO AGLI ATTI: {0} / {1}. I dati valgono doppio.'
+  - m_Id: 52959115579392
+    m_Localized: Scegli un profilo, poi spingi la leva ESPERIMENTO per iniziare.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123266
-    m_Localized: +{0} DI CONOSCENZA accreditata ({1} di dati, +{2} extra).
+  - m_Id: 52959111385094
+    m_Localized: "La scheda del protocollo \xE8 sul portablocco: [{0}]."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123267
-    m_Localized: +{0} DI CONOSCENZA accreditata.
+  - m_Id: 52959111385093
+    m_Localized: '{0} TROVATI'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123268
@@ -1079,8 +1060,8 @@ MonoBehaviour:
       quanto vale."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123280
-    m_Localized: "Profilo termico: {0}. Mira {1} \xB0C \xB1{2}."
+  - m_Id: 52959111385092
+    m_Localized: 'RISULTATO: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123281
@@ -1091,12 +1072,12 @@ MonoBehaviour:
     m_Localized: Pressione impostata a {0}.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123283
-    m_Localized: "Temperatura stabilizzata a {0} \xB0C."
+  - m_Id: 52959111385091
+    m_Localized: Sessione chiusa.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123284
-    m_Localized: "Temperatura fuori intervallo ({0} \xB0C)."
+  - m_Id: 52959111385090
+    m_Localized: +{0} DI CONOSCENZA archiviata.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123285
@@ -1111,8 +1092,8 @@ MonoBehaviour:
     m_Localized: Ventilazione d'emergenza chiusa.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123288
-    m_Localized: Sistemi termici in attesa. Avvia prima l'esperimento.
+  - m_Id: 76908738220032
+    m_Localized: LEVA
     m_Metadata:
       m_Items: []
   - m_Id: 58645123289
@@ -2449,20 +2430,164 @@ MonoBehaviour:
     m_Localized: FREDDO
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576897
-    m_Localized: SITO-19 // STATO GENERALE
+  - m_Id: 52959111385089
+    m_Localized: 'NUOVO ABBINAMENTO AGLI ATTI: {0} / {1}. La conoscenza vale doppio.'
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576898
-    m_Localized: BATTERIA
+  - m_Id: 52959107190784
+    m_Localized: "Isolamento attivato. Tutto ci\xF2 che il turno ha raccolto \xE8
+      perso: {0} DI CONOSCENZA."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576899
-    m_Localized: SICUREZZA
+  - m_Id: 52959111385088
+    m_Localized: "Sessione troncata. Tutto ci\xF2 che il turno ha raccolto \xE8 perso:
+      {0} DI CONOSCENZA."
     m_Metadata:
       m_Items: []
   - m_Id: 6891053092864
     m_Localized: CONTENIMENTO PERSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908545282048
+    m_Localized: TEMPERATURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773697
+    m_Localized: LEGAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773698
+    m_Localized: ARIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773699
+    m_Localized: NEBBIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773700
+    m_Localized: NUOVA COMBINAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773701
+    m_Localized: AVVISO DI ANOMALIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773702
+    m_Localized: LEGGI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773703
+    m_Localized: METTI VIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414337
+    m_Localized: AGITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414338
+    m_Localized: CALMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414340
+    m_Localized: Il soggetto si agita. Passa a un profilo che lo calmi e tieni la
+      MIRA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063266746368
+    m_Localized: PRONTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063400964096
+    m_Localized: "ET\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158400
+    m_Localized: AIUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158401
+    m_Localized: NOME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158402
+    m_Localized: VUOI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158403
+    m_Localized: TRASMETTI PER SCOPRIRLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158404
+    m_Localized: TIENI IL PICCO PER SCOPRIRLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158405
+    m_Localized: SENTE ANCORA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158406
+    m_Localized: PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158407
+    m_Localized: SUL PICCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158408
+    m_Localized: "IL PICCO SI \xC8 SPOSTATO. {0} non assorbe pi\xF9 nulla a {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158409
+    m_Localized: 'NUOVA MIRA: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158410
+    m_Localized: 'Mira: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158411
+    m_Localized: Il soggetto si agita. Alcune frasi lo calmano, e forse anche il
+      silenzio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352704
+    m_Localized: "Ogni frase suscita la sua emozione. Una buona SINTONIA rende di
+      pi\xF9 finch\xE9 dura."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352705
+    m_Localized: Il soggetto si agita. Alcune portanti lo calmano, e forse anche
+      il silenzio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352706
+    m_Localized: "Ogni portante suscita la sua emozione. Una buona SINTONIA rende
+      di pi\xF9 finch\xE9 dura."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352707
+    m_Localized: Il soggetto si agita. Passa a un'emissione che lo calmi e trova
+      il suo picco.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352708
+    m_Localized: Sintonizza fino al picco di ASSORBIMENTO e restaci. Ogni emissione
+      suscita la sua emozione.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352709
+    m_Localized: Il soggetto si agita. Passa a un agente che lo calmi e tieni la
+      MIRA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90507015720960
+    m_Localized: "INIETTA finch\xE9 il vapore \xE8 sulla MIRA e tienilo l\xEC. Ogni
+      agente suscita la sua emozione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352711
+    m_Localized: "L'aria si sta viziando. VENTILAZIONE prima che la TOSSICIT\xC0
+      arrivi al 70 %."
     m_Metadata:
       m_Items: []
   references:

@@ -26,12 +26,12 @@ MonoBehaviour:
     m_Localized: KAMMERLICHT
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928769
-    m_Localized: "K\xC4LTEZUFUHR"
+  - m_Id: 52959115579404
+    m_Localized: SCHWANKUNG
     m_Metadata:
       m_Items: []
-  - m_Id: 58640928770
-    m_Localized: HITZEZUFUHR
+  - m_Id: 52959115579403
+    m_Localized: DANEBEN
     m_Metadata:
       m_Items: []
   - m_Id: 58640928771
@@ -638,8 +638,9 @@ MonoBehaviour:
     m_Localized: DAUER
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123171
-    m_Localized: DATEN
+  - m_Id: 52959048470528
+    m_Localized: "Kein Durchgang von {0} mit {1} in der Akte. Alles, was dieser einbringt,
+      z\xE4hlt doppelt."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123172
@@ -738,8 +739,8 @@ MonoBehaviour:
     m_Localized: ZIEL
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123196
-    m_Localized: IM BEREICH
+  - m_Id: 52959115579402
+    m_Localized: FAST
     m_Metadata:
       m_Items: []
   - m_Id: 58645123197
@@ -758,8 +759,8 @@ MonoBehaviour:
     m_Localized: DRUCK
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123201
-    m_Localized: DATENRATE
+  - m_Id: 52959115579401
+    m_Localized: AM ZIEL
     m_Metadata:
       m_Items: []
   - m_Id: 58645123202
@@ -794,10 +795,6 @@ MonoBehaviour:
     m_Localized: "L\xC4DT"
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123210
-    m_Localized: MASSENSCHW.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123211
     m_Localized: "SP\xDCLT"
     m_Metadata:
@@ -816,10 +813,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123215
     m_Localized: DAMPFDICHTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123216
-    m_Localized: "TOXIZIT\xC4T"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123217
@@ -854,21 +847,20 @@ MonoBehaviour:
     m_Localized: VERRIEGELT. EXPERIMENT ANHALTEN
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123225
-    m_Localized: "Profil w\xE4hlen, dann den Hebel nach vorn schieben."
+  - m_Id: 52959115579400
+    m_Localized: "Die Temperatur schwankt. {0} sp\xFCrt jeden Umschwung."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123226
-    m_Localized: "TEMP mit K\xC4LTE / HITZE im Band halten. FEUCHT und DRUCK angleichen."
+  - m_Id: 52959115579399
+    m_Localized: "Neben dem Ziel, bei {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123227
     m_Localized: Satz einlegen, Betonung und Frequenz einstellen, dann SENDEN.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123228
-    m_Localized: "Andere S\xE4tze und T\xF6ne versuchen. TREFFER steigern, das Objekt
-      ruhig halten."
+  - m_Id: 52959115579398
+    m_Localized: "Am Ziel, bei {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
@@ -876,18 +868,8 @@ MonoBehaviour:
       drehen."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123230
-    m_Localized: "Auf h\xF6chste ABSORPTION abstimmen. STOSS bei BEREIT. Auf die
-      DOSIS achten."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123231
     m_Localized: "Stoff und Modus w\xE4hlen, START dr\xFCcken, dann INJIZIEREN."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123232
-    m_Localized: "INJIZIEREN und das Objekt beobachten. L\xDCFTUNG, ehe die TOXIZIT\xC4T
-      70\_% erreicht."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123233
@@ -930,9 +912,8 @@ MonoBehaviour:
     m_Localized: "Eind\xE4mmung von {0} gepr\xFCft. Protokoll: {1}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123243
-    m_Localized: "Keine Sitzung von {0} in {1} in der Akte. Die erste archivierte
-      z\xE4hlt doppelt."
+  - m_Id: 52959115579397
+    m_Localized: "NEUES ZIEL: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123244
@@ -968,8 +949,8 @@ MonoBehaviour:
     m_Localized: Sitzung wegen Stromausfalls beendet.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123252
-    m_Localized: 'Sitzung beendet: Bediener hat den Raum verlassen.'
+  - m_Id: 52959115579396
+    m_Localized: "Ziel: {0} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123253
@@ -980,8 +961,8 @@ MonoBehaviour:
     m_Localized: "Strahler entsch\xE4rft."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123255
-    m_Localized: 'Daten archiviert: {0} Einheiten.'
+  - m_Id: 52959115579395
+    m_Localized: "Thermisches Profil: {0}. Ruhetemperatur {1} \xB0C."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123256
@@ -1004,32 +985,32 @@ MonoBehaviour:
     m_Localized: "EIND\xC4MMUNGSBRUCH: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123261
-    m_Localized: "Abriegelung ausgel\xF6st. {0}\_% der Sitzungsdaten verloren."
+  - m_Id: 76908738220033
+    m_Localized: WECKT
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: "Abriegelung aufgehoben. {0} wieder einged\xE4mmt."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123263
-    m_Localized: "Sitzung abgeschnitten. Die H\xE4lfte der Daten gerettet."
+  - m_Id: 76908742414336
+    m_Localized: ZIEL HALTEN, UM ES ZU ERFAHREN
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
     m_Localized: "BATTERIE LEER. Strahler au\xDFer Betrieb."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123265
-    m_Localized: "NEUE PAARUNG IN DER AKTE: {0} / {1}. Daten z\xE4hlen doppelt."
+  - m_Id: 52959115579392
+    m_Localized: "Profil w\xE4hlen, dann den Hebel EXPERIMENT nach vorn schieben."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123266
-    m_Localized: +{0} WISSEN gutgeschrieben ({1} Daten, +{2} Bonus).
+  - m_Id: 52959111385094
+    m_Localized: 'Das Protokollblatt liegt auf dem Klemmbrett: [{0}].'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123267
-    m_Localized: +{0} WISSEN gutgeschrieben.
+  - m_Id: 52959111385093
+    m_Localized: '{0} GEFUNDEN'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123268
@@ -1082,8 +1063,8 @@ MonoBehaviour:
       wert ist."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123280
-    m_Localized: "Thermisches Profil: {0}. Ziel {1} \xB0C \xB1{2}."
+  - m_Id: 52959111385092
+    m_Localized: 'BEFUND: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 58645123281
@@ -1094,12 +1075,12 @@ MonoBehaviour:
     m_Localized: Druck auf {0} gestellt.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123283
-    m_Localized: "Temperatur bei {0} \xB0C stabilisiert."
+  - m_Id: 52959111385091
+    m_Localized: Sitzung geschlossen.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123284
-    m_Localized: "Temperatur au\xDFer Bereich ({0} \xB0C)."
+  - m_Id: 52959111385090
+    m_Localized: +{0} WISSEN abgelegt.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123285
@@ -1114,8 +1095,8 @@ MonoBehaviour:
     m_Localized: "Notl\xFCftung geschlossen."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123288
-    m_Localized: Thermische Systeme in Bereitschaft. Erst das Experiment starten.
+  - m_Id: 76908738220032
+    m_Localized: HEBEL
     m_Metadata:
       m_Items: []
   - m_Id: 58645123289
@@ -2463,20 +2444,163 @@ MonoBehaviour:
     m_Localized: KALT
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576897
-    m_Localized: STANDORT-19 // STATUS
+  - m_Id: 52959111385089
+    m_Localized: "NEUE PAARUNG IN DER AKTE: {0} / {1}. Wissen z\xE4hlt doppelt."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576898
-    m_Localized: BATTERIE
+  - m_Id: 52959107190784
+    m_Localized: "Abriegelung ausgel\xF6st. Alles aus diesem Durchgang ist verloren:
+      {0} WISSEN."
     m_Metadata:
       m_Items: []
-  - m_Id: 6022970576899
-    m_Localized: SICHERHEIT
+  - m_Id: 52959111385088
+    m_Localized: 'Sitzung abgeschnitten. Alles aus diesem Durchgang ist verloren:
+      {0} WISSEN.'
     m_Metadata:
       m_Items: []
   - m_Id: 6891053092864
     m_Localized: AUSBRUCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908545282048
+    m_Localized: TEMPERATUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773697
+    m_Localized: BINDUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773698
+    m_Localized: LUFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773699
+    m_Localized: NEBEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773700
+    m_Localized: NEUE PAARUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773701
+    m_Localized: ANOMALIE-AUSHANG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773702
+    m_Localized: LESEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52959119773703
+    m_Localized: WEGLEGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414337
+    m_Localized: REIZT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414338
+    m_Localized: BERUHIGT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76908742414340
+    m_Localized: Das Objekt regt sich. Auf ein Profil wechseln, das es beruhigt,
+      und das ZIEL halten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063266746368
+    m_Localized: HALLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063400964096
+    m_Localized: ALTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158400
+    m_Localized: HILFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158401
+    m_Localized: NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158402
+    m_Localized: WOLLEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158403
+    m_Localized: SENDEN, UM ES ZU ERFAHREN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158404
+    m_Localized: SPITZE HALTEN, UM ES ZU ERFAHREN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158405
+    m_Localized: "H\xD6RT NOCH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158406
+    m_Localized: SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158407
+    m_Localized: AUF DER SPITZE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158408
+    m_Localized: DIE SPITZE IST GEWANDERT. {0} nimmt bei {1} nichts mehr auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158409
+    m_Localized: 'NEUES ZIEL: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158410
+    m_Localized: 'Ziel: {0} mg/m3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063405158411
+    m_Localized: "Das Objekt regt sich. Manche S\xE4tze beruhigen es, vielleicht
+      auch die Stille."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352704
+    m_Localized: "Jeder Satz weckt sein eigenes Gef\xFChl. Ein guter TREFFER bringt
+      mehr, bis er vergeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352705
+    m_Localized: "Das Objekt regt sich. Manche Tr\xE4ger beruhigen es, vielleicht
+      auch die Stille."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352706
+    m_Localized: "Jeder Tr\xE4ger weckt sein eigenes Gef\xFChl. Ein guter TREFFER
+      bringt mehr, bis er vergeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352707
+    m_Localized: Das Objekt regt sich. Auf eine Emission wechseln, die es beruhigt,
+      und ihre Spitze suchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352708
+    m_Localized: "Bis zur Spitze der ABSORPTION abstimmen und bleiben. Jede Emission
+      weckt ihr eigenes Gef\xFChl."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352709
+    m_Localized: Das Objekt regt sich. Auf einen Stoff wechseln, der es beruhigt,
+      und das ZIEL halten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90507015720960
+    m_Localized: "INJIZIEREN, bis der Dampf im ZIEL ist, und ihn dort halten. Jeder
+      Stoff weckt sein eigenes Gef\xFChl."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90063409352711
+    m_Localized: "Die Luft wird schlecht. L\xDCFTUNG, ehe die TOXIZIT\xC4T 70 % erreicht."
     m_Metadata:
       m_Items: []
   references:

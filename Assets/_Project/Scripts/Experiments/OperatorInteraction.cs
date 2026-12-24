@@ -460,10 +460,11 @@ public class OperatorInteraction : MonoBehaviour
         if (how != "") how = $"  <color={TerminalScreen.Dim}>[{how}]</color>";
         hoverLabel.text = about.Caption + how;
         float unit = Screen.height / 1080f, wide = hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x;
-        // Beside the middle of the view, and further to the left if it would run off the screen.
+        // Beside the middle of the view, and further to the left if it would run off the screen, or over a paper that is being read.
+        float free = RunPapers.Free;
         hoverLabel.rectTransform.position = about == aim
-            ? new Vector2(Mathf.Max(24f * unit, Mathf.Min(Screen.width * 0.5f, Screen.width - wide - 48f * unit) + 24f * unit), Screen.height * 0.5f - 18f * unit)
-            : new Vector2((Screen.width - wide) * 0.5f, Screen.height * 0.1f);
+            ? new Vector2(Mathf.Max(24f * unit, Mathf.Min(Screen.width * 0.5f, free - wide - 48f * unit) + 24f * unit), Screen.height * 0.5f - 18f * unit)
+            : new Vector2((free - wide) * 0.5f, Screen.height * 0.1f);
         if (backing == null) return;
         backing.rectTransform.position = hoverLabel.rectTransform.position + new Vector3(-10f, 4f);
         backing.rectTransform.sizeDelta = new Vector2(hoverLabel.preferredWidth + 20f, hoverLabel.preferredHeight + 8f);

@@ -70,7 +70,7 @@ public static class TripoThermalMockup
         // Thermal controls on the desktop (x within ±0.55 m of the centre, z from the front edge
         // at 0.40 m to the hutch at 0.90 m), on two rows curving round the seat, each part turned
         // to face it like a console. Three zones with room between them:
-        //   left:   cold and hot injection (back), the two toggles (front)
+        //   left:   the heating lever (back), the two toggles (front)
         //   centre: power dial and experiment lever (back), profile strip (front)
         //   right:  the two sliders, running up the desk
         // The emergency vent is not among them: it is a valve overhead, on its own pipe.
@@ -84,11 +84,20 @@ public static class TripoThermalMockup
         PlaceKeys("ProfileKeys", root, deskSurface, 6, 1, 0f, Front(0f),
             ("CRYO", new Color(0.05f, 0.2f, 0.52f)), ("COLD", new Color(0.2f, 0.42f, 0.5f)), ("NEUTRAL", new Color(0.5f, 0.46f, 0.34f)),
             ("HOT", new Color(0.62f, 0.27f, 0.03f)), ("INCIN.", new Color(0.5f, 0.045f, 0.02f)), ("VACUUM", new Color(0.15f, 0.08f, 0.34f)));
-        var cold = PlaceButton(root, deskSurface, U(area, -0.45f), V(area, Back(-0.45f)), FacingYaw(area, -0.45f, Back(-0.45f)));
-        PlaceButton(root, deskSurface, U(area, -0.30f), V(area, Back(-0.30f)), FacingYaw(area, -0.30f, Back(-0.30f)));
-        Tint(cold, "Mock_ButtonCold", new Color(0.03f, 0.13f, 0.48f));
-        Tag("COLD", root, deskSurface, -0.435f, Back(-0.45f) - 0.07f);
-        Tag("HEAT", root, deskSurface, -0.285f, Back(-0.30f) - 0.072f);
+        // The temperature: a lever that stays where it is pushed. Upright is where the profile rests; to the left it is
+        // colder, to the right hotter, as the scale in front of it has it.
+        const float heatX = -0.355f;
+        var heatBase = OnDesk(Spawn("LeverBase", root, Vector3.zero), heatX, Back(heatX) + 0.004f, true, 0f);
+        if (heatBase != null)
+        {
+            heatBase.name = "HeatBase";
+            var heat = Spawn("LeverHandle", root, Vector3.zero);
+            heat.name = "HeatHandle";
+            StackOn(heat, heatBase, 0.8f);
+        }
+        var scale = Spawn("HeatScale", root, Vector3.zero);
+        if (OnDesk(scale, heatX + 0.013f, Back(heatX) - 0.101f, true) != null) scale.transform.position += scale.transform.up * 0.0016f;
+        Tag("TEMPERATURE", root, deskSurface, heatX + 0.018f, Back(heatX) - 0.136f);
         PlaceDial("DialPlate", root, deskSurface, U(area, -0.147f), V(area, Back(-0.14f)), FacingYaw(area, -0.147f, Back(-0.14f)));
         Tag("POWER", root, deskSurface, -0.128f, Back(-0.14f) - 0.09f);
         // Turned only part way to the seat: they are long, and fully turned they'd fan into the strip.
@@ -113,6 +122,7 @@ public static class TripoThermalMockup
         }
 
         PlaceStop(root, deskSurface);
+        PlaceFile(root, deskSurface);
 
         kit.OnTop("CagedLamp", cabinet, -0.2f, 0.2f, 0f);
         kit.OnTop("Mug", cabinet, -0.14f, -0.14f, 40f);

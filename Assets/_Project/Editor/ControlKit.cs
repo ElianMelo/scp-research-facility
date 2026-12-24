@@ -59,7 +59,7 @@ internal static class ControlKit
     /// <summary>Builds the kit if it has not been built in this checkout yet.</summary>
     internal static void Ensure()
     {
-        if (Prefab("Desk") == null || Prefab("StopBox") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
+        if (Prefab("Desk") == null || Prefab("StopBox") == null || Prefab("HeatScale") == null || Prefab("PaperBoard") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
     }
 
     internal static void Folder(string path)
@@ -369,6 +369,44 @@ internal static class ControlKit
             clip.At(new Vector3((i - 3) * 0.006f, 0.0085f, 0.009f), Upright).Plate(DarkSteel, 0.0026f, 0.009f, 0.001f, 0.001f, 0.0004f, 0f, 0.0168f);
         Save(OwnDir, "Cartridge", clip);
 
+        // What stands painted in front of the temperature lever: a scale from deep blue to deep red, thin in the middle, where
+        // the profile rests, and taller to either end.
+        var scale = new ShapeBuilder();
+        Color ice = new Color(0.33f, 0.52f, 0.6f), blue = new Color(0.015f, 0.09f, 0.5f), amber = new Color(0.62f, 0.4f, 0.1f), red = new Color(0.55f, 0.025f, 0.012f);
+        for (int i = -8; i <= 8; i++)
+        {
+            float t = Mathf.Abs(i) / 8f;
+            var paint = i == 0 ? Mat("Heat8", new Color(0.62f, 0.6f, 0.52f), 0f, 0.4f) : Mat("Heat" + (i + 8), i < 0 ? Color.Lerp(ice, blue, t) : Color.Lerp(amber, red, t), 0f, 0.4f);
+            float tall = i == 0 ? 0.0165f : Mathf.Lerp(0.0045f, 0.0165f, t);
+            scale.At(i * 0.0098f, 0f, -0.00825f + tall * 0.5f).Plate(paint, i == 0 ? 0.0022f : 0.0076f, tall, 0.0004f, 0.0005f, 0.0002f);
+        }
+        Save(OwnDir, "HeatScale", scale, t =>
+        {
+            Letters(t, "COLD", new Vector3(-0.044f, 0.0006f, 0.0068f), Quaternion.identity, 0.0088f, Chalk, 0.05f);
+            Letters(t, "HOT", new Vector3(0.044f, 0.0006f, 0.0068f), Quaternion.identity, 0.0088f, Chalk, 0.05f);
+        }, false);
+
+        // A clipboard with a sheet on it: a worn hardboard, a sprung steel clip over the paper's upper edge, and the paper,
+        // which gets its print as the room starts (PaperBoard).
+        var board = new ShapeBuilder();
+        board.Plate(Mat("Hardboard", new Color(0.2f, 0.115f, 0.055f), 0f, 0.42f), BoardWide, BoardLong, 0.0036f, 0.009f, 0.0012f);
+        board.At(0f, 0.0036f, BoardLong * 0.5f - 0.0135f).Plate(Steel, 0.092f, 0.021f, 0.0016f, 0.003f, 0.0006f);
+        board.At(0f, 0.0052f, BoardLong * 0.5f - 0.0125f).Plate(Steel, 0.078f, 0.0085f, 0.0062f, 0.0028f, 0.0026f);
+        board.At(0f, 0.0046f, BoardLong * 0.5f - 0.0262f).Plate(DarkSteel, 0.086f, 0.0052f, 0.0022f, 0.0016f, 0.0009f);
+        foreach (int s in new[] { -1, 1 }) board.At(0f, 0f, 0f).Screw(Steel, Hole, s * 0.0405f, 0.0051f, BoardLong * 0.5f - 0.0125f, 0.0032f, s * 40f);
+        Save(OwnDir, "PaperBoard", board, t =>
+        {
+            var page = new GameObject("Page");
+            page.transform.SetParent(t, false);
+            page.transform.localPosition = new Vector3(0.0012f, 0.0043f, -0.0088f);
+            page.transform.localRotation = Quaternion.Euler(90f, 0.6f, 0f);
+            page.transform.localScale = new Vector3(0.297f * PaperSheet.Wide / PaperSheet.Tall, 0.297f, 1f);
+            page.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var r = page.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Page;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        });
+
         // The plate over the lever with the protocol's name.
         var name = new ShapeBuilder();
         name.Plate(Brass, 0.3f, 0.062f, 0.002f, 0.004f, 0.0006f);
@@ -532,6 +570,22 @@ internal static class ControlKit
         plate.localRotation = FaceTurn;
         Letters(plate, title, new Vector3(0f, 0.0022f, 0.0095f), Quaternion.identity, 0.0205f, Ink, 0.3f);
         Letters(plate, line, new Vector3(0f, 0.0022f, -0.0145f), Quaternion.identity, 0.0115f, Ink, 0.3f);
+    }
+
+    /// <summary>The clipboard (PaperBoard), in metres.</summary>
+    internal const float BoardWide = 0.226f, BoardLong = 0.326f;
+
+    /// <summary>What a printed sheet is made of: dull paper, a little uneven, whose picture is put on it in the game.</summary>
+    static Material Page
+    {
+        get
+        {
+            var mat = Mat("Page", new Color(0.86f, 0.84f, 0.79f), 0f, 0.12f, "Office_Wear", 1f, 0.12f);
+            mat.SetTexture("_BaseMap", null);
+            mat.SetFloat("_SmoothnessTextureChannel", 0f);
+            mat.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            return mat;
+        }
     }
 
     /// <summary>How far a side cabinet's front panels stand before its middle.</summary>

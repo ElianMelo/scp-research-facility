@@ -22,14 +22,14 @@ public class ContainmentInterference : MonoBehaviour
 
     [Header("Onset")]
     [Tooltip("Seconds of the run's first session before anything can happen.")]
-    [SerializeField] float graceSeconds = 8f;
+    [SerializeField] float graceSeconds = 20f;
     [Tooltip("Provocation needed for an interference, picked between these each time.")]
     [SerializeField] Vector2 threshold = new Vector2(0.8f, 1.3f);
     [Tooltip("Provocation per second of any running session, and more at full agitation.")]
     [SerializeField] float baseRate = 0.025f;
     [SerializeField] float agitationRate = 0.05f;
     [Tooltip("Seconds of running after an interference is cleared before the next can start.")]
-    [SerializeField] Vector2 cooldown = new Vector2(15f, 25f);
+    [SerializeField] Vector2 cooldown = new Vector2(28f, 44f);
 
     [Header("Escalation")]
     [Tooltip("Seconds of each stage while the experiment runs.")]

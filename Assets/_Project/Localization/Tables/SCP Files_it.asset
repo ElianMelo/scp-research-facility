@@ -310,6 +310,161 @@ MonoBehaviour:
       [[Adesso ha dei gradini.]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: "Scoprire che cosa fa la temperatura a un soggetto, e che cosa prova.
+      Ogni profilo si tiene su una mira, la mira si sposta, e ci\xF2 che il soggetto
+      mostra viene registrato finch\xE9 dura la sessione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: "Scegli un profilo, poi spingi ESPERIMENTO. La conoscenza arriva
+      ogni secondo; non serve fermarsi per riceverla.\nLa leva TEMPERATURA indica
+      dove porta la camera: a sinistra pi\xF9 freddo, a destra pi\xF9 caldo. Tieni
+      TEMP sulla MIRA.\nOgni profilo suscita un'altra emozione. Alcune rendono e
+      agitano il soggetto, altre lo calmano: cambia in tempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: "Tieni la temperatura sulla mira.|Sulla mira la conoscenza arriva
+      [[tre quarti pi\xF9 in fretta]], e il profilo [[suscita la sua emozione]].\nPorta
+      il soggetto a un'emozione.|Ogni profilo ha [[un'emozione sua, un'altra in ogni
+      soggetto]]. Dura [[finch\xE9 si tiene la mira]].\nResta su un'emozione che
+      agita il soggetto.|Rende [[circa il doppio]] e pu\xF2 rompere il contenimento
+      [[in mezzo minuto]].\nPassa a un profilo che lo calmi.|Un'emozione quieta calma
+      il soggetto [[in pochi secondi]]. Fermare l'esperimento [[non calma nulla]].\nSegui
+      la mira dove va dopo.|Non resta mai [[molto pi\xF9 di mezzo minuto]], e si
+      sposta [[di un bel tratto ogni volta]].\nSbatti la leva da una parte all'altra.|Ogni
+      inversione [[attraversa il soggetto]]. Un cambio lento [[costa meno di due
+      rapidi]].\nPorta la camera lontano, dove tende il profilo.|I profili freddi
+      rendono [[quanto pi\xF9 fa freddo]], quelli caldi [[quanto pi\xF9 fa caldo]],
+      il vuoto [[quanto pi\xF9 l'aria \xE8 rarefatta]].\nDai alla camera l'aria propria
+      del profilo.|Umidit\xE0 e pressione adatte al profilo valgono [[un quarto in
+      pi\xF9 ciascuna]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: "Scoprire che cosa fa una voce a un soggetto, e che cosa prova.
+      Gli si fanno sentire frasi registrate, ogni volta con un altro tono e un'altra
+      altezza, e si registra tutto ci\xF2 che risponde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: "Scegli una frase e premi TRASMETTI. La prima apre la sessione,
+      e da l\xEC in poi la conoscenza arriva ogni secondo.\nFinch\xE9 si sente ancora,
+      ogni frase suscita un'altra emozione, e cos\xEC il silenzio. Alcune rendono
+      e agitano il soggetto, altre lo calmano: cambia in tempo.\nSINTONIA dice quanto
+      frase, intonazione e portante sono vicine a ci\xF2 che il soggetto aspetta.
+      Una buona rende di pi\xF9 finch\xE9 dura."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: "Arriva a una sintonia del 60 %.|Un legame [[moltiplica ci\xF2 che
+      arriva]], e svanisce [[in un quarto di minuto]]. Migliore \xE8 la sintonia,
+      [[pi\xF9 a lungo si sente]].\nPorta il soggetto a un'emozione.|Ogni frase ha
+      [[un'emozione sua, un'altra in ogni soggetto]]. Un soggetto [[sente l'altezza
+      e non le parole]].\nResta su un'emozione che agita il soggetto.|Rende [[circa
+      il doppio]] e pu\xF2 rompere il contenimento [[in mezzo minuto]].\nPassa a
+      una frase che lo calmi.|Un'emozione quieta calma il soggetto [[in pochi secondi]].
+      Chiudere la sessione [[non calma niente]].\nNon dire nulla finch\xE9 l'ultima
+      frase non svanisce.|Il silenzio [[si sente anch'esso]]. Calma alcuni soggetti,
+      e altri [[non lo sopportano]].\nTrova la sintonia esatta.|Frase, intonazione
+      e portante [[contano una per una]]: cambia [[una cosa alla volta]]. Poi il
+      soggetto [[vuole sentire altro]].\nAlza la portante ai gradini pi\xF9 alti.|I
+      toni striduli [[innervosiscono quasi tutti i soggetti]].\nParla con rabbia
+      o disperazione senza che nessuno lo chieda.|Una voce ostile [[provoca il soggetto]],
+      quali che siano [[le parole]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: Scoprire che cosa fanno luce e radiazioni a un soggetto, e che cosa
+      prova. Assorbe ogni emissione in un punto della scala, e quel punto si cerca
+      a mano.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: 'Scegli un''emissione e gira la chiave. La conoscenza arriva ogni
+      secondo con gli emettitori armati.
+
+      Gira SINTONIA piano fino al picco
+      di ASSORBIMENTO e restaci. Dopo un po'' il picco si sposta. Tieni d''occhio
+      la DOSE.
+
+      Ogni emissione suscita un''altra emozione. Alcune rendono e
+      agitano il soggetto, altre lo calmano: trovane una calma prima che ti serva.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: "Gira la manopola finch\xE9 il soggetto assorbe.|Ogni emissione
+      entra [[in un punto della scala]]. Pi\xF9 gli sei vicino, [[pi\xF9 in fretta
+      arriva la conoscenza]].\nPorta il soggetto a un'emozione.|Ogni emissione ha
+      [[un'emozione sua, un'altra in ogni soggetto]]. Dura [[finch\xE9 si tiene il
+      picco]].\nResta su un'emozione che agita il soggetto.|Rende [[circa il doppio]]
+      e pu\xF2 rompere il contenimento [[in mezzo minuto]].\nPassa a un'emissione
+      che lo calmi.|Un'emozione quieta calma il soggetto [[in pochi secondi]], se
+      [[il suo picco \xE8 gi\xE0 noto]]. Disarmare [[non calma niente]].\nTieni un
+      picco finch\xE9 dura.|Dopo [[circa mezzo minuto]] si [[sposta lungo la scala]].
+      I picchi delle altre [[restano dove sono]].\nAlza l'intensit\xE0 mentre assorbe.|Pi\xF9
+      potenza porta [[pi\xF9 conoscenza e pi\xF9 dose]], e qualunque cosa provi il
+      soggetto, [[la prova pi\xF9 forte]].\nTieni una dose sull'indicatore per venti
+      secondi.|La dose [[si accumula]]. Scende [[due volte pi\xF9 in fretta a fascio
+      spento]].\nSpara un impulso nel picco.|Ci\xF2 che viene assorbito torna [[come
+      conoscenza, all'istante]]. Il lampo [[lo sentono tutti]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: Scoprire che cosa fa l'aria viziata a un soggetto, e che cosa prova.
+      Il vapore di ogni agente si tiene su una mira, la mira si sposta, e si registra
+      ogni cambiamento nel soggetto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: "Scegli un agente, premi AVVIO, poi INIETTA. La conoscenza arriva
+      ogni secondo, e pi\xF9 in fretta quanto pi\xF9 denso \xE8 il vapore.\nTieni
+      il vapore sulla MIRA: INIETTA lo addensa, e da solo si dirada.\nOgni agente
+      suscita un'altra emozione. Alcune rendono e agitano il soggetto, altre lo calmano:
+      cambia in tempo. Oltre il 70 % di TOSSICIT\xC0 le guarnizioni cedono."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: "Tieni il vapore sulla mira.|Sulla mira la conoscenza arriva [[tre
+      quarti pi\xF9 in fretta]]. Non resta mai [[molto pi\xF9 di mezzo minuto]].\nPorta
+      il soggetto a un'emozione.|Ogni agente ha [[un'emozione sua, un'altra in ogni
+      soggetto]]. Dura [[finch\xE9 si tiene la mira]].\nResta su un'emozione che
+      agita il soggetto.|Rende [[circa il doppio]] e pu\xF2 rompere il contenimento
+      [[in mezzo minuto]].\nPassa a un agente che lo calmi.|La linea [[cambia all'istante]],
+      e un'emozione quieta calma il soggetto [[in pochi secondi]]. Fermarsi [[non
+      calma niente]].\nInietta un agente per la prima volta.|Ogni risposta non ancora
+      agli atti vale [[dieci secondi di conoscenza, all'istante]].\nLascia che la
+      tossicit\xE0 superi il 70 %.|Da l\xEC in poi [[le guarnizioni cedono]], e l'agitazione
+      [[sale da sola]].\nArieggia la camera quando l'aria si \xE8 viziata.|La ventilazione
+      porta via [[il vapore insieme al veleno]]. Contro un flusso forte [[possono
+      andare insieme]].\nSpurga la camera.|Uno spurgo [[ripulisce tutto in pochi
+      secondi]], e [[il soggetto lo sente come un colpo]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: ANOMALIA NELLA SALA DI CONTROLLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: 'Luci che cedono, voci, segni sui muri, qualcuno nei corridoi: il
+      soggetto sta entrando in questa sala.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: "FERMA L'ESPERIMENTO|Nulla si pu\xF2 sistemare a sessione in corso.
+      Fermarla fa anche guadagnare tempo.\nVIENI A QUESTA STAZIONE|{0} \xE8 l'unica
+      cosa che vi mette fine.\nTROVA LA REGOLAZIONE|Tira la maniglia. Le luci corrono
+      dalla parte in cui deve andare ogni comando. Girali, tira ancora. Il verde
+      \xE8 giusto.\nMANIGLIA FINO IN FONDO: \xC8 FINITA|Torna al banco e fai ripartire
+      l'esperimento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: "Se nessuno interviene, il contenimento cede in circa mezzo minuto,
+      e tutto ci\xF2 che il turno ha raccolto \xE8 perso."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

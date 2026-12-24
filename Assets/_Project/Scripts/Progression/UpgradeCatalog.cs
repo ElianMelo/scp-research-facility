@@ -42,6 +42,8 @@ public enum UpgradeStat
     ChemData,
     ChemToxicity,
     InterferenceTolerance,
+    /// <summary>Knowledge a second that comes in by itself while a session runs, on top of the 1 there always is.</summary>
+    PassiveGain,
 }
 
 /// <summary>Its Title, Description and EffectFormat are in English, and the keys of the "Research Grid" table: Name, About and Effect are what is shown.</summary>
@@ -66,7 +68,7 @@ public class UpgradeNode
     public string EffectFormat = "";
 
     public bool Percent => Stat != UpgradeStat.None && Stat != UpgradeStat.PowerSeconds && Stat != UpgradeStat.BreachTolerance
-                           && Stat != UpgradeStat.RunStipend && Stat != UpgradeStat.LockdownReduction;
+                           && Stat != UpgradeStat.RunStipend && Stat != UpgradeStat.LockdownReduction && Stat != UpgradeStat.PassiveGain;
 
     public int Cost(int level) => Mathf.RoundToInt(BaseCost * Mathf.Pow(CostGrowth, level));
 
@@ -87,7 +89,8 @@ public class UpgradeNode
 /// Each wing's tools run along its middle row, its protocol upgrades above and below; the facility's
 /// power and economy upgrades run along the top and bottom rows. A node shows once its
 /// prerequisites are all authorized, and as a classified silhouette once any prerequisite shows.
-/// Costs grow exponentially per level (cost = base × growth^level); clearances cost several runs.
+/// Costs grow exponentially per level (cost = base × growth^level), and are set so that a run buys one to three
+/// nodes at every stage of the grid; clearances take two or three runs.
 /// </summary>
 public static class UpgradeCatalog
 {
@@ -116,144 +119,152 @@ public static class UpgradeCatalog
 
         // ---------------------------------------------------------------- charter
         Add(Root, "S19", "RESEARCH CHARTER", NodeKind.Keystone, NodeBranch.Facility, 0, 0, 0,
-            "Site-19 clears one subject, SCP-939, and one protocol, thermal conditioning: one injector, two profiles, one power cell. Nothing else is fitted to the desk until the grid authorizes it.");
+            "Site-19 clears one subject, SCP-939, and one protocol, thermal conditioning: one temperature lever, two profiles, one power cell. Nothing else is fitted to the desk until the grid authorizes it.");
 
         // ---------------------------------------------------------------- facility: power and safety (top row)
-        Stat("f_cells", "CEL", "AUXILIARY CELLS", NodeBranch.Facility, 1, 2, 12, 1.55f, 5, UpgradeStat.PowerSeconds, 6f, "+{0} s POWER PER RUN",
+        Stat("f_cells", "CEL", "AUXILIARY CELLS", NodeBranch.Facility, 1, 2, 200, 1.5f, 5, UpgradeStat.PowerSeconds, 15f, "+{0} s POWER PER RUN",
             "Extra cells on the desk bus. Power only drains while a session runs; when it is flat, the run is over.", Root);
-        Stat("f_seals", "SEL", "REINFORCED SEALS", NodeBranch.Facility, 2, 2, 30, 1.7f, 3, UpgradeStat.BreachTolerance, 2f, "+{0} s BEFORE A BREACH",
+        Stat("f_seals", "SEL", "REINFORCED SEALS", NodeBranch.Facility, 2, 2, 220, 1.8f, 3, UpgradeStat.BreachTolerance, 2f, "+{0} s BEFORE A BREACH",
             "Thicker door seals buy time at full agitation before containment fails.", "f_cells");
-        Stat("f_sedate", "SED", "SEDATIVE AEROSOL", NodeBranch.Facility, 3, 2, 60, 1.7f, 3, UpgradeStat.AgitationReduction, 0.12f, "-{0}% AGITATION GAIN",
+        Stat("f_sedate", "SED", "SEDATIVE AEROSOL", NodeBranch.Facility, 3, 2, 330, 1.9f, 3, UpgradeStat.AgitationReduction, 0.12f, "-{0}% AGITATION GAIN",
             "A trickle of sedative in the chamber's air supply. Every subject agitates more slowly.", "f_seals");
-        Add("f_reactor", "RCT", "REACTOR TAP", NodeKind.Tool, NodeBranch.Facility, 4, 2, 400,
+        Add("f_reactor", "RCT", "REACTOR TAP", NodeKind.Tool, NodeBranch.Facility, 4, 2, 700,
             "A line from the site reactor straight into the desk. A much longer run on every experiment.", "f_sedate")
-            .WithStat(UpgradeStat.PowerSeconds, 40f, "+{0} s POWER PER RUN");
-        Stat("f_backup", "GEN", "BACKUP GENERATOR", NodeBranch.Facility, 7, 2, 350, 1.6f, 3, UpgradeStat.PowerSeconds, 12f, "+{0} s POWER PER RUN",
-            "Diesel backup for the phonetic wing, wired to every desk.", "f_reactor", "k_049");
-        Stat("f_lockdown", "LCK", "RAPID LOCKDOWN", NodeBranch.Facility, 9, 2, 600, 1.8f, 2, UpgradeStat.LockdownReduction, 3f, "-{0} s LOCKDOWN, LESS DATA LOST",
-            "Drilled response teams. Lockdowns end sooner and a breach costs less of the session's data.", "f_backup");
-        Add("f_fusion", "FUS", "COLD FUSION CORE", NodeKind.Tool, NodeBranch.Facility, 12, 2, 3000,
-            "An anomalous power source on loan from Site-81. The longest runs the desk can take.", "f_lockdown", "k_650")
             .WithStat(UpgradeStat.PowerSeconds, 60f, "+{0} s POWER PER RUN");
+        Stat("f_backup", "GEN", "BACKUP GENERATOR", NodeBranch.Facility, 7, 2, 6000, 1.9f, 3, UpgradeStat.PowerSeconds, 25f, "+{0} s POWER PER RUN",
+            "Diesel backup for the phonetic wing, wired to every desk.", "f_reactor", "k_049");
+        Stat("f_lockdown", "LCK", "RAPID LOCKDOWN", NodeBranch.Facility, 9, 2, 9000, 2f, 2, UpgradeStat.LockdownReduction, 3f, "-{0} s LOCKDOWN, +{0} s BEFORE A BREACH",
+            "Drilled response teams. Lockdowns end sooner, and there is more time at full agitation before containment fails and takes the run's knowledge with it.", "f_backup");
+        Add("f_fusion", "FUS", "COLD FUSION CORE", NodeKind.Tool, NodeBranch.Facility, 12, 2, 95000,
+            "An anomalous power source on loan from Site-81. The longest runs the desk can take.", "f_lockdown", "k_650")
+            .WithStat(UpgradeStat.PowerSeconds, 90f, "+{0} s POWER PER RUN");
 
         // ---------------------------------------------------------------- facility: economy (bottom row)
-        Stat("f_compress", "CMP", "DATA COMPRESSION", NodeBranch.Facility, 1, -2, 18, 1.6f, 5, UpgradeStat.KnowledgeBonus, 0.15f, "+{0}% KNOWLEDGE",
-            "Archived session data is credited as more knowledge.", Root);
-        Stat("f_overclock", "OVC", "SENSOR OVERCLOCK", NodeBranch.Facility, 2, -2, 35, 1.6f, 5, UpgradeStat.DataRate, 0.1f, "+{0}% DATA RATE",
-            "Every chamber sensor samples faster. All experiments collect more data.", "f_compress");
-        Stat("f_stipend", "STP", "RESEARCH STIPEND", NodeBranch.Facility, 3, -2, 50, 1.8f, 3, UpgradeStat.RunStipend, 10f, "+{0} KNOWLEDGE PER RUN",
-            "The Directorate pays a flat sum for every run report filed.", "f_overclock");
-        Add("f_grant", "GRT", "O5 RESEARCH GRANT", NodeKind.Tool, NodeBranch.Facility, 4, -2, 450,
-            "A standing grant from the council. A large bonus on all knowledge credited.", "f_stipend")
+        Stat("f_compress", "CMP", "DATA COMPRESSION", NodeBranch.Facility, 1, -2, 200, 1.5f, 5, UpgradeStat.KnowledgeBonus, 0.15f, "+{0}% KNOWLEDGE",
+            "What the sensors send is packed tighter. All that a run gathers counts for more.", Root);
+        Stat("f_log", "LOG", "CONTINUOUS LOGGING", NodeBranch.Facility, 1, 1, 180, 1.5f, 5, UpgradeStat.PassiveGain, 0.3f, "+{0} PASSIVE KNOWLEDGE / s",
+            "The recorders never stop. More knowledge comes in by itself, every second that a session runs.", Root);
+        Stat("f_overclock", "OVC", "SENSOR OVERCLOCK", NodeBranch.Facility, 2, -2, 240, 1.65f, 5, UpgradeStat.DataRate, 0.1f, "+{0}% KNOWLEDGE RATE",
+            "Every chamber sensor samples faster. Knowledge comes in quicker on all experiments.", "f_compress");
+        Stat("f_stipend", "STP", "RESEARCH STIPEND", NodeBranch.Facility, 3, -2, 280, 1.9f, 3, UpgradeStat.RunStipend, 60f, "+{0} KNOWLEDGE PER RUN",
+            "The Directorate pays a flat sum for every run that ends with the room still contained.", "f_overclock");
+        Add("f_grant", "GRT", "O5 RESEARCH GRANT", NodeKind.Tool, NodeBranch.Facility, 4, -2, 800,
+            "A standing grant from the council. A large bonus on all knowledge gathered.", "f_stipend")
             .WithStat(UpgradeStat.KnowledgeBonus, 0.5f, "+{0}% KNOWLEDGE");
-        Stat("f_archive", "ARC", "DEEP ARCHIVE", NodeBranch.Facility, 7, -2, 400, 1.7f, 3, UpgradeStat.KnowledgeBonus, 0.2f, "+{0}% KNOWLEDGE",
-            "Cross-referencing sessions with the Foundation's archive.", "f_grant", "k_049");
-        Stat("f_peer", "REV", "PEER REVIEW", NodeBranch.Facility, 9, -2, 700, 1.7f, 3, UpgradeStat.DataRate, 0.15f, "+{0}% DATA RATE",
-            "Other sites check the method. Data from every chamber is cleaner.", "f_archive");
-        Add("f_ai", "AIC", "AUTOMATED ANALYSIS", NodeKind.Tool, NodeBranch.Facility, 12, -2, 3500,
-            "An approved analysis engine reads every log. A large bonus on all knowledge credited.", "f_peer", "k_650")
+        Stat("f_mics", "MIC", "CONTACT MICROPHONES", NodeBranch.Facility, 5, -2, 1100, 1.9f, 3, UpgradeStat.PassiveGain, 0.45f, "+{0} PASSIVE KNOWLEDGE / s",
+            "Bolted to the outside of every chamber, they hear what the cameras miss. More knowledge comes in by itself.", "f_grant");
+        Stat("f_archive", "ARC", "DEEP ARCHIVE", NodeBranch.Facility, 7, -2, 6000, 1.9f, 3, UpgradeStat.KnowledgeBonus, 0.2f, "+{0}% KNOWLEDGE",
+            "Cross-referencing sessions with the Foundation's archive.", "f_mics", "k_049");
+        Stat("f_peer", "REV", "PEER REVIEW", NodeBranch.Facility, 9, -2, 9000, 1.9f, 3, UpgradeStat.DataRate, 0.15f, "+{0}% KNOWLEDGE RATE",
+            "Other sites check the method. Readings from every chamber are cleaner.", "f_archive");
+        Stat("f_night", "NGT", "NIGHT SHIFT", NodeBranch.Facility, 10, -2, 13000, 1.9f, 3, UpgradeStat.PassiveGain, 0.75f, "+{0} PASSIVE KNOWLEDGE / s",
+            "A second team reads the instruments while the operator works. More knowledge comes in by itself.", "f_peer");
+        Add("f_ai", "AIC", "AUTOMATED ANALYSIS", NodeKind.Tool, NodeBranch.Facility, 12, -2, 95000,
+            "An approved analysis engine reads every log. A large bonus on all knowledge gathered.", "f_night", "k_650")
             .WithStat(UpgradeStat.KnowledgeBonus, 0.75f, "+{0}% KNOWLEDGE");
-        Add("f_ethics", "ETH", "ETHICS WAIVER", NodeKind.Tool, NodeBranch.Facility, 17, -2, 9000,
-            "The Ethics Committee signs off on extended protocols. All experiments collect far more data.", "f_ai", "k_106")
-            .WithStat(UpgradeStat.DataRate, 0.5f, "+{0}% DATA RATE");
+        Stat("f_auto", "AUT", "STANDING OBSERVATION", NodeBranch.Facility, 14, -2, 110000, 1.9f, 3, UpgradeStat.PassiveGain, 1.5f, "+{0} PASSIVE KNOWLEDGE / s",
+            "The analysis engine watches every feed and never looks away. More knowledge comes in by itself.", "f_ai");
+        Add("f_ethics", "ETH", "ETHICS WAIVER", NodeKind.Tool, NodeBranch.Facility, 17, -2, 330000,
+            "The Ethics Committee signs off on extended protocols. Knowledge comes in far quicker on all experiments.", "f_auto", "k_106")
+            .WithStat(UpgradeStat.DataRate, 0.5f, "+{0}% KNOWLEDGE RATE");
 
         // ---------------------------------------------------------------- SCP-939 thermal
-        Add("t_hot", "HOT", "HEAT PROFILE", NodeKind.Tool, NodeBranch.Thermal, 1, 0, 10,
-            "Fits HOT on the profile strip: 70 °C, worth more data than COLD, but most subjects take heat badly (939 hates it).", Root);
-        Add("t_power", "PWR", "INJECTOR POWER KNOB", NodeKind.Tool, NodeBranch.Thermal, 2, 0, 30,
-            "Fits the THERMAL POWER knob. Each COLD or HEAT press can push up to five times harder.", "t_hot");
-        Add("t_humid", "HUM", "HUMIDITY CONTROL", NodeKind.Tool, NodeBranch.Thermal, 3, 0, 70,
-            "Fits the HUMIDITY slider. Matching a profile's humidity removes a third of the data penalty.", "t_power");
-        Add("t_press", "PRS", "PRESSURE CONTROL", NodeKind.Tool, NodeBranch.Thermal, 4, 0, 140,
-            "Fits the PRESSURE slider. Matching a profile's pressure removes the rest of the penalty.", "t_humid");
-        Add("t_vacuum", "VAC", "VACUUM PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 0, 260,
-            "Fits VACUUM: drain the chamber to 5 kPa. Needs the pressure slider to score.", "t_press");
-        Add("t_cryo", "CRY", "CRYOGENIC PROFILE", NodeKind.Tool, NodeBranch.Thermal, 3, 1, 90,
-            "Fits CRYOGENICS: -150 °C, a hard target to hold and a lot of data.", "t_power");
-        Add("t_vent", "VNT", "EMERGENCY VENT", NodeKind.Tool, NodeBranch.Thermal, 4, 1, 60,
+        Add("t_hot", "HOT", "HEAT PROFILE", NodeKind.Tool, NodeBranch.Thermal, 1, 0, 200,
+            "Fits HOT on the profile strip: targets from 34 to 126 °C, worth more the hotter it gets, and another emotion to bring out.", Root);
+        Add("t_power", "PWR", "THERMAL POWER KNOB", NodeKind.Tool, NodeBranch.Thermal, 2, 0, 280,
+            "Fits the THERMAL POWER knob. Turned up, the chamber follows the TEMPERATURE lever twice as fast.", "t_hot");
+        Add("t_humid", "HUM", "HUMIDITY CONTROL", NodeKind.Tool, NodeBranch.Thermal, 3, 0, 520,
+            "Fits the HUMIDITY slider. Air as humid as the profile asks for is worth a quarter more knowledge.", "t_power");
+        Add("t_press", "PRS", "PRESSURE CONTROL", NodeKind.Tool, NodeBranch.Thermal, 4, 0, 1000,
+            "Fits the PRESSURE slider. Air at the profile's own pressure is worth a quarter more knowledge.", "t_humid");
+        Add("t_vacuum", "VAC", "VACUUM PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 0, 1900,
+            "Fits VACUUM, worth more the nearer the chamber is to 5 kPa (the pressure slider drains it), and another emotion to bring out.", "t_press");
+        Add("t_cryo", "CRY", "CRYOGENIC PROFILE", NodeKind.Tool, NodeBranch.Thermal, 3, 1, 560,
+            "Fits CRYOGENICS: targets from -175 to -65 °C, worth more the colder it gets, and another emotion to bring out.", "t_power");
+        Add("t_vent", "VNT", "EMERGENCY VENT", NodeKind.Tool, NodeBranch.Thermal, 4, 1, 800,
             "Fits the EMERGENCY VENT toggle: abort the session, dump the chamber and calm the subject.", "t_cryo");
-        Add("t_incin", "INC", "INCINERATION PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 1, 300,
-            "Fits INCINERATION: 300 °C. The most valuable profile and the fastest way to a breach.", "t_vent");
+        Add("t_incin", "INC", "INCINERATION PROFILE", NodeKind.Tool, NodeBranch.Thermal, 5, 1, 2300,
+            "Fits INCINERATION: targets from 90 to 370 °C. The most valuable profile, and nothing it brings out is calm.", "t_vent");
         // ---------------------------------------------------------------- facility: interference (beside the thermal wing, where it first happens)
-        Stat("f_drills", "DRL", "COUNTERMEASURE DRILLS", NodeBranch.Facility, 1, -1, 20, 1.7f, 3, UpgradeStat.InterferenceTolerance, 0.15f, "-{0}% INTERFERENCE ESCALATION",
+        Stat("f_drills", "DRL", "COUNTERMEASURE DRILLS", NodeBranch.Facility, 1, -1, 180, 1.6f, 3, UpgradeStat.InterferenceTolerance, 0.15f, "-{0}% INTERFERENCE ESCALATION",
             "Operators drilled on the countermeasure stations. Subjects reach into the control room less often, it worsens more slowly, the setting that clears it is wider, and the handle bears more before it slips.", Root);
-        Add("f_analysis", "IFA", "INTERFERENCE ANALYSIS", NodeKind.Tool, NodeBranch.Facility, 2, 1, 25,
+        Add("f_analysis", "IFA", "INTERFERENCE ANALYSIS", NodeKind.Tool, NodeBranch.Facility, 2, 1, 210,
             "The terminal names each interference and what it woke on, which is where to begin looking on the countermeasure station. Never the answer.", "t_hot");
 
-        Stat("t_band", "CAL", "CALIBRATED THERMOCOUPLES", NodeBranch.Thermal, 2, -1, 15, 1.6f, 3, UpgradeStat.ThermalBand, 0.2f, "+{0}% PROFILE BAND",
-            "Finer sensors: every profile's temperature band is wider.", "t_hot");
-        Stat("t_insul", "INS", "CHAMBER INSULATION", NodeBranch.Thermal, 3, -1, 30, 1.6f, 3, UpgradeStat.ThermalDrift, 0.2f, "-{0}% TEMPERATURE DRIFT",
+        Stat("t_band", "CAL", "CALIBRATED THERMOCOUPLES", NodeBranch.Thermal, 2, -1, 210, 1.65f, 3, UpgradeStat.ThermalBand, 0.2f, "+{0}% TARGET BAND",
+            "Finer sensors: there is more room round every target temperature.", "t_hot");
+        Stat("t_insul", "INS", "CHAMBER INSULATION", NodeBranch.Thermal, 3, -1, 290, 1.7f, 3, UpgradeStat.ThermalDrift, 0.2f, "-{0}% TEMPERATURE DRIFT",
             "The chamber holds its temperature: less random drift to correct.", "t_band");
-        Stat("t_yield", "SPC", "VOCAL SPECTROGRAPHY", NodeBranch.Thermal, 4, -1, 40, 1.5f, 5, UpgradeStat.ThermalData, 0.2f, "+{0}% THERMAL DATA",
+        Stat("t_yield", "SPC", "VOCAL SPECTROGRAPHY", NodeBranch.Thermal, 4, -1, 650, 1.75f, 5, UpgradeStat.ThermalData, 0.2f, "+{0}% THERMAL KNOWLEDGE",
             "Records the subject's vocalizations under thermal stress alongside the readings.", "t_humid");
-        Add("t_lights", "LUX", "LIGHTING CONTROL", NodeKind.Tool, NodeBranch.Thermal, 5, -1, 80,
+        Add("t_lights", "LUX", "LIGHTING CONTROL", NodeKind.Tool, NodeBranch.Thermal, 5, -1, 1200,
             "Fits the CHAMBER LIGHTS toggle. Some subjects settle in the dark (939); others move when nobody can see them (650).", "t_yield");
 
-        Add("k_049", "049", "SCP-049 // PHONETIC WING", NodeKind.Keystone, NodeBranch.Phonetic, 6, 0, 500,
+        Add("k_049", "049", "SCP-049 // PHONETIC WING", NodeKind.Keystone, NodeBranch.Phonetic, 6, 0, 6500,
             "Clears SCP-049 for testing and opens CAM 04 for phonetic response trials, on it or any cleared subject. Starts with two phrase cartridges, a neutral voice and a fixed carrier.", "t_vacuum");
 
         // ---------------------------------------------------------------- SCP-049 phonetic
-        Add("p_cart", "PH2", "PHRASE CARTRIDGES II", NodeKind.Tool, NodeBranch.Phonetic, 7, 0, 120,
+        Add("p_cart", "PH2", "PHRASE CARTRIDGES II", NodeKind.Tool, NodeBranch.Phonetic, 7, 0, 6500,
             "Fits the \"How old are you?\" and \"Please help!\" cartridges.", "k_049");
-        Add("p_dial", "HZ", "CARRIER DIAL", NodeKind.Tool, NodeBranch.Phonetic, 8, 0, 220,
+        Add("p_dial", "HZ", "CARRIER DIAL", NodeKind.Tool, NodeBranch.Phonetic, 8, 0, 11000,
             "Fits the CARRIER FREQUENCY dial, fixed at 432 Hz until then.", "p_cart");
-        Add("p_eq", "EQ", "INFLECTION EQUALIZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 0, 380,
+        Add("p_eq", "EQ", "INFLECTION EQUALIZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 0, 20000,
             "Fits FEAR, SADNESS and JOY on the equalizer.", "p_dial");
-        Add("p_eq2", "EQ2", "HOSTILE INFLECTIONS", NodeKind.Tool, NodeBranch.Phonetic, 10, 0, 520,
+        Add("p_eq2", "EQ2", "HOSTILE INFLECTIONS", NodeKind.Tool, NodeBranch.Phonetic, 10, 0, 32000,
             "Fits ANGER and DESPERATION. A subject sometimes wants them; often they provoke it.", "p_eq");
-        Add("p_cart2", "PH3", "PHRASE CARTRIDGES III", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 200,
+        Add("p_cart2", "PH3", "PHRASE CARTRIDGES III", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 13000,
             "Fits the last phrase cartridge: What do you want?", "p_cart");
-        Add("p_analyzer", "ANL", "SPECTRAL ANALYZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 1, 300,
+        Add("p_analyzer", "ANL", "SPECTRAL ANALYZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 1, 20000,
             "The log reports which part of each transmission the subject responded to: phrase, inflection, carrier.", "p_cart2");
-        Stat("p_damp", "DMP", "ACOUSTIC DAMPENING", NodeBranch.Phonetic, 8, -1, 90, 1.6f, 3, UpgradeStat.PhoneticCalm, 0.2f, "-{0}% PROVOCATION",
+        Stat("p_damp", "DMP", "ACOUSTIC DAMPENING", NodeBranch.Phonetic, 8, -1, 9000, 1.8f, 3, UpgradeStat.PhoneticCalm, 0.2f, "-{0}% PROVOCATION",
             "Foam baffles soften hostile and shrill transmissions.", "p_cart");
-        Stat("p_yield", "VSA", "VOICE STRESS ANALYSIS", NodeBranch.Phonetic, 9, -1, 120, 1.5f, 5, UpgradeStat.PhoneticData, 0.2f, "+{0}% PHONETIC DATA",
+        Stat("p_yield", "VSA", "VOICE STRESS ANALYSIS", NodeBranch.Phonetic, 9, -1, 13000, 1.75f, 5, UpgradeStat.PhoneticData, 0.2f, "+{0}% PHONETIC KNOWLEDGE",
             "Scores the subject's replies for stress and intent.", "p_damp");
 
-        Add("k_650", "650", "SCP-650 // RADIATION WING", NodeKind.Keystone, NodeBranch.Radiological, 11, 0, 1500,
+        Add("k_650", "650", "SCP-650 // RADIATION WING", NodeKind.Keystone, NodeBranch.Radiological, 11, 0, 90000,
             "Clears SCP-650 for testing and opens CAM 06 for radiological exposure, of it or any cleared subject. Starts with visible and infrared emitters at low intensity.", "p_eq2");
 
         // ---------------------------------------------------------------- SCP-650 radiological
-        Add("r_uv", "UV", "UV / MICROWAVE EMITTERS", NodeKind.Tool, NodeBranch.Radiological, 12, 0, 700,
+        Add("r_uv", "UV", "UV / MICROWAVE EMITTERS", NodeKind.Tool, NodeBranch.Radiological, 12, 0, 60000,
             "Fits ULTRAVIOLET and MICROWAVE on the emission strip.", "k_650");
-        Add("r_stick", "INT", "INTENSITY JOYSTICK", NodeKind.Tool, NodeBranch.Radiological, 13, 0, 1100,
+        Add("r_stick", "INT", "INTENSITY JOYSTICK", NodeKind.Tool, NodeBranch.Radiological, 13, 0, 75000,
             "Fits the INTENSITY joystick: up to three times the output, and the dose.", "r_uv");
-        Add("r_ion", "ION", "IONIZING SOURCES", NodeKind.Tool, NodeBranch.Radiological, 14, 0, 1600,
+        Add("r_ion", "ION", "IONIZING SOURCES", NodeKind.Tool, NodeBranch.Radiological, 14, 0, 90000,
             "Fits X-RAY and GAMMA: radium and uranium sources, worth the most when the subject takes them.", "r_stick");
-        Add("r_burst", "BST", "CAPACITOR BURST", NodeKind.Tool, NodeBranch.Radiological, 15, 0, 2200,
+        Add("r_burst", "BST", "CAPACITOR BURST", NodeKind.Tool, NodeBranch.Radiological, 15, 0, 110000,
             "Fits the guarded BURST switch: one huge discharge into the subject, and a blinding flash.", "r_ion");
-        Add("r_scope", "SCP", "ABSORPTION SCOPE", NodeKind.Tool, NodeBranch.Radiological, 13, 1, 900,
-            "The log warns when the tuning is close to what the subject absorbs.", "r_uv");
-        Add("r_cap", "CAP", "CAPACITOR BANK", NodeKind.Minor, NodeBranch.Radiological, 15, 1, 1200,
+        Add("r_scope", "SCP", "ABSORPTION SCOPE", NodeKind.Tool, NodeBranch.Radiological, 13, 1, 65000,
+            "Draws an emission's peak on the dial's scale as soon as the tuning comes near it.", "r_uv");
+        Add("r_cap", "CAP", "CAPACITOR BANK", NodeKind.Minor, NodeBranch.Radiological, 15, 1, 80000,
             "More capacitors: the burst recharges faster.", "r_burst")
             .WithLevels(3, 1.6f).WithStat(UpgradeStat.RadioRecharge, 0.2f, "-{0}% BURST RECHARGE");
-        Stat("r_shield", "PB", "LEAD SHIELDING", NodeBranch.Radiological, 13, -1, 600, 1.6f, 3, UpgradeStat.RadioDose, 0.25f, "-{0}% DOSE",
+        Stat("r_shield", "PB", "LEAD SHIELDING", NodeBranch.Radiological, 13, -1, 50000, 1.8f, 3, UpgradeStat.RadioDose, 0.25f, "-{0}% DOSE",
             "Lead-lined walls: the chamber's dose builds more slowly.", "r_uv");
-        Stat("r_yield", "SPA", "SPECTROMETRY ARRAY", NodeBranch.Radiological, 14, -1, 800, 1.5f, 5, UpgradeStat.RadioData, 0.2f, "+{0}% RADIOLOGICAL DATA",
+        Stat("r_yield", "SPA", "SPECTROMETRY ARRAY", NodeBranch.Radiological, 14, -1, 60000, 1.7f, 5, UpgradeStat.RadioData, 0.2f, "+{0}% RADIOLOGICAL KNOWLEDGE",
             "Measures what the subject absorbs across the whole spectrum.", "r_shield");
 
-        Add("k_106", "106", "SCP-106 // CHEMICAL WING", NodeKind.Keystone, NodeBranch.Chemical, 16, 0, 5000,
+        Add("k_106", "106", "SCP-106 // CHEMICAL WING", NodeKind.Keystone, NodeBranch.Chemical, 16, 0, 260000,
             "Clears SCP-106 for testing and opens CAM 07 for chemical immersion, of it or any cleared subject. Starts with glycerol and mineral oil as gas.", "r_burst");
 
         // ---------------------------------------------------------------- SCP-106 chemical
-        Add("c_vent", "VEN", "VENTILATION", NodeKind.Tool, NodeBranch.Chemical, 17, 0, 2500,
+        Add("c_vent", "VEN", "VENTILATION", NodeKind.Tool, NodeBranch.Chemical, 17, 0, 170000,
             "Fits the VENTILATION button: clear the air before toxicity climbs.", "k_106");
-        Add("c_acid", "ACD", "CORROSIVE AGENTS", NodeKind.Tool, NodeBranch.Chemical, 18, 0, 4000,
+        Add("c_acid", "ACD", "CORROSIVE AGENTS", NodeKind.Tool, NodeBranch.Chemical, 18, 0, 210000,
             "Fits SULFURIC ACID and CAUSTIC SODA on the agent selector.", "c_vent");
-        Add("c_mode", "NEB", "INJECTION MODE DIAL", NodeKind.Tool, NodeBranch.Chemical, 19, 0, 5500,
+        Add("c_mode", "NEB", "INJECTION MODE DIAL", NodeKind.Tool, NodeBranch.Chemical, 19, 0, 260000,
             "Fits the INJECTION MODE dial: nebulizer and fog as well as gas.", "c_acid");
-        Add("c_organic", "ORG", "ORGANIC AGENTS", NodeKind.Tool, NodeBranch.Chemical, 20, 0, 7500,
+        Add("c_organic", "ORG", "ORGANIC AGENTS", NodeKind.Tool, NodeBranch.Chemical, 20, 0, 320000,
             "Fits PESTICIDE and SOLVENT, the most valuable agents.", "c_mode");
-        Add("c_sliders", "VLV", "DISPERSION & FLOW VALVES", NodeKind.Tool, NodeBranch.Chemical, 18, 1, 3500,
+        Add("c_sliders", "VLV", "DISPERSION & FLOW VALVES", NodeKind.Tool, NodeBranch.Chemical, 18, 1, 200000,
             "Fits the DISPERSION and FLOW sliders, fixed at medium until then.", "c_vent");
-        Add("c_purge", "PRG", "EMERGENCY PURGE", NodeKind.Tool, NodeBranch.Chemical, 19, 1, 3000,
+        Add("c_purge", "PRG", "EMERGENCY PURGE", NodeKind.Tool, NodeBranch.Chemical, 19, 1, 230000,
             "Fits the PURGE box: clear the whole chamber at once.", "c_sliders");
-        Stat("c_filters", "FLT", "CARBON FILTERS", NodeBranch.Chemical, 18, -1, 2800, 1.6f, 3, UpgradeStat.ChemToxicity, 0.2f, "-{0}% TOXICITY BUILD-UP",
+        Stat("c_filters", "FLT", "CARBON FILTERS", NodeBranch.Chemical, 18, -1, 150000, 1.7f, 3, UpgradeStat.ChemToxicity, 0.2f, "-{0}% TOXICITY BUILD-UP",
             "Scrubbers on the chamber's exhaust.", "c_vent");
-        Stat("c_yield", "MSS", "MASS SPECTROMETER", NodeBranch.Chemical, 19, -1, 3200, 1.5f, 5, UpgradeStat.ChemData, 0.2f, "+{0}% CHEMICAL DATA",
+        Stat("c_yield", "MSS", "MASS SPECTROMETER", NodeBranch.Chemical, 19, -1, 190000, 1.6f, 5, UpgradeStat.ChemData, 0.2f, "+{0}% CHEMICAL KNOWLEDGE",
             "Reads what the subject sheds into the mist.", "c_filters");
 
-        Add("o5", "O5", "O5 COUNCIL CLEARANCE", NodeKind.Keystone, NodeBranch.Facility, 21, 0, 20000,
+        Add("o5", "O5", "O5 COUNCIL CLEARANCE", NodeKind.Keystone, NodeBranch.Facility, 21, 0, 1100000,
             "The council reads your file. Every piece of knowledge credited is doubled.", "c_organic")
             .WithStat(UpgradeStat.KnowledgeBonus, 1f, "+{0}% KNOWLEDGE");
 

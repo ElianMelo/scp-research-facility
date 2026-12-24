@@ -114,7 +114,7 @@ internal static class OfficeLayouts
         kit.Hang("Extinguisher", rear, 0.5f, 0.35f, RoomLayer);
         // Not in front of the breaker or the panel: the operator walks up to those.
         kit.Shifts(kit.Stand("Chair", new Vector3(-0.42f, 0f, -1.7f), 12f, RoomLayer), new Vector3(-0.06f, 0f, 0.1f), -75f);
-        kit.Shifts(kit.Stand("RedBin", new Vector3(1.75f, 0f, -1.72f), 20f, RoomLayer), new Vector3(-0.25f, 0f, 0.3f), 60f);
+        kit.Shifts(kit.Stand("RedBin", new Vector3(2.08f, 0f, -1.83f), 20f, RoomLayer), new Vector3(-0.06f, 0f, 0.16f), 60f);
         SetLayers(RunAlong("AirDuct", kit.root, new Vector3(-2.7f, 2.36f, -1.45f), new Vector3(2.7f, 2.36f, -1.45f)), RoomLayer);
         kit.Hang("Conduit", rear, 2.3f, 2.4f, RoomLayer);
 
@@ -217,7 +217,7 @@ internal static class OfficeLayouts
         kit.Hang("SignExit", rightEnd, 1.1f, 2.25f, HallLayer);
         kit.Glow("Hall_Exit", new Vector3(8.6f, 2.2f, 3f), new Color(1f, 0.15f, 0.08f), 0.9f, 2.8f, HallLayer);
 
-        kit.Countermeasures(rear, 1.75f, 1.36f);
+        kit.Countermeasures(rear, 1.75f, 1.36f, proud: 0.03f);
         kit.Breaker(rear, 4.0f, 1.42f);
         kit.Hang("PatchBay", rear, 2.55f, 1.2f, RoomLayer);
         kit.Hang("SpectrumAnalyzer", rear, 2.95f, 1.62f, RoomLayer);
@@ -338,7 +338,7 @@ internal static class OfficeLayouts
         kit.Hang("BadgeBoard", rearRight, 0.75f, 1.35f, RoomLayer);
         var files = kit.Hang("FilingCabinet", rearRight, 0.42f, 0f, RoomLayer);
         kit.fileTop = files != null ? Height(files) : 1.3f;
-        kit.Hang("Chalkboard", east, 0.85f, 1.2f, RoomLayer);
+        kit.Hang("Chalkboard", east, 0.59f, 1.2f, RoomLayer);
         kit.Hang("WallClock", west, 0.5f, 1.75f, RoomLayer);
         kit.Hang("VentGrille", east, 1.9f, 2.15f, RoomLayer);
         kit.Hang("PipeRun", east, 1.5f, 2.38f, RoomLayer);

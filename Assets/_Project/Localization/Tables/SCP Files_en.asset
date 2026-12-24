@@ -299,6 +299,236 @@ MonoBehaviour:
       now.]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: To find out what temperature does to a subject, and what it feels.
+      Each profile is held on a target, the target moves, and what the subject shows
+      is recorded for as long as the session runs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: 'Choose a profile, then push EXPERIMENT forward. Knowledge comes
+      in every second; there is no need to stop for it.
+
+      The TEMPERATURE lever
+      reads where it sends the chamber: left is colder, right is hotter. Keep TEMP
+      on the TARGET.
+
+      Every profile brings out another emotion. Some pay and
+      stir the subject up, others calm it: change over in time.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: 'Hold the temperature on the target.|On the target, knowledge comes
+      in [[three quarters faster]], and the profile [[brings out its emotion]].
+
+      Bring
+      the subject to an emotion.|Each profile has [[an emotion of its own, another
+      in every subject]]. It lasts [[for as long as the target is held]].
+
+      Stay
+      with an emotion that stirs the subject up.|It pays [[about twice as much]]
+      and can break containment [[in half a minute]].
+
+      Change to a profile
+      that calms it.|A quiet emotion brings the subject down [[in a few seconds]].
+      Stopping the experiment [[calms nothing]].
+
+      Follow the target to where
+      it goes next.|It never stays [[much longer than half a minute]], and it moves
+      [[a good way each time]].
+
+      Throw the lever from side to side.|Every turn
+      [[goes through the subject]]. One slow change [[costs less than two quick ones]].
+
+      Take
+      the chamber far the way its profile leans.|Cold profiles pay [[the colder it
+      is]], hot ones [[the hotter it is]], vacuum [[the thinner the air]].
+
+      Give
+      the chamber the profile''s own air.|Humidity and pressure that suit the profile
+      are worth [[a quarter more each]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: To find out what a voice does to a subject, and what it feels. Recorded
+      phrases are played to it, each time in another tone and pitch, and whatever
+      answers is recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: 'Choose a phrase and press TRANSMIT. The first one opens the session,
+      and knowledge comes in every second from then on.
+
+      As long as it is still
+      heard, each phrase brings out another emotion, and so does silence. Some pay
+      and stir the subject up, others calm it: change over in time.
+
+      MATCH
+      says how near phrase, inflection and carrier are to what the subject waits
+      for. A good one pays more until it fades.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: 'Reach a match of 60 %.|A rapport [[multiplies what comes in]],
+      and is gone [[after a quarter of a minute]]. The better the match, [[the longer
+      it is heard]].
+
+      Bring the subject to an emotion.|Every phrase has [[an
+      emotion of its own, another in every subject]]. One subject [[hears the pitch
+      and not the words]].
+
+      Stay with an emotion that stirs the subject up.|It
+      pays [[about twice as much]] and can break containment [[in half a minute]].
+
+      Change
+      to a phrase that calms it.|A quiet emotion brings the subject down [[in a few
+      seconds]]. Ending the session [[calms nothing]].
+
+      Say nothing until the
+      last phrase has faded.|Silence [[is heard as well]]. It soothes some subjects,
+      and others [[cannot bear it]].
+
+      Find the exact match.|Phrase, inflection
+      and carrier [[count one by one]]: change [[one thing at a time]]. Then the
+      subject [[wants to hear something else]].
+
+      Raise the carrier to its highest
+      steps.|Shrill tones [[set most subjects on edge]].
+
+      Speak in anger or
+      despair when nobody asked for it.|A hostile voice [[provokes the subject]],
+      whatever [[the words were]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: To find out what light and radiation do to a subject, and what it
+      feels. It absorbs each emission at one place on the dial, and that place is
+      looked for by hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: 'Choose an emission and turn the key. Knowledge comes in every second
+      that the emitters are armed.
+
+      Turn TUNING slowly until ABSORPTION peaks,
+      and stay there. After a while the peak moves on. Keep an eye on DOSE.
+
+      Each
+      emission brings out another emotion. Some pay and stir the subject up, others
+      calm it: find a calm one before you need it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: 'Turn the dial until the subject absorbs.|Every emission goes in
+      [[at one place on the dial]]. The nearer to it, [[the faster knowledge comes]].
+
+      Bring
+      the subject to an emotion.|Each emission has [[an emotion of its own, another
+      in every subject]]. It lasts [[for as long as the peak is held]].
+
+      Stay
+      with an emotion that stirs the subject up.|It pays [[about twice as much]]
+      and can break containment [[in half a minute]].
+
+      Change to an emission
+      that calms it.|A quiet emotion brings the subject down [[in a few seconds]],
+      if [[its peak is already known]]. Disarming [[calms nothing]].
+
+      Hold
+      one peak for as long as it lasts.|After [[about half a minute]] it [[moves
+      along the dial]]. The peaks of the others [[stay where they are]].
+
+      Push
+      the intensity up while it absorbs.|More output brings [[more knowledge and
+      more dose]], and whatever the subject feels, [[it feels harder]].
+
+      Keep
+      a dose on the gauge for twenty seconds.|The dose [[adds up]]. It falls [[twice
+      as fast with the beam off]].
+
+      Fire a burst into the peak.|What is absorbed
+      comes back [[as knowledge, at once]]. The flash [[is felt by all of them]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: To find out what foul air does to a subject, and what it feels.
+      The vapour of each agent is held on a target, the target moves, and every change
+      in the subject is recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: 'Choose an agent, press START, then INJECT. Knowledge comes in every
+      second, and faster the denser the vapour.
+
+      Keep the vapour on the TARGET:
+      INJECT thickens it, and by itself it thins.
+
+      Each agent brings out another
+      emotion. Some pay and stir the subject up, others calm it: change over in time.
+      Past 70 % TOXICITY the seals give way.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: 'Hold the vapour on the target.|On the target, knowledge comes in
+      [[three quarters faster]]. It never stays [[much longer than half a minute]].
+
+      Bring
+      the subject to an emotion.|Each agent has [[an emotion of its own, another
+      in every subject]]. It lasts [[for as long as the target is held]].
+
+      Stay
+      with an emotion that stirs the subject up.|It pays [[about twice as much]]
+      and can break containment [[in half a minute]].
+
+      Change to an agent that
+      calms it.|The line [[changes over at once]], and a quiet emotion brings the
+      subject down [[in a few seconds]]. Stopping [[calms nothing]].
+
+      Inject
+      an agent for the first time.|Every response not yet on file is worth [[ten
+      seconds of knowledge, at once]].
+
+      Let toxicity pass 70 %.|From there
+      on [[the seals give way]], and agitation [[climbs by itself]].
+
+      Air the
+      chamber after it has turned foul.|Ventilation takes [[the vapour along with
+      the poison]]. Against a strong flow [[both can run at once]].
+
+      Purge
+      the chamber.|A purge [[clears everything within seconds]], and [[the subject
+      feels it as a blow]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: ANOMALY IN THE CONTROL ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: 'Lights failing, voices, marks on the walls, somebody in the halls:
+      the subject is reaching into this room.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: 'STOP THE EXPERIMENT|Nothing can be put right while a session runs.
+      Stopping it also buys time.
+
+      COME TO THIS STATION|{0} is the only thing
+      that ends it.
+
+      FIND THE SETTING|Pull the handle. The lights run the way
+      each control has to go. Turn them, pull again. Green is right.
+
+      HANDLE
+      ALL THE WAY ROUND: IT IS OVER|Go back to the desk and start the experiment
+      again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: Left alone, it breaks containment in about half a minute, and all
+      that this run has gathered is lost.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

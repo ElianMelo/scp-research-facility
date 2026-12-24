@@ -241,16 +241,18 @@ MonoBehaviour:
     m_Localized: -{0}% DI AUMENTO DELL'AGITAZIONE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255926
-    m_Localized: -{0} s DI ISOLAMENTO, MENO DATI PERSI
+  - m_Id: 52956871626755
+    m_Localized: "Monta il cursore PRESSIONE. L'aria alla pressione del profilo rende
+      un quarto di conoscenza in pi\xF9."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255927
     m_Localized: +{0}% DI CONOSCENZA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255928
-    m_Localized: +{0}% DI FLUSSO DATI
+  - m_Id: 52956871626754
+    m_Localized: "Monta il cursore UMIDIT\xC0. L'aria umida quanto chiede il profilo
+      rende un quarto di conoscenza in pi\xF9."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255929
@@ -261,24 +263,26 @@ MonoBehaviour:
     m_Localized: -{0}% DI ESCALATION DELLE INTERFERENZE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255931
-    m_Localized: +{0}% DI FASCIA DEL PROFILO
+  - m_Id: 76906506850306
+    m_Localized: "Monta VUOTO, che rende di pi\xF9 quanto pi\xF9 la camera \xE8 vicina
+      a 5 kPa (la svuota il cursore della pressione), e un'altra emozione da suscitare."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255932
     m_Localized: -{0}% DI DERIVA TERMICA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255933
-    m_Localized: +{0}% DI DATI TERMICI
+  - m_Id: 52956871626752
+    m_Localized: POTENZA DEL CALORE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255934
     m_Localized: -{0}% DI PROVOCAZIONE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255935
-    m_Localized: +{0}% DI DATI FONETICI
+  - m_Id: 76906506850307
+    m_Localized: "Monta CRIOGENIA: mire da -175 a -65 \xB0C, che rendono di pi\xF9
+      quanto pi\xF9 fa freddo, e un'altra emozione da suscitare."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255936
@@ -289,26 +293,26 @@ MonoBehaviour:
     m_Localized: -{0}% DI DOSE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255938
-    m_Localized: +{0}% DI DATI RADIOLOGICI
+  - m_Id: 52956867432456
+    m_Localized: "Il Comitato Etico approva protocolli estesi. La conoscenza arriva
+      molto pi\xF9 in fretta in tutti gli esperimenti."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255939
     m_Localized: "-{0}% DI ACCUMULO DI TOSSICIT\xC0"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255940
-    m_Localized: +{0}% DI DATI CHIMICI
+  - m_Id: 52956867432455
+    m_Localized: "Il motore di analisi guarda ogni ripresa e non distoglie mai lo
+      sguardo. Pi\xF9 conoscenza arriva da sola."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255941
     m_Localized: CARTA DELLA RICERCA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255942
-    m_Localized: "Il Sito-19 autorizza un soggetto, SCP-939, e un protocollo, il
-      condizionamento termico: un iniettore, due profili, una cella di energia. Sul
-      banco non si monta altro finch\xE9 la griglia non lo autorizza."
+  - m_Id: 52956867432454
+    m_Localized: VEGLIA PERMANENTE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255943
@@ -359,9 +363,9 @@ MonoBehaviour:
     m_Localized: ISOLAMENTO RAPIDO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255954
-    m_Localized: Squadre d'intervento addestrate. Gli isolamenti finiscono prima
-      e una violazione costa meno dati della sessione.
+  - m_Id: 52956867432453
+    m_Localized: Un motore di analisi approvato legge ogni registro. Un grande bonus
+      su tutta la conoscenza raccolta.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -377,34 +381,35 @@ MonoBehaviour:
     m_Localized: COMPRESSIONE DATI
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255958
-    m_Localized: "I dati archiviati rendono pi\xF9 conoscenza."
+  - m_Id: 52956867432452
+    m_Localized: "Una seconda squadra legge gli strumenti mentre l'operatore lavora.
+      Pi\xF9 conoscenza arriva da sola."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255959
     m_Localized: OVERCLOCK DEI SENSORI
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255960
-    m_Localized: "Ogni sensore della camera campiona pi\xF9 in fretta. Tutti gli
-      esperimenti raccolgono pi\xF9 dati."
+  - m_Id: 52956867432451
+    m_Localized: TURNO DI NOTTE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255961
     m_Localized: BORSA DI RICERCA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255962
-    m_Localized: La Direzione paga una somma fissa per ogni rapporto di turno consegnato.
+  - m_Id: 52956867432450
+    m_Localized: "Altri siti controllano il metodo. Le letture di ogni camera sono
+      pi\xF9 pulite."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255963
     m_Localized: FONDO DI RICERCA O5
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255964
-    m_Localized: Un fondo permanente del consiglio. Un grande bonus su tutta la conoscenza
-      accreditata.
+  - m_Id: 52956867432449
+    m_Localized: "Avvitati all'esterno di ogni camera, sentono ci\xF2 che le telecamere
+      perdono. Pi\xF9 conoscenza arriva da sola."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255965
@@ -419,27 +424,26 @@ MonoBehaviour:
     m_Localized: REVISIONE TRA PARI
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255968
-    m_Localized: "Altri siti controllano il metodo. I dati di ogni camera sono pi\xF9
-      puliti."
+  - m_Id: 52956867432448
+    m_Localized: MICROFONI A CONTATTO
     m_Metadata:
       m_Items: []
   - m_Id: 56338255969
     m_Localized: ANALISI AUTOMATICA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255970
-    m_Localized: Un motore di analisi approvato legge ogni registro. Un grande bonus
-      su tutta la conoscenza accreditata.
+  - m_Id: 52956863238152
+    m_Localized: Un fondo permanente del consiglio. Un grande bonus su tutta la conoscenza
+      raccolta.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255971
     m_Localized: DEROGA ETICA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255972
-    m_Localized: "Il Comitato Etico approva protocolli estesi. Tutti gli esperimenti
-      raccolgono molti pi\xF9 dati."
+  - m_Id: 52956863238151
+    m_Localized: La Direzione paga una somma fissa per ogni turno che finisce senza
+      violazioni.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255973
@@ -467,54 +471,51 @@ MonoBehaviour:
     m_Localized: PROFILO CALDO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255978
-    m_Localized: "Monta CALDO tra i profili: 70\_\xB0C, rende pi\xF9 dati di FREDDO,
-      ma quasi tutti i soggetti sopportano male il calore (939 lo odia)."
+  - m_Id: 52956863238150
+    m_Localized: +{0}% DI CONOSCENZA / s
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255979
-    m_Localized: POTENZA DELL'INIETTORE
+  - m_Id: 52956863238149
+    m_Localized: "Ogni sensore della camera campiona pi\xF9 in fretta. La conoscenza
+      arriva prima in tutti gli esperimenti."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255980
-    m_Localized: "Monta la manopola POTENZA TERMICA. Ogni pressione di FREDDO o CALORE
-      pu\xF2 spingere fino a cinque volte di pi\xF9."
+  - m_Id: 52956863238148
+    m_Localized: +{0} DI CONOSCENZA PASSIVA / s
     m_Metadata:
       m_Items: []
   - m_Id: 56338255981
     m_Localized: "CONTROLLO UMIDIT\xC0"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255982
-    m_Localized: "Monta il cursore UMIDIT\xC0. Rispettare l'umidit\xE0 del profilo
-      toglie un terzo della penalit\xE0 sui dati."
+  - m_Id: 52956863238147
+    m_Localized: "I registratori non si fermano mai. Pi\xF9 conoscenza arriva da
+      sola, a ogni secondo di sessione."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255983
     m_Localized: CONTROLLO PRESSIONE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255984
-    m_Localized: "Monta il cursore PRESSIONE. Rispettare la pressione del profilo
-      toglie il resto della penalit\xE0."
+  - m_Id: 52956863238146
+    m_Localized: REGISTRO CONTINUO
     m_Metadata:
       m_Items: []
   - m_Id: 56338255985
     m_Localized: PROFILO DI VUOTO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255986
-    m_Localized: "Monta VUOTO: svuota la camera fino a 5 kPa. Serve il cursore della
-      pressione perch\xE9 renda."
+  - m_Id: 52956863238145
+    m_Localized: "Ci\xF2 che inviano i sensori \xE8 pi\xF9 compresso. Tutto quello
+      che un turno raccoglie vale di pi\xF9."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255987
     m_Localized: PROFILO CRIOGENICO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255988
-    m_Localized: "Monta CRIOGENIA: -150\_\xB0C, un obiettivo difficile da tenere
-      e tanti dati."
+  - m_Id: 52956863238144
+    m_Localized: -{0} s DI ISOLAMENTO, +{0} s PRIMA DELLA VIOLAZIONE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -526,18 +527,19 @@ MonoBehaviour:
     m_Localized: PROFILO INCENERIMENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255991
-    m_Localized: "Monta INCENERIMENTO: 300\_\xB0C. Il profilo pi\xF9 prezioso e la
-      via pi\xF9 breve verso una violazione."
+  - m_Id: 52956859043840
+    m_Localized: "Squadre d'intervento addestrate. Gli isolamenti finiscono prima,
+      e ad agitazione massima resta pi\xF9 tempo prima che il contenimento ceda e
+      si porti via la conoscenza del turno."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992
     m_Localized: TERMOCOPPIE CALIBRATE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255993
-    m_Localized: "Sensori pi\xF9 fini: la fascia di temperatura di ogni profilo \xE8
-      pi\xF9 ampia."
+  - m_Id: 76906506850308
+    m_Localized: "Monta INCENERIMENTO: mire da 90 a 370 \xB0C. Il profilo pi\xF9
+      prezioso, e niente di ci\xF2 che suscita \xE8 calmo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255994
@@ -683,9 +685,9 @@ MonoBehaviour:
     m_Localized: SONDA DI ASSORBIMENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256029
-    m_Localized: "Il registro avvisa quando la sintonia \xE8 vicina a ci\xF2 che
-      il soggetto assorbe."
+  - m_Id: 90061203148800
+    m_Localized: Segna il picco di un'emissione sulla scala appena la sintonia si
+      avvicina.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256030
@@ -804,6 +806,47 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3403438985216
     m_Localized: 'Monta l''ultima cartuccia di frasi: Che cosa vuoi?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850305
+    m_Localized: "Monta la manopola POTENZA TERMICA. Al massimo, la camera segue
+      la leva TEMPERATURA due volte pi\xF9 in fretta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850304
+    m_Localized: "Monta CALDO tra i profili: mire da 34 a 126 \xB0C, che rendono
+      di pi\xF9 quanto pi\xF9 fa caldo, e un'altra emozione da suscitare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906469101568
+    m_Localized: "Il Sito-19 autorizza un soggetto, SCP-939, e un protocollo, il
+      condizionamento termico: una leva della temperatura, due profili, una cella
+      di energia. Sul banco non si monta altro finch\xE9 la griglia non lo autorizza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821057
+    m_Localized: "Sensori pi\xF9 fini: c'\xE8 pi\xF9 margine attorno a ogni temperatura
+      di mira."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821058
+    m_Localized: +{0}% DI MARGINE SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821059
+    m_Localized: +{0}% DI CONOSCENZA TERMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821060
+    m_Localized: +{0}% DI CONOSCENZA FONETICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821061
+    m_Localized: +{0}% DI CONOSCENZA RADIOLOGICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821062
+    m_Localized: +{0}% DI CONOSCENZA CHIMICA
     m_Metadata:
       m_Items: []
   references:

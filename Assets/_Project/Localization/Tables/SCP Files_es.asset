@@ -293,6 +293,157 @@ MonoBehaviour:
       escalones.]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 64047894859776
+    m_Localized: "Averiguar qu\xE9 le hace la temperatura a un sujeto, y qu\xE9 siente.
+      Cada perfil se mantiene en una meta, la meta se mueve, y lo que el sujeto muestra
+      se registra mientras dure la sesi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047915831296
+    m_Localized: "Elige un perfil y empuja EXPERIMENTO. El conocimiento llega cada
+      segundo; no hace falta parar para recibirlo.\nLa palanca TEMPERATURA indica
+      ad\xF3nde lleva la c\xE1mara: a la izquierda, m\xE1s fr\xEDo; a la derecha,
+      m\xE1s calor. Mant\xE9n TEMP en la META.\nCada perfil despierta otra emoci\xF3n.
+      Unas rinden y agitan al sujeto, otras lo calman: cambia a tiempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025600
+    m_Localized: "Mant\xE9n la temperatura en la meta.|En la meta, el conocimiento
+      llega [[tres cuartos m\xE1s r\xE1pido]], y el perfil [[despierta su emoci\xF3n]].\nLleva
+      al sujeto a una emoci\xF3n.|Cada perfil tiene [[una emoci\xF3n propia, otra
+      en cada sujeto]]. Dura [[mientras se mantenga la meta]].\nQu\xE9date en una
+      emoci\xF3n que agite al sujeto.|Rinde [[cerca del doble]] y puede romper la
+      contenci\xF3n [[en medio minuto]].\nCambia a un perfil que lo calme.|Una emoci\xF3n
+      tranquila calma al sujeto [[en pocos segundos]]. Parar el experimento [[no
+      calma nada]].\nSigue la meta hasta su pr\xF3ximo lugar.|Nunca se queda [[mucho
+      m\xE1s de medio minuto]], y se va [[bien lejos cada vez]].\nLleva la palanca
+      de un lado a otro.|Cada giro [[atraviesa al sujeto]]. Un cambio lento [[cuesta
+      menos que dos r\xE1pidos]].\nLleva la c\xE1mara lejos, hacia donde tira el
+      perfil.|Los perfiles fr\xEDos rinden [[cuanto m\xE1s fr\xEDo haga]], los calientes
+      [[cuanto m\xE1s calor]], el vac\xEDo [[cuanto m\xE1s tenue el aire]].\nDale
+      a la c\xE1mara el aire propio del perfil.|La humedad y la presi\xF3n que van
+      con el perfil rinden [[un cuarto m\xE1s cada una]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025601
+    m_Localized: "Averiguar qu\xE9 le hace una voz a un sujeto, y qu\xE9 siente.
+      Se le reproducen frases grabadas, cada vez con otro tono y otra altura, y se
+      registra todo lo que responda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047920025602
+    m_Localized: "Elige una frase y pulsa TRANSMITIR. La primera abre la sesi\xF3n,
+      y desde entonces el conocimiento llega cada segundo.\nMientras a\xFAn se oye,
+      cada frase despierta otra emoci\xF3n, y el silencio tambi\xE9n. Unas rinden
+      y agitan al sujeto, otras lo calman: cambia a tiempo.\nSINTON\xCDA dice cu\xE1nto
+      se acercan frase, entonaci\xF3n y portadora a lo que espera el sujeto. Una
+      buena rinde m\xE1s hasta apagarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219904
+    m_Localized: "Alcanza una sinton\xEDa del 60 %.|Un v\xEDnculo [[multiplica lo
+      que llega]], y se va [[en un cuarto de minuto]]. Cuanto mejor la sinton\xEDa,
+      [[m\xE1s tiempo se oye]].\nLleva al sujeto a una emoci\xF3n.|Cada frase tiene
+      [[una emoci\xF3n propia, otra en cada sujeto]]. Un sujeto [[oye la altura,
+      no las palabras]].\nQu\xE9date en una emoci\xF3n que agite al sujeto.|Rinde
+      [[cerca del doble]] y puede romper la contenci\xF3n [[en medio minuto]].\nCambia
+      a una frase que lo calme.|Una emoci\xF3n tranquila calma al sujeto [[en pocos
+      segundos]]. Cerrar la sesi\xF3n [[no calma nada]].\nNo digas nada hasta que
+      se apague la \xFAltima frase.|El silencio [[tambi\xE9n se oye]]. Calma a algunos
+      sujetos, y otros [[no lo soportan]].\nEncuentra la sinton\xEDa exacta.|Frase,
+      entonaci\xF3n y portadora [[cuentan una a una]]: cambia [[una sola cosa cada
+      vez]]. Luego el sujeto [[quiere o\xEDr otra cosa]].\nSube la portadora a los
+      pasos m\xE1s altos.|Los tonos estridentes [[crispan a casi todos los sujetos]].\nHabla
+      con ira o desesperaci\xF3n sin que nadie lo pida.|Una voz hostil [[provoca
+      al sujeto]], sean cuales sean [[las palabras]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219905
+    m_Localized: "Averiguar qu\xE9 le hacen la luz y la radiaci\xF3n a un sujeto,
+      y qu\xE9 siente. Absorbe cada emisi\xF3n en un lugar del dial, y ese lugar
+      se busca a mano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219906
+    m_Localized: "Elige una emisi\xF3n y gira la llave. El conocimiento llega cada
+      segundo con los emisores armados.\nGira SINTON\xCDA despacio hasta el pico
+      de ABSORCI\xD3N y qu\xE9date ah\xED. Al cabo de un rato el pico se mueve. Vigila
+      la DOSIS.\nCada emisi\xF3n despierta otra emoci\xF3n. Unas rinden y agitan
+      al sujeto, otras lo calman: encuentra una tranquila antes de necesitarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219907
+    m_Localized: "Gira el dial hasta que el sujeto absorba.|Cada emisi\xF3n entra
+      [[en un lugar del dial]]. Cuanto m\xE1s cerca, [[m\xE1s deprisa llega el conocimiento]].\nLleva
+      al sujeto a una emoci\xF3n.|Cada emisi\xF3n tiene [[una emoci\xF3n propia,
+      otra en cada sujeto]]. Dura [[mientras se mantenga el pico]].\nQu\xE9date en
+      una emoci\xF3n que agite al sujeto.|Rinde [[cerca del doble]] y puede romper
+      la contenci\xF3n [[en medio minuto]].\nCambia a una emisi\xF3n que lo calme.|Una
+      emoci\xF3n tranquila calma al sujeto [[en pocos segundos]], si [[ya se conoce
+      su pico]]. Desarmar [[no calma nada]].\nMant\xE9n un pico mientras dure.|Al
+      cabo de [[medio minuto]] se [[mueve por el dial]]. Los picos de las dem\xE1s
+      [[se quedan donde est\xE1n]].\nSube la intensidad mientras absorbe.|M\xE1s
+      potencia trae [[m\xE1s conocimiento y m\xE1s dosis]], y lo que sienta el sujeto
+      [[lo siente con m\xE1s fuerza]].\nMant\xE9n una dosis en el medidor veinte
+      segundos.|La dosis [[se acumula]]. Baja [[el doble de r\xE1pido con el haz
+      apagado]].\nDispara una r\xE1faga en el pico.|Lo que absorbe vuelve [[como
+      conocimiento, al instante]]. El destello [[lo notan todos]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219908
+    m_Localized: "Averiguar qu\xE9 le hace el aire viciado a un sujeto, y qu\xE9
+      siente. El vapor de cada agente se mantiene en una meta, la meta se mueve,
+      y se registra cada cambio en el sujeto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047924219909
+    m_Localized: "Elige un agente, pulsa INICIAR y luego INYECTAR. El conocimiento
+      llega cada segundo, y m\xE1s deprisa cuanto m\xE1s denso el vapor.\nMant\xE9n
+      el vapor en la META: INYECTAR lo espesa, y solo se disipa.\nCada agente despierta
+      otra emoci\xF3n. Unas rinden y agitan al sujeto, otras lo calman: cambia a
+      tiempo. Por encima del 70 % de TOXICIDAD ceden los sellos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414208
+    m_Localized: "Mant\xE9n el vapor en la meta.|En la meta, el conocimiento llega
+      [[tres cuartos m\xE1s r\xE1pido]]. Nunca se queda [[mucho m\xE1s de medio minuto]].\nLleva
+      al sujeto a una emoci\xF3n.|Cada agente tiene [[una emoci\xF3n propia, otra
+      en cada sujeto]]. Dura [[mientras se mantenga la meta]].\nQu\xE9date en una
+      emoci\xF3n que agite al sujeto.|Rinde [[cerca del doble]] y puede romper la
+      contenci\xF3n [[en medio minuto]].\nCambia a un agente que lo calme.|La l\xEDnea
+      [[cambia al instante]], y una emoci\xF3n tranquila calma al sujeto [[en pocos
+      segundos]]. Parar [[no calma nada]].\nInyecta un agente por primera vez.|Cada
+      respuesta que a\xFAn no consta vale [[diez segundos de conocimiento, al instante]].\nDeja
+      que la toxicidad pase del 70 %.|A partir de ah\xED [[ceden los sellos]], y
+      la agitaci\xF3n [[sube sola]].\nVentila la c\xE1mara cuando el aire ya est\xE9
+      viciado.|La ventilaci\xF3n se lleva [[el vapor junto con el veneno]]. Contra
+      un flujo fuerte [[ambos pueden seguir a la vez]].\nPurga la c\xE1mara.|Una
+      purga [[lo limpia todo en segundos]], y [[el sujeto la siente como un golpe]]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414209
+    m_Localized: "ANOMAL\xCDA EN LA SALA DE CONTROL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414210
+    m_Localized: "Luces que fallan, voces, marcas en las paredes, alguien en los
+      pasillos: el sujeto est\xE1 entrando en esta sala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414211
+    m_Localized: "DET\xC9N EL EXPERIMENTO|Nada puede arreglarse con la sesi\xF3n
+      en marcha. Detenerla tambi\xE9n da m\xE1s tiempo.\nVEN A ESTA ESTACI\xD3N|{0}
+      es lo \xFAnico que acaba con esto.\nENCUENTRA EL AJUSTE|Tira de la manivela.
+      Las luces corren hacia donde debe ir cada mando. G\xEDralos, tira otra vez.
+      El verde es correcto.\nMANIVELA HASTA EL FINAL: SE ACAB\xD3|Vuelve a la mesa
+      y empieza el experimento de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64047928414212
+    m_Localized: "Si nadie act\xFAa, la contenci\xF3n cae en medio minuto, y se pierde
+      todo lo que ha reunido este turno."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

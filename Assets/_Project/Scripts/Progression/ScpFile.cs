@@ -88,7 +88,8 @@ public sealed class ScpFile
         Sections.Add(section);
     }
 
-    static FileSection Parse(string key, string text, Protocol? protocol)
+    /// <summary>A text with what is under bars in [[double brackets]].</summary>
+    public static FileSection Parse(string key, string text, Protocol? protocol)
     {
         var section = new FileSection { Key = key, Protocol = protocol };
         int at = 0;

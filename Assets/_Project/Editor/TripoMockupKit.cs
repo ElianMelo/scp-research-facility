@@ -459,6 +459,18 @@ public static class TripoMockupKit
         }
     }
 
+    /// <summary>The protocol's file, on a clipboard that lies on the desk's left wing in every room, a little askew. Keep the wing clear for it.</summary>
+    internal static void PlaceFile(Transform root, MeshCollider desk)
+    {
+        const float x = -0.672f;
+        var area = desk.GetComponent<Renderer>().bounds;
+        float z = DeskLine(area) + 0.585f;
+        var board = DeskAt(Spawn("PaperBoard", root, Vector3.zero), desk, x, z, true, -0.72f * FacingYaw(area, area.center.x + x, z));
+        if (board == null) return;
+        board.name = "ProtocolBoard";
+        board.transform.localScale = Vector3.one * 0.86f;
+    }
+
     /// <summary>
     /// The button that ends the run, bolted square on the desk's right wing: in the same place in every room,
     /// in reach and yet away from the controls of the protocol. Keep the wing round it clear.

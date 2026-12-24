@@ -4,7 +4,11 @@
 // own level, set by the room's ChamberVfx from what the experiment is doing:
 //
 //   frost    grows out from where the cold comes from as ferns of ice, edges first (curvature mask),
-//            then closes over; it glints.
+//            then closes over and glints. Where it has lain longest it is ice (as on the control room's walls
+//            in Anomaly/ColdWalls): the picture bent and blued by its thickness, cloud and cracks in it, and
+//            icicles from the ceiling. The colour goes out of a cold room.
+//   warmth   the air shakes as it rises, everything turns red, and metal near the source is at red heat.
+//   dry      the colour bleached out of it, dust on what faces up, paint lifting in flakes, cracks in patches.
 //   heat     char spreading from the burner with a glowing front (opacity mask), embers crawling in its
 //            cracks, and metal near the source heated to its colour (black body).
 //   film     liquid: beads, runs down the walls, pools on the floor. With oil in it the pools carry the
@@ -27,6 +31,7 @@ Shader "SCP/VFX/ChamberSurface"
         [NoScaleOffset] _DecayTex ("Rust, sinew, flakes", 2D) = "gray" {}
         [NoScaleOffset] _CrystalTex ("Ferns, cracks, blisters, specks", 2D) = "black" {}
         _Reach ("How far it spreads (m)", Float) = 6
+        _Ceiling ("How high its ceiling is (m, in the world)", Float) = 1000
         _Paint ("How bright the chamber's paint is taken to be", Range(0.02, 1)) = 0.16
     }
 
@@ -54,10 +59,11 @@ Shader "SCP/VFX/ChamberSurface"
             half _Reach, _Paint;
 
             // Levels, 0 to 1.
-            half _Frost, _Heat, _Hot, _Film, _Oil, _Etch, _Crust, _Fluor, _Prism, _Pull;
+            half _Frost, _Warm, _Dry, _Heat, _Hot, _Film, _Oil, _Etch, _Crust, _Fluor, _Prism, _Pull;
             half4 _FilmColor, _AgentColor, _CrustColor, _FluorColor;
             float4 _ColdSeeds[3], _HeatSeeds[3];   // xyz, w: metres it is held back
             float4 _PullTo;                        // xyz
+            float _Ceiling;                        // its height
             float4 _PrismFrom, _PrismDir;          // the subject, and the way the beam goes on
             #define WAVES 8
             float4 _Waves[WAVES];                  // xyz centre, w radius
@@ -84,6 +90,23 @@ Shader "SCP/VFX/ChamberSurface"
                 float d = 100;
                 for (int k = 0; k < 3; k++) d = min(d, distance(p, seeds[k].xyz) + seeds[k].w);
                 return d;
+            }
+
+            /// How thick the ice stands: it ran before it froze.
+            half Swell(float2 uv) { return Noise(uv * float2(0.5, 0.18), 0.5).r * 0.65 + Noise(uv * float2(1.4, 0.45) + 0.4, 1.4).g * 0.35; }
+
+            /// Icicles of a width, in columns along a wall, hanging from the ceiling. x: 1 on one of them, y: across it, -1 to 1, z: how near its point.
+            half3 Hanging(float2 uv, float width, half grown, float seed)
+            {
+                float x = uv.x / width, n = floor(x);
+                half own = Hash1(n * 1.37 + seed * 17.0), other = Hash1(n * 2.9 + seed * 5.0);
+                float metres = width * lerp(1.0, 7.0, own * own) * grown * step(0.3, other);
+                float down = (_Ceiling - uv.y) / max(metres, 1e-3);
+                if (metres < 0.02 || down > 1.0 || down < -0.05) return 0;
+                half thick = 0.48 * pow(saturate(1.0 - down), 0.72);
+                float side = frac(x) - 0.5 - (other - 0.5) * 0.12;
+                float across = side / max(thick, 1e-3);
+                return half3(smoothstep(1.0, 0.8, abs(across)), across, down);
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -129,6 +152,13 @@ Shader "SCP/VFX/ChamberSurface"
                     float2 way = WorldToScreen(p + normalize(from) * 0.1) - screen;
                     bend += way * crest * _WaveShapes[k].z;
                 }
+                // Hot air shakes what is seen through it, upwards.
+                if (_Warm > 0.003)
+                {
+                    float2 rise = float2(0.0, -0.32 * _Time.y);
+                    half2 shake = half2(Noise(uv * float2(0.7, 0.32) + rise, 0.7).r, Noise(uv * float2(0.6, 0.36) + rise * 1.3 + 0.4, 0.6).g) - 0.5;
+                    bend += shake * float2(0.024, 0.014) * _Warm * saturate(far * 0.25) * (1.0 + 1.6 * exp(-min(distance(p, _HeatSeeds[0].xyz), distance(p, _HeatSeeds[2].xyz)) * 1.1));
+                }
                 half3 still = SampleSceneColor(screen);
                 half3 base = dot(bend, bend) > 1e-9 ? SpectralSceneColor(screen, bend, 1.4) : still;
 
@@ -138,6 +168,25 @@ Shader "SCP/VFX/ChamberSurface"
                     + SampleSceneColor(screen + float2(blur.x, -blur.y)) + SampleSceneColor(screen + float2(-blur.x, blur.y))) / 6.0;
                 light = Roll(light / _Paint, 1.8);
                 half3 colour = base;
+
+                // ------------------------------------------------ dry
+                if (_Dry > 0.003)
+                {
+                    half4 c = Crystal(uv * 0.5 + 0.15, 0.5);
+                    half scale = Decay(uv * 0.5 + 0.6, 0.5).a, below = Decay(uv * 0.5 + float2(0.6, 0.622), 0.5).a;
+                    // The colour has gone out of it, and the light on it is harder.
+                    half grey = Luma(colour);
+                    colour = lerp(colour, (grey * (0.95 + 0.6 * saturate(grey * 5.0)) + 0.006) * half3(1.35, 1.02, 0.64), 0.8 * _Dry);
+                    // Only here and there, or it all turns into one net.
+                    half here = smoothstep(0.62 - 0.3 * _Dry, 0.78 - 0.26 * _Dry, wide * 0.75 + mid * 0.3);
+                    half lift = clamp((scale - below) * 7.0, -0.65, 0.9);
+                    colour *= 1.0 + lift * here * wall * 0.75;
+                    colour *= 1.0 - 0.8 * smoothstep(0.3, 0.7, c.g) * max(here, 0.75 * up) * saturate(1.9 - texels * 0.1);
+                    // Dust: drifts of it on the floor, a film on whatever sticks out.
+                    half drift = smoothstep(0.72 - 0.5 * _Dry, 0.95 - 0.36 * _Dry, Noise(uv * float2(0.28, 0.5) + 0.21, 0.4).g * 0.6 + wide * 0.45) * up;
+                    half dust = saturate(drift + saturate(normal.y) * 0.22 + saturate(edge) * 0.25 * up);
+                    colour = lerp(colour, half3(0.62, 0.47, 0.29) * (light * (0.55 + 0.4 * mid) + 0.02), dust * 0.8 * _Dry);
+                }
 
                 // ------------------------------------------------ char and heat
                 if (_Heat > 0.003 || _Hot > 0.003)
@@ -150,7 +199,7 @@ Shader "SCP/VFX/ChamberSurface"
                     half3 soot = half3(0.022, 0.018, 0.016) * (0.5 + scale) * (light + 0.05);
                     colour = lerp(colour, soot, charred * 0.88);
                     // What is near the source glows; cracks and edges hold it longest.
-                    half source = saturate(1.0 - d / (0.5 + 1.7 * _Hot)) * _Hot;
+                    half source = saturate(1.0 - d / (0.5 + 3.1 * _Hot * _Hot)) * _Hot;
                     half crawl = PanningNoise(uv, float4(0.5, 0.5, 0.03, 0.05), float4(1.3, 1.3, -0.06, 0.04), 0.7);
                     // Coals: only here and there, breathing as the draught crosses them, never a net.
                     half coals = smoothstep(0.5, 0.78, mid * 0.6 + crawl * 0.55) * smoothstep(0.3, 0.75, scale + c.g * 0.35);
@@ -159,6 +208,18 @@ Shader "SCP/VFX/ChamberSurface"
                     half front = saturate(1.0 - abs(reach - 0.06) / 0.09) * _Heat * smoothstep(0.42, 0.7, crawl);
                     half t = saturate(source * (0.22 + scale * 0.22 + saturate(edge) * 0.3) + ember * 0.36 + front * 0.42 * _Hot);
                     colour += Blackbody(t) * 1.1;
+                }
+                // Red: the light of it on everything, deeper away from the source than in front of it.
+                if (_Warm > 0.003)
+                {
+                    half grey = Luma(colour);
+                    half3 red = colour * half3(1.15, 0.3, 0.17) + grey * half3(0.6, 0.02, 0.0);
+                    colour = lerp(colour, red, 0.9 * _Warm);
+                    // Panels at a dull red heat, in slow waves, the higher up the wall the hotter.
+                    half climb = saturate(p.y / max(_Ceiling, 1.0) - (_Ceiling > 100.0 ? 1.0 : 0.0));
+                    half wave = PanningNoise(uv, float4(0.24, 0.24, 0.01, 0.03), float4(0.6, 0.6, -0.015, 0.05), 0.4);
+                    half dull = smoothstep(0.4, 0.85, wave * 0.75 + wide * 0.4 + climb * 0.12);
+                    colour += half3(0.24, 0.009, 0.001) * smoothstep(0.35, 1.0, _Warm) * wall * dull * dull * (0.3 + saturate(grey * 6.0)) * (0.55 + 0.45 * _Hot);
                 }
 
                 // ------------------------------------------------ liquid
@@ -226,6 +287,28 @@ Shader "SCP/VFX/ChamberSurface"
                     half4 fine = Crystal(uv * 0.95, 0.95);
                     half4 big = Crystal(uv * 0.42 + 0.37, 0.42);
                     half fern = max(big.r, fine.r * 0.85);
+                    // A cold room is a blue one, before anything grows in it.
+                    colour = lerp(colour, colour * half3(0.45, 0.8, 1.15), 0.85 * saturate(_Frost * 1.6));
+                    // Ice, where the frost has been longest.
+                    half thick = smoothstep(1.0, 3.8, gain + (wide - 0.5) * 1.6 + saturate(-edge) * 0.8);
+                    if (thick > 0.01)
+                    {
+                        const float e = 0.035;
+                        half high = Swell(uv);
+                        float2 slope = float2(Swell(uv + float2(e, 0)) - high, Swell(uv + float2(0, e)) - high) / e;
+                        float2 lean = float2(dot(view, across), dot(view, along)) / max(0.35, facing);
+                        float2 off = WorldToScreen(p - (across * slope.x + along * slope.y) * 0.07 * thick) - screen;
+                        half3 under = SpectralSceneColor(screen, clamp(off, -0.03, 0.03), 0.7);
+                        float metres = thick * (0.05 + high * 0.13);
+                        half3 ice = under * lerp(1.0, half3(0.24, 0.55, 0.74), saturate(metres * 6.5));
+                        half cloud = smoothstep(0.4, 0.75, Noise(uv * 0.45 - lean * metres * 0.3, 0.45).g * 0.65 + Noise(uv * 1.1 - lean * metres * 0.6 + 0.2, 1.1).a * 0.4);
+                        half flaw = smoothstep(0.5, 0.85, Crystal(uv * 0.34 - lean * metres * 0.25 + 0.2, 0.34).g) * smoothstep(0.45, 0.65, mid);
+                        half3 face = normalize(normal - (across * slope.x + along * slope.y) * 0.3);
+                        half shine = pow(1.0 - saturate(dot(face, view)), 3.0);
+                        ice += half3(0.07, 0.17, 0.24) * (light * (0.5 + 1.1 * cloud) + 0.03);
+                        ice += half3(0.8, 0.93, 1.0) * light * (flaw * 0.4 + shine * 0.5 + pow(saturate(face.y * 0.5 + 0.5), 14.0) * 0.25 * wall);
+                        colour = lerp(colour, ice, thick * 0.92);
+                    }
                     // Ferns run ahead; behind them it closes over, edges and corners first.
                     half ahead = smoothstep(-0.7, 0.5, gain);
                     half closes = smoothstep(0.3, 2.6, gain + saturate(edge) * 1.4 + up * 0.5 - mid * 1.1);
@@ -236,7 +319,23 @@ Shader "SCP/VFX/ChamberSurface"
                     // Crystals that catch the light as they are looked past.
                     half spark = fine.a * step(0.93, Hash2(floor(uv * 40.0) + floor(dot(view, float3(37, 51, 29)) * 3.0 + _Time.y * 1.5)));
                     frosted += spark * light * 1.6;
+                    // On the ice it lies only in drifts.
+                    ice *= lerp(1.0, smoothstep(0.42, 0.66, wide * 0.5 + mid * 0.55), thick * 0.85);
                     colour = lerp(colour, frosted, ice * 0.92);
+                    // Icicles, two rows of them, the nearer one further out from the wall.
+                    if (wall > 0.5 && _Ceiling - p.y < 1.7)
+                    {
+                        half grown = smoothstep(0.2, 3.4, gain + 0.8);
+                        for (int row = 0; row < 2; row++)
+                        {
+                            half3 h = Hanging(uv + float2(row * 0.07, 0.0), row == 0 ? 0.13 : 0.24, grown, row * 0.41 + 0.13);
+                            if (h.x < 0.01) continue;
+                            half streak = smoothstep(0.5, 0.1, abs(h.y + 0.35)), core = smoothstep(0.6, 0.1, abs(h.y - 0.15));
+                            half3 icicle = SampleSceneColor(screen + float2(h.y * -0.012, 0.004)) * lerp(half3(0.95, 1.05, 1.1), half3(0.4, 0.68, 0.86), core);
+                            icicle += half3(0.8, 0.93, 1.0) * (light + 0.05) * (streak * 0.75 + h.y * h.y * 0.3 + smoothstep(0.75, 1.0, h.z) * 0.4);
+                            colour = lerp(colour, icicle, h.x * 0.95);
+                        }
+                    }
                 }
 
                 // ------------------------------------------------ ultraviolet

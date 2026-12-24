@@ -241,16 +241,18 @@ MonoBehaviour:
     m_Localized: -{0}% AGITATION GAIN
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255926
-    m_Localized: -{0} s LOCKDOWN, LESS DATA LOST
+  - m_Id: 52956871626755
+    m_Localized: Fits the PRESSURE slider. Air at the profile's own pressure is worth
+      a quarter more knowledge.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255927
     m_Localized: +{0}% KNOWLEDGE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255928
-    m_Localized: +{0}% DATA RATE
+  - m_Id: 52956871626754
+    m_Localized: Fits the HUMIDITY slider. Air as humid as the profile asks for is
+      worth a quarter more knowledge.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255929
@@ -261,24 +263,26 @@ MonoBehaviour:
     m_Localized: -{0}% INTERFERENCE ESCALATION
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255931
-    m_Localized: +{0}% PROFILE BAND
+  - m_Id: 76906506850306
+    m_Localized: Fits VACUUM, worth more the nearer the chamber is to 5 kPa (the
+      pressure slider drains it), and another emotion to bring out.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255932
     m_Localized: -{0}% TEMPERATURE DRIFT
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255933
-    m_Localized: +{0}% THERMAL DATA
+  - m_Id: 52956871626752
+    m_Localized: THERMAL POWER KNOB
     m_Metadata:
       m_Items: []
   - m_Id: 56338255934
     m_Localized: -{0}% PROVOCATION
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255935
-    m_Localized: +{0}% PHONETIC DATA
+  - m_Id: 76906506850307
+    m_Localized: "Fits CRYOGENICS: targets from -175 to -65 \xB0C, worth more the
+      colder it gets, and another emotion to bring out."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255936
@@ -289,26 +293,26 @@ MonoBehaviour:
     m_Localized: -{0}% DOSE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255938
-    m_Localized: +{0}% RADIOLOGICAL DATA
+  - m_Id: 52956867432456
+    m_Localized: The Ethics Committee signs off on extended protocols. Knowledge
+      comes in far quicker on all experiments.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255939
     m_Localized: -{0}% TOXICITY BUILD-UP
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255940
-    m_Localized: +{0}% CHEMICAL DATA
+  - m_Id: 52956867432455
+    m_Localized: The analysis engine watches every feed and never looks away. More
+      knowledge comes in by itself.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255941
     m_Localized: RESEARCH CHARTER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255942
-    m_Localized: 'Site-19 clears one subject, SCP-939, and one protocol, thermal
-      conditioning: one injector, two profiles, one power cell. Nothing else is fitted
-      to the desk until the grid authorizes it.'
+  - m_Id: 52956867432454
+    m_Localized: STANDING OBSERVATION
     m_Metadata:
       m_Items: []
   - m_Id: 56338255943
@@ -359,9 +363,9 @@ MonoBehaviour:
     m_Localized: RAPID LOCKDOWN
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255954
-    m_Localized: Drilled response teams. Lockdowns end sooner and a breach costs
-      less of the session's data.
+  - m_Id: 52956867432453
+    m_Localized: An approved analysis engine reads every log. A large bonus on all
+      knowledge gathered.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -377,34 +381,34 @@ MonoBehaviour:
     m_Localized: DATA COMPRESSION
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255958
-    m_Localized: Archived session data is credited as more knowledge.
+  - m_Id: 52956867432452
+    m_Localized: A second team reads the instruments while the operator works. More
+      knowledge comes in by itself.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255959
     m_Localized: SENSOR OVERCLOCK
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255960
-    m_Localized: Every chamber sensor samples faster. All experiments collect more
-      data.
+  - m_Id: 52956867432451
+    m_Localized: NIGHT SHIFT
     m_Metadata:
       m_Items: []
   - m_Id: 56338255961
     m_Localized: RESEARCH STIPEND
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255962
-    m_Localized: The Directorate pays a flat sum for every run report filed.
+  - m_Id: 52956867432450
+    m_Localized: Other sites check the method. Readings from every chamber are cleaner.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255963
     m_Localized: O5 RESEARCH GRANT
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255964
-    m_Localized: A standing grant from the council. A large bonus on all knowledge
-      credited.
+  - m_Id: 52956867432449
+    m_Localized: Bolted to the outside of every chamber, they hear what the cameras
+      miss. More knowledge comes in by itself.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255965
@@ -419,26 +423,26 @@ MonoBehaviour:
     m_Localized: PEER REVIEW
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255968
-    m_Localized: Other sites check the method. Data from every chamber is cleaner.
+  - m_Id: 52956867432448
+    m_Localized: CONTACT MICROPHONES
     m_Metadata:
       m_Items: []
   - m_Id: 56338255969
     m_Localized: AUTOMATED ANALYSIS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255970
-    m_Localized: An approved analysis engine reads every log. A large bonus on all
-      knowledge credited.
+  - m_Id: 52956863238152
+    m_Localized: A standing grant from the council. A large bonus on all knowledge
+      gathered.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255971
     m_Localized: ETHICS WAIVER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255972
-    m_Localized: The Ethics Committee signs off on extended protocols. All experiments
-      collect far more data.
+  - m_Id: 52956863238151
+    m_Localized: The Directorate pays a flat sum for every run that ends with the
+      room still contained.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255973
@@ -464,54 +468,51 @@ MonoBehaviour:
     m_Localized: HEAT PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255978
-    m_Localized: "Fits HOT on the profile strip: 70 \xB0C, worth more data than COLD,
-      but most subjects take heat badly (939 hates it)."
+  - m_Id: 52956863238150
+    m_Localized: +{0}% KNOWLEDGE RATE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255979
-    m_Localized: INJECTOR POWER KNOB
+  - m_Id: 52956863238149
+    m_Localized: Every chamber sensor samples faster. Knowledge comes in quicker
+      on all experiments.
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255980
-    m_Localized: Fits the THERMAL POWER knob. Each COLD or HEAT press can push up
-      to five times harder.
+  - m_Id: 52956863238148
+    m_Localized: +{0} PASSIVE KNOWLEDGE / s
     m_Metadata:
       m_Items: []
   - m_Id: 56338255981
     m_Localized: HUMIDITY CONTROL
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255982
-    m_Localized: Fits the HUMIDITY slider. Matching a profile's humidity removes
-      a third of the data penalty.
+  - m_Id: 52956863238147
+    m_Localized: The recorders never stop. More knowledge comes in by itself, every
+      second that a session runs.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255983
     m_Localized: PRESSURE CONTROL
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255984
-    m_Localized: Fits the PRESSURE slider. Matching a profile's pressure removes
-      the rest of the penalty.
+  - m_Id: 52956863238146
+    m_Localized: CONTINUOUS LOGGING
     m_Metadata:
       m_Items: []
   - m_Id: 56338255985
     m_Localized: VACUUM PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255986
-    m_Localized: 'Fits VACUUM: drain the chamber to 5 kPa. Needs the pressure slider
-      to score.'
+  - m_Id: 52956863238145
+    m_Localized: What the sensors send is packed tighter. All that a run gathers
+      counts for more.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255987
     m_Localized: CRYOGENIC PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255988
-    m_Localized: "Fits CRYOGENICS: -150 \xB0C, a hard target to hold and a lot of
-      data."
+  - m_Id: 52956863238144
+    m_Localized: -{0} s LOCKDOWN, +{0} s BEFORE A BREACH
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -523,17 +524,19 @@ MonoBehaviour:
     m_Localized: INCINERATION PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255991
-    m_Localized: "Fits INCINERATION: 300 \xB0C. The most valuable profile and the
-      fastest way to a breach."
+  - m_Id: 52956859043840
+    m_Localized: Drilled response teams. Lockdowns end sooner, and there is more
+      time at full agitation before containment fails and takes the run's knowledge
+      with it.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992
     m_Localized: CALIBRATED THERMOCOUPLES
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255993
-    m_Localized: 'Finer sensors: every profile''s temperature band is wider.'
+  - m_Id: 76906506850308
+    m_Localized: "Fits INCINERATION: targets from 90 to 370 \xB0C. The most valuable
+      profile, and nothing it brings out is calm."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255994
@@ -679,8 +682,9 @@ MonoBehaviour:
     m_Localized: ABSORPTION SCOPE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256029
-    m_Localized: The log warns when the tuning is close to what the subject absorbs.
+  - m_Id: 90061203148800
+    m_Localized: Draws an emission's peak on the dial's scale as soon as the tuning
+      comes near it.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256030
@@ -796,6 +800,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3403438985216
     m_Localized: 'Fits the last phrase cartridge: What do you want?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850305
+    m_Localized: Fits the THERMAL POWER knob. Turned up, the chamber follows the
+      TEMPERATURE lever twice as fast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850304
+    m_Localized: "Fits HOT on the profile strip: targets from 34 to 126 \xB0C, worth
+      more the hotter it gets, and another emotion to bring out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906469101568
+    m_Localized: 'Site-19 clears one subject, SCP-939, and one protocol, thermal
+      conditioning: one temperature lever, two profiles, one power cell. Nothing
+      else is fitted to the desk until the grid authorizes it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821057
+    m_Localized: 'Finer sensors: there is more room round every target temperature.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821058
+    m_Localized: +{0}% TARGET BAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821059
+    m_Localized: +{0}% THERMAL KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821060
+    m_Localized: +{0}% PHONETIC KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821061
+    m_Localized: +{0}% RADIOLOGICAL KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821062
+    m_Localized: +{0}% CHEMICAL KNOWLEDGE
     m_Metadata:
       m_Items: []
   references:

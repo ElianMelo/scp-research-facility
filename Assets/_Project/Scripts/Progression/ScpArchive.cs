@@ -40,10 +40,10 @@ public static class ScpArchive
     /// <summary>What a confirmed emotion counts for in the file's percentage, in fragments.</summary>
     const int EmotionWeight = 2;
     /// <summary>Seconds of experiment for the first fragment, and how much more each one takes than the last.</summary>
-    const float FirstFragment = 6f, FragmentStep = 0.6f;
+    const float FirstFragment = 4f, FragmentStep = 0.38f;
     /// <summary>How much sooner fragments come while the subject feels something, and what an emotion seen for the first time is worth in seconds.</summary>
     public const float StirredStudy = 1.5f;
-    const float NewCombinationStudy = 8f;
+    const float NewCombinationStudy = 5f;
 
     static readonly Dictionary<SubjectId, Record> records = new Dictionary<SubjectId, Record>();
 

@@ -242,16 +242,18 @@ MonoBehaviour:
     m_Localized: "-{0}\_% DE HAUSSE D'AGITATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255926
-    m_Localized: -{0} s DE CONFINEMENT, MOINS DE PERTES
+  - m_Id: 52956871626755
+    m_Localized: "Monte le curseur PRESSION. Un air \xE0 la pression du profil rapporte
+      un quart de savoir en plus."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255927
     m_Localized: "+{0}\_% DE SAVOIR"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255928
-    m_Localized: "+{0}\_% DE D\xC9BIT DE DONN\xC9ES"
+  - m_Id: 52956871626754
+    m_Localized: "Monte le curseur HUMIDIT\xC9. Un air aussi humide que le veut le
+      profil rapporte un quart de savoir en plus."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255929
@@ -262,24 +264,26 @@ MonoBehaviour:
     m_Localized: "-{0}\_% D'ESCALADE DES INTERF\xC9RENCES"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255931
-    m_Localized: "+{0}\_% DE PLAGE DU PROFIL"
+  - m_Id: 76906506850306
+    m_Localized: "Monte VIDE, qui rapporte plus \xE0 l'approche de 5 kPa (le curseur
+      de pression vide la chambre), et une autre \xE9motion \xE0 \xE9veiller."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255932
     m_Localized: "-{0}\_% DE D\xC9RIVE THERMIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255933
-    m_Localized: "+{0}\_% DE DONN\xC9ES THERMIQUES"
+  - m_Id: 52956871626752
+    m_Localized: PUISSANCE DE CHAUFFE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255934
     m_Localized: "-{0}\_% DE PROVOCATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255935
-    m_Localized: "+{0}\_% DE DONN\xC9ES PHON\xC9TIQUES"
+  - m_Id: 76906506850307
+    m_Localized: "Monte CRYOG\xC9NIE : cibles de -175 \xE0 -65 \xB0C, qui rapportent
+      plus \xE0 mesure qu'il fait froid, et une autre \xE9motion \xE0 \xE9veiller."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255936
@@ -290,26 +294,26 @@ MonoBehaviour:
     m_Localized: "-{0}\_% DE DOSE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255938
-    m_Localized: "+{0}\_% DE DONN\xC9ES RADIOLOGIQUES"
+  - m_Id: 52956867432456
+    m_Localized: "Le Comit\xE9 d'\xE9thique valide des protocoles \xE9tendus. Le
+      savoir vient bien plus vite dans toutes les exp\xE9riences."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255939
     m_Localized: "-{0}\_% D'ACCUMULATION TOXIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255940
-    m_Localized: "+{0}\_% DE DONN\xC9ES CHIMIQUES"
+  - m_Id: 52956867432455
+    m_Localized: "Le moteur d'analyse regarde tous les \xE9crans sans jamais d\xE9tourner
+      les yeux. Plus de savoir arrive tout seul."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255941
     m_Localized: CHARTE DE RECHERCHE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255942
-    m_Localized: "Le Site-19 autorise un sujet, SCP-939, et un protocole, le conditionnement
-      thermique\_: un injecteur, deux profils, une cellule d'\xE9nergie. Rien d'autre
-      n'est mont\xE9 sur le pupitre avant l'accord de la grille."
+  - m_Id: 52956867432454
+    m_Localized: VEILLE PERMANENTE
     m_Metadata:
       m_Items: []
   - m_Id: 56338255943
@@ -361,9 +365,9 @@ MonoBehaviour:
     m_Localized: CONFINEMENT RAPIDE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255954
-    m_Localized: "Des \xE9quipes d'intervention rod\xE9es. Les confinements durent
-      moins et une br\xE8che co\xFBte moins de donn\xE9es."
+  - m_Id: 52956867432453
+    m_Localized: "Un moteur d'analyse agr\xE9\xE9 lit chaque journal. Un gros bonus
+      sur tout le savoir recueilli."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -379,35 +383,35 @@ MonoBehaviour:
     m_Localized: "COMPRESSION DE DONN\xC9ES"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255958
-    m_Localized: "Les donn\xE9es archiv\xE9es rapportent plus de savoir."
+  - m_Id: 52956867432452
+    m_Localized: "Une seconde \xE9quipe lit les instruments pendant que l'op\xE9rateur
+      travaille. Plus de savoir arrive tout seul."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255959
     m_Localized: "CAPTEURS SURCADENC\xC9S"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255960
-    m_Localized: "Chaque capteur de la chambre mesure plus vite. Toutes les exp\xE9riences
-      recueillent plus de donn\xE9es."
+  - m_Id: 52956867432451
+    m_Localized: "\xC9QUIPE DE NUIT"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255961
     m_Localized: BOURSE DE RECHERCHE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255962
-    m_Localized: "La Direction verse une somme fixe pour chaque rapport de session
-      d\xE9pos\xE9."
+  - m_Id: 52956867432450
+    m_Localized: "D'autres sites v\xE9rifient la m\xE9thode. Les relev\xE9s de chaque
+      chambre sont plus nets."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255963
     m_Localized: SUBVENTION O5
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255964
-    m_Localized: "Une subvention permanente du conseil. Un gros bonus sur tout le
-      savoir cr\xE9dit\xE9."
+  - m_Id: 52956867432449
+    m_Localized: "Viss\xE9s \xE0 l'ext\xE9rieur de chaque chambre, ils entendent
+      ce que les cam\xE9ras manquent. Plus de savoir arrive tout seul."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255965
@@ -422,27 +426,26 @@ MonoBehaviour:
     m_Localized: RELECTURE PAR LES PAIRS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255968
-    m_Localized: "D'autres sites v\xE9rifient la m\xE9thode. Les donn\xE9es de chaque
-      chambre sont plus propres."
+  - m_Id: 52956867432448
+    m_Localized: MICROS DE CONTACT
     m_Metadata:
       m_Items: []
   - m_Id: 56338255969
     m_Localized: ANALYSE AUTOMATIQUE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255970
-    m_Localized: "Un moteur d'analyse agr\xE9\xE9 lit tous les journaux. Un gros
-      bonus sur tout le savoir cr\xE9dit\xE9."
+  - m_Id: 52956863238152
+    m_Localized: Une subvention permanente du conseil. Un gros bonus sur tout le
+      savoir recueilli.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255971
     m_Localized: "D\xC9ROGATION \xC9THIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255972
-    m_Localized: "Le Comit\xE9 d'\xE9thique valide des protocoles \xE9tendus. Toutes
-      les exp\xE9riences recueillent bien plus de donn\xE9es."
+  - m_Id: 52956863238151
+    m_Localized: "La Direction verse une somme fixe pour chaque session qui finit
+      sans br\xE8che."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255973
@@ -470,54 +473,51 @@ MonoBehaviour:
     m_Localized: PROFIL CHAUD
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255978
-    m_Localized: "Monte CHAUD parmi les profils\_: 70\_\xB0C, plus de donn\xE9es
-      que FROID, mais la plupart des sujets supportent mal la chaleur (939 la d\xE9teste)."
+  - m_Id: 52956863238150
+    m_Localized: +{0} % DE SAVOIR / s
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255979
-    m_Localized: PUISSANCE D'INJECTION
+  - m_Id: 52956863238149
+    m_Localized: "Chaque capteur de la chambre mesure plus vite. Le savoir vient
+      plus vite dans toutes les exp\xE9riences."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255980
-    m_Localized: "Monte le bouton PUISSANCE THERMIQUE. Chaque appui sur FROID ou
-      CHALEUR peut pousser jusqu'\xE0 cinq fois plus."
+  - m_Id: 52956863238148
+    m_Localized: +{0} DE SAVOIR PASSIF / s
     m_Metadata:
       m_Items: []
   - m_Id: 56338255981
     m_Localized: "R\xC9GLAGE D'HUMIDIT\xC9"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255982
-    m_Localized: "Monte le curseur HUMIDIT\xC9. Respecter l'humidit\xE9 du profil
-      supprime un tiers de la p\xE9nalit\xE9 de donn\xE9es."
+  - m_Id: 52956863238147
+    m_Localized: "Les enregistreurs ne s'arr\xEAtent jamais. Plus de savoir arrive
+      tout seul, \xE0 chaque seconde de session."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255983
     m_Localized: "R\xC9GLAGE DE PRESSION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255984
-    m_Localized: "Monte le curseur PRESSION. Respecter la pression du profil supprime
-      le reste de la p\xE9nalit\xE9."
+  - m_Id: 52956863238146
+    m_Localized: "RELEV\xC9 CONTINU"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255985
     m_Localized: PROFIL DE VIDE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255986
-    m_Localized: "Monte VIDE\_: videz la chambre jusqu'\xE0 5 kPa. Il faut le curseur
-      de pression pour en tirer profit."
+  - m_Id: 52956863238145
+    m_Localized: "Ce qu'envoient les capteurs est mieux compress\xE9. Tout ce qu'une
+      session recueille compte davantage."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255987
     m_Localized: "PROFIL CRYOG\xC9NIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255988
-    m_Localized: "Monte CRYOG\xC9NIE\_: -150\_\xB0C, une cible difficile \xE0 tenir
-      et beaucoup de donn\xE9es."
+  - m_Id: 52956863238144
+    m_Localized: "-{0} s DE CONFINEMENT, +{0} s AVANT LA BR\xC8CHE"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -529,18 +529,19 @@ MonoBehaviour:
     m_Localized: "PROFIL D'INCIN\xC9RATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255991
-    m_Localized: "Monte INCIN\xC9RATION\_: 300\_\xB0C. Le profil le plus pr\xE9cieux
-      et le plus court chemin vers une br\xE8che."
+  - m_Id: 52956859043840
+    m_Localized: "Des \xE9quipes d'intervention rod\xE9es. Les confinements durent
+      moins, et il reste plus de temps \xE0 pleine agitation avant que tout c\xE8de
+      et emporte le savoir de la session."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992
     m_Localized: "THERMOCOUPLES \xC9TALONN\xC9S"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255993
-    m_Localized: "Des capteurs plus fins\_: la plage de temp\xE9rature de chaque
-      profil est plus large."
+  - m_Id: 76906506850308
+    m_Localized: "Monte INCIN\xC9RATION : cibles de 90 \xE0 370 \xB0C. Le profil
+      le plus pr\xE9cieux, et rien de ce qu'il \xE9veille n'est calme."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255994
@@ -689,9 +690,9 @@ MonoBehaviour:
     m_Localized: SONDE D'ABSORPTION
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256029
-    m_Localized: "Le journal avertit quand le r\xE9glage approche de ce que le sujet
-      absorbe."
+  - m_Id: 90061203148800
+    m_Localized: "Trace le pic d'une \xE9mission sur l'\xE9chelle d\xE8s que le r\xE9glage
+      s'en approche."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256030
@@ -811,6 +812,48 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3403438985216
     m_Localized: "Monte la derni\xE8re cartouche de phrases\_: Que voulez-vous\_?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850305
+    m_Localized: "Monte le bouton PUISSANCE THERMIQUE. \xC0 fond, la chambre suit
+      le levier TEMP\xC9RATURE deux fois plus vite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906506850304
+    m_Localized: "Monte CHAUD parmi les profils : cibles de 34 \xE0 126 \xB0C, qui
+      rapportent plus \xE0 mesure qu'il fait chaud, et une autre \xE9motion \xE0
+      \xE9veiller."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76906469101568
+    m_Localized: "Le Site-19 autorise un sujet, SCP-939, et un protocole, le conditionnement
+      thermique : un levier de temp\xE9rature, deux profils, une cellule d'\xE9nergie.
+      Rien d'autre n'est mont\xE9 sur le pupitre avant l'accord de la grille."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821057
+    m_Localized: "Des capteurs plus fins : il y a plus de marge autour de chaque
+      temp\xE9rature cible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821058
+    m_Localized: +{0} % DE MARGE SUR LA CIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821059
+    m_Localized: +{0} % DE SAVOIR THERMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821060
+    m_Localized: "+{0} % DE SAVOIR PHON\xC9TIQUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821061
+    m_Localized: +{0} % DE SAVOIR RADIOLOGIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52956875821062
+    m_Localized: +{0} % DE SAVOIR CHIMIQUE
     m_Metadata:
       m_Items: []
   references:

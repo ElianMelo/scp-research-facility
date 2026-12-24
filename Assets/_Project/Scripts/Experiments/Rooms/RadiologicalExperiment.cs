@@ -3,11 +3,13 @@ using UnityEngine;
 /// <summary>
 /// Radiological exposure, on whichever subject is in the chamber. The key switch arms the emitters
 /// (runs the session). The strip picks the emission type, the dial tunes it (wavelength, energy or
-/// band) and the joystick sets the intensity. Each session the subject absorbs one emission at one
-/// tuning, among those its profile can take in (SCP-650 takes any, and all of it): the absorption
-/// gauge shows how close the operator is, and absorbed energy is the data. Glare, ionizing sources,
-/// the dose building up and what it absorbs are its stimuli. The guarded switch fires a burst: a lot
-/// of data, and a flash.
+/// band) and the joystick sets the intensity. The subject takes each emission in at one place on the dial, its
+/// peak, which the absorption gauge gives away: what it absorbs multiplies the knowledge that comes in, more with
+/// the emissions its profile takes in well (SCP-650 takes any, and all of it). On its peak each emission brings
+/// out one emotion, another in every subject: some pay and stir it up, others calm it, so it pays to have found
+/// the peak of a calm one before it is needed. A peak that is held for a while moves on; the others stay. Glare,
+/// ionizing sources, the dose building up and what it absorbs are the subject's stimuli too. The guarded switch
+/// fires a burst: a lot of knowledge at once, and a flash.
 /// </summary>
 public class RadiologicalExperiment : ExperimentController
 {
@@ -53,10 +55,9 @@ public class RadiologicalExperiment : ExperimentController
     public float BurstReadiness => Mathf.Clamp01(1f - (burstReadyAt - Time.time) / Recharge);
     float Recharge => BurstRecharge * Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.RadioRecharge));
 
-    // How much data a unit of each emission is worth when the subject takes it: ionizing sources most.
+    // How much each emission is worth when the subject takes it: ionizing sources most.
     static readonly float[] EmissionValue = { 1.0f, 1.6f, 2.2f, 0.8f, 1.0f, 0.6f };
     float doseScale = 1f;
-    bool reportedNear;
     public static readonly Instrument[] Instruments =
     {
         new Instrument("DOSE mSv", "0", "20", 0.6f), new Instrument("ABSORBED %", "0", "100", 0.85f),
@@ -75,14 +76,19 @@ public class RadiologicalExperiment : ExperimentController
     /// <summary>BURST pressed (the discharge follows BurstWindup later): the fraction the subject absorbs.</summary>
     public event System.Action<float> BurstFired;
 
-    int resonantEmission, resonantTuning;
-    float absorptionCap = 1f;
+    /// <summary>Where on the dial the subject takes each emission in, which of them have been found this run, and how long the one in use stays.</summary>
+    readonly int[] peaks = new int[Emissions.Length];
+    readonly bool[] found = new bool[Emissions.Length];
+    float peakLeft, onPeak;
+    /// <summary>Seconds a peak stays while it is held.</summary>
+    static readonly Vector2 PeakStays = new Vector2(20f, 34f);
+    // How near the tuning is to the peak, 0 to 1, as the gauge follows it.
+    float near;
     float burstFlashAt = -1f;
     float absorption;
     float dose;
     float burstReadyAt;
     float burstFlash;
-    bool reportedLock;
 
     public void ConfigureControls(ZoneSelector emission, StepControl tuning, StepControl intensity, StepControl key, PushButton burst)
     {
@@ -105,22 +111,28 @@ public class RadiologicalExperiment : ExperimentController
         doseScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.RadioDose));
     }
 
-    /// <summary>
-    /// Each session the subject takes one of the emissions the desk can produce, among those its
-    /// profile can absorb; if the desk can make none of those yet, it takes half as much of another.
-    /// </summary>
-    void PickResonance()
+    void PickPeaks()
     {
-        var fitted = new System.Collections.Generic.List<int> { 5, 3 };
-        if (ResearchProgress.Has("r_uv")) { fitted.Add(0); fitted.Add(4); }
-        if (ResearchProgress.Has("r_ion")) { fitted.Add(1); fitted.Add(2); }
-        var p = Profile;
-        var open = fitted.FindAll(e => p.Resonances == null || System.Array.IndexOf(p.Resonances, e) >= 0);
-        absorptionCap = p.AbsorptionCap * (open.Count > 0 ? 1f : 0.5f);
-        if (open.Count == 0) open = fitted;
-        resonantEmission = open[Random.Range(0, open.Count)];
-        resonantTuning = Random.Range(2, TuningSteps - 2);
+        for (int e = 0; e < peaks.Length; e++) peaks[e] = Random.Range(2, TuningSteps - 2);
+        peakLeft = Random.Range(PeakStays.x, PeakStays.y);
     }
+
+    /// <summary>The subject has had enough of it there: the peak goes a good way along the dial, and has to be found again.</summary>
+    void MovePeak(int e)
+    {
+        int was = peaks[e];
+        for (int i = 0; i < 20 && Mathf.Abs(peaks[e] - was) < 5; i++) peaks[e] = Mathf.Clamp(was + Random.Range(5, 10) * (Random.value < 0.5f ? -1 : 1), 2, TuningSteps - 3);
+        found[e] = false;
+        peakLeft = Random.Range(PeakStays.x, PeakStays.y);
+        UiSounds.Clunk();
+        screen.Log(Loc.F("THE PEAK HAS MOVED. {0} takes nothing in at {1} any more.", subjectId, TuningLabel(e, was)), TerminalScreen.Amber);
+        Study.Found("moves");
+    }
+
+    /// <summary>How much of an emission the subject takes in at most: all it can of those its profile is open to, less of the rest.</summary>
+    float Cap(int e) => Profile.AbsorptionCap * (Profile.Resonances == null || System.Array.IndexOf(Profile.Resonances, e) >= 0 ? 1f : 0.65f);
+    /// <summary>How near the dial is to an emission's peak, 0 to 1.</summary>
+    float Nearness(int e) => Mathf.Exp(-Mathf.Pow((tuningDial.Index - peaks[e]) / 3f, 2f));
 
     public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
     {
@@ -128,16 +140,18 @@ public class RadiologicalExperiment : ExperimentController
     };
 
     protected override string StandbyHint => "Pick an emission, tune it, then turn the key to ARMED.";
-    protected override string RunningHint => "Tune for highest ABSORPTION. BURST when READY. Watch DOSE.";
+    protected override string RunningHint => NeedsCalm ? "It is stirring. Change to an emission that calms it, and find its peak."
+        : "Tune until ABSORPTION peaks, and stay there. Each emission brings out its own emotion.";
+    /// <summary>The harder the beam, the harder the subject feels whatever it feels.</summary>
+    public override Vector2 Temper => base.Temper * (1f + 0.12f * (Level - 1f));
     protected override string ReadoutTitle => "RADIATION CONTROL";
 
     protected override void Start()
     {
-        PickResonance();
+        PickPeaks();
         emissionStrip.Select(5, false);
         tuningDial.SetIndex(TuningSteps / 2, false);
-        emissionStrip.Changed += i => { screen.Log(Loc.F("Emission type: {0}.", Loc.T(Emissions[i]))); reportedLock = reportedNear = false; };
-        tuningDial.Changed += i => reportedLock = reportedNear = false;
+        emissionStrip.Changed += i => { screen.Log(Loc.F("Emission type: {0}.", Loc.T(Emissions[i]))); near = onPeak = 0f; };
         intensityStick.Changed += i => screen.Log(Loc.F("Output intensity: {0}.", Loc.T(Intensities[i])));
         armKey.Changed += i => { if (i == 1) StartSession(); else StopSession("Emitters disarmed."); };
         burstSwitch.Pressed += Burst;
@@ -152,53 +166,47 @@ public class RadiologicalExperiment : ExperimentController
         return Mathf.Lerp(b.from, b.to, step / (float)(TuningSteps - 1)).ToString(b.format) + " " + b.unit;
     }
 
-    float Absorption()
-    {
-        int e = emissionStrip.Selected;
-        float tuning = Mathf.Exp(-Mathf.Pow((tuningDial.Index - resonantTuning) / 3f, 2f));
-        if (e == resonantEmission) return tuning * absorptionCap;
-        // Neighbouring parts of the spectrum leak a little.
-        bool spectral(int k) => k == 0 || k == 3 || k == 5;
-        return (spectral(e) && spectral(resonantEmission) ? 0.12f * tuning : 0.03f) * absorptionCap;
-    }
-
     float Level => intensityStick.Index + 1f;
 
     protected override void Simulate(float dt)
     {
-        var band = Bands[emissionStrip.Selected];
-        absorption = Mathf.MoveTowards(absorption, Absorption(), dt * 1.5f);
+        int e = emissionStrip.Selected;
+        var band = Bands[e];
+        near = Mathf.MoveTowards(near, Nearness(e), dt * 1.5f);
+        absorption = near * Cap(e);
         float doseRate = band.dose * Level * doseScale;
         dose += doseRate * dt / 60f;
         dose = Mathf.Max(0f, dose - dt * 0.4f);
-        Collect(absorption * Level * dt * 1.4f * EmissionValue[emissionStrip.Selected]);
-        if (!reportedNear && ResearchProgress.Has("r_scope") && emissionStrip.Selected == resonantEmission
-            && Mathf.Abs(tuningDial.Index - resonantTuning) <= 3 && absorption < 0.85f * absorptionCap)
+        Boost("ABSORPTION", 1f + absorption * (0.6f + 0.4f * Level) * (0.3f + 0.6f * EmissionValue[e]));
+        onPeak = near > 0.6f ? onPeak + dt : 0f;
+        Study.Hold("near", near > 0.6f, 2f, dt);
+        Study.Hold("dose", dose > 1.5f, 20f, dt);
+        Study.Hold("output", Level > 2.5f && near > 0.5f, 6f, dt);
+        // Found once it has been on it; with the scope, as soon as it is near.
+        bool seen = near > 0.85f, scoped = !seen && Mathf.Abs(tuningDial.Index - peaks[e]) <= 5 && ResearchProgress.Has("r_scope");
+        if (!found[e] && (seen || scoped))
         {
-            screen.Log(Loc.F("SCOPE: absorption peak near {0}.", TuningLabel(resonantEmission, resonantTuning)), TerminalScreen.Dim);
-            reportedNear = true;
+            found[e] = true;
+            screen.Log(Loc.F(seen ? "Strong absorption at {0}." : "SCOPE: absorption peak near {0}.", TuningLabel(e, seen ? tuningDial.Index : peaks[e])), TerminalScreen.Green);
         }
+        if (near > 0.5f && (peakLeft -= dt) <= 0f) MovePeak(e);
 
-        // The beam on the subject: its profile says what glare, heat, ionizing sources, the dose and
-        // the energy it takes in do to it. Left alone, it settles.
+        // On its peak the emission brings out its emotion: that is what stirs the subject, or calms it. Its profile says
+        // what glare, heat, ionizing sources, the dose and the energy it takes in do to it besides.
         float level = Level / 3f;
-        agitation -= dt * 0.035f;
+        Sense(Stimulus.Ultraviolet + e, near);
         Sense(Stimulus.Glare, band.glare * level);
         Sense(Stimulus.Heat, band.heat * level);
         Sense(Stimulus.Ionizing, band.ionizing * level);
         Sense(Stimulus.Dose, Mathf.Clamp01(dose / 60f));
         Sense(Stimulus.Absorbed, absorption * level);
-        if (!reportedLock && absorption > 0.85f * absorptionCap)
-        {
-            screen.Log(Loc.F("Strong absorption at {0}.", TuningLabel(emissionStrip.Selected, tuningDial.Index)), TerminalScreen.Green);
-            reportedLock = true;
-        }
         UpdateChamber(dt, true);
     }
 
     protected override void Idle(float dt)
     {
         absorption = Mathf.MoveTowards(absorption, 0f, dt);
+        near = onPeak = 0f;
         dose = Mathf.Max(0f, dose - dt * 0.8f);
         UpdateChamber(dt, false);
     }
@@ -209,9 +217,10 @@ public class RadiologicalExperiment : ExperimentController
         if (Time.time < burstReadyAt) { screen.Log("Burst capacitors charging.", TerminalScreen.Amber); return; }
         burstReadyAt = Time.time + Recharge;
         burstFlashAt = Time.time + BurstWindup;
-        float a = Absorption();
+        float a = Nearness(emissionStrip.Selected) * Cap(emissionStrip.Selected);
         BurstFired?.Invoke(a);
-        Collect((18f * a + 2f) * EmissionValue[emissionStrip.Selected]);
+        Collect((4f * a + 0.5f) * (0.5f + 0.5f * EmissionValue[emissionStrip.Selected]));
+        if (a > 0.5f) Study.Found("burst");
         // A gamma burst is a lot of energy into anything; the flash and what it took in are the subject's to answer.
         if (emissionStrip.Selected == 2) Stir(0.15f);
         dose += Bands[emissionStrip.Selected].dose * 0.4f;
@@ -283,13 +292,25 @@ public class RadiologicalExperiment : ExperimentController
         float doseRate = Running ? Bands[e].dose * Level * doseScale : 0f;
         string burst = Time.time >= burstReadyAt ? $"<color={TerminalScreen.Green}>{Loc.T("READY")}</color>" : $"<color={TerminalScreen.Amber}>{Loc.T("CHARGING")}</color>";
         string key = Running ? $"<color={TerminalScreen.Red}>{Loc.T("ARMED")}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T("SAFE")}</color>";
-        var name = TerminalScreen.Column(11, "OUTPUT", "ABSORPTION", "MASS FLUCT");
+        int at = tuningDial.Index, peak = peaks[e];
+        // The dial, with the peak on it once it has been found.
+        string dial = TerminalScreen.Bar(at, 0f, TuningSteps - 1f, found[e] ? peak - 2f : -9f, found[e] ? peak + 2f : -8f, TuningSteps);
+        string where = onPeak > 0f ? $"<color={TerminalScreen.Green}>{Loc.T("ON THE PEAK")} {onPeak:0} s</color>"
+            : found[e] ? $"<color={TerminalScreen.Amber}>{TuningLabel(e, peak)}</color>" : $"<color={TerminalScreen.Dim}>???</color>";
         return
             $"{Loc.T("EMISSION")} <color={TerminalScreen.White}>{Loc.T(Emissions[e]),-11}</color> {Loc.T("TUNING")} {TuningLabel(e, tuningDial.Index),-9} {Loc.T("INTENSITY")} {Loc.T(Intensities[intensityStick.Index])}\n" +
-            $"{Loc.T("KEY")} {key}   {Loc.Desk("BURST")} {burst}   {Loc.T("DOSE")} {dose:0.0} mSv\n" +
-            $"{name[0]}{doseRate,6:0.0} mSv/h {TerminalScreen.Meter(doseRate / 270f, 30, doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Amber)}\n" +
-            $"{name[1]}{absorption * 100f,6:0} %     {TerminalScreen.Meter(absorption, 30)}\n" +
-            $"{name[2]}{TerminalScreen.Wave(0.1f + agitation * 0.9f, 1.2f + agitation * 3f, Time.time, 44)}\n" +
+            $"{Loc.T("KEY")} {key}   {Loc.Desk("BURST")} {burst}   {Loc.T("DOSE")} {dose:0.0} mSv  <color={(doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Dim)}>+{doseRate:0} mSv/h</color>\n" +
+            $"{Loc.T("ABSORPTION")} {absorption * 100f,3:0} % {TerminalScreen.Meter(absorption, 16, near > 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)}  {Loc.T("PEAK")} {dial} {where}\n" +
+            $"{Brought(Stimulus.Ultraviolet + e, "HOLD THE PEAK TO FIND OUT")}\n{Moods(Choices())}\n" +
             $"{AgitationLine()}";
+    }
+
+    /// <summary>What the keys of the emission strip have printed on them.</summary>
+    static readonly string[] KeyNames = { "UV", "X-RAY", "GAMMA", "INFRA", "MICRO", "VISIBLE" };
+
+    System.Collections.Generic.IEnumerable<(string, Stimulus, bool)> Choices()
+    {
+        for (int i = 0; i < KeyNames.Length; i++)
+            if (!emissionStrip.Zone(i).Sealed) yield return (KeyNames[i], Stimulus.Ultraviolet + i, i == emissionStrip.Selected);
     }
 }

@@ -3,11 +3,14 @@ using UnityEngine;
 /// <summary>
 /// Phonetic response trials, on whichever subject is in the chamber. The operator loads a phrase
 /// cartridge, picks an emotional inflection on the equalizer and a carrier frequency on the dial,
-/// then transmits. Each trial the subject is receptive to one phrase, inflection and frequency
-/// among those fitted to the desk, drawn by its tastes; how close the transmission came shows as the
-/// response match, so the operator homes in on it. How much each part counts, how it answers, and
-/// what a hostile tone, a plea or a shrill carrier does to it, is in its profile (SCP-049 listens to
-/// the words, SCP-939 to the tone, SCP-650 only to the carrier). The upper push-to-talk button
+/// then transmits. What is said is still heard for a while, and for that long the phrase brings out its
+/// emotion, another in every subject: some pay and stir it up, others calm it. Nothing said brings one out too.
+/// Besides, each trial the subject is waiting for one phrase, inflection and frequency among those fitted to
+/// the desk, drawn by its tastes; how close the transmission came shows as the response match, so the operator
+/// homes in on it. A good match is heard for longer and opens a rapport, and while that lasts more knowledge
+/// comes in; it fades, and has to be won again. How much each part counts, how it answers, and what a hostile
+/// tone, a plea or a shrill carrier does to it, is in its profile (SCP-049 listens to the words, SCP-939 to the
+/// tone, SCP-650 only to the carrier, which brings its emotions out as well). The upper push-to-talk button
 /// transmits, the lower ends the session.
 /// </summary>
 public class PhoneticExperiment : ExperimentController
@@ -16,6 +19,9 @@ public class PhoneticExperiment : ExperimentController
     public static new readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
     public static readonly string[] Frequencies = { "110 Hz", "220 Hz", "432 Hz", "880 Hz", "1760 Hz", "3520 Hz" };
     static readonly float[] Hz = { 110f, 220f, 432f, 880f, 1760f, 3520f };
+    /// <summary>The phrases, and the carriers, in a word each: for the terminal's list of what brings what out.</summary>
+    public static readonly string[] PhraseWords = { "HELLO", "AGE", "HELP", "NAME", "WANT" };
+    static readonly string[] CarrierWords = { "110", "220", "432", "880", "1760", "3520" };
 
     [Header("Controls")]
     [SerializeField] ZoneSelector phraseCartridges;
@@ -59,9 +65,20 @@ public class PhoneticExperiment : ExperimentController
     int targetPhrase, targetEmotion, targetFrequency;
     int trial = 1;
     float transmitLeft;
-    float silentFor;
     float lastMatch = -1f;
     float response;
+    // How open the link to the subject is after its last answer, 0 to 1. What that is worth at most grows with what
+    // there is to get right: the carrier, and the inflection.
+    float rapport, rapportWorth = 0.7f;
+    const float RapportSeconds = 16f, RapportStir = 0.012f;
+    // What it still has in its ear, and for how long: from a bad match to an exact one. After that, silence.
+    static readonly Vector2 HeardFor = new Vector2(6f, 12f);
+    const float SilenceSeconds = 4f;
+    Stimulus heard;
+    float hearing, hearingAll = 1f, quiet;
+    /// <summary>What the desk is set to bring out: the phrase, or for one that hears only the pitch the carrier.</summary>
+    Stimulus Chosen => Profile.HearsPitch ? Stimulus.Hz110 + frequencyDial.Index : Stimulus.SaidHello + phraseCartridges.Selected;
+    bool Silent => Running && hearing <= 0f && transmitLeft <= 0f && quiet >= SilenceSeconds * EmotionSense.Enough;
     float lampBase = -1f;
 
     public void ConfigureControls(ZoneSelector phrases, ZoneSelector emotions, StepControl frequency, PushButton transmit, PushButton end)
@@ -85,6 +102,7 @@ public class PhoneticExperiment : ExperimentController
         SealZones(emotionPanel, (1, "p_eq"), (2, "p_eq"), (4, "p_eq"), (3, "p_eq2"), (5, "p_eq2"));
         if (Seal(frequencyDial, "p_dial")) frequencyDial.SetIndex(2, false);
         calmScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.PhoneticCalm));
+        rapportWorth = 0.7f + (frequencyDial.Sealed ? 0f : 0.8f) + (emotionPanel.Zone(1).Sealed ? 0f : 0.8f);
     }
 
     public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
@@ -93,19 +111,24 @@ public class PhoneticExperiment : ExperimentController
     };
 
     protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
-    protected override string RunningHint => "Try other phrases and tones. Raise MATCH; keep the subject calm.";
+    protected override string RunningHint => Profile.HearsPitch
+        ? NeedsCalm ? "It is stirring. Some carriers calm it, and so may silence." : "Each carrier brings out its own emotion. A good MATCH pays more until it fades."
+        : NeedsCalm ? "It is stirring. Some phrases calm it, and so may silence." : "Each phrase brings out its own emotion. A good MATCH pays more until it fades.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
 
     protected override void Start()
     {
         phraseCartridges.Changed += i => screen.Log(Loc.F("Cartridge loaded: \"{0}\"", Loc.T(Phrases[i])));
+        phraseCartridges.Changed += i => Cut();
         emotionPanel.Changed += i => screen.Log(Loc.F("Inflection: {0}.", Loc.T(Emotions[i])));
         frequencyDial.Changed += i => screen.Log(Loc.F("Carrier frequency: {0}.", Frequencies[i]));
+        frequencyDial.Changed += i => { if (Profile.HearsPitch) Cut(); };
         transmitButton.Pressed += Transmit;
         endButton.Pressed += () => StopSession("Session ended by operator.");
-        // TRANSMIT fills up as the phrase plays, louder with the voice; it also opens the session.
+        // TRANSMIT fills up as the phrase plays, louder with the voice, and runs down for as long as it is still heard; it also opens the session.
         transmitButton.LitBy(() => Transmitting
             ? new GlowSignal(0.75f + 0.45f * Mathf.PerlinNoise(Time.time * 9f, 2f), 1f - transmitLeft / TransmitSeconds)
+            : Running && hearing > 0f ? new GlowSignal(GlowSignal.Ready, hearing / hearingAll)
             : phase == Phase.Standby || Running ? GlowSignal.Ready : GlowSignal.Idle);
         endButton.LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         if (examLamp != null) lampBase = examLamp.intensity;
@@ -153,7 +176,7 @@ public class PhoneticExperiment : ExperimentController
         int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
         screen.Log(Loc.F("Playback: \"{0}\" [{1}, {2}]", Loc.T(Phrases[phrase]), Loc.T(Emotions[emotion]), Frequencies[freq]));
         transmitLeft = TransmitSeconds;
-        silentFor = 0f;
+        quiet = 0f;
         Transmitted?.Invoke(phrase, emotion, freq);
         if (speaker != null)
         {
@@ -165,23 +188,36 @@ public class PhoneticExperiment : ExperimentController
     protected override void Simulate(float dt)
     {
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
-        agitation -= dt * 0.01f;
+        rapport = Mathf.MoveTowards(rapport, 0f, dt / RapportSeconds);
+        Boost("RAPPORT", 1f + rapportWorth * rapport);
+        // The closer it is listening, the less it takes.
+        agitation += RapportStir * rapport * dt;
         if (transmitLeft > 0f)
         {
             transmitLeft -= dt;
             if (transmitLeft <= 0f) Evaluate();
         }
-        else silentFor += dt;
-        // A link left open with nothing said on it.
-        Sense(Stimulus.Silence, Mathf.Clamp01((silentFor - 12f) / 20f));
+        else if (hearing > 0f) hearing -= dt;
+        else quiet += dt;
+        // The last phrase is in its ear until it fades; then the link is open with nothing said on it, which it hears as well.
+        if (hearing > 0f) Sense(heard, 1f);
+        else Sense(Stimulus.Silence, Mathf.Clamp01(quiet / SilenceSeconds));
+        Study.Hold("silence", Silent, EmotionSense.Rise, dt);
         UpdateLamp();
+    }
+
+    /// <summary>Another cartridge goes in, or for one that hears only the pitch another carrier: the last phrase breaks off, so that there is time to calm a subject.</summary>
+    void Cut()
+    {
+        if (hearing <= 0f || heard == Chosen) return;
+        hearing = quiet = 0f;
     }
 
     protected override void Idle(float dt)
     {
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
-        transmitLeft = 0f;
-        silentFor = 0f;
+        rapport = 0f;
+        transmitLeft = hearing = quiet = 0f;
         UpdateLamp();
     }
 
@@ -195,8 +231,15 @@ public class PhoneticExperiment : ExperimentController
                       + weights.z * (1f - Mathf.Abs(freq - targetFrequency) / 5f);
         lastMatch = match;
         response = match;
+        rapport = Mathf.Max(rapport, Mathf.InverseLerp(0.2f, 1f, match));
+        heard = Chosen;
+        hearing = hearingAll = Mathf.Lerp(HeardFor.x, HeardFor.y, match);
 
         bool hostile = (emotion == 3 || emotion == 5) && emotion != targetEmotion;
+        if (match >= 0.6f) Study.Found("match");
+        if (match >= 0.95f) Study.Found("trial");
+        if (hostile) Study.Found("hostile");
+        if (freq >= 4) Study.Found("shrill");
         if (ResearchProgress.Has("p_analyzer"))
             screen.Log(Loc.F("ANALYZER: PHRASE {0}  INFLECTION {1}  CARRIER {2}", Loc.T(phrase == targetPhrase ? "MATCHES" : "--"), Loc.T(emotion == targetEmotion ? "MATCHES" : "--"),
                 Loc.T(freq == targetFrequency ? "MATCHES" : freq < targetFrequency ? "TOO LOW" : "TOO HIGH")), TerminalScreen.Dim);
@@ -205,25 +248,24 @@ public class PhoneticExperiment : ExperimentController
         {
             screen.Log(Reply(4, phrase), TerminalScreen.White);
             screen.Log(Loc.F("Vocal pattern recorded. Trial {0} complete.", $"{trial:00}"), TerminalScreen.Green);
-            Collect(25f);
-            agitation -= 0.15f;
+            Collect(6f);
             trial++;
             NewTrial();
         }
         else if (match >= 0.6f)
         {
             screen.Log(Reply(3, phrase), TerminalScreen.White);
-            Collect(8f * match);
+            Collect(2f * match);
         }
         else if (match >= 0.4f)
         {
             screen.Log(Reply(hostile ? 0 : 2, phrase), TerminalScreen.White);
-            Collect(3f);
+            Collect(1f);
         }
         else if (match >= 0.25f)
         {
             screen.Log(hostile ? Loc.F("{0} turns towards the speaker.", subjectId) : "Faint response detected.");
-            Collect(1f);
+            Collect(0.5f);
         }
         else screen.Log("No response detected.", TerminalScreen.Dim);
 
@@ -256,8 +298,6 @@ public class PhoneticExperiment : ExperimentController
         if (hostile) Jolt(Stimulus.Hostile, 1f, scale);
         if (emotion == 1 || emotion == 5) Jolt(Stimulus.Fear, 1f, scale);
         if (freq >= 4) Jolt(Stimulus.Shrill, 1f, scale);
-        if (emotion == 4) Jolt(Stimulus.Joy, 1f, scale);
-        if (emotion == 2) Jolt(Stimulus.Sorrow, 1f, scale);
         Jolt(Stimulus.Contact, match >= 0.95f ? 1f : match >= 0.6f ? 0.6f : 0f);
     }
 
@@ -275,14 +315,26 @@ public class PhoneticExperiment : ExperimentController
         string match = lastMatch < 0f ? $"<color={TerminalScreen.Dim}>--</color>"
             : $"{TerminalScreen.Meter(lastMatch, 20, lastMatch >= 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)} {lastMatch * 100f:0}%";
         int freq = frequencyDial.Index;
-        var name = TerminalScreen.Column(9, "OUTPUT", "RESPONSE");
+        string ear = hearing > 0f ? $"{TerminalScreen.Meter(hearing / hearingAll, 10)} {Mathf.CeilToInt(hearing)} s" : $"<color={TerminalScreen.Dim}>{Loc.T(Silent ? "SILENCE" : "--")}</color>";
         return
-            $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {status}\n" +
-            $"{Loc.T("INFLECTION")} {Loc.T(Emotions[emotionPanel.Selected])}   {Loc.T("CARRIER")} {Frequencies[freq]}\n" +
-            $"{name[0]}{TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : 0.08f, 0.6f + freq * 0.35f, Time.time, 56)}\n" +
-            $"{name[1]}{TerminalScreen.Wave(response, 0.4f, Time.time * 0.7f, 56)}\n" +
-            $"{Loc.T("MATCH")} {match}   {Loc.T("TRIAL")} {trial:00}\n" +
-            $"{AgitationLine()}";
+            $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {Loc.T("INFLECTION")} {Loc.T(Emotions[emotionPanel.Selected])}   {status}\n" +
+            $"{Loc.T("CARRIER")} {Frequencies[freq]}  {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : Mathf.Max(0.08f, response * 0.6f), 0.6f + freq * 0.35f, Time.time, 48)}\n" +
+            $"{Loc.T("MATCH")} {match}   {Loc.T("RAPPORT")} {TerminalScreen.Meter(rapport, 12, TerminalScreen.Amber)}   {Loc.T("TRIAL")} {trial:00}\n" +
+            $"{Brought(Chosen, "TRANSMIT TO FIND OUT")}\n{Moods(Choices())}\n" +
+            $"{AgitationLine()}   {Loc.T("STILL HEARS")} {ear}";
+    }
+
+    System.Collections.Generic.IEnumerable<(string, Stimulus, bool)> Choices()
+    {
+        bool pitch = Profile.HearsPitch;
+        var words = pitch ? CarrierWords : PhraseWords;
+        for (int i = 0; i < words.Length; i++)
+        {
+            if (pitch ? frequencyDial.Sealed && i != frequencyDial.Index : phraseCartridges.Zone(i).Sealed) continue;
+            var said = (pitch ? Stimulus.Hz110 : Stimulus.SaidHello) + i;
+            yield return (words[i], said, hearing > 0f && heard == said);
+        }
+        yield return ("SILENCE", Stimulus.Silence, Silent);
     }
 
     /// <summary>

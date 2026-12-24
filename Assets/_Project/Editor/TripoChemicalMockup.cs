@@ -82,6 +82,7 @@ public static class TripoChemicalMockup
             ("VENT", new Color(0.05f, 0.2f, 0.45f)), ("STOP", new Color(0.5f, 0.03f, 0.02f)), ("RECORD", new Color(0.4f, 0.04f, 0.17f)));
 
         PlaceStop(root, deskSurface);
+        PlaceFile(root, deskSurface);
 
         // Side cabinets under the glass: the gas chromatograph reading the chamber air and a bottle of
         // acid on the right; the flow meter, a gas mask and the fan on the left.

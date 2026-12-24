@@ -390,7 +390,7 @@ public class CaseBoard : MonoBehaviour
             int sessions = ResearchProgress.Sessions(sid, pid);
             sb.AppendLine(Name("ON FILE") + (sessions > 0
                 ? $"{Loc.F("{0} sessions", sessions)}, {Loc.F("{0}% of the file open", ScpArchive.Percent(sid))}"
-                : $"<color={Red}>{Loc.T("Nothing. The first session of a new pairing counts double.")}</color>"));
+                : $"<color={Red}>{Loc.T("Nothing. All that the first run of a new pairing gathers counts double.")}</color>"));
             sb.Append("\n" + Loc.T(sessions > 0 ? s.Notes[(int)pid] : focus != null && focus.What == BoardItem.Kind.Subject ? s.File : p.Summary));
         }
         sheet.text = sb.ToString();

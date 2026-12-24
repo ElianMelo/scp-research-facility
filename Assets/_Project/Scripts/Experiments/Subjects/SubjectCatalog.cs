@@ -27,8 +27,18 @@ public enum Stimulus
     Silence,
     // One-off events.
     Voice, Question, Plea, Hostile, Fear, Shrill, Contact, Flash, Surge, Purge,
-    /// <summary>Phonetic: a joyful or a sorrowful inflection. Nothing answers them but the subject's emotions.</summary>
-    Joy, Sorrow,
+    // What the operator has chosen at the desk, and how well it is held. Nothing answers these but the subject's emotions,
+    // each of which has one of them in every protocol (EmotionCatalog). In the order of the controls.
+    /// <summary>Thermal: how near the chamber is to its target in each of the profiles.</summary>
+    Cryogenic, Chilled, Temperate, Heated, Incinerated, Evacuated,
+    /// <summary>Phonetic: the phrase that the subject still has in its ear.</summary>
+    SaidHello, SaidAge, SaidHelp, SaidName, SaidWant,
+    /// <summary>Phonetic, for a subject that hears only the pitch: the carrier it still has in its ear.</summary>
+    Hz110, Hz220, Hz432, Hz880, Hz1760, Hz3520,
+    /// <summary>Radiological: how near the tuning is to where the subject takes each emission in.</summary>
+    Ultraviolet, XRay, Gamma, Infrared, Microwave, Visible,
+    /// <summary>Chemical: how near the vapour of each agent is to the density that the subject answers to.</summary>
+    Acid, Pesticide, Glycerol, Caustic, Solvent, Oil,
 }
 
 /// <summary>A chamber and the protocol run in it.</summary>
@@ -48,6 +58,8 @@ public sealed class ProtocolInfo
     public string Clearance;
     /// <summary>The subject cleared with it.</summary>
     public SubjectId Partner;
+    /// <summary>Knowledge a second that comes in by itself while it runs, before any research: the later protocols are worth more.</summary>
+    public float Worth = 1f;
     public string Summary;
 }
 
@@ -120,6 +132,8 @@ public sealed class SubjectProfile
     // Phonetic: which transmission it answers each trial, and how it weighs the parts.
     public float[] PhraseOdds = { 1, 1, 1, 1, 1 };
     public float[] EmotionOdds = { 1, 1, 1, 1, 1, 1 };
+    /// <summary>Words are nothing to it: the carrier brings its emotions out, not the phrase.</summary>
+    public bool HearsPitch;
     /// <summary>The highest carrier it ever wants (index into the dial).</summary>
     public int MaxCarrier = 3;
     /// <summary>How much of the match the phrase, the inflection and the carrier make up.</summary>
@@ -240,26 +254,26 @@ public static class SubjectCatalog
             new ProtocolInfo
             {
                 Id = Protocol.Thermal, Name = "THERMAL CONDITIONING", Short = "THERMAL", Scene = "Experiment_939_Thermal",
-                Cam = "CAM 02", Chamber = "THERMAL EXPERIMENT CHAMBER", Prefix = "T", Clearance = "", Partner = SubjectId.Scp939,
-                Summary = "Hold the chamber inside a temperature profile, from cryogenics to incineration. Humidity, pressure and the lights shape the subject's response.",
+                Cam = "CAM 02", Chamber = "THERMAL EXPERIMENT CHAMBER", Prefix = "T", Clearance = "", Partner = SubjectId.Scp939, Worth = 1f,
+                Summary = "Hold a target temperature that never stays, from cryogenics to incineration. Each profile brings out another emotion of the subject: some pay, others calm it.",
             },
             new ProtocolInfo
             {
                 Id = Protocol.Phonetic, Name = "PHONETIC RESPONSE", Short = "PHONETIC", Scene = "Experiment_049_Phonetic",
-                Cam = "CAM 04", Chamber = "PHONETIC TEST CHAMBER", Prefix = "PH", Clearance = "k_049", Partner = SubjectId.Scp049,
-                Summary = "Broadcast phrases with a chosen inflection and carrier frequency. Find the transmission the subject answers to without provoking it.",
+                Cam = "CAM 04", Chamber = "PHONETIC TEST CHAMBER", Prefix = "PH", Clearance = "k_049", Partner = SubjectId.Scp049, Worth = 3.2f,
+                Summary = "Broadcast phrases with a chosen inflection and carrier frequency. Each phrase, and silence too, brings out another emotion of the subject: some pay, others calm it.",
             },
             new ProtocolInfo
             {
                 Id = Protocol.Radiological, Name = "RADIOLOGICAL EXPOSURE", Short = "RADIO", Scene = "Experiment_650_Radiological",
-                Cam = "CAM 06", Chamber = "RADIATION CHAMBER", Prefix = "RAD", Clearance = "k_650", Partner = SubjectId.Scp650,
-                Summary = "Sweep visible, ultraviolet, X-ray, gamma, infrared and microwave emissions across the subject. Find what it absorbs while keeping the dose down.",
+                Cam = "CAM 06", Chamber = "RADIATION CHAMBER", Prefix = "RAD", Clearance = "k_650", Partner = SubjectId.Scp650, Worth = 5f,
+                Summary = "Tune visible, ultraviolet, X-ray, gamma, infrared and microwave emissions to where the subject absorbs them. Each brings out another emotion: some pay, others calm it.",
             },
             new ProtocolInfo
             {
                 Id = Protocol.Chemical, Name = "CHEMICAL IMMERSION", Short = "CHEMICAL", Scene = "Experiment_106_Chemical",
-                Cam = "CAM 07", Chamber = "CHEMICAL EXPERIMENT CHAMBER", Prefix = "CHM", Clearance = "k_106", Partner = SubjectId.Scp106,
-                Summary = "Inject acids, solvents and oils as gas, mist or fog. Log the subject's reactions while keeping toxicity below seal tolerance.",
+                Cam = "CAM 07", Chamber = "CHEMICAL EXPERIMENT CHAMBER", Prefix = "CHM", Clearance = "k_106", Partner = SubjectId.Scp106, Worth = 4f,
+                Summary = "Inject acids, solvents and oils, and hold the vapour at the density the subject answers to. Each agent brings out another emotion: some pay, others calm it.",
             },
         };
 
@@ -292,7 +306,7 @@ public static class SubjectCatalog
             },
             Notes = new[]
             {
-                "Heat distresses it and it calls out in stolen voices. Thin or dry air sends its breath up the ducts. Cold and darkness wake the hunter.",
+                "Air as cool as its cell keeps it at ease; air as warm as a body it takes for prey. Fire enrages it. Thin or dry air sends its breath up the ducts. Deep cold wakes the hunter.",
                 "It answers in borrowed voices and keeps every one it hears. Frightened tones carry furthest.",
                 "Bright light on its back drives it off; it senses heat. Light makes it call out; ionizing sources wake the pack.",
                 "Aerosols mix with its breath in the ducts. Pesticide enrages it.",
@@ -324,7 +338,7 @@ public static class SubjectCatalog
             },
         };
         return s
-            .Feels(Stimulus.Heat, 0.065f).Feels(Stimulus.Cold, 0.02f).Feels(Stimulus.Vacuum, 0.014f)
+            .Feels(Stimulus.Heat, 0.042f).Feels(Stimulus.Cold, 0.02f).Feels(Stimulus.Vacuum, 0.014f)
             .Feels(Stimulus.Dry, 0.006f).Feels(Stimulus.Damp, -0.006f).Feels(Stimulus.Airflow, 0.01f).Feels(Stimulus.Dark, -0.012f)
             .Feels(Stimulus.Glare, 0.03f).Feels(Stimulus.Ionizing, 0.02f).Feels(Stimulus.Dose, 0.03f).Feels(Stimulus.Absorbed, 0.01f)
             .Feels(Stimulus.Mist, 0.01f).Feels(Stimulus.Corrosive, 0.03f).Feels(Stimulus.Irritant, 0.05f).Feels(Stimulus.Fluid, -0.005f).Feels(Stimulus.Toxic, 0.02f)
@@ -391,10 +405,10 @@ public static class SubjectCatalog
             },
             Notes = new[]
             {
-                "It reads heat and damp as fever and asks after the operator's health. Cold stirs the bodies it has cured.",
+                "It takes heat for fever, and is glad of a patient. In mild, still air it smells the Pestilence; fire it takes for plague pyres. Cold stirs the bodies it has cured.",
                 "It answers words more than tone. Personal questions and hostile tones it hears as symptoms.",
                 "A lit subject is a patient to it, and it returns the examination. Dose sickens the wing; it offers cures.",
-                "Foul air is the Pestilence to it. Medical agents interest it; caustics anger it.",
+                "Foul air is the Pestilence to it. Medical agents interest it; acid it takes for an insult.",
             },
             PhraseOdds = new[] { 1f, 2f, 1f, 2f, 1.5f },
             EmotionOdds = new[] { 2f, 1f, 1.5f, 0.5f, 1f, 0.5f },
@@ -491,11 +505,12 @@ public static class SubjectCatalog
             },
             Notes = new[]
             {
-                "It soaks up radiant heat and gives it back. In the dark nobody is watching it, and it moves.",
+                "It soaks up radiant heat and gives it back, and seems to like it. Deep cold makes it cower. In the dark nobody is watching it, and it moves.",
                 "It never answers. Contact microphones read the carrier ringing in its surface: only the frequency matters.",
                 "It absorbs at every wavelength. What it takes in, it gives back.",
                 "Fog hides it from the camera, and unseen it moves. The agents barely mark it.",
             },
+            HearsPitch = true,
             MaxCarrier = 5,
             MatchWeights = new Vector3(0.1f, 0.1f, 0.8f),
             Replies = new[]
@@ -574,7 +589,7 @@ public static class SubjectCatalog
             },
             Notes = new[]
             {
-                "Heat and damp speed its rot. Cold slows it; darkness lets it roam the walls.",
+                "Heat and damp speed its rot, and that pleases it. Cold slows it down, and it is easier to live with; fire is light, and drives it back. Darkness lets it roam the walls.",
                 "It is drawn to fear. Pleas and frightened voices bring it closer.",
                 "Sudden bright light drives it into its pocket dimension, and the room goes with it. Light keeps it out of the walls.",
                 "Corrosives answer in kind; pesticide enrages it; fluids confuse it.",

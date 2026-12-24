@@ -194,12 +194,12 @@ public class CheatMenu : MonoBehaviour
     /// <summary>
     /// Loses containment to a subject and plays all that follows: its ending, the incident's file, the run report. In
     /// this room, or from the menu in the subject's own. The room is loaded anew, so it can be done again and again, at
-    /// any moment; what a run in progress had gathered is archived first.
+    /// any moment; what a run in progress had gathered is filed first.
     /// </summary>
     System.Collections.IEnumerator GameOver(SubjectId who)
     {
         var room = FindFirstObjectByType<ExperimentController>();
-        if (room != null && !room.ContainmentLost) room.ArchiveBeforeLeaving();
+        if (room != null && !room.ContainmentLost) room.Bank();
         var partner = SubjectCatalog.Of(who).Partner;
         string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
         Loadout.Chosen = who;

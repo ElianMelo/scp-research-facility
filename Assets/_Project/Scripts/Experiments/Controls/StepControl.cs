@@ -49,7 +49,9 @@ public class StepControl : PanelControl
 
     public int Index => index;
     public int Count => steps.Length;
-    public string Value => steps.Length > 0 ? Loc.Desk(steps[Mathf.Clamp(index, 0, steps.Length - 1)]) : "";
+    /// <summary>What each position reads just now, where that isn't always the same (a scale that depends on something else): ready to be shown.</summary>
+    public Func<int, string> Reads { get; set; }
+    public string Value => Reads != null ? Reads(index) : steps.Length > 0 ? Loc.Desk(steps[Mathf.Clamp(index, 0, steps.Length - 1)]) : "";
     public float Normalized => steps.Length > 1 ? index / (float)(steps.Length - 1) : 0f;
     public override string Label => $"{Name}{Loc.Colon}{Value}";
 

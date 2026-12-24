@@ -90,12 +90,10 @@ public static class ExperimentSceneBuilder
         var room = new Room("939", "ControlRoom", "TestChamber_939", "ChamberCam");
 
         var profiles = KeySelector(room.Control, "ProfileKeys", "PROFILE", ThermalExperiment.ProfileNames);
-        var caps = FindAll(room.Control, "ButtonCap");
-        var cold = Button(caps[0], "COLD INJECTION", true);
-        var hot = Button(caps[1], "HEAT INJECTION", true);
-        var housings = FindAll(room.Control, "ButtonHousing");
-        GlowKit.Button(cold, housings[0], GlowKit.Blue);
-        GlowKit.Button(hot, housings[1], GlowKit.Orange);
+        // The temperature stays where it is put: upright is the profile's rest, to the left is colder, to the right hotter.
+        var heating = Flip(Find(room.Control, "HeatHandle").transform, "TEMPERATURE", ThermalExperiment.LeverLabels, ThermalExperiment.LeverSide, 32f, true);
+        GlowKit.Lever(heating, Find(room.Control, "HeatBase").transform, GlowKit.Warm, false);
+        heating.ConfigureMounts(Find(room.Control, "HeatBase").transform);
         var power = Knob(Find(room.Control, "Knob"), "THERMAL POWER", ThermalExperiment.PowerSteps, 2, -120f, 120f);
         GlowKit.Knob(power, Find(room.Control, "DialPlate").transform, GlowKit.Amber, -120f, 120f);
         var sliders = Sliders(room.Control);
@@ -114,7 +112,7 @@ public static class ExperimentSceneBuilder
         GlowKit.Wheel(vent, vent.transform.GetChild(0), GlowKit.Amber);
 
         var experiment = room.Experiment<ThermalExperiment>(Protocol.Thermal, Find(room.Chamber, "SCP-939"));
-        experiment.ConfigureControls(profiles, cold, hot, power, humidity, pressure, lever, rec, lights, vent);
+        experiment.ConfigureControls(profiles, heating, power, humidity, pressure, lever, rec, lights, vent);
         experiment.ConfigureChamber(Light(room.Chamber, "Light_TubeCold"), Light(room.Chamber, "Light_HeatLamp"), Light(room.Chamber, "Light_Fill"));
         ChamberVfxBuilder.Thermal(room.Chamber, room.Feed, experiment);
         return Finish(room, path, report);
@@ -282,6 +280,9 @@ public static class ExperimentSceneBuilder
         AddGauges(room);
         AddStop(room);
         PairTags(room.Control);
+        // The protocol's file on the desk, and what to do in an interference beside the station: both can be picked up and read.
+        Paper(room.Control, "ProtocolBoard", "PROTOCOL FILE", PaperKind.Protocol, new Vector3(0.062f, 0.0045f, -0.085f));
+        Paper(room.Control, "AnomalyNotice", "ANOMALY NOTICE", PaperKind.Notice, new Vector3(0.03f, 0.0045f, -0.1f));
 
         var op = room.Operator;
         op.cullingMask &= ~(1 << UiLayer);
@@ -615,6 +616,7 @@ public static class ExperimentSceneBuilder
         label.raycastTarget = false;
 
         new GameObject("TutorialHud").AddComponent<TutorialHud>();
+        new GameObject("RunPapers").AddComponent<RunPapers>();
         return label;
     }
 
@@ -825,6 +827,16 @@ public static class ExperimentSceneBuilder
         return null;
     }
 
+    /// <summary>A clipboard whose sheet can be taken in hand (PaperBoard).</summary>
+    static void Paper(Transform controlRoom, string name, string label, PaperKind kind, Vector3 finger)
+    {
+        var board = Find(controlRoom, name);
+        if (board == null) return;
+        var paper = board.AddComponent<PaperBoard>();
+        paper.Configure(label, kind, board.transform.Find("Page").GetComponent<Renderer>(), finger);
+        paper.ConfigureMounts();
+    }
+
     /// <summary>The strip of tape beside a control (TripoMockupKit.Tag).</summary>
     static void PairTags(Transform controlRoom)
     {
@@ -939,13 +951,13 @@ public static class ExperimentSceneBuilder
     /// (parts on a curved desk are turned to face it): towards the operator in its first position,
     /// away in its last.
     /// </summary>
-    static StepControl Flip(Transform stick, string label, string[] steps, int start, float angle)
+    static StepControl Flip(Transform stick, string label, string[] steps, int start, float angle, bool sideways = false)
     {
         var control = stick.gameObject.AddComponent<StepControl>();
         control.Configure(label, steps, start, true);
         var seat = GameObject.Find("OperatorCam");
         var away = seat != null ? Vector3.ProjectOnPlane(stick.position - seat.transform.position, Vector3.up).normalized : Vector3.forward;
-        var axis = Quaternion.Inverse(stick.rotation) * Vector3.Cross(Vector3.up, away);
+        var axis = Quaternion.Inverse(stick.rotation) * Vector3.Cross(Vector3.up, sideways ? Vector3.Cross(Vector3.up, away) : away);
         control.ConfigureMotion(stick, axis, -angle, angle, Vector3.zero, Vector3.zero);
         control.ConfigureVoice(stick.name == "ToggleStick" ? ControlVoice.Toggle : ControlVoice.Lever);
         return control;

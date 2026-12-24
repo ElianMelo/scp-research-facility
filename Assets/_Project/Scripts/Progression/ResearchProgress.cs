@@ -23,7 +23,8 @@ public enum PurchaseResult { Bought, Maxed, Classified, TooExpensive, Unknown }
 /// <summary>
 /// The facility's research record, kept between runs and between sessions of the game: knowledge,
 /// the levels bought in the research grid, the runs on file and the sessions archived for each
-/// pairing of subject and protocol (the cross-test record), and each subject's file (ScpArchive).
+/// pairing of subject and protocol (the cross-test record), each subject's file (ScpArchive) and what has
+/// been found out about each protocol (ProtocolSheet).
 /// Saved as JSON in the player's data folder after every change that matters.
 /// </summary>
 public static class ResearchProgress
@@ -39,10 +40,13 @@ public static class ResearchProgress
         public List<string> pairings = new List<string>();
         public List<int> pairingSessions = new List<int>();
         public List<ScpArchive.Record> files = new List<ScpArchive.Record>();
+        public List<string> findings = new List<string>();
+        public List<string> unreadFindings = new List<string>();
     }
 
     static readonly Dictionary<string, int> levels = new Dictionary<string, int>();
     static readonly Dictionary<string, int> pairings = new Dictionary<string, int>();
+    static readonly HashSet<string> findings = new HashSet<string>(), unreadFindings = new HashSet<string>();
     static float knowledge;
     static float lifetime;
     static int runs;
@@ -123,7 +127,7 @@ public static class ResearchProgress
         return total;
     }
 
-    /// <summary>Credits knowledge to the facility (sessions archived, run stipends, cheats).</summary>
+    /// <summary>Credits knowledge to the facility (runs filed, their stipends, cheats).</summary>
     public static void AddKnowledge(float amount, bool countsAsEarned = true)
     {
         Load();
@@ -145,7 +149,7 @@ public static class ResearchProgress
 
     static string PairingKey(SubjectId subject, Protocol protocol) => $"{subject}/{protocol}";
 
-    /// <summary>Sessions archived with data for a pairing of subject and protocol.</summary>
+    /// <summary>Sessions on file for a pairing of subject and protocol: those of every run that was filed.</summary>
     public static int Sessions(SubjectId subject, Protocol protocol)
     {
         Load();
@@ -159,12 +163,33 @@ public static class ResearchProgress
         return pairings.Count(p => p.Value > 0);
     }
 
-    public static void RecordSession(SubjectId subject, Protocol protocol)
+    public static void RecordSession(SubjectId subject, Protocol protocol, int count = 1)
     {
         Load();
-        pairings[PairingKey(subject, protocol)] = Sessions(subject, protocol) + 1;
+        pairings[PairingKey(subject, protocol)] = Sessions(subject, protocol) + count;
         Save();
         Changed?.Invoke();
+    }
+
+    /// <summary>What has been found out about running a protocol (ProtocolSheet.Key).</summary>
+    public static bool HasFinding(string key) { Load(); return findings.Contains(key); }
+    /// <summary>Found out, and not yet seen on the protocol's sheet.</summary>
+    public static bool UnreadFinding(string key) { Load(); return unreadFindings.Contains(key); }
+
+    /// <summary>Files a finding; false if it was on file already.</summary>
+    public static bool AddFinding(string key)
+    {
+        Load();
+        if (!findings.Add(key)) return false;
+        unreadFindings.Add(key);
+        Save();
+        return true;
+    }
+
+    public static void ReadFinding(string key)
+    {
+        Load();
+        if (unreadFindings.Remove(key)) Save();
     }
 
     public static void RecordRun()
@@ -190,6 +215,8 @@ public static class ResearchProgress
         Load();
         levels.Clear();
         pairings.Clear();
+        findings.Clear();
+        unreadFindings.Clear();
         ScpArchive.Wipe();
         knowledge = lifetime = 0f;
         runs = 0;
@@ -207,6 +234,8 @@ public static class ResearchProgress
         loaded = true;
         levels.Clear();
         pairings.Clear();
+        findings.Clear();
+        unreadFindings.Clear();
         knowledge = lifetime = 0f;
         runs = 0;
         try
@@ -221,6 +250,8 @@ public static class ResearchProgress
                 if (UpgradeCatalog.Get(data.ids[i]) != null) levels[data.ids[i]] = data.levels[i];
             if (data.pairings != null && data.pairingSessions != null)
                 for (int i = 0; i < data.pairings.Count && i < data.pairingSessions.Count; i++) pairings[data.pairings[i]] = data.pairingSessions[i];
+            if (data.findings != null) findings.UnionWith(data.findings);
+            if (data.unreadFindings != null) unreadFindings.UnionWith(data.unreadFindings);
             ScpArchive.Restore(data.files);
         }
         catch (Exception e)
@@ -231,7 +262,7 @@ public static class ResearchProgress
 
     static void Save()
     {
-        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs, files = ScpArchive.Stored() };
+        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs, files = ScpArchive.Stored(), findings = findings.ToList(), unreadFindings = unreadFindings.ToList() };
         foreach (var pair in levels)
         {
             data.ids.Add(pair.Key);

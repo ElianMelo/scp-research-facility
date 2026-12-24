@@ -41,8 +41,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Ceiling: 1000
     - _Paint: 0.16
-    - _Reach: 6
+    - _Reach: 7
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -79,6 +79,8 @@ public static class ChamberVfxBuilder
         var o = chamber.position;
         var floor = FloorPlane(root, o.y);
         var ceiling = CeilingPlane(root, o.y + 3.6f);
+        rig.GetComponent<ChamberSurfaces>().ConfigureClouds(FeedQuad(feed, "ChamberClouds", Mat("VFX_ChamberClouds", "SCP/VFX/ChamberClouds", null)),
+            new Bounds(o + Vector3.up * 1.8f, new Vector3(7f, 3.6f, 7f)));
         var centre = o + new Vector3(0f, 0.4f, 0.4f);
 
         // Cold: fog pooling over the floor; the dewar's jet with its hiss.
