@@ -211,6 +211,13 @@ internal static class GlowKit
         Fit(button.gameObject, light, ring, reach > 1f ? Spill(ring, 0.17f * reach, 0.85f, light) : Spill(ring, 0.075f, 0.6f, light));
     }
 
+    /// <summary>The button that ends the run, in its box: a ring round its collar, which fills as it is held down.</summary>
+    internal static void Stop(EndRunButton button, Transform box, Color light)
+    {
+        var ring = Ring(box, new Vector3(0f, ControlKit.StopTop, ControlKit.StopAhead), Quaternion.identity, 0.0475f, 0.0535f, -0.001f, 0.0062f, light, 0f, 360f, true);
+        Fit(button.gameObject, light, ring, Spill(ring, 0.07f, 0.55f, light));
+    }
+
     /// <summary>A knob on a dial plate: a ring round the plate, lit from the first setting to where the knob points.</summary>
     internal static void Knob(StepControl knob, Transform plate, Color light, float from, float to)
     {

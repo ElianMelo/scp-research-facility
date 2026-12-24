@@ -459,6 +459,20 @@ public static class TripoMockupKit
         }
     }
 
+    /// <summary>
+    /// The button that ends the run, bolted square on the desk's right wing: in the same place in every room,
+    /// in reach and yet away from the controls of the protocol. Keep the wing round it clear.
+    /// </summary>
+    internal static void PlaceStop(Transform root, MeshCollider desk)
+    {
+        const float x = 0.643f;
+        var area = desk.GetComponent<Renderer>().bounds;
+        float z = DeskLine(area) + 0.445f;
+        var box = DeskAt(Spawn("StopBox", root, Vector3.zero), desk, x, z, true, -FacingYaw(area, area.center.x + x, z));
+        if (box == null) return;
+        Spawn("StopCap", root, Vector3.zero).transform.SetPositionAndRotation(box.transform.TransformPoint(new Vector3(0f, ControlKit.StopTop, ControlKit.StopAhead)), box.transform.rotation);
+    }
+
     /// <summary>A strip of embossed tape on the desk naming the control beside it, x metres from its centre at world z.</summary>
     internal static void Tag(string text, Transform root, MeshCollider desk, float x, float z, float extraYaw = 0f)
     {

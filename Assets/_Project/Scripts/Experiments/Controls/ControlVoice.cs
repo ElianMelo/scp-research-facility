@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>What a control sounds like in the hand.</summary>
-public enum ControlVoice { Button, Key, Knob, Slider, Lever, Toggle, Lock, Wheel, Cartridge, Breaker, Handle, Tap }
+public enum ControlVoice { Button, Key, Knob, Slider, Lever, Toggle, Lock, Wheel, Cartridge, Breaker, Handle, Tap, Stop }
 
 /// <summary>What the hand just did with it.</summary>
 public enum ControlTouch
@@ -37,6 +37,7 @@ public static class ControlSounds
             ControlVoice.Wheel => touch switch { ControlTouch.Step => ("Wheel", 0.7f), ControlTouch.Stop => ("LeverStop", 0.6f), _ => (null, 0f) },
             ControlVoice.Cartridge => touch switch { ControlTouch.Down => ("Cartridge", 0.75f), _ => (null, 0f) },
             ControlVoice.Handle => touch switch { ControlTouch.Down => ("Relay", 0.45f), ControlTouch.Step => ("Wheel", 0.5f), ControlTouch.Stop => ("LeverStop", 0.8f), _ => (null, 0f) },
+            ControlVoice.Stop => touch switch { ControlTouch.Down => ("Press", 0.9f), ControlTouch.Stop => ("Breaker", 0.9f), ControlTouch.Up => ("Release", 0.6f), _ => (null, 0f) },
             ControlVoice.Tap => touch switch { ControlTouch.Down => ("Toggle", 0.6f), ControlTouch.Up => ("Release", 0.45f), _ => (null, 0f) },
             _ => touch switch { ControlTouch.Down => ("Latch", 0.35f), ControlTouch.Step => ("Lever", 0.7f), ControlTouch.Stop => ("Breaker", 1f), _ => ((string)null, 0f) },
         };

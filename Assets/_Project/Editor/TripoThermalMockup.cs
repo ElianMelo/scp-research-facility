@@ -112,6 +112,8 @@ public static class TripoThermalMockup
             Tag(i == 0 ? "RECORD" : "LIGHTS", root, deskSurface, x - 0.022f, Front(x) + 0.083f);
         }
 
+        PlaceStop(root, deskSurface);
+
         kit.OnTop("CagedLamp", cabinet, -0.2f, 0.2f, 0f);
         kit.OnTop("Mug", cabinet, -0.14f, -0.14f, 40f);
         kit.OnTop("Ashtray", leftCabinet, 0.16f, -0.18f, 20f);

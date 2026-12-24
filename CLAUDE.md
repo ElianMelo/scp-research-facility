@@ -27,6 +27,16 @@ An incremental game about running experiments on SCP entities.
 - Flat UI is only for **screens** (the CRT terminal, monitors) and **reports**, and for the ending that takes the whole screen when containment is lost, with the incident's file after it.
 - Each manipulation can become a **minigame** worked through the physical controls (asked for the thermal room first).
 
+### Tutorial messages and settings
+
+Asked for: a clean screen. **What explains the game is a soft tutorial**: hidden until it is asked for, and it can be switched off for good.
+
+- **One line on the screen, `[H] SHOW TUTORIAL`**, and H opens the panel with the keys, the room's station and how to end the run (`TutorialHud`). Nothing else explains keys on the screen.
+- **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log.
+- **How a control is worked** (`[WHEEL, OR RIGHT BUTTON + MOUSE]`) stands beside its name only while the tutorial is on. What the operator has to know at that moment always shows: the control's name and value, STEP CLOSER, and what a failed control needs.
+- **Settings are on the pause screen** (Esc): TUTORIAL MESSAGES (off hides the H line, the panel and the bracketed text), MOUSE SPEED and VOLUME. `GameSettings` keeps them in `PlayerPrefs`; `SettingRows` draws and works the rows, for any facility screen. A new option is a row there.
+- To silence the game for a scene set `GameSettings.Hush`, never `AudioListener.volume`, which is the player's.
+
 ## Control lights and faults
 
 Asked for with photos of an RGB keyboard, a RØDE Streamer X and ring-lit push buttons: **no lamps floating over the desk; the controls themselves glow** and throw a little of their light on the panel round them. The light always says what state the control is in.
@@ -51,7 +61,7 @@ Asked for with photos of an RGB keyboard, a RØDE Streamer X and ring-lit push b
 - The first comes after 20–30 s of running, then one every 28–46 s, sooner when it is agitated. One at a time, two when it is very agitated. An interference also breaks one at stages 2 and 3.
 - **Fixed by hand on the control:** hit a button until it lights again (about four hits); work a slider, knob, lever or toggle back and forth. The hover text says which, and shows how far along it is.
 - Each fault cuts the data rate to 70 %. The terminal logs it in words that fit the subject (`FaultLines` in its profile), names the control, and a bad contact buzzes where it is.
-- **It must stay fair:** the controls that stop a run or protect the operator never fail (session lever, arm key, START, STOP, END, VENT, the vent wheel, purge, doors, breaker, countermeasure station). Each room lists the controls that can fail in `Fallible`; COUNTERMEASURE DRILLS make faults rarer.
+- **It must stay fair:** the controls that stop a run or protect the operator never fail (END RUN, session lever, arm key, START, STOP, END, VENT, the vent wheel, purge, doors, breaker, countermeasure station). Each room lists the controls that can fail in `Fallible`; COUNTERMEASURE DRILLS make faults rarer.
 - F1 → TRIGGER CONTROL FAULT starts one.
 
 ## The control rooms
@@ -88,7 +98,8 @@ In every room the countermeasure station (on a wall behind or beside the chair),
 | Wheel | works what is held or looked at; where there is nothing to turn, it zooms |
 | Right button | while it is down, the mouse moves the control instead of the view |
 | Space, middle button | a closer look, and back |
-| Q/E, C or Ctrl, F, Esc | lean out, duck, flashlight (about 13 s, then it recharges), pause |
+| Q/E, C or Ctrl, F | lean out, duck, flashlight (about 13 s, then it recharges) |
+| H, Esc | the tutorial panel; pause and settings |
 
 - **What a control does has to be seen while it is worked** (asked for twice): from the place at the desk the controls and the monitor are a look apart, and the hand stays on a control for 3 s after the last notch of the wheel (`RollHold`), so that it goes on being worked with the eyes on the monitor. What is held is named at the bottom of the view then, clear of the picture.
 - **Reach:** what a real arm can do from where they stand, and 6 cm more (`OperatorHands.Short`, `giving`). The eyes never lean. What is further off says STEP CLOSER, and walking away from what is held lets go of it. So **every control has to be within an arm's length (about 0.7 m from the shoulder) of a place where one can stand**. One overhead hangs ahead of that place, not over it, so that it is looked up at by about 40°: from right under it no arm looks right.
@@ -118,7 +129,7 @@ Asked for with photos of researchers at microscopes: **a research doctor's arms*
   - **Only the operator's own eyes see the body and the arms** (it has no head): mirrors, the flood, the recording and the wrong window don't. In an ending there is no body, only hands when they are held up.
   - Elbow, wrist and hand rise over whatever is under them, and stay on this side of what stands between them and the eyes (`Before`).
 - The three numbers that say where the shoulders are (`JOINT` in the bake, `Shoulders` and `Out` in `OperatorHands`, `eyes` in `OperatorBody`) have to agree.
-- **A hand holds a control the way that control is held, and touches it** (the user's correction, after a fist hung beside a ball and a rim): a fingertip on a button, finger and thumb on a slider, toggle or tap, the fingertips round a knob, the palm over a ball, a fist round a bar, the fingers through a wheel with the thumb along its rim. `HandGrip.cs` does it: the control says what is held (`PanelControl.Grasp` gives a `Grip`: shape, middle, axis and size, measured from its mesh), and `HandSkeleton` turns the hand to it the way that is easiest on the wrist and closes each finger until it meets it. There are no fixed poses but pointing and resting.
+- **A hand holds a control the way that control is held, and touches it** (the user's correction, after a fist hung beside a ball and a rim): a fingertip on a button (the palm on END RUN, which is a mushroom), finger and thumb on a slider, toggle or tap, the fingertips round a knob, the palm over a ball, a fist round a bar, the fingers through a wheel with the thumb along its rim. `HandGrip.cs` does it: the control says what is held (`PanelControl.Grasp` gives a `Grip`: shape, middle, axis and size, measured from its mesh), and `HandSkeleton` turns the hand to it the way that is easiest on the wrist and closes each finger until it meets it. There are no fixed poses but pointing and resting.
 - **Every finger has inverse kinematics** (asked for: "match the fingers with the position of the interactable elements"), in `HandReach.cs`, on top of that rough pose. `GripSurface` is the control's real mesh, made beside the game as the room starts. `HandSkeleton.Begin` and `More` find each fingertip its own place on it, one finger a frame; `Follow` keeps it there while the control moves. Joints stop where real ones do, the rest of the finger stays out of the control and off its neighbour, and a finger with nothing to touch lies relaxed.
 - **Fingers stay planted on the part:** they go round with a knob. One that is carried too far, or can't stay without sinking in, lifts and steps to a better place; when the whole hand would have to jump (a wheel, a knob turned far), it lets go, moves round and takes hold again. What turns inside the hand (the release handle's ball) has `Grip.slips`.
 - **At the desk the arm is bent, not the hand** (the user's correction, with a sketch, after straight sleeves with a twisted wrist hid the buttons): the elbow is out to its own side, the forearm comes across from there and the hand carries on in its line, so that both the hand and the control can be seen. Never turn the wrist to show a control. `OperatorHands` does it (`elbowOut`, `Lie`): it tries ways for the elbow to be swung and takes the one nearest to its liking that is clear of everything with the wrist nearly straight.
@@ -376,7 +387,7 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 ## Progression
 
-- A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early (Esc → pause → End run early). The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
+- A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then credits the knowledge. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
 - The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost several runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
 - The **main menu is the experiment scheduler**: pick a cleared subject, then a cleared protocol (Enter, or 1–4 to begin). A **cross-test record** shows the sessions on file for every pairing. The first archived session of a pairing counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. Sessions per pairing are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.

@@ -280,6 +280,7 @@ public static class ExperimentSceneBuilder
         room.Controller.ConfigureScene(room.Terminal, room.Subject, room.FeedClock);
         AddSubjects(room);
         AddGauges(room);
+        AddStop(room);
         PairTags(room.Control);
 
         var op = room.Operator;
@@ -593,7 +594,7 @@ public static class ExperimentSceneBuilder
         return terminal;
     }
 
-    /// <summary>Screen-space label beside the cursor naming the control under it, and the key help.</summary>
+    /// <summary>Screen-space label beside the cursor naming the control under it, and the tutorial messages.</summary>
     static TMP_Text BuildHud()
     {
         var canvasGo = new GameObject("OperatorHud", typeof(RectTransform));
@@ -613,16 +614,7 @@ public static class ExperimentSceneBuilder
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.raycastTarget = false;
 
-        var help = new GameObject("Help", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-        help.gameObject.layer = UiLayer;
-        help.transform.SetParent(canvasGo.transform, false);
-        help.rectTransform.anchorMin = help.rectTransform.anchorMax = help.rectTransform.pivot = Vector2.zero;
-        help.rectTransform.anchoredPosition = new Vector2(14, 10);
-        help.rectTransform.sizeDelta = new Vector2(1500, 28);
-        UseUiFont(help, 16f);
-        help.color = new Color(0.42f, 0.66f, 0.48f, 0.85f);
-        help.text = "[WASD] WALK   [LMB] PRESS, HOLD   [WHEEL] ADJUST   [RMB] MOVE BY HAND   [SPACE] ZOOM   [Q/E] LEAN   [C] DUCK   [F] FLASHLIGHT   [ESC] PAUSE";
-        help.raycastTarget = false;
+        new GameObject("TutorialHud").AddComponent<TutorialHud>();
         return label;
     }
 
@@ -1022,6 +1014,16 @@ public static class ExperimentSceneBuilder
         var desk = Find(room.Control, "Desk").transform;
         for (int i = 0; desk.Find("PanelGauge_" + i) is Transform gauge && gauge != null; i++)
             gauge.gameObject.AddComponent<NeedleGauge>().Configure(room.Controller, i, gauge.Find("Needle"));
+    }
+
+    /// <summary>The button that ends the run (TripoMockupKit.PlaceStop). It is always fitted, and never one that can fail.</summary>
+    static void AddStop(Room room)
+    {
+        var cap = Find(room.Control, "StopCap");
+        var button = cap.AddComponent<EndRunButton>();
+        button.Configure("END RUN", cap.transform.parent.InverseTransformDirection(-cap.transform.up) * 0.011f);
+        button.ConfigureMounts();
+        GlowKit.Stop(button, Find(room.Control, "StopBox").transform, GlowKit.Red);
     }
 
     /// <summary>The keys of a block set down by TripoMockupKit.PlaceKeys, one per name; each sinks into its frame.</summary>

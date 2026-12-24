@@ -5,8 +5,9 @@ using UnityEngine.Rendering;
 /// <summary>
 /// The countermeasure stations on the walls (CountermeasureStation): one machine per protocol on the same
 /// plate, a glass on the left that shows what is wrong, the room's own controls in the middle, and on the
-/// right the heavy handle that tests the setting. Everything the operator needs to know is on the plate
-/// itself: the terminal is behind them. No scale has a number on it: there is nothing to remember.
+/// right the heavy handle that tests the setting. Nothing on the plate says how it is worked: the terminal does,
+/// the first time (CountermeasureStation.Task), and the tutorial (TutorialHud). No scale has a number on it:
+/// there is nothing to remember.
 /// Modelled in code, in metres, with no store pack. A station stands on the wall by its middle, its front
 /// to its own -Z, X to the operator's right.
 /// </summary>
@@ -138,7 +139,7 @@ internal static class StationKit
 
     // ---------------------------------------------------------------- what they share
 
-    /// <summary>The plate: a steel tray with the room's enamel let into it, bolted on, and a gutter along the bottom for the instructions.</summary>
+    /// <summary>The plate: a steel tray with the room's enamel let into it, bolted on, and a row of louvres along the bottom.</summary>
     static void Plate(string id)
     {
         var s = new ShapeBuilder();
@@ -147,23 +148,20 @@ internal static class StationKit
         foreach (int x in new[] { -1, 1 })
             foreach (int y in new[] { -1, 1 })
                 s.Screw(ControlKit.Steel, ControlKit.Hole, x * (HalfWidth - 0.028f), 0.0198f, y * (HalfHeight - 0.028f), 0.0062f, x * 40f + y * 25f);
+        for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 9; i++)
+                s.At((i - 4) * 0.088f, 0.0199f, -0.198f - row * 0.0125f).Plate(ControlKit.Hole, 0.07f, 0.0055f, 0.0005f, 0.0026f, 0.0001f);
         var plate = Part("StationPlate", s, root);
         ControlKit.PaintLikeDesk(plate, id);
     }
 
-    static void Title(string name, string how, float aside = 0f)
+    static void Title(string name)
     {
         var s = new ShapeBuilder();
         s.Plate(ControlKit.Brass, 0.25f, 0.03f, 0.0018f, 0.003f, 0.0006f);
         foreach (int x in new[] { -1, 1 }) s.Screw(ControlKit.Steel, ControlKit.Hole, x * 0.1175f, 0.0016f, 0f, 0.003f, 30f * x);
         Part("StationName", s, Mount("Name", 0f, 0.208f));
         Text(name, 0f, 0.208f, 0.0165f, ControlKit.Ink, 0.0026f);
-
-        var card = new ShapeBuilder();
-        card.Plate(ControlKit.Mat("StationCard", new Color(0.66f, 0.6f, 0.44f), 0f, 0.35f, "Office_Wear", 5f, 0.3f, 0.2f), 0.9f, 0.038f, 0.0014f, 0.003f, 0.0004f);
-        foreach (int x in new[] { -1, 1 }) card.Screw(ControlKit.Steel, ControlKit.Hole, x * 0.438f, 0.0012f, 0f, 0.0028f, 55f * x);
-        Part("StationCard", card, Mount("Card", 0f, -0.2105f));
-        Text(how, aside, -0.2105f, 0.0172f, new Color(0.03f, 0.025f, 0.02f), 0.0022f, 0.86f);
     }
 
     /// <summary>The bezel of a round glass: a heavy turned ring with bolts in it.</summary>
@@ -306,7 +304,7 @@ internal static class StationKit
 
     static CountermeasureStation Air()
     {
-        Title("AIR BALANCE", "1 PULL    2 TURN THE WAY THE LIGHT RUNS    3 PULL AGAIN    GREEN IS RIGHT");
+        Title("AIR BALANCE");
         var glass = Porthole("AirGlass", -0.325f, 0.012f, 0.108f, Pane("AirGlass", "SCP/Stations/AirGlass"));
         var warm = Dial(-0.078f, 0.105f, "COLD", "HOT");
         var damp = Dial(0.078f, 0.105f, "DRY", "DAMP");
@@ -324,7 +322,7 @@ internal static class StationKit
 
     static CountermeasureStation Neutralizer()
     {
-        Title("NEUTRALIZER", "1 MIX    2 PULL    3 ADD WHERE THE LIGHT SWELLS    GREEN IS RIGHT", 0.14f);
+        Title("NEUTRALIZER");
         var glass = Porthole("ResidueDish", -0.342f, 0.012f, 0.1f, Pane("ResidueDish", "SCP/Stations/ResidueDish"));
 
         // The column, between two steel caps, with a rule beside it that has no figures.
@@ -435,7 +433,7 @@ internal static class StationKit
 
     static CountermeasureStation Wave()
     {
-        Title("SAFE WAVE", "1 PULL    2 TURN THE WAY THE LIGHT RUNS    3 PULL AGAIN    GREEN IS RIGHT");
+        Title("SAFE WAVE");
         var glass = Porthole("Scope", -0.325f, 0.012f, 0.108f, Pane("Scope", "SCP/Stations/Scope"));
 
         // The band: a lit card behind a slot, marked and not numbered, and a hand that runs along it.
@@ -495,7 +493,7 @@ internal static class StationKit
 
     static CountermeasureStation Shields()
     {
-        Title("RAY SHIELDING", "1 PULL    2 SLIDE THE WAY THE LIGHT RUNS    3 PULL AGAIN    GREEN IS RIGHT");
+        Title("RAY SHIELDING");
         // The chamber's window, in a bolted frame of lead.
         const float gx = -0.316f, gy = 0.012f, width = 0.258f, height = 0.206f;
         var s = new ShapeBuilder();

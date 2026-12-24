@@ -81,6 +81,8 @@ public static class TripoChemicalMockup
             ("SAMPLE", new Color(0.5f, 0.46f, 0.34f)), ("START", new Color(0.06f, 0.33f, 0.09f)), ("INJECT", new Color(0.62f, 0.27f, 0.03f)),
             ("VENT", new Color(0.05f, 0.2f, 0.45f)), ("STOP", new Color(0.5f, 0.03f, 0.02f)), ("RECORD", new Color(0.4f, 0.04f, 0.17f)));
 
+        PlaceStop(root, deskSurface);
+
         // Side cabinets under the glass: the gas chromatograph reading the chamber air and a bottle of
         // acid on the right; the flow meter, a gas mask and the fan on the left.
         var cabinet = kit.SideCabinet(1.36f, 0.84f, 41f);

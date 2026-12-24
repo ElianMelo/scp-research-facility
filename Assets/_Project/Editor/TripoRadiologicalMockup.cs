@@ -82,6 +82,8 @@ public static class TripoRadiologicalMockup
         DeskAt(Spawn("DosimeterCharger", root, Vector3.zero), deskSurface, 0.41f, FrontRow(area, 0.41f) + 0.06f, true);
         DeskAt(Spawn("Mug", root, Vector3.zero), deskSurface, -0.61f, FrontRow(area, -0.61f) + 0.1f, false);
 
+        PlaceStop(root, deskSurface);
+
         // Side cabinets under the slits, their middles kept clear for the view down the halls: the chart
         // recorder and the warning beacon on the right, the Geiger meter on the left. The fan is on
         // the filing cabinet by the rear door.

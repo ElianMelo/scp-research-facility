@@ -240,7 +240,7 @@ public abstract class Ending : MonoBehaviour
     {
         if (Current == this) Current = null;
         if (sight != null) Surroundings(1f);
-        AudioListener.volume = 1f;
+        GameSettings.Hush = 1f;
         if (muffler != null) Destroy(muffler);
         if (operatorCam != null && operatorCam.cullingMask == 0) operatorCam.cullingMask = operatorMask;
         if (picture != null) picture.Release();
@@ -575,7 +575,7 @@ public abstract class Ending : MonoBehaviour
     void Hear(float dt)
     {
         world = Mathf.MoveTowards(world, worldGoal, dt * worldRate);
-        AudioListener.volume = world;
+        GameSettings.Hush = world;
         muffled = Mathf.MoveTowards(muffled, muffledGoal, dt * 3f);
         if (muffler != null) muffler.cutoffFrequency = Mathf.Lerp(22000f, 420f, Mathf.Sqrt(muffled));
         bed.volume = Mathf.MoveTowards(bed.volume, bedGoal, dt * 0.8f);
@@ -627,7 +627,7 @@ public abstract class Ending : MonoBehaviour
         {
             // The room is heard again under the report.
             world = Mathf.MoveTowards(world, 1f, Time.unscaledDeltaTime);
-            AudioListener.volume = world;
+            GameSettings.Hush = world;
             return;
         }
         if (!onFile)

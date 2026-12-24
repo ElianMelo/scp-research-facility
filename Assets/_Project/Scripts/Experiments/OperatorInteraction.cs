@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 /// <summary>
 /// The operator, in the first person: the mouse looks about and W, A, S and D walk (OperatorWalk). Nothing else
@@ -74,6 +75,7 @@ public class OperatorInteraction : MonoBehaviour
     AudioSource audioSource;
     AudioClip clickClip;
     OperatorCrosshair crosshair;
+    Image backing;
     readonly RaycastHit[] hits = new RaycastHit[64];
 
     /// <summary>The control in the middle of the view and in reach, or the one held.</summary>
@@ -145,6 +147,7 @@ public class OperatorInteraction : MonoBehaviour
         locked = true;
         Hover(null);
         if (hoverLabel != null) hoverLabel.text = "";
+        if (backing != null) backing.enabled = false;
         if (crosshair != null) crosshair.Show(false, false, false, 1f);
         if (walk != null) walk.TakeSeat();
         enabled = false;
@@ -186,6 +189,7 @@ public class OperatorInteraction : MonoBehaviour
         if (hoverLabel != null)
         {
             hoverLabel.text = "";
+            backing = Backing(hoverLabel);
             crosshair = OperatorCrosshair.Make(hoverLabel.canvas.transform);
         }
         yaw = bodyYaw = HomeRotation.eulerAngles.y;
@@ -218,7 +222,7 @@ public class OperatorInteraction : MonoBehaviour
         if (byHand) hand += moved;
         else
         {
-            float slow = sensitivity * cam.fieldOfView / baseFov;
+            float slow = sensitivity * GameSettings.LookSpeed * cam.fieldOfView / baseFov;
             yaw = Mathf.Repeat(yaw + moved.x * slow + 180f, 360f) - 180f;
             pitch = Mathf.Clamp(pitch + moved.y * slow, -pitchLimits.y, pitchLimits.x);
         }
@@ -449,14 +453,35 @@ public class OperatorInteraction : MonoBehaviour
         if (crosshair != null) crosshair.Show(!menu, near, grabbed != null, dt);
         if (hoverLabel == null) return;
         var about = menu ? null : grabbed != null ? grabbed : aim;
+        if (backing != null) backing.enabled = about != null;
         if (about == null) { hoverLabel.text = ""; return; }
-        string how = grabbed == null && !near ? "STEP CLOSER" : byHand ? "" : grabbed != null && !grabbed.Drags ? "" : about.Action;
+        // How it is worked is one of the tutorial messages; what a control that has failed needs is always said.
+        string how = grabbed == null && !near ? "STEP CLOSER" : byHand || grabbed != null && !grabbed.Drags ? "" : about.Faulty || GameSettings.Tutorial ? about.Action : "";
         if (how != "") how = $"  <color={TerminalScreen.Dim}>[{how}]</color>";
-        hoverLabel.text = $"<mark=#040A06D8 padding=\"10,10,4,4\">{about.Caption}{how}</mark>";
-        float unit = Screen.height / 1080f;
+        hoverLabel.text = about.Caption + how;
+        float unit = Screen.height / 1080f, wide = hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x;
+        // Beside the middle of the view, and further to the left if it would run off the screen.
         hoverLabel.rectTransform.position = about == aim
-            ? new Vector2(Screen.width * 0.5f + 24f * unit, Screen.height * 0.5f - 18f * unit)
-            : new Vector2((Screen.width - hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x) * 0.5f, Screen.height * 0.1f);
+            ? new Vector2(Mathf.Max(24f * unit, Mathf.Min(Screen.width * 0.5f, Screen.width - wide - 48f * unit) + 24f * unit), Screen.height * 0.5f - 18f * unit)
+            : new Vector2((Screen.width - wide) * 0.5f, Screen.height * 0.1f);
+        if (backing == null) return;
+        backing.rectTransform.position = hoverLabel.rectTransform.position + new Vector3(-10f, 4f);
+        backing.rectTransform.sizeDelta = new Vector2(hoverLabel.preferredWidth + 20f, hoverLabel.preferredHeight + 8f);
+    }
+
+    /// <summary>The dark strip behind what is said, so that it can be read over a lit desk.</summary>
+    static Image Backing(TMP_Text label)
+    {
+        var strip = new GameObject("HoverBacking", typeof(RectTransform)).AddComponent<Image>();
+        strip.gameObject.layer = label.gameObject.layer;
+        strip.transform.SetParent(label.transform.parent, false);
+        strip.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
+        strip.rectTransform.pivot = label.rectTransform.pivot;
+        strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.zero;
+        strip.color = new Color(0.012f, 0.03f, 0.02f, 0.82f);
+        strip.raycastTarget = false;
+        strip.enabled = false;
+        return strip;
     }
 
     void OnDisable()

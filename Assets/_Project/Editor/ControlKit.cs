@@ -9,7 +9,7 @@ using UnityEngine;
 /// The controls the operator's hands are on, and the console they are mounted in. Each is a prefab named
 /// after its role, at its real size, which TripoMockupKit.Spawn uses instead of the Tripo part:
 ///   * modelled here (Models/Controls): the desk, the lit keys and their frames, dials, toggles, the key
-///     switch, the purge box, the cartridges;
+///     switch, the purge box, the button that ends the run, the cartridges;
 ///   * cut out of the free Asset Store packs (Assets/_Licensed/AssetStore/Built, which git ignores):
 ///     buttons, knobs, levers, sliders, the breaker. The packs' parts are cleanly modelled but painted like
 ///     toys, so each loose piece is given one of our own worn materials. Without the packs Spawn falls back
@@ -59,7 +59,7 @@ internal static class ControlKit
     /// <summary>Builds the kit if it has not been built in this checkout yet.</summary>
     internal static void Ensure()
     {
-        if (Prefab("Desk") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
+        if (Prefab("Desk") == null || Prefab("StopBox") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
     }
 
     internal static void Folder(string path)
@@ -341,6 +341,23 @@ internal static class ControlKit
         purge.At(new Vector3(0f, 0.034f, -0.04f), Upright).Plate(Bakelite, 0.12f, 0.034f, 0.002f, 0.003f, 0.0008f);
         Save(OwnDir, "PurgeBox", purge, t => Letters(t, "PURGE", new Vector3(0f, 0.034f, -0.0425f), Upright, 0.026f, new Color(0.85f, 0.62f, 0.1f), 0.12f));
 
+        // What ends the run: a cast box in warning yellow bolted to the desk's wing, a steel collar standing out of
+        // it, and in that a red mushroom to be pushed down with a will.
+        var stop = new ShapeBuilder();
+        stop.Plate(DarkSteel, 0.14f, 0.166f, 0.004f, 0.01f, 0.001f);
+        stop.Plate(Yellow, 0.128f, 0.154f, StopTop - 0.004f, 0.013f, 0.005f, 0.002f, 0.004f);
+        foreach (var x in new[] { -0.05f, 0.05f }) foreach (var z in new[] { -0.063f, 0.063f }) stop.Screw(Steel, Hole, x, StopTop - 0.0004f, z, 0.0046f, x * 900f + z * 1300f);
+        stop.At(0f, 0f, StopAhead).Ring(DarkSteel, 48, new Vector2(0.0465f, StopTop - 0.001f), new Vector2(0.0465f, StopTop + 0.009f), new Vector2(0.045f, StopTop + 0.0112f), new Vector2(0.0425f, StopTop + 0.0112f), new Vector2(0.0412f, StopTop + 0.009f), new Vector2(0.0412f, StopTop - 0.001f));
+        stop.Turn(Hole, 40, new Vector2(0.0415f, StopTop - 0.001f), new Vector2(0.0415f, StopTop + 0.0004f));
+        // Its nameplate, on the operator's side.
+        stop.At(0f, 0f, -0.056f).Plate(Bakelite, 0.078f, 0.022f, 0.0018f, 0.003f, 0.0006f, 0f, StopTop - 0.0002f);
+        Save(OwnDir, "StopBox", stop, t => Letters(t, "END RUN", new Vector3(0f, StopTop + 0.0019f, -0.056f), Quaternion.identity, 0.0155f, new Color(0.9f, 0.66f, 0.12f), 0.09f), false);
+        var mushroom = new ShapeBuilder();
+        mushroom.Turn(DarkSteel, 28, new Vector2(0.017f, -0.004f), new Vector2(0.017f, 0.014f));
+        mushroom.Turn(Red, 56, new Vector2(0.03f, 0.0115f), new Vector2(0.0372f, 0.0125f), new Vector2(0.0385f, 0.0145f), new Vector2(0.0385f, 0.0205f), new Vector2(0.0372f, 0.025f), new Vector2(0.0335f, 0.0288f),
+            new Vector2(0.027f, 0.0318f), new Vector2(0.018f, 0.0338f), new Vector2(0.009f, 0.0347f), new Vector2(0f, 0.035f));
+        Save(OwnDir, "StopCap", mushroom);
+
         // A tape cartridge: a clip of tape behind a window, a paper label, a worn thumb grip.
         var clip = new ShapeBuilder();
         clip.At(new Vector3(0f, 0.035f, 0.009f), Upright).Plate(Mat("CartridgeShell", new Color(0.13f, 0.125f, 0.11f), 0f, 0.6f), 0.1f, 0.07f, 0.017f, 0.006f, 0.0022f);
@@ -400,6 +417,9 @@ internal static class ControlKit
         }
         Save(OwnDir, "BurstGuard", guard, null, false);
     }
+
+    /// <summary>The box that ends the run: how high its top is over the desk, and how far up the desk from its middle its button stands.</summary>
+    internal const float StopTop = 0.034f, StopAhead = 0.018f;
 
     const float SpectrumLength = 0.212f;
 
@@ -551,8 +571,9 @@ internal static class ControlKit
         var trim = new ShapeBuilder();
         // The forearm rest.
         trim.At(0f, 0.703f, 0.336f - mid).Plate(Rubber, 1.592f, 0.07f, 0.034f, 0.02f, 0.014f);
-        // The deck's plates, with a dark seam between them and a screw in every corner.
-        foreach (var (x0, x1, paint) in new[] { (-0.795f, -0.603f, Trim), (-0.599f, 0.599f, Enamel), (0.603f, 0.795f, Trim) })
+        // The deck's plates, with a dark seam between them and a screw in every corner. The right wing is the wider one: it
+        // carries the button that ends the run, near enough for a palm from where the operator starts.
+        foreach (var (x0, x1, paint) in new[] { (-0.795f, -0.603f, Trim), (-0.599f, 0.571f, Enamel), (0.575f, 0.795f, Trim) })
         {
             const float z0 = 0.378f, z1 = 0.878f;
             float zc = (z0 + z1) * 0.5f, w = x1 - x0, l = (z1 - z0) / Mathf.Cos(slope.eulerAngles.x * Mathf.Deg2Rad);
@@ -567,7 +588,7 @@ internal static class ControlKit
             foreach (int s in new[] { -1, 1 })
             {
                 float z = 0.72f + i * 0.0145f;
-                trim.At(new Vector3(s * 0.699f, Deck(z) + 0.0014f, z - mid), slope).Plate(Hole, 0.13f - (s < 0 ? Mathf.Abs(i - 4) * 0.011f : 0f), 0.0055f, 0.0005f, 0.0026f, 0.0001f);
+                trim.At(new Vector3(s < 0 ? -0.699f : 0.685f, Deck(z) + 0.0014f, z - mid), slope).Plate(Hole, 0.13f - (s < 0 ? Mathf.Abs(i - 4) * 0.011f : 0f), 0.0055f, 0.0005f, 0.0026f, 0.0001f);
             }
         // The hutch's face: a dark panel for the instruments, vents at both ends.
         var up = FaceTurn;

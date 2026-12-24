@@ -7,15 +7,17 @@ using UnityEngine.UI;
 
 /// <summary>
 /// One run in an experiment room: from entering the room until the desk's power is spent (it only
-/// drains while a session runs) or the operator ends it early. Esc pauses the run with the option to
-/// end it early; the end of a run archives the session, pays the stipend, files the run and shows
-/// the run report, from which the operator opens the research grid, starts a new run or leaves.
+/// drains while a session runs) or the operator ends it early with the red button on the desk
+/// (EndRunButton). Esc pauses the run, with the player's settings; the end of a run archives the session, pays the
+/// stipend, files the run and shows the run report, from which the operator opens the research grid, starts a new
+/// run or leaves.
 /// </summary>
 public class RunController : MonoBehaviour
 {
     enum Mode { Playing, Paused, Ending, Report }
 
     ExperimentController experiment;
+    EndRunButton stop;
     Mode mode;
     bool modalPushed;
     float endingAt;
@@ -28,7 +30,8 @@ public class RunController : MonoBehaviour
     RawImage scanlines;
     Image dimmer;
     TextMeshProUGUI pauseStatus, pausePrompt, reportTitle, reportCause, reportLines, reportTotal, reportHint;
-    FacilityUi.Row resumeRow, endRow, gridRow, againRow, menuRow;
+    FacilityUi.Row resumeRow, gridRow, againRow, menuRow;
+    SettingRows settings;
     FacilityUi.Row[] pauseRows, reportRows;
     int selected;
     float reportAge;
@@ -43,6 +46,8 @@ public class RunController : MonoBehaviour
             experiment.SessionStarted += OnSessionStarted;
             experiment.Breached += OnBreached;
         }
+        stop = FindFirstObjectByType<EndRunButton>();
+        if (stop != null) stop.Ended += OnEndedByHand;
         GameManager.OnGameStateChanged += OnGameStateChanged;
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -57,6 +62,7 @@ public class RunController : MonoBehaviour
             experiment.SessionStarted -= OnSessionStarted;
             experiment.Breached -= OnBreached;
         }
+        if (stop != null) stop.Ended -= OnEndedByHand;
         GameManager.OnGameStateChanged -= OnGameStateChanged;
         ReleaseModal();
         Time.timeScale = 1f;
@@ -105,6 +111,14 @@ public class RunController : MonoBehaviour
         cause = "POWER DEPLETED";
     }
 
+    /// <summary>The red button on the desk is right in: a moment to hear it go and read the terminal, and the report comes.</summary>
+    void OnEndedByHand()
+    {
+        if (mode != Mode.Playing) return;
+        if (experiment != null) experiment.Screen.Log("RUN ENDED BY OPERATOR. Filing the report.", TerminalScreen.Amber);
+        BeginEnding("ENDED EARLY BY OPERATOR", 1.1f);
+    }
+
     void Update()
     {
         FacilityUi.ScrollScanlines(scanlines);
@@ -122,16 +136,14 @@ public class RunController : MonoBehaviour
                 if (Time.unscaledTime >= endingAt) EndRun();
                 break;
             case Mode.Paused:
-                RefreshPause();
-                if (keyboard != null)
-                {
-                    if (keyboard.escapeKey.wasPressedThisFrame) { Resume(); return; }
-                    if (keyboard.eKey.wasPressedThisFrame) { EndEarly(); return; }
-                }
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) { Resume(); return; }
                 if (Navigate(pauseRows, keyboard, pointer, click, out int pick))
                 {
-                    if (pick == 0) Resume(); else EndEarly();
+                    if (pick == 0) { Resume(); return; }
+                    settings.Pick(pick - 1);
                 }
+                settings.Work(selected - 1, keyboard, mouse);
+                RefreshPause();
                 break;
             case Mode.Report:
                 AnimateReport();
@@ -191,15 +203,8 @@ public class RunController : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false;
         canvas.gameObject.SetActive(false);
+        GameSettings.Save();
         UiSounds.Tick();
-    }
-
-    void EndEarly()
-    {
-        cause = "ENDED EARLY BY OPERATOR";
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        EndRun();
     }
 
     void RefreshPause()
@@ -211,9 +216,7 @@ public class RunController : MonoBehaviour
             $"<color={FacilityUi.DimHex}>POWER LEFT      </color>{power}\n" +
             $"<color={FacilityUi.DimHex}>SESSION DATA    </color>{unarchived:0.0} <color={FacilityUi.DimHex}>NOT YET ARCHIVED</color>\n" +
             $"<color={FacilityUi.DimHex}>THIS RUN        </color><color={FacilityUi.GreenHex}>+{credited}</color> <color={FacilityUi.DimHex}>KNOWLEDGE CREDITED</color>");
-        Set(pausePrompt, selected == 1
-            ? $"<color={FacilityUi.AmberHex}>> ARCHIVES THE SESSION'S DATA AND FILES THE RUN REPORT{FacilityUi.Caret}</color>"
-            : $"<color={FacilityUi.GreenHex}>> THE CHAMBER IS HELD WHILE PAUSED{FacilityUi.Caret}</color>");
+        Set(pausePrompt, $"<color={FacilityUi.GreenHex}>> {(selected > 0 ? settings.About(selected - 1) : "THE CHAMBER IS HELD WHILE PAUSED")}{FacilityUi.Caret}</color>");
     }
 
     // ---------------------------------------------------------------- end of run
@@ -320,7 +323,7 @@ public class RunController : MonoBehaviour
         dimmer = FacilityUi.Stretch(FacilityUi.Panel(canvas, "Dimmer", 0, 0, 0, 0, new Color(0f, 0.01f, 0.005f, 0.72f), false)).GetComponent<Image>();
 
         // Pause.
-        const float pw = 820f, ph = 470f;
+        const float pw = 820f, ph = 614f;
         pausePanel = FacilityUi.Panel(canvas, "Pause", (1920 - pw) / 2f, (1080 - ph) / 2f, pw, ph, FacilityUi.PanelColor, true);
         var title = FacilityUi.Text(pausePanel, "Title", 32, 24, pw - 64, 56, 54, TextAlignmentOptions.TopLeft);
         title.text = "RUN PAUSED";
@@ -331,9 +334,13 @@ public class RunController : MonoBehaviour
         pauseStatus = FacilityUi.Text(pausePanel, "Status", 32, 140, pw - 64, 110, 30, TextAlignmentOptions.TopLeft);
         pauseStatus.lineSpacing = -4f;
         resumeRow = FacilityUi.MakeRow(pausePanel, "Row_Resume", 32, 262, pw - 64, 62, 38, "[ESC]  RESUME RUN");
-        endRow = FacilityUi.MakeRow(pausePanel, "Row_End", 32, 334, pw - 64, 62, 38, $"[E]  END RUN EARLY  <size=70%><color={FacilityUi.DimHex}>FILE THE REPORT NOW</color></size>");
-        pauseRows = new[] { resumeRow, endRow };
-        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 414, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
+        var heading = FacilityUi.Text(pausePanel, "Settings", 32, 344, pw - 64, 32, 28, TextAlignmentOptions.TopLeft);
+        heading.text = "SETTINGS";
+        heading.color = FacilityUi.Dim;
+        FacilityUi.Rule(pausePanel, 32, 378, pw - 64);
+        settings = new SettingRows(pausePanel, 32, 392, pw - 64, 46, 8);
+        pauseRows = settings.Rows.Prepend(resumeRow).ToArray();
+        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 562, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
 
         // Report.
         const float rw = 980f, rh = 810f;
