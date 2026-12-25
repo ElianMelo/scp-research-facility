@@ -1,10 +1,12 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
 /// Phonetic response trials, on whichever subject is in the chamber. The operator loads a phrase
 /// cartridge, mixes the tone of the voice on the board's faders, sets a carrier frequency on the dial,
 /// then transmits. What is said is still heard for a while, and for that long it brings out an emotion: the phrase and
-/// its tone together say which (VoiceMap), and it is another in every subject. Some pay and stir it up, others calm it.
+/// its tone together say which (VoiceMap), and it is another in every subject. The faders are heard too: the reader of
+/// the phrases is frightened, sad, furious, glad or desperate by as much as they are up (VoiceActor). Some pay and stir it up, others calm it.
 /// Nothing said brings one out too. The louder the mix, the longer it is heard.
 /// Besides, each trial the subject is waiting for one phrase, inflection and frequency among those fitted to
 /// the desk, drawn by its tastes; how close the transmission came shows as the response match, so the operator
@@ -94,6 +96,12 @@ public class PhoneticExperiment : ExperimentController
     int saidPhrase, saidCarrier;
     float loud = 1f;
     AudioClip made;
+    // The voice is made beside the game as the desk is set, so that it is there when TRANSMIT is pressed.
+    static readonly Task<VoiceActor.Reading>[] Readings = new Task<VoiceActor.Reading>[Phrases.Length];
+    Task<float[]> making;
+    // Which one is being made or was made last, which one was transmitted, and whether that is still to be heard.
+    long ordered = -1, wanted = -1;
+    bool owed;
     readonly float[] faders = new float[VoiceMap.Tones];
     string called;
     float mixedAt = -1f;
@@ -175,6 +183,7 @@ public class PhoneticExperiment : ExperimentController
             : phase == Phase.Standby || Running ? GlowSignal.Ready : GlowSignal.Idle);
         endButton.LitBy(() => Running ? GlowSignal.Ready : GlowSignal.Idle);
         if (examLamp != null) lampBase = examLamp.intensity;
+        ReadPhrases();
         base.Start();
         // After the research grid has fitted the desk: the first trial is drawn from what is fitted.
         NewTrial();
@@ -233,13 +242,78 @@ public class PhoneticExperiment : ExperimentController
         transmitLeft = TransmitSeconds;
         quiet = 0f;
         Transmitted?.Invoke(saidPhrase, said, saidCarrier);
-        if (speaker != null)
+        wanted = Take(saidPhrase, saidCarrier, said);
+        owed = speaker != null;
+        Rehearse();
+    }
+
+    /// <summary>One number for a phrase on a carrier in a mix of tones: two that sound alike have the same.</summary>
+    static long Take(int phrase, int carrier, float[] voice)
+    {
+        long take = phrase * 8 + carrier;
+        foreach (float share in voice) take = take * 256 + Mathf.RoundToInt(share * 200f);
+        return take;
+    }
+
+    /// <summary>
+    /// Has the voice made that the desk is set to, one at a time and always the newest, and plays the one that was
+    /// transmitted: at once if it is there, or as soon as it is.
+    /// </summary>
+    void Rehearse()
+    {
+        // Too late, or the session was ended over it.
+        if (!Transmitting) owed = false;
+        if (making != null && making.IsCompleted && owed && ordered == wanted)
         {
-            // Every mix is another recording: only the last one is kept.
-            speaker.Stop();
-            if (made != null) Destroy(made);
-            speaker.clip = made = Transmission(saidPhrase, said, saidCarrier);
-            speaker.PlayOneShot(made, Mathf.Lerp(0.3f, 1f, loud));
+            owed = false;
+            Play();
+        }
+        if (making != null && !making.IsCompleted) return;
+        bool sending = owed && ordered != wanted;
+        int phrase = sending ? saidPhrase : phraseCartridges.Selected, carrier = sending ? saidCarrier : frequencyDial.Index;
+        var voice = sending ? said : Voice;
+        long take = Take(phrase, carrier, voice);
+        if (take == ordered) return;
+        var reading = Readings[phrase];
+        if (reading == null || !reading.IsCompleted) return;
+        ordered = take;
+        making = Task.Run(() => reading.Result == null ? null : VoiceActor.Say(reading.Result, voice, Hz[carrier]));
+    }
+
+    void Play()
+    {
+        if (making.IsFaulted) Debug.LogException(making.Exception);
+        var voice = making.IsFaulted ? null : making.Result;
+        // Every mix is another recording: only the last one is kept.
+        speaker.Stop();
+        if (made != null) Destroy(made);
+        if (voice == null) made = Tone(Hz[saidCarrier], said, Phrases[saidPhrase].Split(' ').Length);
+        else
+        {
+            made = AudioClip.Create("Transmission", voice.Length, 1, Readings[saidPhrase].Result.Rate, false);
+            made.SetData(voice, 0);
+        }
+        speaker.clip = made;
+        speaker.PlayOneShot(made, Mathf.Lerp(0.3f, 1f, loud));
+    }
+
+    /// <summary>Takes the recordings of the phrases apart, once for as long as the game runs, one after the other beside it.</summary>
+    static void ReadPhrases()
+    {
+        Task before = Task.CompletedTask;
+        for (int i = 0; i < Readings.Length; i++)
+        {
+            if (Readings[i] != null && !Readings[i].IsFaulted) continue;
+            var read = SoundBank.Take("Phrase", i);
+            float[] samples = null;
+            int rate = 0;
+            if (read != null && read.LoadAudioData())
+            {
+                samples = new float[read.samples * read.channels];
+                rate = read.frequency;
+                if (!read.GetData(samples, 0)) samples = null;
+            }
+            before = Readings[i] = before.ContinueWith(_ => samples == null ? null : VoiceActor.Study(samples, rate), TaskScheduler.Default);
         }
     }
 
@@ -266,6 +340,7 @@ public class PhoneticExperiment : ExperimentController
     protected override void Simulate(float dt)
     {
         if (mixedAt >= 0f && Time.time > mixedAt + 0.7f) Name();
+        Rehearse();
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
         rapport = Mathf.MoveTowards(rapport, 0f, dt / RapportSeconds);
         Boost("RAPPORT", 1f + rapportWorth * rapport);
@@ -300,6 +375,7 @@ public class PhoneticExperiment : ExperimentController
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
         rapport = 0f;
         transmitLeft = hearing = quiet = 0f;
+        Rehearse();
         System.Array.Clear(leans, 0, leans.Length);
         UpdateLamp();
     }
@@ -491,7 +567,7 @@ public class PhoneticExperiment : ExperimentController
     }
 
     /// <summary>
-    /// How a mix of tones bends the voice at a moment of it (seconds, and from 0 at its start to 1 at its end): faster is
+    /// How a mix of tones bends that tone at a moment of it (seconds, and from 0 at its start to 1 at its end): faster is
     /// higher. Fright trembles, sorrow sinks, anger is deep, joy rises, despair wavers, and each does as much as there is of it.
     /// </summary>
     static float Bent(float[] voice, float t, float u)
@@ -500,39 +576,6 @@ public class PhoneticExperiment : ExperimentController
         if (voice[VoiceMap.Fear] > 0f) bend += (0.07f + 0.055f * Mathf.Sin(t * 2f * Mathf.PI * 9f)) * voice[VoiceMap.Fear];
         if (voice[VoiceMap.Despair] > 0f) bend += (0.1f + 0.09f * Mathf.Sin(t * 2f * Mathf.PI * 3f)) * voice[VoiceMap.Despair];
         return bend;
-    }
-
-    /// <summary>
-    /// The phrase as the emitter plays it: somebody reading it out (Phrase in the SoundBank), on the carrier. The inflection
-    /// bends the voice and the carrier buzzes through every syllable, so that the dial is always heard.
-    /// </summary>
-    static AudioClip Transmission(int phrase, float[] tones, int freq)
-    {
-        var read = SoundBank.Take("Phrase", phrase);
-        if (read == null) return Tone(Hz[freq], tones, Phrases[phrase].Split(' ').Length);
-        var voice = new float[read.samples * read.channels];
-        if (!read.LoadAudioData() || !read.GetData(voice, 0)) return Tone(Hz[freq], tones, Phrases[phrase].Split(' ').Length);
-        int rate = read.frequency;
-        var data = new System.Collections.Generic.List<float>(voice.Length * 2);
-        float at = 0f, phase = 0f, loud = 0f, anger = tones[VoiceMap.Anger];
-        while (at < voice.Length - 1)
-        {
-            // The carrier is bent along with the voice.
-            float bend = Bent(tones, data.Count / (float)rate, at / voice.Length);
-            int i = (int)at;
-            float s = Mathf.Lerp(voice[i], voice[i + 1], at - i);
-            at += bend;
-            if (anger > 0f) s = Mathf.Lerp(s, (float)System.Math.Tanh(s * 4f) * 0.6f, anger);
-            loud = Mathf.Max(Mathf.Abs(s), loud - loud * 40f / rate);
-            phase = (phase + Hz[freq] * bend / rate) % 1f;
-            float carrier = Mathf.Sin(2f * Mathf.PI * phase);
-            data.Add(s * (0.62f + 0.38f * carrier) + carrier * loud * 0.22f);
-        }
-        var made = data.ToArray();
-        AnomalyAudio.Normalize(made, 0.8f);
-        var clip = AudioClip.Create("Transmission", made.Length, 1, rate, false);
-        clip.SetData(made, 0);
-        return clip;
     }
 
     /// <summary>

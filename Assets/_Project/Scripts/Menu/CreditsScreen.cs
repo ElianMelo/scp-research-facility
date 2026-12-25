@@ -82,6 +82,7 @@ Richard Kilmer | SCP-049
 Lynne T | the voice SCP-939 took
 David Wales | the operator
 Daryl Wor | the phonetic cartridges
+Their tones: WORLD vocoder | (c) 2010 M. Morise, modified BSD, adapted
 Over the intercom: Tom Weiss, Sonia, Patti Cunningham
 SionedV, Corinna Schultz, Crln Yldz Ksr, Mark F. Smith
 Roger Melin, Deon Gines
