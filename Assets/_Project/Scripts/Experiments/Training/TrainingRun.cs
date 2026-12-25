@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class TrainingRun
 {
-    /// <summary>What the first one pays: the cheapest upgrades cost 200 and 220.</summary>
+    /// <summary>What the first one pays: enough for one of the cheapest upgrades (130 to 150), not for two.</summary>
     public const int Pay = 220;
 
     /// <summary>The room that is open, or about to be, is a training run.</summary>
