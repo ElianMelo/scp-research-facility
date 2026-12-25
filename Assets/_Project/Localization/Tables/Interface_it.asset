@@ -1771,6 +1771,52 @@ MonoBehaviour:
     m_Localized: OLIO MINERALE SULLA MIRA
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Localized: "La prima volta vale un pacchetto di conoscenza, e ogni pacchetto
+      dopo \xE8 pi\xF9 grande."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Localized: 'A CHE COSA RISPONDE: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Localized: PACCHETTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Localized: IN QUESTO TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Localized: ARCHIVIATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Localized: DA OTTENERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Localized: SCOPERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Localized: 'Il fascicolo intero: [{0}], poi [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Localized: LEGGI LE SCHEDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Localized: EMOZIONI NUOVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Localized: 'LA PRIMA VOLTA CHE QUALCOSA SUL BANCO NE SUSCITA UNA RENDE UN PACCHETTO
+      DI CONOSCENZA: [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

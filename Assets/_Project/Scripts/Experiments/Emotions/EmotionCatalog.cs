@@ -37,6 +37,30 @@ public static class EmotionCatalog
     /// <summary>A multiplier as it is written down: 1.5, 1.15.</summary>
     public static string Figure(float value) => value.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>How well an emotion pays, 1 to 3, and which way it takes the subject and how hard: 1 to 3 stirs it, -1 to -3 calms it. The way it is written down before its figures are known.</summary>
+    public static int Pays(float knowledge) => knowledge >= 1.85f ? 3 : knowledge >= 1.4f ? 2 : 1;
+    public static int Stirs(float aggression) => aggression switch { <= 0.4f => -3, < 0.7f => -2, < 1f => -1, < 1.4f => 1, < 1.8f => 2, _ => 3 };
+
+    /// <summary>What a choice at a protocol's desk brings out in a subject, and the elicitation that says so.</summary>
+    public static Response Answer(SubjectProfile subject, Protocol protocol, Stimulus choice, out Elicitation by)
+    {
+        foreach (var r in subject.Emotions)
+        {
+            by = r.Elicitations.Find(e => e.Protocol == protocol && e.Stimulus == choice);
+            if (by != null) return r;
+        }
+        by = null;
+        return null;
+    }
+
+    /// <summary>How many things at a protocol's desk bring something out in a subject.</summary>
+    public static int Ways(SubjectProfile subject, Protocol protocol)
+    {
+        int n = 0;
+        foreach (var r in subject.Emotions) foreach (var by in r.Elicitations) if (by.Protocol == protocol) n++;
+        return n;
+    }
+
     /// <summary>How often an emotion has to be reached before it is confirmed: drawn once for each subject and emotion.</summary>
     public const int FewestObservations = 5, MostObservations = 15;
 

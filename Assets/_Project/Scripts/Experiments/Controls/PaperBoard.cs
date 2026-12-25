@@ -26,7 +26,7 @@ public class PaperBoard : PanelControl
 
     public PaperKind Kind => kind;
     public override bool AcceptsScroll => false;
-    public override string Gesture => Loc.T(RunPapers.Current != null && RunPapers.Current.Reading == kind ? "PUT AWAY" : "READ");
+    public override string Gesture => Loc.T(RunPapers.Current != null && RunPapers.Current.Up(kind) ? "PUT AWAY" : "READ");
     public override Vector3 HandPoint => transform.TransformPoint(finger);
     public override Vector3 Outward(Vector3 eye) => transform.up;
     protected override Transform Touched => page.transform;

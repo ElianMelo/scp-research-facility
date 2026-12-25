@@ -979,16 +979,18 @@ MonoBehaviour:
     m_Localized: "BR\xC8CHE DE CONFINEMENT\_: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: "\xC9VEILLE"
+  - m_Id: 99038938894338
+    m_Localized: "Passez une phrase, ou ne dites rien. Tant qu'il l'entend encore,
+      le sujet montre ce que cela \xE9veille en lui."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: "Confinement lev\xE9. {0} repris."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: TENEZ LA CIBLE POUR LE SAVOIR
+  - m_Id: 99038938894337
+    m_Localized: "Tenez un profil sur sa cible, et le sujet montre ce que cela \xE9veille
+      en lui."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1000,8 +1002,9 @@ MonoBehaviour:
       d\xE9marrer."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: 'La fiche du protocole est sur le porte-bloc : [{0}].'
+  - m_Id: 99038938894339
+    m_Localized: "\xC9mettez sur une porteuse, ou ne dites rien. Tant qu'il l'entend
+      encore, le sujet montre ce que cela \xE9veille en lui."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2506,32 +2509,13 @@ MonoBehaviour:
       CIBLE."
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: "ALL\xD4"
+  - m_Id: 99038938894336
+    m_Localized: "D\xC9COUVERTE : {0}, par {1}. +{2} DE SAVOIR."
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: "\xC2GE"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: AIDE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NOM
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: VOULEZ
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: "\xC9METTEZ POUR LE SAVOIR"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: TENEZ LE PIC POUR LE SAVOIR
+  - m_Id: 99038926311424
+    m_Localized: "Sur le porte-bloc : comment proc\xE9der, et \xE0 quoi {0} r\xE9agit.
+      [{1}]"
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2601,6 +2585,16 @@ MonoBehaviour:
   - m_Id: 90063409352711
     m_Localized: "L'air se vicie. VENTILATION avant que la TOXICIT\xC9 atteigne 70
       %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: "Tenez une \xE9mission sur son pic, et le sujet montre ce que cela
+      \xE9veille en lui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: "Tenez la vapeur d'un agent sur la cible, et le sujet montre ce
+      que cela \xE9veille en lui."
     m_Metadata:
       m_Items: []
   references:

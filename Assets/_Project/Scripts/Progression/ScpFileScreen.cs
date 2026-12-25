@@ -758,7 +758,21 @@ public class ScpFileScreen : MonoBehaviour
                 float before = r.Of(info.Id, false), now = r.Of(info.Id, true);
                 if (!confirmed)
                 {
-                    Type(sheet, "Hidden", x, y, column, row, 26, Ink, TextAlignmentOptions.Center, Typewriter).text = Bar("x0.00");
+                    // Before its figure is entered, whoever has seen it pencils in how it looked: how well it pays, and which way it takes the subject.
+                    bool seen = times > 0 && (info.Id == EmotionMetric.Knowledge || info.Id == EmotionMetric.Aggression);
+                    Type(sheet, "Hidden", x, y - (seen ? 13f : 0f), column, row, 26, Ink, TextAlignmentOptions.Center, Typewriter).text = Bar("x0.00");
+                    if (seen && info.Id == EmotionMetric.Knowledge)
+                        Type(sheet, "Pencilled", x, y + 62, column, 34, 34, BlueInk, TextAlignmentOptions.Center, Hand).text = new string('+', EmotionCatalog.Pays(before));
+                    else if (seen)
+                    {
+                        int way = EmotionCatalog.Stirs(before);
+                        var arrows = new GameObject("Pencilled", typeof(RectTransform)).AddComponent<InkArrows>();
+                        FacilityUi.Place(arrows.rectTransform, sheet, x + 14, y + 68, 20, 24);
+                        arrows.color = BlueInk;
+                        arrows.raycastTarget = false;
+                        arrows.Heads = way;
+                        Say(sheet, "Pencilled", x + 38, y + 65, column - 44, 30, 24, BlueInk, TextAlignmentOptions.Left, Hand, Loc.T(way < 0 ? "CALMS" : "STIRS").ToLower());
+                    }
                     continue;
                 }
                 bool good = (now - 1f) * info.Good > 0.001f, bad = (now - 1f) * info.Good < -0.001f;

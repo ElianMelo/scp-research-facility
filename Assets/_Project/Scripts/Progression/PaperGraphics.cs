@@ -52,6 +52,52 @@ public class SoftImage : RawImage
     }
 }
 
+/// <summary>Up to three arrowheads one over another, inked on a sheet: which way something goes, and how hard.</summary>
+[RequireComponent(typeof(CanvasRenderer))]
+public class InkArrows : MaskableGraphic
+{
+    int heads;
+
+    /// <summary>1 to 3 upwards, -1 to -3 downwards, 0 for none.</summary>
+    public int Heads
+    {
+        get => heads;
+        set { if (heads == value) return; heads = value; SetVerticesDirty(); }
+    }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+        int n = Mathf.Abs(heads);
+        if (n == 0) return;
+        var r = GetPixelAdjustedRect();
+        float up = Mathf.Sign(heads), head = r.height / 3f, thick = head * 0.62f, feather = SoftImage.Feather(canvas);
+        var clear = (Color32)color;
+        clear.a = 0;
+        for (int i = 0; i < n; i++)
+        {
+            // Stacked round the middle of the frame, each a chevron of two slanted strokes.
+            float y = r.center.y + (i - (n - 1) * 0.5f) * head;
+            Stroke(new Vector2(r.xMin, y - up * head * 0.36f), new Vector2(r.center.x, y + up * head * 0.36f));
+            Stroke(new Vector2(r.xMax, y - up * head * 0.36f), new Vector2(r.center.x, y + up * head * 0.36f));
+        }
+
+        void Stroke(Vector2 a, Vector2 b)
+        {
+            var half = new Vector2(0f, thick * 0.5f);
+            var soft = new Vector2(0f, feather);
+            int v = vh.currentVertCount;
+            foreach (var (p, c) in new[] { (a - half - soft, clear), (a - half, (Color32)color), (a + half, (Color32)color), (a + half + soft, clear), (b - half - soft, clear), (b - half, (Color32)color), (b + half, (Color32)color), (b + half + soft, clear) })
+                vh.AddVert(p, c, Vector2.zero);
+            for (int k = 0; k < 3; k++)
+            {
+                vh.AddTriangle(v + k, v + k + 1, v + k + 5);
+                vh.AddTriangle(v + k, v + k + 5, v + k + 4);
+            }
+        }
+    }
+}
+
 /// <summary>
 /// The bars and the marker behind a text. TextMeshPro's own mark is cut from each font's underline, which in a
 /// typewriter's is too thin to cover anything. The words under a bar are not drawn at all.

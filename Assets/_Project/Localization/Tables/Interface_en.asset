@@ -1769,6 +1769,52 @@ MonoBehaviour:
     m_Localized: MINERAL OIL ON TARGET
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Localized: The first time is worth a pack of knowledge, and every next pack
+      is larger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Localized: 'WHAT IT ANSWERS TO: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Localized: PACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Localized: IN THIS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Localized: FILED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Localized: TO BE HAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Localized: DISCOVERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Localized: 'The whole file: [{0}], then [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Localized: READ THE FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Localized: NEW EMOTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Localized: 'THE FIRST TIME THAT ANYTHING ON THE DESK BRINGS ONE OUT PAYS A
+      PACK OF KNOWLEDGE: [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

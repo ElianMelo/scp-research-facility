@@ -1750,6 +1750,51 @@ MonoBehaviour:
       takes for an insult.
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Key: The first time is worth a pack of knowledge, and every next pack is larger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Key: 'WHAT IT ANSWERS TO: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Key: PACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Key: IN THIS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Key: FILED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Key: TO BE HAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Key: DISCOVERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Key: 'The whole file: [{0}], then [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Key: READ THE FILES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Key: NEW EMOTIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Key: 'THE FIRST TIME THAT ANYTHING ON THE DESK BRINGS ONE OUT PAYS A PACK OF
+      KNOWLEDGE: [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items:
     - rid: 5280131350621586355

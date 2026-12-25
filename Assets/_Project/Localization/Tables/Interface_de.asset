@@ -1769,6 +1769,52 @@ MonoBehaviour:
     m_Localized: "MINERAL\xD6L IM ZIEL"
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Localized: "Das erste Mal ist ein Paket Wissen wert, und jedes weitere Paket
+      ist gr\xF6\xDFer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Localized: 'WORAUF ES REAGIERT: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Localized: PAKET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Localized: IM DURCHGANG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Localized: ABGELEGT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Localized: ZU HOLEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Localized: ENTDECKT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Localized: 'Die ganze Akte: [{0}], dann [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Localized: AKTEN LESEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Localized: "NEUE GEF\xDCHLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Localized: 'WAS AM PULT ZUM ERSTEN MAL EINES WECKT, BRINGT EIN PAKET WISSEN:
+      [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

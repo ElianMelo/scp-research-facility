@@ -982,16 +982,18 @@ MonoBehaviour:
     m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: DESPERTA
+  - m_Id: 99038938894338
+    m_Localized: "Toque uma frase, ou n\xE3o diga nada. Enquanto ela ainda \xE9 ouvida,
+      a entidade mostra o que isso desperta nela."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Bloqueio suspenso. {0} contido de novo.
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: MANTENHA O ALVO PARA DESCOBRIR
+  - m_Id: 99038938894337
+    m_Localized: Mantenha um perfil no alvo, e a entidade mostra o que isso desperta
+      nela.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1002,8 +1004,9 @@ MonoBehaviour:
     m_Localized: "Escolha um perfil e empurre a alavanca EXPERIMENTO para come\xE7ar."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: "A ficha do protocolo est\xE1 na prancheta: [{0}]."
+  - m_Id: 99038938894339
+    m_Localized: "Transmita em uma portadora, ou n\xE3o diga nada. Enquanto ela ainda
+      \xE9 ouvida, a entidade mostra o que isso desperta nela."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2500,32 +2503,12 @@ MonoBehaviour:
       e mantenha o ALVO."
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: "OL\xC1"
+  - m_Id: 99038938894336
+    m_Localized: 'DESCOBERTA: {0}, por {1}. +{2} DE CONHECIMENTO.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: IDADE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: AJUDA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NOME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: QUER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: TRANSMITA PARA DESCOBRIR
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: MANTENHA O PICO PARA DESCOBRIR
+  - m_Id: 99038926311424
+    m_Localized: 'Na prancheta: como isto se conduz, e a que {0} responde. [{1}]'
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2595,6 +2578,16 @@ MonoBehaviour:
   - m_Id: 90063409352711
     m_Localized: "O ar est\xE1 ficando ruim. VENTILA\xC7\xC3O antes de a TOXICIDADE
       chegar a 70 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: "Mantenha uma emiss\xE3o no pico, e a entidade mostra o que isso
+      desperta nela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: Mantenha o vapor de um agente no alvo, e a entidade mostra o que
+      isso desperta nela.
     m_Metadata:
       m_Items: []
   references:

@@ -77,27 +77,6 @@ public class SubjectEmotions : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// What is on file about what a choice at the desk brings on (a thermal profile, a phrase, an emission, an agent): the
-    /// emotion once it has been seen to, else null; and which way it takes the subject, as arrows: ^^ stirs it, vv calms it.
-    /// </summary>
-    public Response Brings(Stimulus choice, out string way, out bool confirmed)
-    {
-        way = "?";
-        confirmed = false;
-        foreach (var r in profile.Emotions)
-            foreach (var by in r.Elicitations)
-            {
-                if (by.Protocol != experiment.Protocol || by.Stimulus != choice) continue;
-                if (!ScpArchive.Known(profile.Id, r.Emotion, by)) return null;
-                confirmed = ScpArchive.Confirmed(profile.Id, r.Emotion);
-                float much = r.Of(EmotionMetric.Aggression, confirmed);
-                way = much switch { <= 0.4f => "vvv", < 0.7f => "vv", < 1f => "v", < 1.4f => "^", < 1.8f => "^^", _ => "^^^" };
-                return r;
-            }
-        return null;
-    }
-
     static void Drain(float scale)
     {
         if (GameManager.Instance != null) GameManager.Instance.DrainScale = scale;
@@ -140,7 +119,14 @@ public class SubjectEmotions : MonoBehaviour
         }
         else if (ScpArchive.Confirmed(profile.Id, response.Emotion)) Log($"{name}. {Figures(response, true)}", TerminalScreen.Green);
         else Log(Loc.F("{0}. Observed {1}x. Its effect is not on file yet.", name, seen.Times), TerminalScreen.Amber);
-        if (seen.NewCombination) Log(Loc.F("Elicited by: {0}. Noted.", by.Written), TerminalScreen.Dim);
+        // The first time that anything brings it on is worth a pack of knowledge; the subject's sheet has what was seen.
+        float pack = by != null ? experiment.Discover(response.Emotion, by) : 0f;
+        if (pack > 0f)
+        {
+            UiSounds.Pack();
+            Log(Loc.F("DISCOVERY: {0} by {1}. +{2} KNOWLEDGE.", name, by.Written, FacilityUi.Num(pack)), TerminalScreen.White);
+        }
+        else if (seen.NewCombination) Log(Loc.F("Elicited by: {0}. Noted.", by.Written), TerminalScreen.Dim);
         if (!explained && !seen.ConfirmedNow && seen.Times == 1)
         {
             explained = true;

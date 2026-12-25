@@ -5,13 +5,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The two papers that lie about in a control room.</summary>
+/// <summary>The papers of a control room.</summary>
 public enum PaperKind
 {
     /// <summary>The running protocol: what it is for, how it is run, and what has been found out about it (ProtocolSheet).</summary>
     Protocol,
     /// <summary>What to do when the subject reaches into the room, beside the countermeasure station.</summary>
     Notice,
+    /// <summary>The subject's own file, as much of it as is of use at this desk: what each choice brings out in it (SubjectSheet.cs). Under the same clip as the protocol.</summary>
+    Subject,
 }
 
 /// <summary>
@@ -19,7 +21,7 @@ public enum PaperKind
 /// (ScpFileScreen): laid out on a canvas, for the screen (RunPapers) or to be photographed onto the sheet that lies on
 /// the desk or hangs on the wall (PaperBoard). Its lines are set as large as they all go on it, in every language.
 /// </summary>
-public class PaperSheet
+public partial class PaperSheet
 {
     public const float Wide = 680f, Tall = 1000f;
     const float Margin = 44f, Width = Wide - Margin * 2f;
@@ -33,6 +35,7 @@ public class PaperSheet
     readonly ScpFileTheme theme;
     readonly Protocol protocol;
     readonly CountermeasureStation station;
+    readonly ExperimentController room;
     /// <summary>On the screen: the keys are named on it, and what is new comes out from under its bar while it is read.</summary>
     readonly bool read;
 
@@ -45,8 +48,9 @@ public class PaperSheet
     float uncovered, waiting, keyIn;
     readonly HashSet<int> fresh = new HashSet<int>();
 
-    public PaperSheet(Transform parent, PaperKind kind, Protocol p, CountermeasureStation machine, bool onScreen)
+    public PaperSheet(Transform parent, PaperKind kind, Protocol p, CountermeasureStation machine, bool onScreen, ExperimentController running = null)
     {
+        room = running;
         theme = Theme;
         Kind = kind;
         protocol = p;
@@ -55,8 +59,13 @@ public class PaperSheet
         Root = new GameObject(kind + "Sheet", typeof(RectTransform)).GetComponent<RectTransform>();
         FacilityUi.Place(Root, parent, 0, 0, Wide, Tall);
         Root.gameObject.layer = 5;
-        ScpFileScreen.Picture(Root, "Paper", theme.papers.Length > 0 ? theme.papers[kind == PaperKind.Notice ? theme.papers.Length - 1 : 0] : null, 0, 0, Wide, Tall, theme.papers.Length > 0 ? Color.white : Pale);
-        if (kind == PaperKind.Notice) Notice(); else ProtocolFile();
+        ScpFileScreen.Picture(Root, "Paper", theme.papers.Length > 0 ? theme.papers[kind == PaperKind.Notice ? theme.papers.Length - 1 : kind == PaperKind.Subject ? 1 % theme.papers.Length : 0] : null, 0, 0, Wide, Tall, theme.papers.Length > 0 ? Color.white : Pale);
+        switch (kind)
+        {
+            case PaperKind.Notice: Notice(); break;
+            case PaperKind.Subject: SubjectFile(); break;
+            default: ProtocolFile(); break;
+        }
         if (theme.wear != null) ScpFileScreen.Picture(Root, "Wear", theme.wear, 6, 6, Wide - 12, Tall - 12, new Color(0.89f, 0.845f, 0.735f, 0.34f));
     }
 
@@ -80,10 +89,7 @@ public class PaperSheet
     {
         var sheet = ProtocolSheet.Of(protocol);
         var info = SubjectCatalog.Of(protocol);
-        ScpFileScreen.Picture(Root, "Watermark", theme.emblem, Wide / 2 - 210, 380, 420, 420, new Color(Ink.r, Ink.g, Ink.b, 0.035f));
-        ScpFileScreen.Picture(Root, "Emblem", theme.emblem, Margin, 28, 46, 46, Ink);
-        ScpFileScreen.Say(Root, "Org", Margin + 56, 28, 330, 28, 22, Ink, TextAlignmentOptions.TopLeft, Heavy, Loc.T("SCP FOUNDATION"));
-        ScpFileScreen.Say(Root, "Motto", Margin + 56, 57, 330, 18, 12.5f, InkSoft, TextAlignmentOptions.TopLeft, Typewriter, Loc.T("SECURE. CONTAIN. PROTECT."));
+        Letterhead();
         ScpFileScreen.Picture(Root, "Barcode", theme.barcode, Margin + Width - 130, 32, 130, 30, Ink);
         ScpFileScreen.Say(Root, "Code", Margin + Width - 130, 64, 130, 15, 10.5f, InkSoft, TextAlignmentOptions.Top, Typewriter, $"SITE-19  /  {info.Cam}");
 
@@ -145,6 +151,14 @@ public class PaperSheet
         }
     }
 
+    void Letterhead()
+    {
+        ScpFileScreen.Picture(Root, "Watermark", theme.emblem, Wide / 2 - 210, 380, 420, 420, new Color(Ink.r, Ink.g, Ink.b, 0.035f));
+        ScpFileScreen.Picture(Root, "Emblem", theme.emblem, Margin, 28, 46, 46, Ink);
+        ScpFileScreen.Say(Root, "Org", Margin + 56, 28, 330, 28, 22, Ink, TextAlignmentOptions.TopLeft, Heavy, Loc.T("SCP FOUNDATION"));
+        ScpFileScreen.Say(Root, "Motto", Margin + 56, 57, 330, 18, 12.5f, InkSoft, TextAlignmentOptions.TopLeft, Typewriter, Loc.T("SECURE. CONTAIN. PROTECT."));
+    }
+
     static float Small(float size) => size * 0.83f;
     static float Head(float size) => size * 1.6f;
 
@@ -192,6 +206,7 @@ public class PaperSheet
     /// <summary>The findings as they stand: what is known, what is new, and bars over the rest.</summary>
     public void Repaint()
     {
+        if (Kind == PaperKind.Subject) RepaintAnswers();
         if (Kind != PaperKind.Protocol) return;
         var sheet = ProtocolSheet.Of(protocol);
         for (int i = 0; i < found.Count; i++) found[i].text = Rich(sheet.Findings[i].text, i);
@@ -222,6 +237,7 @@ public class PaperSheet
     /// <summary>It is being read: what is new comes out from under its bar, a few letters at a time.</summary>
     public void Read(float dt)
     {
+        if (Kind == PaperKind.Subject) { ReadAnswers(dt); return; }
         if (Kind != PaperKind.Protocol) return;
         if (waiting > 0f) { waiting -= dt; return; }
         if (uncovering < 0)

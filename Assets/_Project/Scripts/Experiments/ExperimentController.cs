@@ -501,6 +501,40 @@ public abstract class ExperimentController : MonoBehaviour
         if (phase == Phase.Running && recording) Ledger.Find(seconds * Standing * faults.DataScale * emotions.Scale(EmotionMetric.Knowledge));
     }
 
+    // ---------------------------------------------------------------- packs
+
+    /// <summary>
+    /// A pack of knowledge is worth this much of a full battery, in the knowledge that comes in anyway: the first of a
+    /// pairing, and how much more each next one, so that trying everything on the desk pays better than staying with two.
+    /// </summary>
+    const float FirstPack = 0.45f, PackStep = 0.07f;
+
+    /// <summary>How many of the pairing's packs have been found, those in this run's pocket with them.</summary>
+    public int PacksFound => ScpArchive.PacksFiled(profile.Id, protocol) + Ledger.Packs.Count;
+
+    /// <summary>What the next one is worth, whatever the subject feels and whichever controls are out.</summary>
+    public float PackWorth
+    {
+        get
+        {
+            var values = GlobalValuesManager.Instance;
+            return (values != null ? values.MaxBattery : GlobalValuesManager.BasePower) * (FirstPack + PackStep * PacksFound) * Standing;
+        }
+    }
+
+    /// <summary>
+    /// Something at the desk has brought an emotion on: the first time it does, that is worth a pack of knowledge at once.
+    /// Returns how much, or 0 if this one has been had, or nothing is being recorded. One that a breach takes can be had again.
+    /// </summary>
+    public float Discover(Emotion emotion, Elicitation by)
+    {
+        string key = ScpArchive.Key(emotion, by);
+        if (phase != Phase.Running || !recording || ScpArchive.PackFiled(profile.Id, key) || Ledger.Packs.Exists(p => p.Key == key)) return 0f;
+        float amount = Mathf.Max(1f, Mathf.Round(PackWorth));
+        Ledger.Find(new RunLedger.Pack(key, emotion, amount, PacksFound + 1, EmotionCatalog.Ways(profile, protocol)));
+        return amount;
+    }
+
     /// <summary>
     /// The run is over, or the room is about to be unloaded: what it gathered is filed as the facility's
     /// knowledge, and the pairing goes on record. Returns how much that was.
@@ -508,6 +542,7 @@ public abstract class ExperimentController : MonoBehaviour
     public int Bank()
     {
         if (phase == Phase.Running) StopSession("Session closed.");
+        ScpArchive.FilePacks(profile.Id, Ledger.Packs.ConvertAll(p => p.Key));
         int earned = Ledger.File();
         if (earned <= 0) return 0;
         if (newPairing) screen.Log(Loc.F("NEW PAIRING ON FILE: {0} / {1}. Knowledge counted double.", subjectId, Loc.T(experimentName)), TerminalScreen.Amber);
@@ -588,39 +623,6 @@ public abstract class ExperimentController : MonoBehaviour
     protected string AgitationLine() =>
         $"{Loc.T("AGITATION")} {TerminalScreen.Meter(agitation, 16, agitation > 0.8f ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
 
-    /// <summary>
-    /// What a choice at the desk brings out and what that does to the run, as much of it as is on file; if nothing is,
-    /// how to find out (in English).
-    /// </summary>
-    protected string Brought(Stimulus choice, string toFindOut)
-    {
-        var r = emotions.Brings(choice, out string way, out bool confirmed);
-        if (r == null) return $"{Loc.T("BRINGS OUT")} <color={TerminalScreen.Amber}>???</color>  <color={TerminalScreen.Dim}>{Loc.T(toFindOut)}</color>";
-        bool calms = way[0] == 'v';
-        float pays = r.Of(EmotionMetric.Knowledge, confirmed);
-        // The figure is under a bar until the emotion is confirmed: how good it is, though, is seen on the counter.
-        string worth = confirmed ? "x" + EmotionCatalog.Figure(pays) : pays >= 1.85f ? "+++" : pays >= 1.4f ? "++" : "+";
-        return $"{Loc.T("BRINGS OUT")} <color={(calms ? TerminalScreen.Green : TerminalScreen.Amber)}>{Loc.T(EmotionCatalog.Name(r.Emotion))}</color>  " +
-            $"{Loc.T("KNOWLEDGE")} {worth}  {Loc.T("AGITATION")} <color={(calms ? TerminalScreen.Green : TerminalScreen.Red)}>{way} {Loc.T(calms ? "CALMS" : "STIRS")}</color>";
-    }
-
-    /// <summary>
-    /// Everything there is to choose from on the desk and which way it takes the subject, ^ up or v down: where to go
-    /// when it has to be calmed. The words are given in English; the one at work now stands in brackets.
-    /// </summary>
-    protected string Moods(System.Collections.Generic.IEnumerable<(string word, Stimulus choice, bool now)> choices)
-    {
-        var sb = new StringBuilder();
-        foreach (var (word, choice, now) in choices)
-        {
-            emotions.Brings(choice, out string way, out _);
-            string color = way[0] == 'v' ? TerminalScreen.Green : way[0] == '^' ? TerminalScreen.Red : TerminalScreen.Dim;
-            sb.Append(sb.Length > 0 ? "  " : "").Append(now ? $"<color={TerminalScreen.White}>[{Loc.T(word)}</color>" : $"<color={TerminalScreen.Dim}>{Loc.T(word)}</color>")
-                .Append($" <color={color}>{way}</color>").Append(now ? $"<color={TerminalScreen.White}>]</color>" : "");
-        }
-        return sb.ToString();
-    }
-
     protected static string FormatTime(float seconds)
     {
         int s = Mathf.FloorToInt(seconds);
@@ -646,6 +648,23 @@ public abstract class ExperimentController : MonoBehaviour
     /// <summary>What to do while the session runs, shown under the readout.</summary>
     protected abstract string RunningHint { get; }
     protected abstract string ReadoutTitle { get; }
+
+    /// <summary>Something that can be chosen at the desk to bring an emotion out: a profile, a phrase, an emission, an agent.</summary>
+    public readonly struct DeskChoice
+    {
+        /// <summary>What it is called, in the player's language.</summary>
+        public readonly string Name;
+        public readonly Stimulus Stimulus;
+        /// <summary>The desk has it, and it is the one chosen now.</summary>
+        public readonly bool Fitted, Now;
+        public DeskChoice(string name, Stimulus stimulus, bool fitted, bool now) { Name = name; Stimulus = stimulus; Fitted = fitted; Now = now; }
+    }
+
+    /// <summary>What one of them is, and what has to be done to see what it brings out (both in English). The subject's sheet says so, not the terminal (PaperSheet).</summary>
+    public abstract string ChoiceKind { get; }
+    public abstract string ToFindOut { get; }
+    /// <summary>All of them, fitted or not, in the order that they have on the desk.</summary>
+    public abstract System.Collections.Generic.IEnumerable<DeskChoice> Choices { get; }
     /// <summary>What a dial of the desk shows, from 0 to 1 along its scale (each room lists its dials in Instruments).</summary>
     public virtual float Reading(int instrument) => 0f;
     /// <summary>The experiment's readout panel (rich text, several lines).</summary>

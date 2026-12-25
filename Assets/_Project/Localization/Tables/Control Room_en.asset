@@ -983,16 +983,18 @@ MonoBehaviour:
     m_Localized: '{0} CONTAINMENT BREACH.'
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: BRINGS OUT
+  - m_Id: 99038938894338
+    m_Localized: Play a phrase, or say nothing at all. For as long as it is still
+      heard, the subject shows what that brings out in it.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Lockdown lifted. {0} recontained.
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: HOLD THE TARGET TO FIND OUT
+  - m_Id: 99038938894337
+    m_Localized: Hold a profile on its target, and the subject shows what that brings
+      out in it.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1003,8 +1005,9 @@ MonoBehaviour:
     m_Localized: Select a profile, then push the EXPERIMENT lever forward to start.
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: 'The protocol''s file is on the clipboard: [{0}].'
+  - m_Id: 99038938894339
+    m_Localized: Transmit on a carrier, or say nothing at all. For as long as it
+      is still heard, the subject shows what that brings out in it.
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2480,32 +2483,12 @@ MonoBehaviour:
       TARGET.
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: HELLO
+  - m_Id: 99038938894336
+    m_Localized: 'DISCOVERY: {0} by {1}. +{2} KNOWLEDGE.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: AGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: HELP
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NAME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: WANT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: TRANSMIT TO FIND OUT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: HOLD THE PEAK TO FIND OUT
+  - m_Id: 99038926311424
+    m_Localized: 'On the clipboard: how this is run, and what {0} answers to. [{1}]'
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2572,6 +2555,16 @@ MonoBehaviour:
   - m_Id: 90063409352711
     m_Localized: The air is turning foul. VENTILATION before TOXICITY reaches 70
       %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: Hold an emission on its peak, and the subject shows what that brings
+      out in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: Hold an agent's vapour on the target, and the subject shows what
+      that brings out in it.
     m_Metadata:
       m_Items: []
   references:

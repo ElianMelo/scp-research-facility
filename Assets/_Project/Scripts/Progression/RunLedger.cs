@@ -17,6 +17,18 @@ public class RunLedger
         public Factor(string name, float by, bool unknown = false) { Name = name; By = by; Unknown = unknown; }
     }
 
+    /// <summary>What an emotion is worth the first time that something brings it on, all at once.</summary>
+    public readonly struct Pack
+    {
+        /// <summary>What the archive has it under (ScpArchive.Key).</summary>
+        public readonly string Key;
+        public readonly Emotion Emotion;
+        public readonly float Amount;
+        /// <summary>Which of the pairing's it is, from 1, and how many there are.</summary>
+        public readonly int Number, Of;
+        public Pack(string key, Emotion emotion, float amount, int number, int of) { Key = key; Emotion = emotion; Amount = amount; Number = number; Of = of; }
+    }
+
     /// <summary>Gathered in this run, and lost with it if containment breaks.</summary>
     public float Gathered { get; private set; }
     /// <summary>Knowledge a second now; nothing while no experiment runs, or it isn't recorded.</summary>
@@ -32,6 +44,13 @@ public class RunLedger
     public float LastLost { get; private set; }
 
     public readonly List<Factor> Factors = new List<Factor>();
+
+    /// <summary>The packs in what is gathered: a breach takes them too, and then they can be had again.</summary>
+    public readonly List<Pack> Packs = new List<Pack>();
+    public Pack LastPack { get; private set; }
+    public float PackAt { get; private set; } = -99f;
+    /// <summary>How many of them the run has filed.</summary>
+    public int PacksFiled { get; private set; }
 
     /// <summary>One frame of a running experiment.</summary>
     public void Earn(float rate, float dt)
@@ -50,6 +69,15 @@ public class RunLedger
         FoundAt = Time.time;
     }
 
+    /// <summary>An emotion found for the first time.</summary>
+    public void Find(Pack pack)
+    {
+        Packs.Add(pack);
+        Gathered += pack.Amount;
+        LastPack = pack;
+        PackAt = Time.time;
+    }
+
     public void Pause()
     {
         Rate = 0f;
@@ -63,6 +91,8 @@ public class RunLedger
         int gone = Mathf.FloorToInt(Gathered);
         Lost += Gathered;
         Gathered = 0f;
+        Packs.Clear();
+        PackAt = -99f;
         if (gone > 0) { LostAt = Time.time; LastLost = gone; }
         return gone;
     }
@@ -73,6 +103,8 @@ public class RunLedger
         Pause();
         int earned = Mathf.FloorToInt(Gathered);
         Gathered = 0f;
+        PacksFiled += Packs.Count;
+        Packs.Clear();
         Filed += earned;
         return earned;
     }

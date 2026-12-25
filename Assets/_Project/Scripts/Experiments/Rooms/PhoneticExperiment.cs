@@ -19,9 +19,6 @@ public class PhoneticExperiment : ExperimentController
     public static new readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
     public static readonly string[] Frequencies = { "110 Hz", "220 Hz", "432 Hz", "880 Hz", "1760 Hz", "3520 Hz" };
     static readonly float[] Hz = { 110f, 220f, 432f, 880f, 1760f, 3520f };
-    /// <summary>The phrases, and the carriers, in a word each: for the terminal's list of what brings what out.</summary>
-    public static readonly string[] PhraseWords = { "HELLO", "AGE", "HELP", "NAME", "WANT" };
-    static readonly string[] CarrierWords = { "110", "220", "432", "880", "1760", "3520" };
 
     [Header("Controls")]
     [SerializeField] ZoneSelector phraseCartridges;
@@ -320,21 +317,25 @@ public class PhoneticExperiment : ExperimentController
             $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {Loc.T("INFLECTION")} {Loc.T(Emotions[emotionPanel.Selected])}   {status}\n" +
             $"{Loc.T("CARRIER")} {Frequencies[freq]}  {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : Mathf.Max(0.08f, response * 0.6f), 0.6f + freq * 0.35f, Time.time, 48)}\n" +
             $"{Loc.T("MATCH")} {match}   {Loc.T("RAPPORT")} {TerminalScreen.Meter(rapport, 12, TerminalScreen.Amber)}   {Loc.T("TRIAL")} {trial:00}\n" +
-            $"{Brought(Chosen, "TRANSMIT TO FIND OUT")}\n{Moods(Choices())}\n" +
             $"{AgitationLine()}   {Loc.T("STILL HEARS")} {ear}";
     }
 
-    System.Collections.Generic.IEnumerable<(string, Stimulus, bool)> Choices()
+    public override string ChoiceKind => Profile.HearsPitch ? "CARRIER" : "PHRASE";
+    public override string ToFindOut => Profile.HearsPitch ? "Transmit on a carrier, or say nothing at all. For as long as it is still heard, the subject shows what that brings out in it."
+        : "Play a phrase, or say nothing at all. For as long as it is still heard, the subject shows what that brings out in it.";
+    public override System.Collections.Generic.IEnumerable<DeskChoice> Choices
     {
-        bool pitch = Profile.HearsPitch;
-        var words = pitch ? CarrierWords : PhraseWords;
-        for (int i = 0; i < words.Length; i++)
+        get
         {
-            if (pitch ? frequencyDial.Sealed && i != frequencyDial.Index : phraseCartridges.Zone(i).Sealed) continue;
-            var said = (pitch ? Stimulus.Hz110 : Stimulus.SaidHello) + i;
-            yield return (words[i], said, hearing > 0f && heard == said);
+            bool pitch = Profile.HearsPitch;
+            for (int i = 0; i < (pitch ? Frequencies.Length : Phrases.Length); i++)
+            {
+                var said = (pitch ? Stimulus.Hz110 : Stimulus.SaidHello) + i;
+                bool fitted = pitch ? !frequencyDial.Sealed || i == frequencyDial.Index : !phraseCartridges.Zone(i).Sealed;
+                yield return new DeskChoice(pitch ? Frequencies[i] : $"\"{Loc.T(Phrases[i])}\"", said, fitted, hearing > 0f && heard == said);
+            }
+            yield return new DeskChoice(Loc.T("SILENCE"), Stimulus.Silence, true, Silent);
         }
-        yield return ("SILENCE", Stimulus.Silence, Silent);
     }
 
     /// <summary>

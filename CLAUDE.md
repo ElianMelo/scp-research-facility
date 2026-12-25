@@ -31,8 +31,8 @@ An incremental game about running experiments on SCP entities.
 
 Asked for: a clean screen. **What explains the game is a soft tutorial**: hidden until it is asked for, and it can be switched off for good.
 
-- **One line on the screen, `[H] SHOW TUTORIAL`**, and H opens the panel with the keys, the room's station and how to end the run (`TutorialHud`). Nothing else explains keys on the screen.
-- **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log. **Two papers are the exceptions the user asked for**: the protocol sheet and the notice beside the station (see "Papers in the control room").
+- **One line on the screen, `[H] SHOW TUTORIAL`**, and H opens the panel with the keys, the room's station, what a new emotion is worth and how to end the run (`TutorialHud`). Nothing else explains keys on the screen.
+- **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log. **The papers are the exception the user asked for**: the two sheets on the clipboard and the notice beside the station (see "Papers in the control room").
 - **How a control is worked** (`[WHEEL, OR RIGHT BUTTON + MOUSE]`) stands beside its name only while the tutorial is on. What the operator has to know at that moment always shows: the control's name and value, STEP CLOSER, and what a failed control needs.
 - TUTORIAL MESSAGES in the settings, off, hides the H line, the panel and the bracketed text (see "Settings").
 - To silence the game for a scene set `GameSettings.Hush`, never `AudioListener.volume`, which is the player's.
@@ -55,7 +55,7 @@ Asked for with a list of what games have (display, upscaling, textures, shadows,
   - **A word that needs to be shorter or different where there is little room** has a second entry with ` (DESK)` after the key (`END RUN (DESK)`), asked for with `Loc.Desk`. The mark is only in the key, never in a text, the English one included.
   - **After any change run Tools → Localization → Check Translations**: gaps, lost `{0}`s, plurals that aren't Smart, a file's bars, letters that a font lacks, stamps. A new letter goes in `SettingsAssetBuilder.Letters`.
   - A new language: a line at the end of `Loc.Languages` (and `Count`), then Tools → Localization → Make Missing Tables (`Editor/LocalizationBuilder.cs`), which makes its locale and tables.
-  - German and French run longest. Give a label room or let it shrink (`Say`, `Fit`, `FacilityUi.MayShrink`), keep a research node's name under about 22 letters, and measure instead of looking. In Play Mode, `AgentScripts/loc/FilesFit.cs` goes through every SCP file in every language, `RoomFit.cs` through the four rooms' terminals and printed letters, `GridFit.cs` through every node of the grid and the endings.
+  - German and French run longest. Give a label room or let it shrink (`Say`, `Fit`, `FacilityUi.MayShrink`), keep a research node's name under about 22 letters, and measure instead of looking. In Play Mode, `AgentScripts/loc/FilesFit.cs` goes through every SCP file in every language, `SubjectFit.cs` through the subject's sheet of the room that is open, `RoomFit.cs` through the four rooms' terminals and printed letters, `GridFit.cs` through every node of the grid and the endings.
 - `Editor/SettingsAssetBuilder.cs` makes the mixer, the lens profile and the fonts' accented letters (with the main menu).
 
 ## The main menu
@@ -139,7 +139,7 @@ In every room the countermeasure station (on a wall behind or beside the chair),
 | Right button | while it is down, the mouse moves the control instead of the view |
 | Space, middle button | a closer look, and back |
 | Q/E, C or Ctrl, F | lean out, duck, flashlight (about 13 s, then it recharges) |
-| Tab | the protocol sheet, and away again |
+| Tab, then 1 and 2 | the papers on the clipboard, and away again: the protocol sheet, the subject's sheet |
 | H, Esc | the tutorial panel; pause and settings |
 
 These are the keys as they come: all but Esc and the wheel can be changed in the settings (`GameKeys`).
@@ -228,7 +228,7 @@ Asked for after two playtests, in place of COLD and HEAT buttons with a target t
 - **Stopping the experiment calms nothing** (the user's correction: "just turning off the experiment and reduce the agitation its not a great design"). In standby the agitation stays where it is, in every protocol. Never make a stop the answer to an agitated subject; the emergency vent, which throws the session away, is the only exception.
 - **The profile says which way pays**: HOT is worth more the hotter it gets, COLD the colder, NEUTRAL neither.
 - **A temperature that swings stirs the subject**, so the lever is moved with care, not to and fro. A change of profile and the start of a session are let off.
-- The terminal says what the profile brings out and which way it takes the subject (`^^` stirs, `vv` calms), and the same for every profile on the desk, as far as it has been seen.
+- What a profile brings out, and which way it takes the subject, is on **the subject's sheet**, never on the terminal (see "Papers in the control room").
 - **The chamber looks the way it is** (asked for), on the CCTV and never in the control room, where frost and heat belong to the anomaly: cold drains it to blue and grows frost, ice and icicles; heat shakes the air and turns everything red; humid air hangs in **volumetric clouds** (`ChamberClouds`), on the floor when cold and under the ceiling when hot; dry air bleaches it, cracks the paint and leaves dust.
 - The numbers are at the top of `ThermalExperiment`; what an emotion does to the agitation is `ExperimentController.Temper`, the same in every room.
 
@@ -266,20 +266,23 @@ SCP-650 by carrier: 110 Hz **sadness**, 220 disgust, 432 surprise, 880 fear, 176
 | 650 | fear | **happiness** | anger | disgust | **sadness** | surprise |
 | 106 | **sadness** | surprise | happiness | **disgust** | fear | anger |
 
-- **Every terminal has the same two lines**: what the choice at hand brings out and which way it takes the subject, and the same for all that is fitted, with what is at work in brackets (`Brought`, `Moods` in `ExperimentController`). Nothing is told before it has been seen.
+- **No terminal says what a choice brings out** (the user's correction, at the thermal one: "this should be on SCP file"). A terminal has what is happening now: readings, target, agitation, the emotion that is felt. What the operator has learnt is on the subject's sheet. A room tells the sheet what there is to choose with `Choices`, `ChoiceKind` and `ToFindOut`.
 - The subject's own answers to what the chamber does (`Feels`) still count, at a quarter (`Touchiness`; half in the thermal room), and still provoke its interferences in full.
 - After changing any of this, play the rooms with `AgentScripts/ui/RoomRun.cs` (a careful and a greedy player, first tools or all).
 
 ### Papers in the control room
 
-Asked for: a file that explains the experiment while it runs, "like SCP file (use the visual reference the SCP Files in the game with description and discover)", and "a small file alongside the wall explaining when an anomaly happens you should stop the experiment and perform the fix on the wall". Both are real papers in the room (`PaperBoard`), and come up large at the right of the view when they are clicked (`RunPapers`, `PaperSheet`).
+Asked for: a file that explains the experiment while it runs, "like SCP file (use the visual reference the SCP Files in the game with description and discover)", and "a small file alongside the wall explaining when an anomaly happens you should stop the experiment and perform the fix on the wall". Then, after a playtest: "when you press TAB it should have two tabs, the experiment tutorial and the SCP file, so you can consult the files to see what you can do to use the mechanics". They are real papers in the room (`PaperBoard`), and come up large at the right of the view when they are clicked (`RunPapers`, `PaperSheet`).
 
 | Paper | Where it is | What is on it |
 |---|---|---|
 | Protocol sheet | A clipboard on the left wing of every desk (`TripoMockupKit.PlaceFile`), or Tab from anywhere | What the protocol is for, how it is run, and **eight findings** |
+| Subject's sheet (`SubjectSheet`) | The second tab of the same folder | **What the subject answers to on this desk**: a row for each of the six choices with its emotion, what it pays, whether it calms or stirs, and its pack; below it the test log of this protocol |
 | Anomaly notice | On a nail beside every countermeasure station (`OfficeKit.Countermeasures`) | Stop the experiment, come here, find the setting, handle all the way round |
 
 - **Reading stops nothing:** the run goes on, the picture stays clear beside the sheet, and the operator can walk and work. Nothing is laid over the paper.
+- **Two tabs, 1 and 2, or a click on them.** Tab opens the one that was read last. The tab that is turned away says how much is new on it.
+- **The subject's sheet is live:** a row is under bars until its emotion has been seen, and then comes out from under them while it is looked at; the marker and a red pointer are on what is chosen now; a choice whose tool isn't there says NOT FITTED YET. Until an emotion is confirmed it shows signs (`+` to `+++`, one to three arrows), and then the figures. The SCP file's emotion page has the same signs in blue pencil.
 - **A finding is a rule of the protocol under a bar**, with a line that hints at what to try. Doing it (`Study.Found` in the room) takes the bar off and pays 14 s of knowledge. One that needs a tool says NOT FITTED YET. They are kept across runs.
 - The texts are in the SCP Files table (`protocol/thermal.findings`, `notice/steps`), with the same rules for brackets and order as the SCP files. **A rule that is changed in the code is changed there too.**
 - Keep the desk's left wing round the clipboard clear, and the notice in reach from the station and with nothing in front of it.
@@ -324,6 +327,7 @@ Happiness, sadness, fear, anger, surprise and disgust (`Scripts/Experiments/Emot
 - **One choice, one emotion:** each emotion is brought on by one thing that can be chosen at each desk (`Elicitation`: a protocol and a `Stimulus`): a profile, a phrase or silence, an emission, an agent, held where the subject answers to it. It replaced combinations of two or three conditions, which nobody could aim for. Every subject can be brought to all six in every protocol, each in its own way, following its file. The tables are in "The thermal protocol" and "The other three protocols".
 - **One at a time:** the condition has to hold for about 3 s, then the emotion lasts for exactly as long as the condition does, give or take a second. Another choice puts another in its place; the same one can't come straight back. The terminal names it (EMOTION), and the subject's animation and its log line show it.
 - **Confirming one:** each subject's emotion has to be reached **a number of times drawn at random between 5 and 15**. The file counts how often it has been reached but never says how often is needed. Until then the figures are under bars, though they already work. **Confirming it shows the figures and makes them better**: knowledge goes up, aggression and power use go down (anger's knowledge 2.0x becomes 2.6x).
+- **The first time pays a pack of knowledge** (asked for: "to reward the player to experiment others modules instead of just being with the one that calms and the one that irritates"). See "Progression".
 - Usual figures are in `EmotionCatalog.Metrics`, and a subject can have its own (`Worth`). The best payers are surprise, fear and anger; they are also what makes a session dangerous and dear. Happiness and sadness are the quiet ones: they bring agitation down (106 is the exception: what calms it is disgust).
 - **To add a metric** (a second coin was mentioned): a value in `EmotionMetric` and an entry in `EmotionCatalog.Metrics`. The file's table and the save make room for it by themselves; only `SubjectEmotions.Scale(metric)` has to be used where it counts.
 
@@ -550,15 +554,19 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - **Knowledge comes in by itself for every second an experiment runs** (asked for: "passive"); it never takes stopping one to get it. What the operator does multiplies it (`ExperimentController.Boost`): the target, the emotions, the protocol's own work; a control fault cuts it. CONTINUOUS LOGGING raises what comes in anyway.
 - **It is the run's until the run ends** (`RunLedger`): then it is filed, and only then can it be spent. **If containment breaks, all of it is lost.** Quitting in the middle of a run files it, unless an interference is on.
-- **All of it is on one card, at the top left** (`KnowledgeCard`; asked for, after data and knowledge stood in two corners): gathered in this run, how much a second, the power left, the facility's total, and what is multiplying the rate just now. Don't put any of these figures anywhere else.
-- **Pace** (asked for): a run should pay for **one to three new nodes**, from the first run to the last wing. When a price, a rate or the power is changed, work out a whole playthrough again with a careful player and a careless one. Power lasts 60 s at the start (120 s were too long for the user), and its upgrades are big ones for that (AUXILIARY CELLS +15 s each, up to COLD FUSION +90 s).
+- **Packs reward variety** (asked for): the first time that a choice on a desk brings its emotion out in a subject, the run gets a pack at once (`ExperimentController.Discover`), once for each subject, protocol and choice.
+  - A pack is worth 45 % of what a full battery would bring in at the bare rate, and 7 % more for each one already had in that pairing, so the last ones of a pairing are the best. It doubles with a new pairing like everything else; emotions and faults don't touch it.
+  - It is the run's like the rest: a breach takes it, and then **it can be had again**. It counts as found when the run is filed.
+  - It is shown on the knowledge card for a few seconds, with a mark for each pack of the pairing, and the subject's sheet says what the next one is worth.
+- **All of it is on one card, at the top left** (`KnowledgeCard`; asked for, after data and knowledge stood in two corners): gathered in this run, how much a second, the power left, the facility's total, what is multiplying the rate just now, and a pack when one is found. Don't put any of these figures anywhere else.
+- **Pace** (asked for): a run should pay for **one to three new nodes**, from the first run to the last wing. With the packs it is about two on average, and five in the very first run. When a price, a rate, a pack or the power is changed, work out a whole playthrough again with a careful player and a careless one. Power lasts 60 s at the start (120 s were too long for the user), and its upgrades are big ones for that (AUXILIARY CELLS +15 s each, up to COLD FUSION +90 s).
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then says what was filed or lost. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
 - The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost a few runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
 - **What to run is chosen on the main menu's case board** (see "The main menu"). Sessions per pairing, the files, the findings and the emotions are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
 - F1 opens the O5 Override debug panel (knowledge, power, authorize all, wipe, the SCP file, and triggers for an interference, a control fault, each emotion and each subject's game over).
-- Screens such as the grid, pause, settings, report and override share one look (`FacilityUi`, green on black); the SCP file, the protocol sheet, the notice and the case board are made of paper.
+- Screens such as the grid, pause, settings, report and override share one look (`FacilityUi`, green on black); the SCP file, the sheets on the clipboard, the notice and the case board are made of paper.
 
 ## Concept art prompts
 

@@ -1765,6 +1765,52 @@ MonoBehaviour:
     m_Localized: "\xD3LEO MINERAL NO ALVO"
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Localized: "A primeira vez vale um pacote de conhecimento, e cada pacote seguinte
+      \xE9 maior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Localized: 'A QUE RESPONDE: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Localized: PACOTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Localized: NESTE TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Localized: ARQUIVADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Localized: A GANHAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Localized: DESCOBERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Localized: 'O arquivo inteiro: [{0}], depois [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Localized: LER AS FICHAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Localized: "EMO\xC7\xD5ES NOVAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Localized: 'A PRIMEIRA VEZ QUE ALGO NA MESA DESPERTA UMA RENDE UM PACOTE DE
+      CONHECIMENTO: [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

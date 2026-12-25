@@ -193,7 +193,8 @@ public class TerminalScreen : MonoBehaviour
         if (readoutTitle != null) readoutTitle.text = title;
         if (objective != null) objective.text = nextStep;
         // Readouts are tables of figures and gauges: set them monospaced so the columns line up.
-        if (readout != null) readout.text = $"<mspace=0.44em>{text}</mspace>";
+        // They are few lines, with room between them.
+        if (readout != null) readout.text = $"<line-height=136%><mspace=0.44em>{text}</mspace>";
     }
 
     /// <summary>A flashing banner across the feed, given in English; null or empty hides it.</summary>

@@ -301,16 +301,17 @@ public class RadiologicalExperiment : ExperimentController
             $"{Loc.T("EMISSION")} <color={TerminalScreen.White}>{Loc.T(Emissions[e]),-11}</color> {Loc.T("TUNING")} {TuningLabel(e, tuningDial.Index),-9} {Loc.T("INTENSITY")} {Loc.T(Intensities[intensityStick.Index])}\n" +
             $"{Loc.T("KEY")} {key}   {Loc.Desk("BURST")} {burst}   {Loc.T("DOSE")} {dose:0.0} mSv  <color={(doseRate > 120f ? TerminalScreen.Red : TerminalScreen.Dim)}>+{doseRate:0} mSv/h</color>\n" +
             $"{Loc.T("ABSORPTION")} {absorption * 100f,3:0} % {TerminalScreen.Meter(absorption, 16, near > 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)}  {Loc.T("PEAK")} {dial} {where}\n" +
-            $"{Brought(Stimulus.Ultraviolet + e, "HOLD THE PEAK TO FIND OUT")}\n{Moods(Choices())}\n" +
             $"{AgitationLine()}";
     }
 
-    /// <summary>What the keys of the emission strip have printed on them.</summary>
-    static readonly string[] KeyNames = { "UV", "X-RAY", "GAMMA", "INFRA", "MICRO", "VISIBLE" };
-
-    System.Collections.Generic.IEnumerable<(string, Stimulus, bool)> Choices()
+    public override string ChoiceKind => "EMISSION";
+    public override string ToFindOut => "Hold an emission on its peak, and the subject shows what that brings out in it.";
+    public override System.Collections.Generic.IEnumerable<DeskChoice> Choices
     {
-        for (int i = 0; i < KeyNames.Length; i++)
-            if (!emissionStrip.Zone(i).Sealed) yield return (KeyNames[i], Stimulus.Ultraviolet + i, i == emissionStrip.Selected);
+        get
+        {
+            for (int i = 0; i < Emissions.Length; i++)
+                yield return new DeskChoice(Loc.T(Emissions[i]), Stimulus.Ultraviolet + i, !emissionStrip.Zone(i).Sealed, i == emissionStrip.Selected);
+        }
     }
 }

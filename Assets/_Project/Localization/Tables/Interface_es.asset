@@ -1765,6 +1765,52 @@ MonoBehaviour:
     m_Localized: ACEITE MINERAL EN LA META
     m_Metadata:
       m_Items: []
+  - m_Id: 110130507386880
+    m_Localized: La primera vez vale un paquete de conocimiento, y cada paquete siguiente
+      es mayor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941312
+    m_Localized: "A QU\xC9 RESPONDE: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941313
+    m_Localized: PAQUETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941314
+    m_Localized: EN ESTE TURNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941315
+    m_Localized: ARCHIVADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941316
+    m_Localized: POR GANAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941317
+    m_Localized: DESCUBIERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941318
+    m_Localized: 'El expediente entero: [{0}], luego [{1}].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941319
+    m_Localized: LEER LAS FICHAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110130540941320
+    m_Localized: EMOCIONES NUEVAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110706527932416
+    m_Localized: 'LA PRIMERA VEZ QUE ALGO DE LA MESA DESPIERTA UNA DA UN PAQUETE
+      DE CONOCIMIENTO: [{0}] [2].'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

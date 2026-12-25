@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public class TutorialHud : MonoBehaviour
 {
-    const float Width = 520f, Margin = 24f, Pad = 20f, Line = 29f, KeyWide = 112f;
+    const float Width = 600f, Margin = 24f, Pad = 20f, Line = 29f, KeyWide = 112f;
 
     /// <summary>The keys as the player has them (GameKeys), and what they do.</summary>
     static (string key, string does)[] Keys => new[]
@@ -18,7 +18,7 @@ public class TutorialHud : MonoBehaviour
         (GameKeys.Name(GameKey.Forward) + Tie + GameKeys.Name(GameKey.Left) + Tie + GameKeys.Name(GameKey.Back) + Tie + GameKeys.Name(GameKey.Right), "WALK"),
         (GameKeys.Name(GameKey.Grab), "PRESS, OR HOLD ON TO"), (Loc.T("WHEEL"), "WORK WHAT IS HELD OR LOOKED AT"), (GameKeys.Name(GameKey.ByHand), "MOVE IT BY HAND"),
         (GameKeys.Name(GameKey.CloserLook), "CLOSER LOOK"), (GameKeys.Name(GameKey.LeanLeft) + " " + GameKeys.Name(GameKey.LeanRight), "LEAN"),
-        (GameKeys.Name(GameKey.Duck), "DUCK"), (GameKeys.Name(GameKey.Flashlight), "FLASHLIGHT"), (GameKeys.Name(GameKey.ReadFile), "PROTOCOL FILE"), ("ESC", "PAUSE AND SETTINGS"),
+        (GameKeys.Name(GameKey.Duck), "DUCK"), (GameKeys.Name(GameKey.Flashlight), "FLASHLIGHT"), (GameKeys.Name(GameKey.ReadFile), "READ THE FILES"), ("ESC", "PAUSE AND SETTINGS"),
     };
 
     /// <summary>Four letters stand together, WASD; longer names need room between them.</summary>
@@ -124,6 +124,7 @@ public class TutorialHud : MonoBehaviour
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("AN ANOMALY")}</color>  {Loc.T("STOP THE EXPERIMENT, THEN GO TO THE STATION ON THE WALL.")}\n");
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T(threat.Station.Procedure)}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
         }
+        notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("NEW EMOTIONS")}</color>  {Loc.F("THE FIRST TIME THAT ANYTHING ON THE DESK BRINGS ONE OUT PAYS A PACK OF KNOWLEDGE: [{0}] [2].", GameKeys.Name(GameKey.ReadFile))}\n");
         if (FindFirstObjectByType<EndRunButton>() != null)
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("END THE RUN")}</color>  {Loc.T("HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.")}");
         if (notes.Length > 0)

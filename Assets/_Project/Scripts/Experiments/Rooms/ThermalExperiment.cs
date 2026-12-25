@@ -450,16 +450,17 @@ public class ThermalExperiment : ExperimentController
             $"{Loc.T("PROFILE")} <color={TerminalScreen.White}>{Loc.T(p.Name),-12}</color> {Loc.T("TARGET")} <color={TerminalScreen.White}>{aim}</color>  {Loc.T("LEVER")} {temperatureLever.Value}  {state}\n" +
             $"{name[0]}{temperature,6:0.0} °C  {(Running ? TerminalScreen.Bar(temperature, from, to, target - Band, target + Band, 44) : TerminalScreen.Bar(temperature, from, to, from - 9f, from - 8f, 44))}{pays}\n" +
             $"{name[1]}{humidity,6:0} %   {TerminalScreen.Bar(humidity, 0f, 100f, p.Humidity - 12.5f, p.Humidity + 12.5f, 14)}  {name[2].TrimEnd()}{pressure,6:0.0} kPa {TerminalScreen.Bar(pressure, 0f, 110f, p.Pressure - 12f, p.Pressure + 12f, 14)}\n" +
-            $"{Brought(Stimulus.Cryogenic + profileStrip.Selected, "HOLD THE TARGET TO FIND OUT")}\n{Moods(Choices())}\n" +
             $"{AgitationLine()}   {Loc.T("SWING")} {TerminalScreen.Meter(swing, 10, swing > 0.5f ? TerminalScreen.Red : TerminalScreen.Amber)}";
     }
 
-    System.Collections.Generic.IEnumerable<(string, Stimulus, bool)> Choices()
+    public override string ChoiceKind => "PROFILE";
+    public override string ToFindOut => "Hold a profile on its target, and the subject shows what that brings out in it.";
+    public override System.Collections.Generic.IEnumerable<DeskChoice> Choices
     {
-        for (int i = 0; i < Profiles.Length; i++)
-            if (!profileStrip.Zone(i).Sealed) yield return (KeyNames[i], Stimulus.Cryogenic + i, i == profileStrip.Selected);
+        get
+        {
+            for (int i = 0; i < Profiles.Length; i++)
+                yield return new DeskChoice(Loc.T(Profiles[i].Name), Stimulus.Cryogenic + i, !profileStrip.Zone(i).Sealed, i == profileStrip.Selected);
+        }
     }
-
-    /// <summary>What the keys of the profile strip have printed on them.</summary>
-    public static readonly string[] KeyNames = { "CRYO", "COLD", "NEUTRAL", "HOT", "INCIN.", "VACUUM" };
 }

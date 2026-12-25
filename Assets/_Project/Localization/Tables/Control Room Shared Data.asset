@@ -2368,10 +2368,6 @@ MonoBehaviour:
     m_Key: '{0} FOUND'
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Key: 'The protocol''s file is on the clipboard: [{0}].'
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579392
     m_Key: Select a profile, then push the EXPERIMENT lever forward to start.
     m_Metadata:
@@ -2452,14 +2448,6 @@ MonoBehaviour:
     m_Key: LEVER
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Key: BRINGS OUT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 76908742414336
-    m_Key: HOLD THE TARGET TO FIND OUT
-    m_Metadata:
-      m_Items: []
   - m_Id: 76908742414337
     m_Key: STIRS
     m_Metadata:
@@ -2470,34 +2458,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 76908742414340
     m_Key: It is stirring. Change to a profile that calms it, and hold its TARGET.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063266746368
-    m_Key: HELLO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063400964096
-    m_Key: AGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Key: HELP
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Key: NAME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Key: WANT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Key: TRANSMIT TO FIND OUT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Key: HOLD THE PEAK TO FIND OUT
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2562,6 +2522,39 @@ MonoBehaviour:
   - m_Id: 90507015720960
     m_Key: INJECT until the vapour is on the TARGET and hold it. Each agent brings
       out its own emotion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038926311424
+    m_Key: 'On the clipboard: how this is run, and what {0} answers to. [{1}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894336
+    m_Key: 'DISCOVERY: {0} by {1}. +{2} KNOWLEDGE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894337
+    m_Key: Hold a profile on its target, and the subject shows what that brings out
+      in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894338
+    m_Key: Play a phrase, or say nothing at all. For as long as it is still heard,
+      the subject shows what that brings out in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894339
+    m_Key: Transmit on a carrier, or say nothing at all. For as long as it is still
+      heard, the subject shows what that brings out in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Key: Hold an emission on its peak, and the subject shows what that brings out
+      in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Key: Hold an agent's vapour on the target, and the subject shows what that
+      brings out in it.
     m_Metadata:
       m_Items: []
   m_Metadata:

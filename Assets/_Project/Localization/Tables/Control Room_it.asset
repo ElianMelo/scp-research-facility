@@ -983,16 +983,18 @@ MonoBehaviour:
     m_Localized: 'VIOLAZIONE DEL CONTENIMENTO: {0}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: SUSCITA
+  - m_Id: 99038938894338
+    m_Localized: "Riproduci una frase, o non dire nulla. Finch\xE9 la sente ancora,
+      il soggetto mostra che cosa suscita in lui."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Isolamento revocato. {0} di nuovo contenuto.
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: TIENI LA MIRA PER SCOPRIRLO
+  - m_Id: 99038938894337
+    m_Localized: Tieni un profilo sulla sua mira, e il soggetto mostra che cosa suscita
+      in lui.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1003,8 +1005,9 @@ MonoBehaviour:
     m_Localized: Scegli un profilo, poi spingi la leva ESPERIMENTO per iniziare.
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: "La scheda del protocollo \xE8 sul portablocco: [{0}]."
+  - m_Id: 99038938894339
+    m_Localized: "Trasmetti su una portante, o non dire nulla. Finch\xE9 la sente
+      ancora, il soggetto mostra che cosa suscita in lui."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2493,32 +2496,12 @@ MonoBehaviour:
       MIRA.
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: PRONTO
+  - m_Id: 99038938894336
+    m_Localized: 'SCOPERTA: {0}, con {1}. +{2} DI CONOSCENZA.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: "ET\xC0"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: AIUTO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NOME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: VUOI
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: TRASMETTI PER SCOPRIRLO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: TIENI IL PICCO PER SCOPRIRLO
+  - m_Id: 99038926311424
+    m_Localized: 'Sul portablocco: come si procede, e a che cosa risponde {0}. [{1}]'
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2588,6 +2571,16 @@ MonoBehaviour:
   - m_Id: 90063409352711
     m_Localized: "L'aria si sta viziando. VENTILAZIONE prima che la TOSSICIT\xC0
       arrivi al 70 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: Tieni un'emissione sul suo picco, e il soggetto mostra che cosa
+      suscita in lui.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: Tieni il vapore di un agente sulla mira, e il soggetto mostra che
+      cosa suscita in lui.
     m_Metadata:
       m_Items: []
   references:

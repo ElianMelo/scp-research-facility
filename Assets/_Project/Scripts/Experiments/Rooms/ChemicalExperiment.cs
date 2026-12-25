@@ -323,16 +323,17 @@ public class ChemicalExperiment : ExperimentController
             $"{Loc.T("AGENT")} <color={TerminalScreen.White}>{Loc.T(a.Name)} ({a.Formula})</color>   {state}   {line}\n" +
             $"{Loc.T("MODE")} {Loc.T(Modes[modeDial.Index])}   {Loc.T("DISPERSION")} {Loc.T(DispersionSteps[dispersionSlider.Index])}   {Loc.T("FLOW")} {FlowSteps[flowSlider.Index]}   {Loc.T("FINDINGS")} {findings.Count}/{Agents.Length * Modes.Length}\n" +
             $"{Loc.T("VAPOR DENSITY")} {density * 100f,3:0} mg/m3 {(Running ? TerminalScreen.Bar(density, 0f, 1f, target - Band, target + Band, 34) : TerminalScreen.Bar(density, 0f, 1f, -9f, -8f, 34))} {Loc.T("TARGET")} <color={TerminalScreen.White}>{(Running ? $"{target * 100f:0}" : "--")}</color>\n" +
-            $"{Brought(Stimulus.Acid + agentSelector.Selected, "HOLD THE TARGET TO FIND OUT")}\n{Moods(Choices())}\n" +
             $"{AgitationLine()}   {Loc.T("TOXICITY")} {toxicity,3:0} % {TerminalScreen.Bar(toxicity, 0f, 100f, 0f, 70f, 16)}";
     }
 
-    /// <summary>What the keys of the agent selector have printed on them.</summary>
-    static readonly string[] KeyNames = { "ACID", "PEST.", "GLYCER.", "SODA", "SOLVENT", "OIL" };
-
-    IEnumerable<(string, Stimulus, bool)> Choices()
+    public override string ChoiceKind => "AGENT";
+    public override string ToFindOut => "Hold an agent's vapour on the target, and the subject shows what that brings out in it.";
+    public override System.Collections.Generic.IEnumerable<DeskChoice> Choices
     {
-        for (int i = 0; i < KeyNames.Length; i++)
-            if (!agentSelector.Zone(i).Sealed) yield return (KeyNames[i], Stimulus.Acid + i, i == agentSelector.Selected);
+        get
+        {
+            for (int i = 0; i < Agents.Length; i++)
+                yield return new DeskChoice(Loc.T(Agents[i].Name), Stimulus.Acid + i, !agentSelector.Zone(i).Sealed, i == agentSelector.Selected);
+        }
     }
 }

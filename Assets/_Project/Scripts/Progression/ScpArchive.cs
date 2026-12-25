@@ -27,6 +27,9 @@ public static class ScpArchive
         public int[] needed = new int[EmotionCatalog.Count];
         /// <summary>The combinations that have brought an emotion on.</summary>
         public List<string> combinations = new List<string>();
+        /// <summary>Those of them not looked at in the file yet, and those whose pack of knowledge has been filed.</summary>
+        public List<string> unseen = new List<string>();
+        public List<string> packs = new List<string>();
     }
 
     /// <summary>What came of an emotion reached.</summary>
@@ -78,6 +81,8 @@ public static class ScpArchive
         r.fragments = (r.fragments ?? new List<string>()).Where(k => keys.Count == 0 || keys.Contains(k)).Distinct().ToList();
         r.unread = (r.unread ?? new List<string>()).Where(r.fragments.Contains).Distinct().ToList();
         r.combinations ??= new List<string>();
+        r.unseen = (r.unseen ?? new List<string>()).Where(r.combinations.Contains).Distinct().ToList();
+        r.packs = (r.packs ?? new List<string>()).Distinct().ToList();
         Array.Resize(ref r.reached, EmotionCatalog.Count);
         Array.Resize(ref r.needed, EmotionCatalog.Count);
         Draw(r);
@@ -201,7 +206,8 @@ public static class ScpArchive
         return n;
     }
 
-    static string Key(Emotion e, Elicitation by) => $"{e}/{by.Protocol}/{by.Caption}";
+    /// <summary>What a combination is saved under.</summary>
+    public static string Key(Emotion e, Elicitation by) => $"{e}/{by.Protocol}/{by.Caption}";
 
     /// <summary>Whether a combination has been seen to bring an emotion on.</summary>
     public static bool Known(SubjectId id, Emotion e, Elicitation by) => Of(id).combinations.Contains(Key(e, by));
@@ -217,10 +223,36 @@ public static class ScpArchive
         {
             o.NewCombination = true;
             r.combinations.Add(Key(e, by));
+            r.unseen.Add(Key(e, by));
             r.study += NewCombinationStudy;
         }
         Save();
         return o;
+    }
+
+    // ---------------------------------------------------------------- what is new in the file, and packs of knowledge
+
+    /// <summary>A combination seen in the chamber, but not in the file yet.</summary>
+    public static bool Unseen(SubjectId id, string key) => Of(id).unseen.Contains(key);
+    public static int UnseenCount(SubjectId id, Protocol protocol) => Of(id).unseen.Count(k => In(k, protocol));
+    public static void MarkSeen(SubjectId id, string key)
+    {
+        if (Of(id).unseen.Remove(key)) Save();
+    }
+
+    static bool In(string key, Protocol protocol) => key.Contains($"/{protocol}/");
+
+    /// <summary>Whether a combination's pack is the facility's already: it is paid once, with the run that files it (ExperimentController.Discover).</summary>
+    public static bool PackFiled(SubjectId id, string key) => Of(id).packs.Contains(key);
+    /// <summary>How many of a pairing's packs have been filed.</summary>
+    public static int PacksFiled(SubjectId id, Protocol protocol) => Of(id).packs.Count(k => In(k, protocol));
+
+    public static void FilePacks(SubjectId id, IEnumerable<string> keys)
+    {
+        var r = Of(id);
+        int before = r.packs.Count;
+        foreach (var k in keys) if (!r.packs.Contains(k)) r.packs.Add(k);
+        if (r.packs.Count != before) Save();
     }
 
     /// <summary>Debug: everything in every file.</summary>

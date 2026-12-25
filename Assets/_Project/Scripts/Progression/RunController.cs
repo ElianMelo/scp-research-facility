@@ -355,6 +355,8 @@ public class RunController : MonoBehaviour
             int n = emotions.ReachedThisRun(e);
             if (n > 0) list.Add((ScpArchive.Confirmed(Subject, e) ? $"<color={FacilityUi.GreenHex}>{Loc.T(EmotionCatalog.Name(e))}</color>" : Loc.T(EmotionCatalog.Name(e))) + (n > 1 ? $" x{n}" : ""));
         }
+        // What was seen for the first time, and paid a pack.
+        if (experiment.Ledger.PacksFiled > 0 && list.Count > 0) list[list.Count - 1] += $"  <color={FacilityUi.AmberHex}>{Loc.F("{0} NEW", experiment.Ledger.PacksFiled)}</color>";
         return list.Count == 0 ? Loc.T("NONE THIS RUN") : list.Count > 3 ? $"<size=80%>{string.Join(", ", list)}</size>" : string.Join(", ", list);
     }
 

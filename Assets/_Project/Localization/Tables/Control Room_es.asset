@@ -977,16 +977,18 @@ MonoBehaviour:
     m_Localized: "BRECHA DE CONTENCI\xD3N: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: DESPIERTA
+  - m_Id: 99038938894338
+    m_Localized: "Reproduce una frase, o no digas nada. Mientras a\xFAn se oye, el
+      sujeto muestra lo que eso despierta en \xE9l."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: Cierre levantado. {0} contenido de nuevo.
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: "MANT\xC9N LA META PARA AVERIGUARLO"
+  - m_Id: 99038938894337
+    m_Localized: "Mant\xE9n un perfil en su meta, y el sujeto muestra lo que eso
+      despierta en \xE9l."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -997,8 +999,9 @@ MonoBehaviour:
     m_Localized: Elige un perfil y empuja la palanca EXPERIMENTO para empezar.
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: "La ficha del protocolo est\xE1 en la tablilla: [{0}]."
+  - m_Id: 99038938894339
+    m_Localized: "Transmite en una portadora, o no digas nada. Mientras a\xFAn se
+      oye, el sujeto muestra lo que eso despierta en \xE9l."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2498,32 +2501,13 @@ MonoBehaviour:
       su META."
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: HOLA
+  - m_Id: 99038938894336
+    m_Localized: 'DESCUBRIMIENTO: {0}, por {1}. +{2} DE CONOCIMIENTO.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: EDAD
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: AYUDA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NOMBRE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: QUIERES
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: TRANSMITE PARA AVERIGUARLO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: "MANT\xC9N EL PICO PARA AVERIGUARLO"
+  - m_Id: 99038926311424
+    m_Localized: "En la tablilla: c\xF3mo se lleva esto, y a qu\xE9 responde {0}.
+      [{1}]"
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2593,6 +2577,16 @@ MonoBehaviour:
   - m_Id: 90063409352711
     m_Localized: "El aire se est\xE1 viciando. VENTILACI\xD3N antes de que la TOXICIDAD
       llegue al 70 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: "Mant\xE9n una emisi\xF3n en su pico, y el sujeto muestra lo que
+      eso despierta en \xE9l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: "Mant\xE9n el vapor de un agente en la meta, y el sujeto muestra
+      lo que eso despierta en \xE9l."
     m_Metadata:
       m_Items: []
   references:

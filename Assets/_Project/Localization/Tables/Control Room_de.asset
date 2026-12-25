@@ -985,16 +985,18 @@ MonoBehaviour:
     m_Localized: "EIND\xC4MMUNGSBRUCH: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908738220033
-    m_Localized: WECKT
+  - m_Id: 99038938894338
+    m_Localized: Einen Satz abspielen, oder gar nichts sagen. Solange er nachklingt,
+      zeigt das Objekt, was das in ihm weckt.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123262
     m_Localized: "Abriegelung aufgehoben. {0} wieder einged\xE4mmt."
     m_Metadata:
       m_Items: []
-  - m_Id: 76908742414336
-    m_Localized: ZIEL HALTEN, UM ES ZU ERFAHREN
+  - m_Id: 99038938894337
+    m_Localized: Ein Profil auf seinem Ziel halten, und das Objekt zeigt, was das
+      in ihm weckt.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1005,8 +1007,9 @@ MonoBehaviour:
     m_Localized: "Profil w\xE4hlen, dann den Hebel EXPERIMENT nach vorn schieben."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959111385094
-    m_Localized: 'Das Protokollblatt liegt auf dem Klemmbrett: [{0}].'
+  - m_Id: 99038938894339
+    m_Localized: "Auf einem Tr\xE4ger senden, oder gar nichts sagen. Solange er nachklingt,
+      zeigt das Objekt, was das in ihm weckt."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2507,32 +2510,12 @@ MonoBehaviour:
       und das ZIEL halten.
     m_Metadata:
       m_Items: []
-  - m_Id: 90063266746368
-    m_Localized: HALLO
+  - m_Id: 99038938894336
+    m_Localized: 'ENTDECKUNG: {0} durch {1}. +{2} WISSEN.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063400964096
-    m_Localized: ALTER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158400
-    m_Localized: HILFE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158401
-    m_Localized: NAME
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158402
-    m_Localized: WOLLEN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158403
-    m_Localized: SENDEN, UM ES ZU ERFAHREN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063405158404
-    m_Localized: SPITZE HALTEN, UM ES ZU ERFAHREN
+  - m_Id: 99038926311424
+    m_Localized: 'Auf dem Klemmbrett: wie das geht, und worauf {0} reagiert. [{1}]'
     m_Metadata:
       m_Items: []
   - m_Id: 90063405158405
@@ -2601,6 +2584,16 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 90063409352711
     m_Localized: "Die Luft wird schlecht. L\xDCFTUNG, ehe die TOXIZIT\xC4T 70 % erreicht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894340
+    m_Localized: Eine Emission auf ihrer Spitze halten, und das Objekt zeigt, was
+      das in ihm weckt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99038938894341
+    m_Localized: Den Dampf eines Stoffs auf dem Ziel halten, und das Objekt zeigt,
+      was das in ihm weckt.
     m_Metadata:
       m_Items: []
   references:
