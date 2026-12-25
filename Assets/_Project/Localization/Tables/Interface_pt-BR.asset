@@ -1370,12 +1370,6 @@ MonoBehaviour:
       A dose adoece a ala; ele oferece curas."
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: "Transmita frases com a entona\xE7\xE3o e a portadora que escolher.
-      Cada frase, e tamb\xE9m o sil\xEAncio, desperta outra emo\xE7\xE3o da entidade:
-      umas rendem, outras a acalmam."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: "Est\xE1tua Assustadora"
     m_Metadata:
@@ -2184,6 +2178,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: REFAZER O TREINAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: "Transmita frases e misture o tom em que s\xE3o ditas. Frase e tom
+      juntos, e tamb\xE9m o sil\xEAncio, despertam uma emo\xE7\xE3o da entidade:
+      umas rendem, outras a acalmam."
     m_Metadata:
       m_Items: []
   references:

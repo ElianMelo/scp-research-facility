@@ -261,7 +261,7 @@ public static class SubjectCatalog
             {
                 Id = Protocol.Phonetic, Name = "PHONETIC RESPONSE", Short = "PHONETIC", Scene = "Experiment_049_Phonetic",
                 Cam = "CAM 04", Chamber = "PHONETIC TEST CHAMBER", Prefix = "PH", Clearance = "k_049", Partner = SubjectId.Scp049, Worth = 3.2f,
-                Summary = "Broadcast phrases with a chosen inflection and carrier frequency. Each phrase, and silence too, brings out another emotion of the subject: some pay, others calm it.",
+                Summary = "Broadcast phrases and mix the tone they are said in. Phrase and tone together, and silence too, bring out an emotion of the subject: some pay, others calm it.",
             },
             new ProtocolInfo
             {

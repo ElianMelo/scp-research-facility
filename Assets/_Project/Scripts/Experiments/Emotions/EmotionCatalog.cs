@@ -2,7 +2,8 @@
 /// The six emotions, what they multiply, and what brings each of them on in each subject. Every desk has
 /// six things to choose from (profiles, phrases and silence, emissions, agents), and each of them brings
 /// out one emotion, another in every subject; what goes with what is the game's own, drawn from each file
-/// (CLAUDE.md, "Emotions and the SCP file"). Among what a desk begins with there is always one that calms
+/// (CLAUDE.md, "Emotions and the SCP file"). For a voice that is the phrase and its tone together: By is where a phrase
+/// is in a plain voice, and Said the fields round it that only a tone gets to (VoiceMap). Among what a desk begins with there is always one that calms
 /// the subject and one that pays: going over from one to the other in time is the game.
 /// </summary>
 public static class EmotionCatalog
@@ -46,14 +47,14 @@ public static class EmotionCatalog
     {
         foreach (var r in subject.Emotions)
         {
-            by = r.Elicitations.Find(e => e.Protocol == protocol && e.Stimulus == choice);
+            by = r.Elicitations.Find(e => e.Protocol == protocol && e.Stimulus == choice && e.Tone == VoiceMap.Neutral);
             if (by != null) return r;
         }
         by = null;
         return null;
     }
 
-    /// <summary>How many things at a protocol's desk bring something out in a subject.</summary>
+    /// <summary>How many things at a protocol's desk bring something out in a subject, every field of voices for one.</summary>
     public static int Ways(SubjectProfile subject, Protocol protocol)
     {
         int n = 0;
@@ -95,17 +96,22 @@ public static class EmotionCatalog
     static Response[] Scp939() => new[]
     {
         On(Emotion.Happiness, "{0} lowers itself to the floor. Something like a purr, in a borrowed voice.", "Scent,Listen")
-            .By(T, Stimulus.Chilled).By(P, Stimulus.SaidHello).By(R, Stimulus.Infrared).By(C, Stimulus.Glycerol),
+            .By(T, Stimulus.Chilled).By(P, Stimulus.SaidHello).By(R, Stimulus.Infrared).By(C, Stimulus.Glycerol)
+            .Said(Stimulus.SaidAge, VoiceMap.Fear, 0.32f, -0.70f),
         On(Emotion.Sadness, "{0} calls one name over and over. Nobody on shift has it.", "Call")
-            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidHelp).By(R, Stimulus.Microwave).By(C, Stimulus.Solvent),
+            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidHelp).By(R, Stimulus.Microwave).By(C, Stimulus.Solvent)
+            .Said(Stimulus.SaidWant, VoiceMap.Sadness, -0.89f, -0.49f).Said(Stimulus.SaidHello, VoiceMap.Sadness, -0.23f, -0.84f),
         On(Emotion.Fear, "{0} has its back in the corner. All of its voices have stopped.", "FlinchBack,Stagger")
             .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidWant).By(R, Stimulus.Visible).By(C, Stimulus.Oil),
         On(Emotion.Anger, "{0} screams in three staff voices at once.", "Attack1,Attack2")
-            .By(T, Stimulus.Incinerated).By(P, Stimulus.Silence).By(R, Stimulus.Gamma).By(C, Stimulus.Pesticide),
+            .By(T, Stimulus.Incinerated).By(P, Stimulus.Silence).By(R, Stimulus.Gamma).By(C, Stimulus.Pesticide)
+            .Said(Stimulus.SaidHello, VoiceMap.Despair, 0.16f, 0.83f).Said(Stimulus.SaidName, VoiceMap.Anger, -0.78f, 0.11f),
         On(Emotion.Surprise, "{0} breaks off in the middle of a word. Its head snaps round.", "FlinchHead")
-            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidName).By(R, Stimulus.XRay).By(C, Stimulus.Caustic),
+            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidName).By(R, Stimulus.XRay).By(C, Stimulus.Caustic)
+            .Said(Stimulus.SaidHelp, VoiceMap.Fear, 0.79f, -0.45f),
         On(Emotion.Disgust, "{0} retches and scrapes its jaw along the floor plates.", "Crumple,FlinchBody")
-            .By(T, Stimulus.Heated).By(P, Stimulus.SaidAge).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Acid),
+            .By(T, Stimulus.Heated).By(P, Stimulus.SaidAge).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Acid)
+            .Said(Stimulus.SaidWant, VoiceMap.Joy, 0.61f, 0.50f).Said(Stimulus.SaidName, VoiceMap.Joy, 1.02f, -0.16f),
     };
 
     // ---------------------------------------------------------------- SCP-049
@@ -120,18 +126,24 @@ public static class EmotionCatalog
     {
         On(Emotion.Happiness, "{0} hums, and lays its instruments out in a row.", "Bow,Greet,Nod")
             .Worth(EmotionMetric.Knowledge, 1.45f, 1.8f)
-            .By(T, Stimulus.Heated).By(P, Stimulus.SaidHello).By(R, Stimulus.Visible).By(C, Stimulus.Glycerol),
+            .By(T, Stimulus.Heated).By(P, Stimulus.SaidHello).By(R, Stimulus.Visible).By(C, Stimulus.Glycerol)
+            .Said(Stimulus.SaidHelp, VoiceMap.Joy, 0.75f, 0.59f),
         On(Emotion.Sadness, "{0} sits with its hands open and names its patients.", "TouchBeak,LookAbout")
-            .By(T, Stimulus.Chilled).By(P, Stimulus.Silence).By(R, Stimulus.Microwave).By(C, Stimulus.Caustic),
+            .By(T, Stimulus.Chilled).By(P, Stimulus.Silence).By(R, Stimulus.Microwave).By(C, Stimulus.Caustic)
+            .Said(Stimulus.SaidWant, VoiceMap.Sadness, -0.95f, -0.56f).Said(Stimulus.SaidHello, VoiceMap.Sadness, -0.33f, -0.79f),
         On(Emotion.Fear, "{0} backs away from the grille. \"It is in the air, doctor.\"", "Recoil")
-            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidHelp).By(R, Stimulus.Infrared).By(C, Stimulus.Pesticide),
+            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidHelp).By(R, Stimulus.Infrared).By(C, Stimulus.Pesticide)
+            .Said(Stimulus.SaidName, VoiceMap.Fear, 0.53f, -0.90f),
         On(Emotion.Anger, "{0} raises its voice. It hasn't before.", "Rebuke,Offended")
             .Worth(EmotionMetric.Knowledge, 1.8f, 2.3f)
-            .By(T, Stimulus.Incinerated).By(P, Stimulus.SaidName).By(R, Stimulus.Gamma).By(C, Stimulus.Acid),
+            .By(T, Stimulus.Incinerated).By(P, Stimulus.SaidName).By(R, Stimulus.Gamma).By(C, Stimulus.Acid)
+            .Said(Stimulus.SaidWant, VoiceMap.Anger, -0.93f, 0.38f),
         On(Emotion.Surprise, "{0} drops an instrument and does not pick it up.", "Examine,LookAbout")
-            .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidAge).By(R, Stimulus.XRay).By(C, Stimulus.Oil),
+            .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidAge).By(R, Stimulus.XRay).By(C, Stimulus.Oil)
+            .Said(Stimulus.SaidHello, VoiceMap.Joy, 0.93f, 0.20f).Said(Stimulus.SaidHello, VoiceMap.Despair, 0.38f, 0.94f),
         On(Emotion.Disgust, "{0} holds a cloth to its mask. \"The stench of it.\"", "Refuse,Cough")
-            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidWant).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Solvent),
+            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidWant).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Solvent)
+            .Said(Stimulus.SaidName, VoiceMap.Anger, -0.87f, -0.08f),
     };
 
     // ---------------------------------------------------------------- SCP-650
@@ -169,18 +181,24 @@ public static class EmotionCatalog
     {
         On(Emotion.Happiness, "{0} is laughing. There is no sound on the channel.", "StandGrasp,LookUp")
             .Worth(EmotionMetric.Knowledge, 1.8f, 2.3f).Worth(EmotionMetric.Aggression, 1.5f, 1.3f).Worth(EmotionMetric.Power, 1.1f, 1.0f)
-            .By(T, Stimulus.Heated).By(P, Stimulus.SaidHelp).By(R, Stimulus.Gamma).By(C, Stimulus.Acid),
+            .By(T, Stimulus.Heated).By(P, Stimulus.SaidHelp).By(R, Stimulus.Gamma).By(C, Stimulus.Acid)
+            .Said(Stimulus.SaidWant, VoiceMap.Despair, -0.18f, 1.13f).Said(Stimulus.SaidName, VoiceMap.Fear, 0.50f, -0.86f),
         On(Emotion.Sadness, "{0} draws a door on the floor with one finger. It does not open.", "LookDown")
-            .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidName).By(R, Stimulus.Visible).By(C, Stimulus.Glycerol),
+            .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidName).By(R, Stimulus.Visible).By(C, Stimulus.Glycerol)
+            .Said(Stimulus.SaidHelp, VoiceMap.Joy, 0.74f, 0.69f),
         On(Emotion.Fear, "{0} folds itself against the lead and shrinks from the lamps.", "FloorDespawn")
-            .By(T, Stimulus.Incinerated).By(P, Stimulus.SaidWant).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Solvent),
+            .By(T, Stimulus.Incinerated).By(P, Stimulus.SaidWant).By(R, Stimulus.Ultraviolet).By(C, Stimulus.Solvent)
+            .Said(Stimulus.SaidHello, VoiceMap.Despair, 0.19f, 0.94f),
         On(Emotion.Anger, "{0} strikes the chamber wall. The print goes on eating into it.", "Attack")
-            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidAge).By(R, Stimulus.XRay).By(C, Stimulus.Pesticide),
+            .By(T, Stimulus.Temperate).By(P, Stimulus.SaidAge).By(R, Stimulus.XRay).By(C, Stimulus.Pesticide)
+            .Said(Stimulus.SaidName, VoiceMap.Joy, 1.10f, -0.13f),
         On(Emotion.Surprise, "{0} has stopped. It is looking straight into the lens.", "LookUp,LookRight")
-            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidHello).By(R, Stimulus.Infrared).By(C, Stimulus.Oil),
+            .By(T, Stimulus.Evacuated).By(P, Stimulus.SaidHello).By(R, Stimulus.Infrared).By(C, Stimulus.Oil)
+            .Said(Stimulus.SaidAge, VoiceMap.Anger, -1.03f, 0.27f),
         On(Emotion.Disgust, "{0} coughs up something black and studies it.", "Spit")
             .Worth(EmotionMetric.Knowledge, 1.2f, 1.5f).Worth(EmotionMetric.Aggression, 0.5f, 0.35f).Worth(EmotionMetric.Power, 0.8f, 0.65f)
-            .By(T, Stimulus.Chilled).By(P, Stimulus.Silence).By(R, Stimulus.Microwave).By(C, Stimulus.Caustic),
+            .By(T, Stimulus.Chilled).By(P, Stimulus.Silence).By(R, Stimulus.Microwave).By(C, Stimulus.Caustic)
+            .Said(Stimulus.SaidHelp, VoiceMap.Anger, -0.81f, 0.77f).Said(Stimulus.SaidAge, VoiceMap.Sadness, -0.77f, -0.82f),
     };
 
     // ---------------------------------------------------------------- what it is called

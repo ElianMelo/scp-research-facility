@@ -59,7 +59,7 @@ internal static class ControlKit
     /// <summary>Builds the kit if it has not been built in this checkout yet.</summary>
     internal static void Ensure()
     {
-        if (Prefab("Desk") == null || Prefab("StopBox") == null || Prefab("HeatScale") == null || Prefab("PaperBoard") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
+        if (Prefab("Desk") == null || Prefab("StopBox") == null || Prefab("HeatScale") == null || Prefab("PaperBoard") == null || Prefab("ToneBoard") == null || (StorePacks.Has("ControlPanel") && Prefab("LeverHandle") == null)) Build();
     }
 
     internal static void Folder(string path)
@@ -407,6 +407,8 @@ internal static class ControlKit
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         });
 
+        BuildTones();
+
         // The plate over the lever with the protocol's name.
         var name = new ShapeBuilder();
         name.Plate(Brass, 0.3f, 0.062f, 0.002f, 0.004f, 0.0006f);
@@ -454,6 +456,84 @@ internal static class ControlKit
             guard.At(0f, 0f, 0f);
         }
         Save(OwnDir, "BurstGuard", guard, null, false);
+    }
+
+    /// <summary>The tone board: how far apart its faders stand, how high their strips lie over the desk, how far a fader runs, and how far up the board from its middle.</summary>
+    internal const float TonePitch = 0.049f, ToneTop = 0.036f, ToneTravel = 0.128f, ToneAhead = 0.03f;
+    const float ToneWide = 0.324f, ToneLong = 0.284f, ToneBay = 0.232f, ToneBayAt = 0.0125f;
+
+    /// <summary>The middle of a fader's travel on the board, in the board's space, and that of the strip it runs in.</summary>
+    internal static Vector3 ToneAt(int i) => new Vector3((i - 2.5f) * TonePitch, ToneTop, ToneAhead);
+    internal static Vector3 ToneStripAt(int i) => new Vector3((i - 2.5f) * TonePitch, 0f, ToneBayAt);
+
+    /// <summary>Where a strip has its name, and the 0 and the 1 of its scale, in the strip's space.</summary>
+    internal static Vector3 ToneNameAt => new Vector3(0f, ToneTop + 0.0014f, -ToneBay * 0.5f + 0.0155f);
+    internal static Vector3 ToneMarkAt(float level) => new Vector3(-0.0135f, ToneTop + 0.0002f, ToneAhead - ToneBayAt + (level - 0.5f) * ToneTravel + (level > 0.5f ? 0.0078f : -0.0078f));
+
+    /// <summary>
+    /// The board that a voice's tone is mixed on: a cast box with six bays, a strip that fits in each of them with the slot
+    /// of its fader, and the fader's cap. A bay without a strip shows the socket at its bottom.
+    /// </summary>
+    static void BuildTones()
+    {
+        var green = Mat("ToneCase", new Color(0.095f, 0.135f, 0.075f), 0.12f, 0.8f, "Office_Enamel", 2.2f, 0.8f);
+        var face = Mat("ToneFace", new Color(0.125f, 0.17f, 0.1f), 0.15f, 0.72f, "Office_Enamel", 2.9f, 0.5f);
+        const float side = 0.0135f, front = (ToneLong - ToneBay) * 0.5f + ToneBayAt, back = (ToneLong - ToneBay) * 0.5f - ToneBayAt;
+        var box = new ShapeBuilder();
+        box.Plate(DarkSteel, ToneWide + 0.006f, ToneLong + 0.006f, 0.0035f, 0.009f, 0.001f);
+        box.Plate(green, ToneWide, ToneLong, 0.0045f, 0.007f, 0.0008f, 0f, 0.003f);
+        // Its four walls, a little higher than the strips that lie between them.
+        foreach (int s in new[] { -1, 1 }) box.At(s * (ToneWide - side) * 0.5f, 0f, 0f).Plate(green, side, ToneLong, ToneTop - 0.0015f, 0.004f, 0.0024f, 0f, 0.004f);
+        box.At(0f, 0f, -(ToneLong - front) * 0.5f).Plate(green, ToneWide - 0.001f, front, ToneTop - 0.0017f, 0.004f, 0.0024f, 0f, 0.004f);
+        box.At(0f, 0f, (ToneLong - back) * 0.5f).Plate(green, ToneWide - 0.001f, back, ToneTop - 0.0017f, 0.004f, 0.0024f, 0f, 0.004f);
+        box.At(0f, 0f, 0f);
+        foreach (int s in new[] { -1, 1 }) foreach (int t in new[] { -1, 1 })
+            box.Screw(Steel, Hole, s * (ToneWide * 0.5f - 0.0068f), ToneTop + 0.0022f, t * (ToneLong * 0.5f - 0.0085f), 0.0038f, s * 40f + t * 65f);
+        // The bottom of the bays, the rails between them, and in each the socket that a strip is plugged into.
+        box.At(0f, 0f, ToneBayAt).Plate(Hole, ToneWide - side * 1.6f, ToneBay + 0.004f, 0.0016f, 0.001f, 0.0002f, 0f, 0.0068f);
+        for (int i = 0; i < 6; i++)
+        {
+            float x = (i - 2.5f) * TonePitch;
+            if (i > 0) box.At(x - TonePitch * 0.5f, 0f, ToneBayAt).Plate(DarkSteel, 0.0022f, ToneBay, ToneTop - 0.0085f, 0.0008f, 0.0005f, 0f, 0.007f);
+            box.At(x, 0f, ToneBayAt + 0.05f).Plate(DarkSteel, 0.026f, 0.05f, 0.007f, 0.002f, 0.0008f, 0f, 0.008f);
+            for (int k = 0; k < 7; k++) box.At(x, 0f, ToneBayAt + 0.05f + (k - 3) * 0.0062f).Plate(Brass, 0.015f, 0.0022f, 0.0012f, 0.0005f, 0.0002f, 0f, 0.0148f);
+            foreach (int t in new[] { -1, 1 }) box.At(x, 0f, ToneBayAt).Screw(Steel, Hole, 0f, 0.0084f, t * 0.1f, 0.0036f, i * 37f + t * 20f);
+        }
+        box.At(0f, 0f, -ToneLong * 0.5f + front * 0.5f + 0.0004f).Plate(Bakelite, 0.112f, 0.0205f, 0.0018f, 0.003f, 0.0006f, 0f, ToneTop + 0.0022f);
+        Save(OwnDir, "ToneBoard", box, t => Letters(t, "INFLECTION", new Vector3(0f, ToneTop + 0.0043f, -ToneLong * 0.5f + front * 0.5f + 0.0004f), Quaternion.identity, 0.0142f, Chalk * 1.15f, 0.106f), false);
+
+        // A strip: its plate, the raised frame round the slot, a scale from 0 to 1 beside it, a trimmer nobody needs, and a place for the name.
+        const float at = ToneAhead - ToneBayAt, slot = ToneTravel + 0.03f;
+        var strip = new ShapeBuilder();
+        strip.Plate(face, TonePitch - 0.0032f, ToneBay - 0.002f, 0.0035f, 0.0016f, 0.0008f, 0f, ToneTop - 0.0035f);
+        strip.At(0f, 0f, at).Frame(DarkSteel, 0.0166f, slot + 0.006f, 0.003f, 0.004f, 0.0033f, 0.0009f, ToneTop - 0.0004f);
+        strip.Plate(Hole, 0.0112f, slot, 0.0006f, 0.002f, 0.0001f, 0f, ToneTop);
+        for (int i = 0; i <= 10; i++)
+            foreach (int s in new[] { -1, 1 })
+            {
+                float tall = i % 5 == 0 ? 0.0074f : 0.0044f;
+                strip.At(s * (0.0098f + tall * 0.5f), 0f, at + (i / 10f - 0.5f) * ToneTravel).Plate(Paint, tall, i % 5 == 0 ? 0.0013f : 0.0009f, 0.0003f, 0.0002f, 0.0001f, 0f, ToneTop - 0.0001f);
+            }
+        strip.At(0.0128f, 0f, -ToneBay * 0.5f + 0.0325f).Turn(Brass, 20, new Vector2(0.0031f, ToneTop - 0.0002f), new Vector2(0.0031f, ToneTop + 0.0006f), new Vector2(0.0026f, ToneTop + 0.0009f));
+        strip.Plate(Hole, 0.0044f, 0.0008f, 0.0002f, 0.0002f, 0.00005f, 0f, ToneTop + 0.0009f);
+        foreach (int t in new[] { -1, 1 }) strip.At(0f, 0f, 0f).Screw(Steel, Hole, t * 0.0162f, ToneTop - 0.0002f, ToneBay * 0.5f - 0.0065f, 0.0027f, 30f + t * 50f);
+        strip.At(0f, 0f, -ToneBay * 0.5f + 0.0155f).Plate(Bakelite, TonePitch - 0.0062f, 0.0165f, 0.0013f, 0.002f, 0.0005f, 0f, ToneTop - 0.0002f);
+        Save(OwnDir, "ToneStrip", strip, null, false);
+
+        // The cap: dark steel drawn in towards the top, ribbed across for the finger, with a white line where it points.
+        var cap = new ShapeBuilder();
+        cap.At(0f, 0f, 0f).Plate(DarkSteel, 0.0062f, 0.017f, 0.012f, 0.001f, 0.0004f, 0f, -0.001f);
+        cap.Plate(DarkSteel, 0.031f, 0.037f, 0.0135f, 0.0038f, 0.0022f, 0.0026f, 0.0062f);
+        foreach (int s in new[] { -1, 1 })
+            for (int k = 0; k < 4; k++) cap.At(0f, 0f, s * (0.0036f + k * 0.0031f)).Plate(Steel, 0.0232f, 0.0014f, 0.0013f + k * 0.0004f, 0.0006f, 0.0005f, 0f, 0.0193f);
+        cap.At(0f, 0f, 0f).Plate(Paint, 0.0236f, 0.0018f, 0.0009f, 0.0004f, 0.0002f, 0f, 0.0194f);
+        Save(OwnDir, "ToneFader", cap, t =>
+        {
+            // Nearly the whole strip is good to take it by: it moves along with the cap, and stays on the board at either end.
+            var grab = t.GetComponent<BoxCollider>();
+            grab.center = new Vector3(0f, 0.011f, 0f);
+            grab.size = new Vector3(TonePitch - 0.002f, 0.022f, 0.09f);
+        });
     }
 
     /// <summary>The box that ends the run: how high its top is over the desk, and how far up the desk from its middle its button stands.</summary>

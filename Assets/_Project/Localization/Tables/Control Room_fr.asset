@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: JOIE
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: "D\xC9SESPOIR"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: ACIDE SULFURIQUE
     m_Metadata:
@@ -847,11 +843,6 @@ MonoBehaviour:
     m_Localized: "Hors cible, \xE0 {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: "Chargez une phrase, r\xE9glez intonation et fr\xE9quence, puis
-      \xC9METTRE."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "Sur la cible, \xE0 {0} \xB0C."
     m_Metadata:
@@ -979,11 +970,6 @@ MonoBehaviour:
     m_Localized: "BR\xC8CHE DE CONFINEMENT\_: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: "Passez une phrase, ou ne dites rien. Tant qu'il l'entend encore,
-      le sujet montre ce que cela \xE9veille en lui."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: "Confinement lev\xE9. {0} repris."
     m_Metadata:
@@ -1000,11 +986,6 @@ MonoBehaviour:
   - m_Id: 52959115579392
     m_Localized: "Choisissez un profil, puis poussez le levier EXP\xC9RIENCE pour
       d\xE9marrer."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: "\xC9mettez sur une porteuse, ou ne dites rien. Tant qu'il l'entend
-      encore, le sujet montre ce que cela \xE9veille en lui."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2542,16 +2523,6 @@ MonoBehaviour:
     m_Localized: 'Cible : {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: "Le sujet s'agite. Certaines phrases l'apaisent, et peut-\xEAtre
-      le silence."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: "Chaque phrase \xE9veille sa propre \xE9motion. Un bon ACCORD rapporte
-      plus tant qu'il dure."
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: "Le sujet s'agite. Certaines porteuses l'apaisent, et peut-\xEAtre
       le silence."
@@ -2595,6 +2566,149 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: "Tenez la vapeur d'un agent sur la cible, et le sujet montre ce
       que cela \xE9veille en lui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: "D\xC9SESPOIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: "D\xC9TRESSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: AUX ABOIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: "NERVOSIT\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: TERREUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: AMERTUME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: NOSTALGIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: ABATTEMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: MOQUERIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: FUREUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: "HYST\xC9RIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: "BRIS\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: PLUS DE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: MOINS DE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: "ENTENDU \xC0 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: HAUTEUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: "Tous les curseurs sont \xE0 z\xE9ro. Rien n'est \xE9mis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: "Chargez une phrase, m\xE9langez l'intonation aux curseurs, puis
+      \xC9METTRE."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: "Le sujet s'agite. Certaines voix l'apaisent, et peut-\xEAtre le
+      silence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: "Il n'entend que la hauteur : la porteuse, et ce que le ton de la
+      voix lui ajoute ou lui \xF4te. Ou ne dites rien."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: "La phrase dit d'o\xF9 part la voix, et chaque curseur l'attire
+      vers son ton. L\xE0 o\xF9 elle s'arr\xEAte, c'est ce que le sujet entend."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: "La lumi\xE8re \xE9tait sur son dos, et il n'est plus l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: "Il s'est inclin\xE9 devant la lumi\xE8re, et n'est plus l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: "Le faisceau a vacill\xE9. La statue n'est plus l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: "Il s'est enfonc\xE9, loin de la lumi\xE8re."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: "La lumi\xE8re a effac\xE9 la forme du mur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: Il n'y a personne dans l'embrasure. Il n'y a pas de porte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: "La lumi\xE8re l'a travers\xE9. Il reviendra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: Agitation -{0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: QUELQU'UN DEHORS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: "GARDEZ LA LAMPE SUR LUI [{0}] JUSQU'\xC0 CE QU'IL DISPARAISSE.
+      LE SUJET S'APAISE UN PEU."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: "La phrase et le ton \xE9veillent ensemble une \xE9motion. Un bon
+      ACCORD rapporte plus tant qu'il dure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: "\xC9GALISEUR : la lumi\xE8re d'un curseur file dans le sens o\xF9
+      son ton est voulu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: VOIX HOSTILE
     m_Metadata:
       m_Items: []
   references:

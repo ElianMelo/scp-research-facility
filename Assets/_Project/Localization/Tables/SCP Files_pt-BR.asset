@@ -132,11 +132,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 102169415693
-    m_Localized: "Ele escuta [[as palavras, n\xE3o a voz]]. Perguntado sobre o pr\xF3prio
-      nome, deu [[o nome de quem perguntou]]. Um tom hostil ele ouve como [[um sintoma]],
-      e o sil\xEAncio, como [[um luto]]. A uma transmiss\xE3o ele respondeu com [[uma
-      rever\xEAncia e uma receita para o operador]]. A dose estava [[certa para o
-      peso da pessoa]]."
+    m_Localized: "Ele escuta [[tanto as palavras quanto o tom]]. Perguntado sobre
+      o pr\xF3prio nome, deu [[o nome de quem perguntou]]. Um tom hostil ele ouve
+      como [[um sintoma]], e o sil\xEAncio, como [[um luto]]. A uma transmiss\xE3o
+      ele respondeu com [[uma rever\xEAncia e uma receita para o operador]]. A dose
+      estava [[certa para o peso da pessoa]]."
     m_Metadata:
       m_Items: []
   - m_Id: 102169415694
@@ -332,10 +332,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025602
-    m_Localized: "Escolha uma frase e aperte TRANSMITIR. A primeira abre a sess\xE3o,
-      e dali em diante o conhecimento chega a cada segundo.\nEnquanto ainda \xE9
-      ouvida, cada frase desperta outra emo\xE7\xE3o, e o sil\xEAncio tamb\xE9m.
-      Umas rendem e agitam a entidade, outras a acalmam: troque a tempo.\nSINTONIA
+    m_Localized: "Escolha uma frase, misture o tom nos controles e aperte TRANSMITIR.
+      A primeira abre a sess\xE3o, e dali em diante o conhecimento chega a cada segundo.\nEnquanto
+      ainda \xE9 ouvida, a frase e o tom juntos despertam uma emo\xE7\xE3o, e o sil\xEAncio
+      tamb\xE9m. Umas rendem e agitam a entidade, outras a acalmam: troque a tempo.\nSINTONIA
       diz o quanto frase, entona\xE7\xE3o e portadora est\xE3o perto do que a entidade
       espera. Uma boa rende mais at\xE9 passar."
     m_Metadata:
@@ -343,14 +343,14 @@ MonoBehaviour:
   - m_Id: 64047924219904
     m_Localized: "Chegue a uma sintonia de 60 %.|Um v\xEDnculo [[multiplica o que
       chega]], e some [[em um quarto de minuto]]. Quanto melhor a sintonia, [[mais
-      tempo ela \xE9 ouvida]].\nLeve a entidade a uma emo\xE7\xE3o.|Cada frase tem
-      [[uma emo\xE7\xE3o pr\xF3pria, outra em cada entidade]]. Uma entidade [[ouve
-      a altura, n\xE3o as palavras]].\nFique em uma emo\xE7\xE3o que agita a entidade.|Ela
-      rende [[cerca do dobro]] e pode romper a conten\xE7\xE3o [[em meio minuto]].\nMude
-      para uma frase que a acalme.|Uma emo\xE7\xE3o tranquila acalma a entidade [[em
-      poucos segundos]]. Encerrar a sess\xE3o [[n\xE3o acalma nada]].\nN\xE3o diga
-      nada at\xE9 a \xFAltima frase passar.|O sil\xEAncio [[tamb\xE9m \xE9 ouvido]].
-      Ele acalma algumas entidades, e outras [[n\xE3o o suportam]].\nAche a sintonia
+      tempo ela \xE9 ouvida]].\nLeve a entidade a uma emo\xE7\xE3o.|Frase e tom [[despertam
+      uma juntos, outra em cada entidade]]. Uma entidade [[ouve a altura, n\xE3o
+      as palavras]].\nFique em uma emo\xE7\xE3o que agita a entidade.|Ela rende [[cerca
+      do dobro]] e pode romper a conten\xE7\xE3o [[em meio minuto]].\nMude para uma
+      voz que a acalme.|Uma emo\xE7\xE3o tranquila acalma a entidade [[em poucos
+      segundos]]. Encerrar a sess\xE3o [[n\xE3o acalma nada]].\nN\xE3o diga nada
+      at\xE9 a \xFAltima frase passar.|O sil\xEAncio [[tamb\xE9m \xE9 ouvido]]. Ele
+      acalma algumas entidades, e outras [[n\xE3o o suportam]].\nAche a sintonia
       exata.|Frase, entona\xE7\xE3o e portadora [[contam uma a uma]]: mude [[uma
       coisa de cada vez]]. Depois a entidade [[quer ouvir outra coisa]].\nSuba a
       portadora aos degraus mais altos.|Tons estridentes [[deixam quase toda entidade

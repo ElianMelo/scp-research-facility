@@ -415,6 +415,20 @@ public abstract class ExperimentController : MonoBehaviour
         if (wasRunning) SessionStopped?.Invoke();
     }
 
+    /// <summary>
+    /// The operator held the light on something of the subject's until it was gone, and the subject itself quiets a
+    /// little: less, the sooner it comes after the last time, or it would do in place of a voice, a profile or a gas that calms.
+    /// </summary>
+    public void Banished(float calm, string line)
+    {
+        float before = agitation;
+        Soothe(calm * Mathf.Clamp01((Time.time - banishedAt) / 10f));
+        banishedAt = Time.time;
+        int fell = Mathf.RoundToInt((before - agitation) * 100f);
+        screen.Log(Loc.T(line) + (fell > 0 ? " " + Loc.F("Agitation -{0} %.", fell) : ""), TerminalScreen.Green);
+    }
+    float banishedAt = -100f;
+
     /// <summary>Calms the subject (a countermeasure that worked).</summary>
     public void Soothe(float amount) => agitation = Mathf.Max(0f, agitation - amount);
 
@@ -515,15 +529,24 @@ public abstract class ExperimentController : MonoBehaviour
     /// <summary>How many of the pairing's packs have been found, those in this run's pocket with them.</summary>
     public int PacksFound => ScpArchive.PacksFiled(profile.Id, protocol) + Ledger.Packs.Count;
 
-    /// <summary>What the next one is worth, whatever the subject feels and whichever controls are out.</summary>
+    /// <summary>
+    /// What the next one is worth, whatever the subject feels and whichever controls are out. Voices have many of them, so that
+    /// one that only a tone gets to is worth less, and brings the next ones on by less (Elicitation.Worth).
+    /// </summary>
     public float PackWorth
     {
         get
         {
             var values = GlobalValuesManager.Instance;
-            return (values != null ? values.MaxBattery : GlobalValuesManager.BasePower) * (FirstPack + PackStep * PacksFound) * Standing;
+            float had = 0f;
+            foreach (var r in profile.Emotions)
+                foreach (var by in r.Elicitations)
+                    if (by.Protocol == protocol && Had(ScpArchive.Key(r.Emotion, by))) had += by.Worth;
+            return (values != null ? values.MaxBattery : GlobalValuesManager.BasePower) * (FirstPack + PackStep * had) * Standing;
         }
     }
+
+    bool Had(string key) => ScpArchive.PackFiled(profile.Id, key) || Ledger.Packs.Exists(p => p.Key == key);
 
     /// <summary>
     /// Something at the desk has brought an emotion on: the first time it does, that is worth a pack of knowledge at once.
@@ -532,8 +555,8 @@ public abstract class ExperimentController : MonoBehaviour
     public float Discover(Emotion emotion, Elicitation by)
     {
         string key = ScpArchive.Key(emotion, by);
-        if (phase != Phase.Running || !recording || ScpArchive.PackFiled(profile.Id, key) || Ledger.Packs.Exists(p => p.Key == key)) return 0f;
-        float amount = Mathf.Max(1f, Mathf.Round(PackWorth));
+        if (phase != Phase.Running || !recording || Had(key)) return 0f;
+        float amount = Mathf.Max(1f, Mathf.Round(PackWorth * by.Worth));
         Ledger.Find(new RunLedger.Pack(key, emotion, amount, PacksFound + 1, EmotionCatalog.Ways(profile, protocol)));
         return amount;
     }

@@ -447,12 +447,6 @@ MonoBehaviour:
     m_Key: SCP-049 // PHONETIC WING
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Key: Clears SCP-049 for testing and opens CAM 04 for phonetic response trials,
-      on it or any cleared subject. Starts with two phrase cartridges, a neutral
-      voice and a fixed carrier.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256002
     m_Key: PHRASE CARTRIDGES II
     m_Metadata:
@@ -473,17 +467,8 @@ MonoBehaviour:
     m_Key: INFLECTION EQUALIZER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Key: Fits FEAR, SADNESS and JOY on the equalizer.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Key: HOSTILE INFLECTIONS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Key: Fits ANGER and DESPERATION. A subject sometimes wants them; often they
-      provoke it.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -831,6 +816,22 @@ MonoBehaviour:
   - m_Id: 90061203148800
     m_Key: Draws an emission's peak on the dial's scale as soon as the tuning comes
       near it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Key: Clears SCP-049 for testing and opens CAM 04 for phonetic response trials,
+      on it or any cleared subject. Starts with two phrase cartridges, every tone
+      of voice and a fixed carrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919365349376
+    m_Key: After each transmission the light in the faders runs the way the subject
+      wants them. A good MATCH is worth more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Key: What is said in anger or despair brings in up to half as much again, for
+      as long as it is heard. It provokes as before.
     m_Metadata:
       m_Items: []
   m_Metadata:

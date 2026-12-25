@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: ALEGRIA
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: DESESPERO
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: "\xC1CIDO SULF\xDARICO"
     m_Metadata:
@@ -851,11 +847,6 @@ MonoBehaviour:
     m_Localized: "Fora do alvo, a {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: "Carregue uma frase, ajuste entona\xE7\xE3o e frequ\xEAncia, depois
-      TRANSMITIR."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "No alvo, a {0} \xB0C."
     m_Metadata:
@@ -982,11 +973,6 @@ MonoBehaviour:
     m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: "Toque uma frase, ou n\xE3o diga nada. Enquanto ela ainda \xE9 ouvida,
-      a entidade mostra o que isso desperta nela."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: Bloqueio suspenso. {0} contido de novo.
     m_Metadata:
@@ -1002,11 +988,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52959115579392
     m_Localized: "Escolha um perfil e empurre a alavanca EXPERIMENTO para come\xE7ar."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: "Transmita em uma portadora, ou n\xE3o diga nada. Enquanto ela ainda
-      \xE9 ouvida, a entidade mostra o que isso desperta nela."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2535,16 +2516,6 @@ MonoBehaviour:
     m_Localized: 'Alvo: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: "A entidade est\xE1 se agitando. Algumas frases a acalmam, e o sil\xEAncio
-      talvez tamb\xE9m."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: "Cada frase desperta sua pr\xF3pria emo\xE7\xE3o. Uma boa SINTONIA
-      rende mais at\xE9 passar."
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: "A entidade est\xE1 se agitando. Algumas portadoras a acalmam, e
       o sil\xEAncio talvez tamb\xE9m."
@@ -2588,6 +2559,149 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: Mantenha o vapor de um agente no alvo, e a entidade mostra o que
       isso desperta nela.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: DESESPERO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: DESAMPARO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: ACUADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: NERVOSISMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: PAVOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: AMARGURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: SAUDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: DESALENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: DEBOCHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: "F\xDARIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: HISTERIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: EMBARGADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: MAIS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: MENOS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: OUVE EM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: ALTURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: "Todos os controles est\xE3o no zero. Nada \xE9 transmitido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: "Carregue uma frase, misture a entona\xE7\xE3o nos controles, depois
+      TRANSMITIR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: "A entidade est\xE1 se agitando. Algumas vozes a acalmam, e o sil\xEAncio
+      talvez tamb\xE9m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: "Ela s\xF3 ouve a altura: a portadora, e o quanto o tom da voz a
+      puxa para cima ou para baixo. Ou n\xE3o diga nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: "A frase diz onde a voz come\xE7a, e cada controle a puxa para o
+      seu tom. Onde ela para \xE9 o que a entidade ouve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: A luz caiu nas costas dela, e ela sumiu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: "Ele se curvou diante da luz, e n\xE3o est\xE1 mais l\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: "O facho falhou. A est\xE1tua n\xE3o est\xE1 l\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: Ele afundou para longe da luz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: A luz tirou a forma da parede.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: "N\xE3o h\xE1 ningu\xE9m na porta. N\xE3o h\xE1 porta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: A luz o atravessou. Ele vai voltar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: "Agita\xE7\xE3o -{0} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: "ALGU\xC9M L\xC1 FORA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: "MANTENHA A LANTERNA NELE [{0}] AT\xC9 SUMIR. A ENTIDADE SE ACALMA
+      UM POUCO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: "A frase e o tom juntos despertam uma emo\xE7\xE3o. Uma boa SINTONIA
+      rende mais at\xE9 passar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: "EQUALIZADOR: a luz em um controle corre para o lado em que o tom
+      \xE9 desejado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: VOZ HOSTIL
     m_Metadata:
       m_Items: []
   references:

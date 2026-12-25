@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The subject's file as it lies under the protocol's clip: what each thing that can be chosen at this desk brings out in
 /// it, how that pays and which way it takes the subject, written in once it has been seen; what a first sight of the
-/// others is worth; and this protocol's test log. The rest of the file is in its folder (ScpFileScreen).
+/// others is worth (for voices, a chart: VoiceChart.cs); and this protocol's test log. The rest of the file is in its folder (ScpFileScreen).
 /// </summary>
 public partial class PaperSheet
 {
@@ -58,16 +58,21 @@ public partial class PaperSheet
         how.text = $"{Loc.T(room.ToFindOut)} {Loc.T("The first time is worth a pack of knowledge, and every next pack is larger.")}";
 
         const float head = 304f, first = 325f, last = 764f;
-        ScpFileScreen.Box(Root, "Rule", Margin, head - 1, Width, 1, InkSoft);
-        Head(room.ChoiceKind, 0f, ColumnPays - 8f, TextAlignmentOptions.Left);
-        Head("KNOWLEDGE", ColumnPays - 4f, ColumnStirs - ColumnPays, TextAlignmentOptions.Center);
-        Head("AGITATION", ColumnStirs, ColumnPack - ColumnStirs - 4f, TextAlignmentOptions.Center);
-        Head("PACK", ColumnPack, Width - ColumnPack, TextAlignmentOptions.Center);
-        ScpFileScreen.Box(Root, "Rule", Margin, first - 2, Width, 2, Ink);
-
-        var choices = room.Choices.ToList();
-        float row = (last - first) / choices.Count;
-        for (int i = 0; i < choices.Count; i++) answers.Add(Answer(choices[i], first + i * row, row, i));
+        // What a voice brings out can't be listed: it has a chart (VoiceChart.cs).
+        voices = room is PhoneticExperiment { Charted: true } speaks ? speaks : null;
+        if (voices != null) VoiceTable();
+        else
+        {
+            ScpFileScreen.Box(Root, "Rule", Margin, head - 1, Width, 1, InkSoft);
+            Head(room.ChoiceKind, 0f, ColumnPays - 8f, TextAlignmentOptions.Left);
+            Head("KNOWLEDGE", ColumnPays - 4f, ColumnStirs - ColumnPays, TextAlignmentOptions.Center);
+            Head("AGITATION", ColumnStirs, ColumnPack - ColumnStirs - 4f, TextAlignmentOptions.Center);
+            Head("PACK", ColumnPack, Width - ColumnPack, TextAlignmentOptions.Center);
+            ScpFileScreen.Box(Root, "Rule", Margin, first - 2, Width, 2, Ink);
+            var choices = room.Choices.ToList();
+            float row = (last - first) / choices.Count;
+            for (int i = 0; i < choices.Count; i++) answers.Add(Answer(choices[i], first + i * row, row, i));
+        }
 
         // What the sessions of this protocol have turned up about it.
         var log = file.Section(ScpFile.Log(protocol));
@@ -173,6 +178,7 @@ public partial class PaperSheet
     /// <summary>The table as it stands: what has been seen, what is chosen now, and what is still to be had.</summary>
     void RepaintAnswers()
     {
+        if (voices != null) { RepaintVoices(); return; }
         var id = room.Profile.Id;
         int known = 0, n = 0;
         string price = "+" + FacilityUi.Num(Mathf.Max(1f, Mathf.Round(room.PackWorth)));
@@ -227,6 +233,7 @@ public partial class PaperSheet
     /// <summary>It is being read: what the chamber has just shown is written in, and the marker goes along with the desk.</summary>
     void ReadAnswers(float dt)
     {
+        if (voices != null) FollowVoice();
         if (opening == null)
         {
             waiting -= dt;

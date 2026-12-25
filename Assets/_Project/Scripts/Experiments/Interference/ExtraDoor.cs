@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 /// <summary>
 /// A door in a wall of the control room that never had one: grey, old, and ajar. It is there when the operator turns
 /// round, opens a little further while it is looked at, on a corridor (the ExtraDoorway shader) with somebody at the end of it, and
-/// is gone when they look back. It comes and goes only out of view, stands only where there is bare wall with the floor clear before it,
+/// is gone when they look back. The flashlight held on it puts out the lamp in there, and whoever stood under it, and shuts it. It comes and goes only out of view, stands only where there is bare wall with the floor clear before it,
 /// and closes if it is walked up to. A room with no wall for one has a hatch in its ceiling instead: the flap hangs down, and somebody leans over the edge.
 /// The leaf and its frame are made here, in the paint of the room's own doors.
 /// </summary>
@@ -24,7 +24,8 @@ public class ExtraDoor : MonoBehaviour
     Material hallway;
     Light spill;
     AudioSource wind;
-    float seen, unseen, open, goal, since, nextCreak, flicker;
+    OperatorFlashlight torch;
+    float burnt, seen, unseen, open, goal, since, nextCreak, flicker;
     int last = -1;
     bool failed, shutting, hatch;
 
@@ -37,6 +38,7 @@ public class ExtraDoor : MonoBehaviour
     {
         experiment = room; office = layout; marks = wall; eye = sees;
         view = eye != null ? eye.GetComponent<OperatorInteraction>() : null;
+        torch = eye != null ? eye.GetComponent<OperatorFlashlight>() : null;
     }
 
     /// <summary>Every stretch of wall it would fit on: as wide a door as there is room for, down to one a person has to turn sideways in. Failing that, the ceiling.</summary>
@@ -133,7 +135,7 @@ public class ExtraDoor : MonoBehaviour
         hallway.SetFloat("_Shaft", hatch ? wide : 0f);
         hallway.SetFloat("_Stands", hatch ? Random.Range(0.2f, 0.28f) : Random.Range(4.6f, 5.4f));
         open = goal = hatch ? Random.Range(38f, 50f) : Random.Range(13f, 19f);
-        seen = unseen = since = 0f;
+        seen = unseen = since = burnt = 0f;
         shutting = false;
         nextCreak = Time.time + 0.4f;
         door.gameObject.SetActive(true);
@@ -167,6 +169,15 @@ public class ExtraDoor : MonoBehaviour
         // Somebody comes up to it, or it is over.
         float near = Vector3.ProjectOnPlane(foot - view.Feet, Vector3.up).magnitude;
         if (!shutting && (!Holding || near < (hatch ? 0.5f : 1.05f))) { shutting = true; goal = 0f; OfficeAmbience.At(Middle, OfficeAudio.Scrape(1), 0.25f, 0.6f, 9f); }
+        bool lit = !shutting && looked && torch != null && torch.Lights(Middle);
+        burnt = lit ? burnt + dt * torch.Level : shutting ? burnt : Mathf.Max(0f, burnt - dt * 0.6f);
+        if (lit && burnt >= 1.1f)
+        {
+            shutting = true;
+            goal = 0f;
+            OfficeAmbience.At(Middle, OfficeAudio.LampPop(), 0.35f, 0.8f, 9f);
+            experiment.Banished(0.06f, "There is nobody in the doorway. There is no doorway.");
+        }
         if (looked && !shutting)
         {
             goal = Mathf.Min(hatch ? 94f : 47f, goal + dt * (hatch ? 9f : 6.5f));
@@ -178,6 +189,7 @@ public class ExtraDoor : MonoBehaviour
         hinge.localRotation = Quaternion.Euler(0f, open, 0f);
 
         flicker = Mathf.PerlinNoise(t * 9f, 0.4f) < 0.3f ? 0.25f : 0.85f + 0.3f * Mathf.PerlinNoise(t * 2.3f, 5f);
+        flicker *= Mathf.Clamp01(1f - burnt / 1.1f);
         hallway.SetFloat("_Burns", flicker);
         float gap = Mathf.InverseLerp(0f, 40f, open);
         spill.intensity = 0.35f * flicker * gap;

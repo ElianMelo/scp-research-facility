@@ -30,6 +30,8 @@ public static class ScpArchive
         /// <summary>Those of them not looked at in the file yet, and those whose pack of knowledge has been filed.</summary>
         public List<string> unseen = new List<string>();
         public List<string> packs = new List<string>();
+        /// <summary>What was said when a voice first did: the combination, a tab, and VoiceMap.Note.</summary>
+        public List<string> said = new List<string>();
     }
 
     /// <summary>What came of an emotion reached.</summary>
@@ -83,6 +85,7 @@ public static class ScpArchive
         r.combinations ??= new List<string>();
         r.unseen = (r.unseen ?? new List<string>()).Where(r.combinations.Contains).Distinct().ToList();
         r.packs = (r.packs ?? new List<string>()).Distinct().ToList();
+        r.said ??= new List<string>();
         Array.Resize(ref r.reached, EmotionCatalog.Count);
         Array.Resize(ref r.needed, EmotionCatalog.Count);
         Draw(r);
@@ -212,21 +215,39 @@ public static class ScpArchive
     /// <summary>Whether a combination has been seen to bring an emotion on.</summary>
     public static bool Known(SubjectId id, Emotion e, Elicitation by) => Of(id).combinations.Contains(Key(e, by));
 
+    /// <summary>What brought an emotion on, in the player's language: for a voice, the one that first did it here.</summary>
+    public static string Written(SubjectId id, Emotion e, Elicitation by)
+    {
+        if (by.At.HasValue)
+        {
+            string of = Key(e, by) + '\t', line = Of(id).said.Find(s => s.StartsWith(of, StringComparison.Ordinal));
+            if (line != null && VoiceMap.Written(line.Substring(of.Length)) is string said) return said;
+        }
+        return by.Written;
+    }
+
+    /// <summary>A combination has brought on what the subject feels, for the first time: true if it wasn't on file. said is the voice that did it (VoiceMap.Note).</summary>
+    public static bool Note(SubjectId id, Emotion e, Elicitation by, string said)
+    {
+        if (by == null || Known(id, e, by)) return false;
+        var r = Of(id);
+        r.combinations.Add(Key(e, by));
+        r.unseen.Add(Key(e, by));
+        if (said != null) r.said.Add($"{Key(e, by)}\t{said}");
+        r.study += NewCombinationStudy * by.Worth;
+        Save();
+        return true;
+    }
+
     /// <summary>An emotion was reached, by a combination (or by the override panel, with none).</summary>
-    public static Observation Observe(SubjectId id, Emotion e, Elicitation by)
+    public static Observation Observe(SubjectId id, Emotion e, Elicitation by, string said = null)
     {
         var r = Of(id);
         bool before = Confirmed(id, e);
         r.reached[(int)e]++;
         var o = new Observation { Times = r.reached[(int)e], Needed = r.needed[(int)e], ConfirmedNow = !before && Confirmed(id, e) };
-        if (by != null && !Known(id, e, by))
-        {
-            o.NewCombination = true;
-            r.combinations.Add(Key(e, by));
-            r.unseen.Add(Key(e, by));
-            r.study += NewCombinationStudy;
-        }
-        Save();
+        o.NewCombination = Note(id, e, by, said);
+        if (!o.NewCombination) Save();
         return o;
     }
 

@@ -1377,12 +1377,6 @@ MonoBehaviour:
       La dose fa ammalare l'ala; lui offre cure."
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: 'Trasmetti frasi con l''intonazione e la portante che scegli. Ogni
-      frase, e anche il silenzio, suscita un''altra emozione del soggetto: alcune
-      rendono, altre lo calmano.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: La statua che spaventa
     m_Metadata:
@@ -2192,6 +2186,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: RIPETI L'ADDESTRAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: 'Trasmetti frasi e mescola il tono in cui sono dette. Frase e tono
+      insieme, e anche il silenzio, suscitano un''emozione del soggetto: alcune rendono,
+      altre lo calmano.'
     m_Metadata:
       m_Items: []
   references:

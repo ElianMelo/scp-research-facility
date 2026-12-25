@@ -1370,12 +1370,6 @@ MonoBehaviour:
       dose rend l'aile malade\_; il propose des rem\xE8des."
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: "Diffusez des phrases avec l'intonation et la porteuse de votre
-      choix. Chaque phrase, et le silence aussi, \xE9veille une autre \xE9motion
-      du sujet : certaines rapportent, d'autres l'apaisent."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: La Statue surprenante
     m_Metadata:
@@ -2199,6 +2193,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: REFAIRE LA FORMATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: "Diffusez des phrases et m\xE9langez le ton sur lequel elles sont
+      dites. Phrase et ton ensemble, et le silence aussi, \xE9veillent une \xE9motion
+      du sujet : certaines rapportent, d'autres l'apaisent."
     m_Metadata:
       m_Items: []
   references:

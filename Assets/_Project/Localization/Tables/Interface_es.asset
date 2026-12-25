@@ -1370,12 +1370,6 @@ MonoBehaviour:
       La dosis enferma el ala; \xE9l ofrece curas."
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: "Emite frases con la entonaci\xF3n y la portadora que elijas. Cada
-      frase, y tambi\xE9n el silencio, despierta otra emoci\xF3n del sujeto: unas
-      rinden, otras lo calman."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: La estatua que sobresalta
     m_Metadata:
@@ -2186,6 +2180,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: REPETIR EL ENTRENAMIENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: "Emite frases y mezcla el tono en que se dicen. Frase y tono juntos,
+      y tambi\xE9n el silencio, despiertan una emoci\xF3n del sujeto: unas rinden,
+      otras lo calman."
     m_Metadata:
       m_Items: []
   references:

@@ -1727,12 +1727,6 @@ MonoBehaviour:
     m_Key: MINERAL OIL ON TARGET
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Key: 'Broadcast phrases with a chosen inflection and carrier frequency. Each
-      phrase, and silence too, brings out another emotion of the subject: some pay,
-      others calm it.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 101155078508555
     m_Key: 'Tune visible, ultraviolet, X-ray, gamma, infrared and microwave emissions
       to where the subject absorbs them. Each brings out another emotion: some pay,
@@ -2164,6 +2158,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Key: GO THROUGH THE TRAINING AGAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Key: 'Broadcast phrases and mix the tone they are said in. Phrase and tone
+      together, and silence too, bring out an emotion of the subject: some pay, others
+      calm it.'
     m_Metadata:
       m_Items: []
   m_Metadata:

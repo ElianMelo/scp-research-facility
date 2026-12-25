@@ -7,8 +7,8 @@ using UnityEngine;
 ///             pressure front from every speaker on each syllable (Wavefront: a sphere that bends the
 ///             room behind it and splits its colours), sweeping a band over the floor and the walls
 ///             where it meets them (ChamberSurfaces): the carrier frequency sets how many crests each ring carries and how
-///             fast it travels; the inflection shapes it (fear trembles, sadness sinks, anger is
-///             harsh and red-fringed, joy rises, desperation wavers). Dust in the exam lamp's beam
+///             fast it travels; the inflection shapes it, each tone by as much as there is of it (fear trembles, sadness
+///             sinks, anger is harsh and red-fringed, joy rises, despair wavers). Dust in the exam lamp's beam
 ///             is stirred while the sound passes.
 ///   answer    049 replies with a ring of its own. A close match draws the dust towards it, a full
 ///             match swirls golden motes around it; a hostile tone repels the dust and darkens the
@@ -37,7 +37,10 @@ public class PhoneticChamberVfx : ChamberVfx
     PhoneticExperiment phonetic;
     readonly List<float> syllables = new List<float>();
     readonly VfxBeat answer = new VfxBeat(0.1f, 0.5f, 2.2f);
-    int emotion, frequency;
+    /// <summary>How much of each tone is in what is being played (VoiceMap.Shares), and its colour.</summary>
+    float[] tones = { 1f, 0f, 0f, 0f, 0f, 0f };
+    Color tint;
+    int frequency;
     float stir, pull, swirl, sick;
     int voice;
     float lampBase = 1f;
@@ -50,7 +53,7 @@ public class PhoneticChamberVfx : ChamberVfx
     static readonly int StrengthId = Shader.PropertyToID("_Strength");
     static readonly int DispersionId = Shader.PropertyToID("_Dispersion");
 
-    // Crest tint per inflection: NEUTRAL, FEAR, SADNESS, ANGER, JOY, DESPERATION.
+    // Crest tint per tone, in the order of VoiceMap.ToneNames; a mix has the colour of what is in it.
     static readonly Color[] Tints =
     {
         new Color(0.45f, 0.8f, 0.6f, 0.75f),
@@ -95,9 +98,11 @@ public class PhoneticChamberVfx : ChamberVfx
         phonetic.Answered -= OnAnswered;
     }
 
-    void OnTransmitted(int phrase, int inflection, int carrier)
+    void OnTransmitted(int phrase, float[] voice, int carrier)
     {
-        emotion = inflection;
+        tones = voice;
+        tint = Color.clear;
+        for (int i = 0; i < Tints.Length; i++) tint += Tints[i] * voice[i];
         frequency = carrier;
         float f = carrier / 5f;
         // Each syllable peaks at (k + 0.5) / n of the playback, as the emitter gates it.
@@ -113,28 +118,29 @@ public class PhoneticChamberVfx : ChamberVfx
             var r = soundRings.GetComponent<ParticleSystemRenderer>();
             r.GetPropertyBlock(ringBlock);
             ringBlock.SetFloat(CrestsId, Mathf.Lerp(1f, 5f, f));
-            ringBlock.SetFloat(StrengthId, inflection == 3 ? 0.17f : 0.1f);
-            ringBlock.SetFloat(DispersionId, inflection == 3 ? 2.4f : 1.3f);
+            ringBlock.SetFloat(StrengthId, Mathf.Lerp(0.1f, 0.17f, Harsh));
+            ringBlock.SetFloat(DispersionId, Mathf.Lerp(1.3f, 2.4f, Harsh));
             r.SetPropertyBlock(ringBlock);
             var main = soundRings.main;
-            main.gravityModifier = inflection == 2 ? 0.08f : inflection == 4 ? -0.06f : 0f;
+            main.gravityModifier = 0.08f * voice[VoiceMap.Sadness] - 0.06f * voice[VoiceMap.Joy];
         }
     }
+
+    float Harsh => tones[VoiceMap.Anger];
 
     void Ring(Transform speaker)
     {
         float f = frequency / 5f;
         float size = 5.6f, life = Mathf.Lerp(1.5f, 0.75f, f);
         Vector3 velocity = speaker.forward * Mathf.Lerp(0.3f, 0.6f, f);
-        int rings = 1;
-        switch (emotion)
-        {
-            case 1: rings = 2; break; // fear: a doubled, trembling front
-            case 3: size *= 1.2f; break;
-            case 5: size *= Random.Range(0.6f, 1.25f); break;
-        }
-        for (int i = 0; i < rings; i++)
-            EmitAt(soundRings, speaker.position, 1, velocity, size * (i == 0 ? 1f : Random.Range(0.85f, 0.95f)), Tints[emotion], life);
+        size *= Mathf.Lerp(1f, 1.2f, Harsh) * Mathf.Lerp(1f, Random.Range(0.6f, 1.25f), tones[VoiceMap.Despair]);
+        EmitAt(soundRings, speaker.position, 1, velocity, size, tint, life);
+        // Fear: a second front trembles after the first, the fainter the less of it there is.
+        float afraid = tones[VoiceMap.Fear];
+        if (afraid < 0.1f) return;
+        var after = tint;
+        after.a *= afraid;
+        EmitAt(soundRings, speaker.position, 1, velocity, size * Random.Range(0.85f, 0.95f), after, life);
     }
 
     void OnAnswered(float match, bool hostile)
@@ -185,9 +191,8 @@ public class PhoneticChamberVfx : ChamberVfx
             if (speakers.Length > 0)
             {
                 float f = frequency / 5f;
-                var tint = Tints[emotion];
-                Sweep(speakers[voice++ % speakers.Length].position, tint, (emotion == 3 ? 0.75f : 0.5f) * tint.a, 6.5f, Mathf.Lerp(1.5f, 0.85f, f),
-                    Mathf.Lerp(0.8f, 3f, f), Mathf.Lerp(0.3f, 0.2f, f), emotion == 3 ? 1.1f : 0.6f);
+                Sweep(speakers[voice++ % speakers.Length].position, tint, Mathf.Lerp(0.5f, 0.75f, Harsh) * tint.a, 6.5f, Mathf.Lerp(1.5f, 0.85f, f),
+                    Mathf.Lerp(0.8f, 3f, f), Mathf.Lerp(0.3f, 0.2f, f), Mathf.Lerp(0.6f, 1.1f, Harsh));
             }
         }
 
@@ -196,7 +201,7 @@ public class PhoneticChamberVfx : ChamberVfx
         if (motes != null)
         {
             var noise = motes.noise;
-            noise.strengthMultiplier = 0.04f + stir * (emotion == 3 ? 0.9f : 0.5f);
+            noise.strengthMultiplier = 0.04f + stir * Mathf.Lerp(0.5f, 0.9f, Harsh);
         }
 
         var feet = SubjectFeet();

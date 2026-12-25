@@ -1376,12 +1376,6 @@ MonoBehaviour:
       Dose sickens the wing; it offers cures.
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: 'Broadcast phrases with a chosen inflection and carrier frequency.
-      Each phrase, and silence too, brings out another emotion of the subject: some
-      pay, others calm it.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: Startling Statue
     m_Metadata:
@@ -2186,6 +2180,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: GO THROUGH THE TRAINING AGAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: 'Broadcast phrases and mix the tone they are said in. Phrase and
+      tone together, and silence too, bring out an emotion of the subject: some pay,
+      others calm it.'
     m_Metadata:
       m_Items: []
   references:

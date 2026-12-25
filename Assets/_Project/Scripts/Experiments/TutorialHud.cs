@@ -124,6 +124,7 @@ public class TutorialHud : MonoBehaviour
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("AN ANOMALY")}</color>  {Loc.T("STOP THE EXPERIMENT, THEN GO TO THE STATION ON THE WALL.")}\n");
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T(threat.Station.Procedure)}</color>  {Loc.T(threat.Station.Task).ToUpperInvariant()}. {Loc.T("GREEN IS RIGHT.")}\n");
         }
+        notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("SOMEBODY OUT THERE")}</color>  {Loc.F("HOLD THE FLASHLIGHT ON IT [{0}] UNTIL IT IS GONE. THE SUBJECT CALMS DOWN A LITTLE.", GameKeys.Name(GameKey.Flashlight))}\n");
         notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("NEW EMOTIONS")}</color>  {Loc.F("THE FIRST TIME THAT ANYTHING ON THE DESK BRINGS ONE OUT PAYS A PACK OF KNOWLEDGE: [{0}] [2].", GameKeys.Name(GameKey.ReadFile))}\n");
         if (FindFirstObjectByType<EndRunButton>() != null)
             notes.Append($"<color={FacilityUi.GreenHex}>{Loc.T("END THE RUN")}</color>  {Loc.T("HOLD DOWN THE RED BUTTON ON THE RIGHT OF THE DESK.")}");

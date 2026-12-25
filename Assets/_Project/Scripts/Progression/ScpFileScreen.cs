@@ -830,19 +830,25 @@ public class ScpFileScreen : MonoBehaviour
             var e = (Emotion)i;
             var r = System.Array.Find(s.Emotions, x => x.Emotion == e);
             float y = 142 + i * row;
-            Type(sheet, "Name", Margin, y + 4, 200, 24, 18, Ink, TextAlignmentOptions.TopLeft, Heavy).text = Loc.T(EmotionCatalog.Name(e));
+            Type(sheet, "Name", Margin, y + 2, 200, 24, 18, Ink, TextAlignmentOptions.TopLeft, Heavy).text = Loc.T(EmotionCatalog.Name(e));
             int known = r.Elicitations.Count(by => ScpArchive.Known(subject, e, by));
             Type(sheet, "Known", Margin, y + 7, Width, 20, 12.5f, InkSoft, TextAlignmentOptions.TopRight, Typewriter).text = Loc.F("{0} OF {1} RECORDED", known, r.Elicitations.Count);
+            float at = y + 28f;
             for (int p = 0; p < SubjectCatalog.ProtocolCount; p++)
             {
                 var protocol = (Protocol)p;
                 bool cleared = SubjectCatalog.Cleared(protocol);
-                float at = y + 27 + p * 19f;
-                Type(sheet, "Protocol", Margin, at, 96, 19, 13.5f, InkSoft, TextAlignmentOptions.Left, Typewriter).text = cleared ? Loc.T(SubjectCatalog.Of(protocol).Short) : Bar("RADIO");
-                var line = Type(sheet, "By", Margin + 96, at, Width - 96, 19, 14.5f, Ink, TextAlignmentOptions.Left, Typewriter);
+                // Voices are many, and long: they have two lines.
+                var ways = r.Elicitations.Where(by => by.Protocol == protocol).ToList();
+                float high = protocol == Protocol.Phonetic ? 27f : 16.5f;
+                Type(sheet, "Protocol", Margin, at, 96, high, 13.5f, InkSoft, TextAlignmentOptions.Left, Typewriter).text = cleared ? Loc.T(SubjectCatalog.Of(protocol).Short) : Bar("RADIO");
+                var line = Type(sheet, "By", Margin + 96, at, Width - 96, high, 14.5f, Ink, TextAlignmentOptions.Left, Typewriter);
+                line.textWrappingMode = protocol == Protocol.Phonetic ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+                if (protocol == Protocol.Phonetic) line.lineSpacing = -18f;
                 Fit(line, 9f);
-                line.text = string.Join($" <color={SoftHex}>{Loc.T("or")}</color> ", r.Elicitations.Where(by => by.Protocol == protocol)
-                    .Select(by => ScpArchive.Known(subject, e, by) ? by.Written : Bar(by.Written)));
+                line.text = string.Join($" <color={SoftHex}>{Loc.T("or")}</color> ", ways
+                    .Select(by => ScpArchive.Known(subject, e, by) ? ScpArchive.Written(subject, e, by) : Bar(by.Written)));
+                at += high;
             }
             Box(sheet, "Line", Margin, y + row - 2, Width, 1, InkSoft);
         }

@@ -5,7 +5,8 @@ using System.Collections.Generic;
 /// Works out what a subject feels from what the chamber is doing to it. Everything the operator can choose at a desk
 /// (a thermal profile held on its target, a phrase the subject still has in its ear, an emission on its peak, an agent
 /// at its density) is a stimulus of its own, and brings on one emotion in each subject: after it has held for a few
-/// seconds, and then for exactly as long as it holds. No Unity in here, so that it can be tried against made-up chambers.
+/// seconds, and then for exactly as long as it holds. A voice is one of many in what it does (VoiceMap): the room says which
+/// it is (Voice). Nothing of the scene is in here, so that it can be tried against made-up chambers.
 /// </summary>
 public sealed class EmotionSense
 {
@@ -26,7 +27,10 @@ public sealed class EmotionSense
     readonly float[] charge = new float[EmotionCatalog.Count];
     readonly float[] lull = new float[EmotionCatalog.Count];
     Elicitation leading;
-    float gone;
+    float gone, shifted;
+
+    /// <summary>What the subject still has in its ear, by the field it falls in, or null.</summary>
+    public Elicitation Voice { get; set; }
 
     /// <summary>What it feels now, or null.</summary>
     public Response Felt { get; private set; }
@@ -39,6 +43,8 @@ public sealed class EmotionSense
 
     /// <summary>An emotion has just taken hold.</summary>
     public event Action<Response, Elicitation> Reached;
+    /// <summary>What it feels goes on, but something else brings it on now.</summary>
+    public event Action<Response, Elicitation> Shifted;
     /// <summary>It has worn off, with nothing in its place.</summary>
     public event Action<Response> Faded;
 
@@ -53,8 +59,8 @@ public sealed class EmotionSense
     {
         Array.Clear(charge, 0, charge.Length);
         Array.Clear(lull, 0, lull.Length);
-        Felt = null; FeltBy = null; Rising = null; leading = null;
-        FeltFor = gone = 0f;
+        Felt = null; FeltBy = null; Rising = null; leading = null; Voice = null;
+        FeltFor = gone = shifted = 0f;
     }
 
     /// <summary>Brings an emotion on at once (the override panel).</summary>
@@ -71,7 +77,7 @@ public sealed class EmotionSense
             foreach (var e in r.Elicitations)
             {
                 if (e.Protocol != protocol) continue;
-                float level = levels[(int)e.Stimulus];
+                float level = !e.At.HasValue ? levels[(int)e.Stimulus] : e == Voice ? 1f : 0f;
                 if (level < (e == leading || e == FeltBy ? Enough * Slack : Enough) || level <= most) continue;
                 best = r; by = e; most = level;
             }
@@ -88,6 +94,13 @@ public sealed class EmotionSense
                 Felt = null; FeltBy = null; FeltFor = 0f;
                 Faded?.Invoke(worn);
             }
+            else if (FeltBy != null && best == Felt && by != FeltBy)
+            {
+                // It takes as long to be seen as it would by itself.
+                shifted += dt;
+                if (shifted >= Rise) { shifted = 0f; FeltBy = by; Shifted?.Invoke(Felt, by); }
+            }
+            else shifted = 0f;
         }
 
         Rising = null;
@@ -103,7 +116,7 @@ public sealed class EmotionSense
     void Take(Response response, Elicitation by)
     {
         if (Felt != null && Felt != response) lull[(int)Felt.Emotion] = Lull;
-        Felt = response; FeltBy = by; FeltFor = gone = 0f;
+        Felt = response; FeltBy = by; FeltFor = gone = shifted = 0f;
         charge[(int)response.Emotion] = 0f;
         Rising = null;
         Reached?.Invoke(response, by);

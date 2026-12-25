@@ -10,7 +10,8 @@ using UnityEngine.Rendering.Universal;
 ///   its print     what a flash has left of it on the paint, bleached round a black shape (SCP-650);
 ///   beyond        where the walls have turned to glass (the GlassWalls shader draws it): a black shape in the haze behind
 ///                 them, that walks up, stops and turns round to the room.
-/// It never comes suddenly and never to the middle of the view, and it goes when it is looked straight at.
+/// It never comes suddenly and never to the middle of the view, and it goes when it is looked straight at. With the flashlight held
+/// on it, it can't: the light thins it until it is gone, and that calms the subject a little.
 /// All three are one copy of the subject on a stage of its own far below the facility, filmed black on white
 /// from where the lamp would stand (or square on, for its body) and put on the walls through the film's own
 /// matrix (the WallFigure shader). From close by, as at a countermeasure station, only a strip of wall is in view:
@@ -39,7 +40,9 @@ public class WallFigure : MonoBehaviour
     Material look;
     AudioSource breath;
     bool failed, leaving, noticed, hang, walking, close;
-    float level, strength, left, seed, side, offset, tall, looked, age, lasts, depth;
+    OperatorFlashlight torch;
+    const float BurnFor = 0.85f;
+    float level, burnt, strength, left, seed, side, offset, tall, looked, age, lasts, depth;
     Vector3 at, inward, along;
     Vector2 head;
 
@@ -54,6 +57,7 @@ public class WallFigure : MonoBehaviour
     public void Configure(ExperimentController room, Camera sees)
     {
         experiment = room; eye = sees;
+        torch = sees != null ? sees.GetComponent<OperatorFlashlight>() : null;
         Shader.SetGlobalVector(BeyondShadeId, Vector4.zero);
         Current = this;
     }
@@ -154,7 +158,7 @@ public class WallFigure : MonoBehaviour
         leaving = noticed = false;
         strength = strong;
         left = lasts = seconds;
-        level = looked = age = 0f;
+        level = looked = age = burnt = 0f;
         seed = Random.value * 50f;
         along = Vector3.Cross(Vector3.up, inward);
         var ahead = eye.transform.position + eye.transform.forward * Vector3.Distance(eye.transform.position, at);
@@ -228,11 +232,22 @@ public class WallFigure : MonoBehaviour
         if (!Here) return;
         float dt = Time.deltaTime;
 
-        // Looked straight at, it is gone before one is sure; a print is only paint and stays.
+        // Looked straight at, it goes, but not before the flashlight can be put on it; a print is only paint and stays.
         var to = at + Vector3.up * (tall * 0.55f - at.y) - eye.transform.position;
-        looked = Vector3.Dot(to.normalized, eye.transform.forward) > 0.985f ? looked + dt : 0f;
+        bool lit = torch != null && (torch.Lights(eye.transform.position + to) || torch.Lights(at));
+        looked = !lit && Vector3.Dot(to.normalized, eye.transform.forward) > 0.985f ? looked + dt : 0f;
+        if (level > 0.25f) burnt = lit ? burnt + dt * torch.Level : Mathf.Max(0f, burnt - dt * 0.6f);
+        if (burnt >= BurnFor)
+        {
+            OfficeAmbience.At(at + inward * 0.1f, AnomalyAudio.Sizzle(), 0.3f, 0.85f, 8f);
+            torch.Falter(0.16f);
+            Away();
+            experiment.Banished(0.06f, "The light has taken the shape off the wall.");
+            return;
+        }
+        float held = 1f - 0.8f * Mathf.Clamp01(burnt / BurnFor);
         // Behind the glass it is let be seen a little longer: then the lamps there fail.
-        if (Doing != Act.Print && looked > (Doing == Act.Beyond ? 1.3f : 0.35f)) noticed = leaving = true;
+        if (Doing != Act.Print && looked > (Doing == Act.Beyond ? 1.6f : 1.2f)) noticed = leaving = true;
         left -= dt;
         if (left <= 0f) leaving = true;
 
@@ -242,13 +257,13 @@ public class WallFigure : MonoBehaviour
             age += dt / Mathf.Max(0.1f, lasts);
             if (age >= 1f) { Away(); return; }
             level = Mathf.MoveTowards(level, 1f, dt * 1.6f);
-            shown = level;
+            shown = level * held;
         }
         else
         {
             level = Mathf.MoveTowards(level, leaving ? 0f : 1f, dt / (leaving ? noticed ? 0.7f : 1.8f : 2.2f));
             if (leaving && level <= 0f) { Away(); return; }
-            shown = Mathf.SmoothStep(0f, 1f, level);
+            shown = Mathf.SmoothStep(0f, 1f, level) * held;
         }
         float much = strength * (1f - 0.85f * Mathf.Clamp01(Held));
         breath.volume = shown * much * (figure.Style == SubjectMotion.Style.Walker ? 0.3f : 0.4f);

@@ -569,10 +569,9 @@ MonoBehaviour:
     m_Localized: SCP-049 // PHONETIC WING
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: Clears SCP-049 for testing and opens CAM 04 for phonetic response
-      trials, on it or any cleared subject. Starts with two phrase cartridges, a
-      neutral voice and a fixed carrier.
+  - m_Id: 282919365349376
+    m_Localized: After each transmission the light in the faders runs the way the
+      subject wants them. A good MATCH is worth more.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -595,17 +594,8 @@ MonoBehaviour:
     m_Localized: INFLECTION EQUALIZER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: Fits FEAR, SADNESS and JOY on the equalizer.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: HOSTILE INFLECTIONS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: Fits ANGER and DESPERATION. A subject sometimes wants them; often
-      they provoke it.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -840,6 +830,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: +{0}% CHEMICAL KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: What is said in anger or despair brings in up to half as much again,
+      for as long as it is heard. It provokes as before.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: Clears SCP-049 for testing and opens CAM 04 for phonetic response
+      trials, on it or any cleared subject. Starts with two phrase cartridges, every
+      tone of voice and a fixed carrier.
     m_Metadata:
       m_Items: []
   references:

@@ -136,9 +136,9 @@ public static class ExperimentSceneBuilder
         }
         var phrases = Selector(phraseRoot.gameObject, "PHRASE", PhoneticExperiment.Phrases.Select(p => $"\"{p}\"").ToArray(), cartridges);
 
-        var eq = Find(room.Control, "Equalizer");
-        var emotions = Selector(eq, "INFLECTION", PhoneticExperiment.Emotions, Columns(eq, PhoneticExperiment.Emotions));
-        GlowKit.Columns(emotions.Zones, eq.transform, GlowKit.Green);
+        // A fader for each tone, all but the plain voice down.
+        var tones = Enumerable.Range(0, VoiceMap.Tones).Select(i => Fader(Find(room.Control, "ToneFader_" + i), Find(room.Control, "ToneStrip_" + i).transform,
+            "INFLECTION: " + VoiceMap.ToneNames[i], i == VoiceMap.Neutral ? PhoneticExperiment.VoiceSteps - 1 : 0)).ToArray();
         var frequency = Knob(Find(room.Control, "Knob"), "CARRIER FREQUENCY", PhoneticExperiment.Frequencies, 2, -135f, 135f);
         GlowKit.Knob(frequency, Find(room.Control, "FreqDial").transform, GlowKit.Cyan, -135f, 135f);
         var caps = FindAll(room.Control, "ButtonCap");
@@ -149,7 +149,7 @@ public static class ExperimentSceneBuilder
         GlowKit.Button(end, housings[1], GlowKit.Red);
 
         var experiment = room.Experiment<PhoneticExperiment>(Protocol.Phonetic, Find(room.Chamber, "SCP-049"));
-        experiment.ConfigureControls(phrases, emotions, frequency, transmit, end);
+        experiment.ConfigureControls(phrases, tones, frequency, transmit, end);
 
         // It stands on the floor with the office's things, not on the desk.
         var speakerHost = room.Control.GetComponentsInChildren<Transform>().First(t => t.name == "MonitorSpeaker").gameObject;
@@ -981,43 +981,17 @@ public static class ExperimentSceneBuilder
         return control;
     }
 
-    /// <summary>Equal columns across a part's width, one per name (left to right as the operator sees it).</summary>
-    static PushButton[] Columns(GameObject part, string[] names) => Zones(part, names, names.Length, 1);
-
-    /// <summary>
-    /// Splits a part into a grid of push zones (cols across its width, rows down its height, row 0
-    /// at the top), each a trigger-free box collider on its own child named after the zone. A single
-    /// row is fitted to the part's raised columns when there is one per zone (the moulded buttons
-    /// aren't spread evenly over the part); otherwise the columns are equal.
-    /// </summary>
-    static PushButton[] Zones(GameObject part, string[] names, int cols, int rows)
+    /// <summary>A fader of the tone board, by tenths from 0 nearest the operator to 1. Its strip is fitted along with it.</summary>
+    static StepControl Fader(GameObject cap, Transform strip, string label, int start)
     {
-        var mesh = part.GetComponent<MeshFilter>().sharedMesh;
-        var mb = mesh.bounds;
-        var profile = rows == 1 && cols == names.Length ? DeskPartProfile.Of(mesh) : null;
-        var raised = profile != null && profile.Columns.Count == cols ? profile.Columns : null;
-        float spacing = mb.size.x / cols;
-        if (raised != null)
-            for (int c = 1; c < cols; c++)
-                spacing = Mathf.Min(spacing, (raised[c].x + raised[c].y - raised[c - 1].x - raised[c - 1].y) / 2f);
-        var zones = new PushButton[names.Length];
-        for (int i = 0; i < names.Length; i++)
-        {
-            int c = i % cols, r = i / cols;
-            var go = new GameObject("Zone_" + names[i]);
-            go.transform.SetParent(part.transform, false);
-            var box = go.AddComponent<BoxCollider>();
-            var size = new Vector3(spacing, mb.size.y / rows, mb.size.z);
-            float x = raised != null ? (raised[c].x + raised[c].y) / 2f : mb.min.x + size.x * (c + 0.5f);
-            box.center = new Vector3(x, mb.max.y - size.y * (r + 0.5f), mb.center.z);
-            box.size = new Vector3(size.x * 0.96f, size.y * 0.96f, size.z * 1.02f);
-            var button = go.AddComponent<PushButton>();
-            button.Configure(names[i], null, Vector3.zero);
-            button.ConfigureVoice(ControlVoice.Key);
-            button.SetHighlightRenderers();
-            zones[i] = button;
-        }
-        return zones;
+        var control = cap.AddComponent<StepControl>();
+        control.Configure(label, Enumerable.Range(0, PhoneticExperiment.VoiceSteps).Select(i => i.ToString()).ToArray(), start, false);
+        var along = cap.transform.parent.InverseTransformDirection(strip.forward) * ControlKit.ToneTravel;
+        control.ConfigureMotion(cap.transform, Vector3.up, 0f, 0f, -along * 0.5f, along * 0.5f);
+        control.ConfigureVoice(ControlVoice.Slider);
+        control.ConfigureMounts(strip);
+        GlowKit.Fader(control, strip, GlowKit.Green);
+        return control;
     }
 
     /// <summary>Lets the dials in the desk's face (ControlKit.Instruments) read the experiment.</summary>

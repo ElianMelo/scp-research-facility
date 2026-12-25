@@ -572,10 +572,9 @@ MonoBehaviour:
     m_Localized: "SCP-049 // ALA FON\xC9TICA"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: "Libera SCP-049 para testes e abre a CAM 04 para ensaios de resposta
-      fon\xE9tica, com ele ou qualquer entidade liberada. Come\xE7a com dois cartuchos
-      de frases, uma voz neutra e uma portadora fixa."
+  - m_Id: 282919365349376
+    m_Localized: "Depois de cada transmiss\xE3o, a luz nos controles corre para o
+      lado que a entidade quer. Uma boa SINTONIA vale mais."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -600,17 +599,8 @@ MonoBehaviour:
     m_Localized: EQUALIZADOR DE TONS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: Instala MEDO, TRISTEZA e ALEGRIA no equalizador.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: "ENTONA\xC7\xD5ES HOSTIS"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: "Instala RAIVA e DESESPERO. \xC0s vezes a entidade os quer; muitas
-      vezes eles a provocam."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -850,6 +840,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: "+{0}% DE CONHECIMENTO QU\xCDMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: "O que \xE9 dito com raiva ou desespero rende at\xE9 metade a mais
+      enquanto ainda \xE9 ouvido. Provoca como antes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: "Libera SCP-049 para testes e abre a CAM 04 para ensaios de resposta
+      fon\xE9tica, com ele ou qualquer entidade liberada. Come\xE7a com dois cartuchos
+      de frases, todos os tons de voz e uma portadora fixa."
     m_Metadata:
       m_Items: []
   references:

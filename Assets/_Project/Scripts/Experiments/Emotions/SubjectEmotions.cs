@@ -15,6 +15,7 @@ public class SubjectEmotions : MonoBehaviour
     SubjectMotion motion;
     bool explained, exhausted;
     readonly int[] reached = new int[EmotionCatalog.Count];
+    string said;
 
     /// <summary>What it feels now, or null; and what is building up in it, and how far (0 to 1).</summary>
     public Response Felt => sense?.Felt;
@@ -23,6 +24,16 @@ public class SubjectEmotions : MonoBehaviour
 
     /// <summary>An emotion took hold, and what was made of it.</summary>
     public event System.Action<Response, ScpArchive.Observation> Reached;
+
+    /// <summary>
+    /// What the subject has in its ear just now, by the field that the voice falls in, and what was said (VoiceMap.Note); null for
+    /// nothing. Told by the room for every frame.
+    /// </summary>
+    public void Hears(Elicitation voice, string note = null)
+    {
+        sense.Voice = voice;
+        if (voice != null) said = note;
+    }
 
     // This run's, for the report.
     public int FragmentsThisRun { get; private set; }
@@ -36,6 +47,7 @@ public class SubjectEmotions : MonoBehaviour
         motion = room.Subject != null ? room.Subject.GetComponent<SubjectMotion>() : null;
         sense = new EmotionSense(profile.Emotions, room.Protocol);
         sense.Reached += OnReached;
+        sense.Shifted += (r, by) => Discover(r, by, ScpArchive.Note(profile.Id, r.Emotion, by, by.At.HasValue ? said : null));
         sense.Faded += r => Log(Loc.F("{0} subsiding.", Loc.T(EmotionCatalog.Name(r.Emotion))), TerminalScreen.Dim);
         PercentAtStart = ScpArchive.Percent(profile.Id);
         room.SessionStarted += Begin;
@@ -108,7 +120,7 @@ public class SubjectEmotions : MonoBehaviour
     void OnReached(Response response, Elicitation by)
     {
         reached[(int)response.Emotion]++;
-        var seen = ScpArchive.Observe(profile.Id, response.Emotion, by);
+        var seen = ScpArchive.Observe(profile.Id, response.Emotion, by, by != null && by.At.HasValue ? said : null);
         string name = Loc.T(EmotionCatalog.Name(response.Emotion));
         Log(Loc.F(response.Line, profile.Designation), TerminalScreen.White);
         if (seen.ConfirmedNow)
@@ -119,14 +131,7 @@ public class SubjectEmotions : MonoBehaviour
         }
         else if (ScpArchive.Confirmed(profile.Id, response.Emotion)) Log($"{name}. {Figures(response, true)}", TerminalScreen.Green);
         else Log(Loc.F("{0}. Observed {1}x. Its effect is not on file yet.", name, seen.Times), TerminalScreen.Amber);
-        // The first time that anything brings it on is worth a pack of knowledge; the subject's sheet has what was seen.
-        float pack = by != null ? experiment.Discover(response.Emotion, by) : 0f;
-        if (pack > 0f)
-        {
-            UiSounds.Pack();
-            Log(Loc.F("DISCOVERY: {0} by {1}. +{2} KNOWLEDGE.", name, by.Written, FacilityUi.Num(pack)), TerminalScreen.White);
-        }
-        else if (seen.NewCombination) Log(Loc.F("Elicited by: {0}. Noted.", by.Written), TerminalScreen.Dim);
+        Discover(response, by, seen.NewCombination);
         if (!explained && !seen.ConfirmedNow && seen.Times == 1)
         {
             explained = true;
@@ -134,6 +139,20 @@ public class SubjectEmotions : MonoBehaviour
         }
         if (motion != null) motion.Emote(response.Plays);
         Reached?.Invoke(response, seen);
+    }
+
+    /// <summary>The first time that anything brings an emotion on is worth a pack of knowledge; the subject's sheet has what was seen.</summary>
+    void Discover(Response response, Elicitation by, bool isNew)
+    {
+        float pack = by != null ? experiment.Discover(response.Emotion, by) : 0f;
+        // As it was brought on just now, whatever the file calls it.
+        string how = by == null ? "" : by.At.HasValue ? VoiceMap.Written(said) ?? by.Written : by.Written;
+        if (pack > 0f)
+        {
+            UiSounds.Pack();
+            Log(Loc.F("DISCOVERY: {0} by {1}. +{2} KNOWLEDGE.", Loc.T(EmotionCatalog.Name(response.Emotion)), how, FacilityUi.Num(pack)), TerminalScreen.White);
+        }
+        else if (isNew) Log(Loc.F("Elicited by: {0}. Noted.", how), TerminalScreen.Dim);
     }
 
     /// <summary>Its multipliers in a line: "KNOWLEDGE x1.5  AGGRESSION x1.5  POWER USE x1.1".</summary>

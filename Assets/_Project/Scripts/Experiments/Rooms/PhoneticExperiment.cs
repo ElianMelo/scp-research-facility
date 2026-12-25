@@ -2,27 +2,28 @@ using UnityEngine;
 
 /// <summary>
 /// Phonetic response trials, on whichever subject is in the chamber. The operator loads a phrase
-/// cartridge, picks an emotional inflection on the equalizer and a carrier frequency on the dial,
-/// then transmits. What is said is still heard for a while, and for that long the phrase brings out its
-/// emotion, another in every subject: some pay and stir it up, others calm it. Nothing said brings one out too.
+/// cartridge, mixes the tone of the voice on the board's faders, sets a carrier frequency on the dial,
+/// then transmits. What is said is still heard for a while, and for that long it brings out an emotion: the phrase and
+/// its tone together say which (VoiceMap), and it is another in every subject. Some pay and stir it up, others calm it.
+/// Nothing said brings one out too. The louder the mix, the longer it is heard.
 /// Besides, each trial the subject is waiting for one phrase, inflection and frequency among those fitted to
 /// the desk, drawn by its tastes; how close the transmission came shows as the response match, so the operator
 /// homes in on it. A good match is heard for longer and opens a rapport, and while that lasts more knowledge
 /// comes in; it fades, and has to be won again. How much each part counts, how it answers, and what a hostile
 /// tone, a plea or a shrill carrier does to it, is in its profile (SCP-049 listens to the words, SCP-939 to the
-/// tone, SCP-650 only to the carrier, which brings its emotions out as well). The upper push-to-talk button
+/// tone, SCP-650 only to the pitch: the carrier, as the tone bends it, brings its emotions out). The upper push-to-talk button
 /// transmits, the lower ends the session.
 /// </summary>
 public class PhoneticExperiment : ExperimentController
 {
     public static readonly string[] Phrases = { "Hello?", "How old are you?", "Please help!", "What is your name?", "What do you want?" };
-    public static new readonly string[] Emotions = { "NEUTRAL", "FEAR", "SADNESS", "ANGER", "JOY", "DESPERATION" };
     public static readonly string[] Frequencies = { "110 Hz", "220 Hz", "432 Hz", "880 Hz", "1760 Hz", "3520 Hz" };
     static readonly float[] Hz = { 110f, 220f, 432f, 880f, 1760f, 3520f };
 
     [Header("Controls")]
     [SerializeField] ZoneSelector phraseCartridges;
-    [SerializeField] ZoneSelector emotionPanel;
+    [Tooltip("One for each tone, in the order of VoiceMap.ToneNames.")]
+    [SerializeField] StepControl[] toneFaders;
     [SerializeField] StepControl frequencyDial;
     [SerializeField] PushButton transmitButton;
     [SerializeField] PushButton endButton;
@@ -50,16 +51,28 @@ public class PhoneticExperiment : ExperimentController
     public const float TransmitSeconds = 1.6f;
     public bool Transmitting => transmitLeft > 0f;
     public float Response => response;
-    public int Emotion => emotionPanel.Selected;
+    /// <summary>How much of each tone is in the voice that the faders are set to, and in the one that was played last (VoiceMap.Shares).</summary>
+    public float[] Voice => VoiceMap.Shares(Faders);
+    public float[] Said => said;
+    /// <summary>The phrase that is loaded, and what the subject still has in its ear: null for nothing, or nothing but a pitch.</summary>
+    public int Phrase => phraseCartridges.Selected;
+    public Elicitation Heard => hearing > 0f ? field : null;
+    public Vector2 HeardAt => VoiceMap.At(saidPhrase, said);
+    /// <summary>How much of what it heard is left, 0 to 1.</summary>
+    public float StillHears => hearing > 0f ? hearing / hearingAll : 0f;
+    public bool Quiet => Silent;
+    /// <summary>The words count, and how they are said: the subject's sheet has a chart of voices, and not a list.</summary>
+    public bool Charted => !Profile.HearsPitch;
     public int Frequency => frequencyDial.Index;
     public static float FrequencyHz(int index) => Hz[index];
     public static int Syllables(int phrase) => Mathf.Max(2, Phrases[phrase].Split(' ').Length * 2);
-    /// <summary>Playback started: phrase, inflection and carrier frequency indices.</summary>
-    public event System.Action<int, int, int> Transmitted;
+    /// <summary>Playback started: the phrase, how much of each tone is in it (VoiceMap.Shares), and the carrier's step.</summary>
+    public event System.Action<int, float[], int> Transmitted;
     /// <summary>The subject answered a transmission: how close it came (0 to 1), and whether it was hostile.</summary>
     public event System.Action<float, bool> Answered;
 
-    int targetPhrase, targetEmotion, targetFrequency;
+    int targetPhrase, targetFrequency;
+    float[] targetVoice = { 1f, 0f, 0f, 0f, 0f, 0f };
     int trial = 1;
     float transmitLeft;
     float lastMatch = -1f;
@@ -67,20 +80,39 @@ public class PhoneticExperiment : ExperimentController
     // How open the link to the subject is after its last answer, 0 to 1. What that is worth at most grows with what
     // there is to get right: the carrier, and the inflection.
     float rapport, rapportWorth = 0.7f;
+    // What a voice of nothing but anger and despair brings in on top, with HOSTILE INFLECTIONS.
+    const float HostileWorth = 0.5f;
     const float RapportSeconds = 16f, RapportStir = 0.012f;
     // What it still has in its ear, and for how long: from a bad match to an exact one. After that, silence.
     static readonly Vector2 HeardFor = new Vector2(6f, 12f);
     const float SilenceSeconds = 4f;
     Stimulus heard;
+    Elicitation field;
     float hearing, hearingAll = 1f, quiet;
+    // What was played last: the desk may be set to something else by the time it is over.
+    float[] said = { 1f, 0f, 0f, 0f, 0f, 0f };
+    int saidPhrase, saidCarrier;
+    float loud = 1f;
+    AudioClip made;
+    readonly float[] faders = new float[VoiceMap.Tones];
+    string called;
+    float mixedAt = -1f;
+    // With the INFLECTION EQUALIZER: which way the last answer wanted each fader (1 up, -1 down), and when that was.
+    readonly int[] leans = new int[VoiceMap.Tones];
+    float leansAt;
+    bool toldOfLeans;
+    float[] Faders { get { for (int i = 0; i < faders.Length; i++) faders[i] = toneFaders[i].Normalized; return faders; } }
+
     /// <summary>What the desk is set to bring out: the phrase, or for one that hears only the pitch the carrier.</summary>
     Stimulus Chosen => Profile.HearsPitch ? Stimulus.Hz110 + frequencyDial.Index : Stimulus.SaidHello + phraseCartridges.Selected;
+    /// <summary>The step of the carrier that a voice is heard at, bent as it is by its tone.</summary>
+    static int Pitch(int carrier, float[] voice) => Mathf.Clamp(Mathf.RoundToInt(carrier + VoiceMap.Bend(voice)), 0, Frequencies.Length - 1);
     bool Silent => Running && hearing <= 0f && transmitLeft <= 0f && quiet >= SilenceSeconds * EmotionSense.Enough;
     float lampBase = -1f;
 
-    public void ConfigureControls(ZoneSelector phrases, ZoneSelector emotions, StepControl frequency, PushButton transmit, PushButton end)
+    public void ConfigureControls(ZoneSelector phrases, StepControl[] tones, StepControl frequency, PushButton transmit, PushButton end)
     {
-        phraseCartridges = phrases; emotionPanel = emotions; frequencyDial = frequency; transmitButton = transmit; endButton = end;
+        phraseCartridges = phrases; toneFaders = tones; frequencyDial = frequency; transmitButton = transmit; endButton = end;
     }
 
     public void ConfigureChamber(AudioSource deskSpeaker, Light lamp)
@@ -92,32 +124,46 @@ public class PhoneticExperiment : ExperimentController
 
     protected override UpgradeStat DataStat => UpgradeStat.PhoneticData;
 
-    /// <summary>The first run has "Hello?" and "What is your name?", a neutral voice and a 432 Hz carrier.</summary>
+    /// <summary>The first run has "Hello?" and "What is your name?", every tone, and a 432 Hz carrier.</summary>
     protected override void ApplyResearch()
     {
         SealZones(phraseCartridges, (1, "p_cart"), (2, "p_cart"), (4, "p_cart2"));
-        SealZones(emotionPanel, (1, "p_eq"), (2, "p_eq"), (4, "p_eq"), (3, "p_eq2"), (5, "p_eq2"));
         if (Seal(frequencyDial, "p_dial")) frequencyDial.SetIndex(2, false);
         calmScale = Mathf.Max(0.2f, 1f - ResearchProgress.Stat(UpgradeStat.PhoneticCalm));
-        rapportWorth = 0.7f + (frequencyDial.Sealed ? 0f : 0.8f) + (emotionPanel.Zone(1).Sealed ? 0f : 0.8f);
+        rapportWorth = 0.7f + (frequencyDial.Sealed ? 0f : 0.8f) + (ResearchProgress.Has("p_eq") ? 0.8f : 0f);
     }
 
     public override System.Collections.Generic.IEnumerable<PanelControl[]> Fallible => new[]
     {
-        new PanelControl[] { transmitButton }, new PanelControl[] { frequencyDial }, phraseCartridges.Zones, emotionPanel.Zones,
+        new PanelControl[] { transmitButton }, new PanelControl[] { frequencyDial }, phraseCartridges.Zones, toneFaders,
     };
 
-    protected override string StandbyHint => "Load a phrase cartridge, set inflection and frequency, then TRANSMIT.";
+    protected override string StandbyHint => "Load a phrase cartridge, mix its inflection on the faders, then TRANSMIT.";
     protected override string RunningHint => Profile.HearsPitch
         ? NeedsCalm ? "It is stirring. Some carriers calm it, and so may silence." : "Each carrier brings out its own emotion. A good MATCH pays more until it fades."
-        : NeedsCalm ? "It is stirring. Some phrases calm it, and so may silence." : "Each phrase brings out its own emotion. A good MATCH pays more until it fades.";
+        : NeedsCalm ? "It is stirring. Some voices calm it, and so may silence." : "Phrase and tone bring out an emotion together. A good MATCH pays more until it fades.";
     protected override string ReadoutTitle => "AUDIO EMITTER";
 
     protected override void Start()
     {
         phraseCartridges.Changed += i => screen.Log(Loc.F("Cartridge loaded: \"{0}\"", Loc.T(Phrases[i])));
         phraseCartridges.Changed += i => Cut();
-        emotionPanel.Changed += i => screen.Log(Loc.F("Inflection: {0}.", Loc.T(Emotions[i])));
+        called = VoiceMap.Called(Voice);
+        for (int i = 0; i < toneFaders.Length; i++)
+        {
+            var fader = toneFaders[i];
+            int tone = i;
+            fader.Reads = Level;
+            fader.Changed += _ => mixedAt = Time.time;
+            // Its slot is lit up to the cap, and beats with the voice as it is played.
+            // After an answer the light runs out of it for more of that tone, or back for less, fainter once it has been moved.
+            fader.LitBy(() =>
+            {
+                float lean = Transmitting ? 0f : leans[tone] * (fader.TouchedAt > leansAt ? 0.35f : 1f);
+                float level = fader.Index == 0 ? GlowSignal.Idle : Transmitting ? 0.7f + 0.5f * Mathf.PerlinNoise(Time.time * 9f, 2f) : lean != 0f ? 0.6f : Running ? GlowSignal.On : 0.7f;
+                return new GlowSignal(level, Mathf.Max(GlowSignal.Least, fader.Normalized), null, lean);
+            });
+        }
         frequencyDial.Changed += i => screen.Log(Loc.F("Carrier frequency: {0}.", Frequencies[i]));
         frequencyDial.Changed += i => { if (Profile.HearsPitch) Cut(); };
         transmitButton.Pressed += Transmit;
@@ -141,25 +187,35 @@ public class PhoneticExperiment : ExperimentController
     void NewTrial()
     {
         var p = Profile;
-        targetPhrase = Pick(phraseCartridges, p.PhraseOdds);
-        targetEmotion = Pick(emotionPanel, p.EmotionOdds);
+        targetPhrase = Pick(i => !phraseCartridges.Zone(i).Sealed, phraseCartridges.Count, p.PhraseOdds);
+        // One tone all through, and as often as not something of a second one in it.
+        var wanted = new float[VoiceMap.Tones];
+        int tone = Pick(i => true, VoiceMap.Tones, p.EmotionOdds);
+        if (tone != VoiceMap.Neutral)
+        {
+            int second = Random.value < 0.5f ? Pick(i => i != tone, VoiceMap.Tones, p.EmotionOdds) : tone;
+            wanted[second] = 0.5f;
+            wanted[tone] = 1f;
+        }
+        targetVoice = VoiceMap.Shares(wanted);
         targetFrequency = frequencyDial.Sealed ? 2 : Random.Range(0, Mathf.Min(p.MaxCarrier, Frequencies.Length - 1) + 1);
     }
 
-    static int Pick(ZoneSelector selector, float[] odds)
+    /// <summary>One of those there are, drawn by its odds.</summary>
+    static int Pick(System.Func<int, bool> there, int count, float[] odds)
     {
         float total = 0f;
-        for (int i = 0; i < selector.Count; i++)
-            if (!selector.Zone(i).Sealed) total += Odds(odds, i);
-        if (total <= 0f) return selector.Selected;
+        int last = 0;
+        for (int i = 0; i < count; i++) if (there(i)) total += Odds(odds, i);
         float r = Random.value * total;
-        for (int i = 0; i < selector.Count; i++)
+        for (int i = 0; i < count; i++)
         {
-            if (selector.Zone(i).Sealed) continue;
+            if (!there(i)) continue;
+            last = i;
             r -= Odds(odds, i);
-            if (r <= 0f) return i;
+            if (r <= 0f) break;
         }
-        return selector.Selected;
+        return last;
     }
 
     static float Odds(float[] odds, int i) => i < odds.Length ? Mathf.Max(0f, odds[i]) : 1f;
@@ -168,25 +224,52 @@ public class PhoneticExperiment : ExperimentController
     {
         if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Audio link cut.", TerminalScreen.Red); return; }
         if (transmitLeft > 0f) { screen.Log("Playback in progress.", TerminalScreen.Amber); return; }
+        if (VoiceMap.Loudness(Faders) < 0.05f) { screen.Log("Every fader is down. Nothing goes out.", TerminalScreen.Amber); return; }
         if (!Running) StartSession();
         if (!Running) return;
-        int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
-        screen.Log(Loc.F("Playback: \"{0}\" [{1}, {2}]", Loc.T(Phrases[phrase]), Loc.T(Emotions[emotion]), Frequencies[freq]));
+        saidPhrase = phraseCartridges.Selected; saidCarrier = frequencyDial.Index; said = Voice; loud = VoiceMap.Loudness(Faders);
+        Name();
+        screen.Log(Loc.F("Playback: \"{0}\" [{1}, {2}]", Loc.T(Phrases[saidPhrase]), Loc.T(called), Frequencies[saidCarrier]));
         transmitLeft = TransmitSeconds;
         quiet = 0f;
-        Transmitted?.Invoke(phrase, emotion, freq);
+        Transmitted?.Invoke(saidPhrase, said, saidCarrier);
         if (speaker != null)
         {
-            speaker.clip = Transmission(phrase, emotion, freq);
-            speaker.Play();
+            // Every mix is another recording: only the last one is kept.
+            speaker.Stop();
+            if (made != null) Destroy(made);
+            speaker.clip = made = Transmission(saidPhrase, said, saidCarrier);
+            speaker.PlayOneShot(made, Mathf.Lerp(0.3f, 1f, loud));
         }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        if (made != null) Destroy(made);
+    }
+
+    static string Level(int step) => (step / (VoiceSteps - 1f)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>The positions of a fader: from 0 to 1 by tenths.</summary>
+    public const int VoiceSteps = 11;
+
+    /// <summary>What the mix is called, logged once the hand has come to rest.</summary>
+    void Name()
+    {
+        mixedAt = -1f;
+        string now = VoiceMap.Called(Voice);
+        if (now == called) return;
+        called = now;
+        screen.Log(Loc.F("Inflection: {0}.", Loc.T(called)));
     }
 
     protected override void Simulate(float dt)
     {
+        if (mixedAt >= 0f && Time.time > mixedAt + 0.7f) Name();
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
         rapport = Mathf.MoveTowards(rapport, 0f, dt / RapportSeconds);
         Boost("RAPPORT", 1f + rapportWorth * rapport);
+        if (hearing > 0f && Harsh(said) > 0.05f && ResearchProgress.Has("p_eq2")) Boost("HOSTILE VOICE", 1f + HostileWorth * Harsh(said));
         // The closer it is listening, the less it takes.
         agitation += RapportStir * rapport * dt;
         if (transmitLeft > 0f)
@@ -197,6 +280,7 @@ public class PhoneticExperiment : ExperimentController
         else if (hearing > 0f) hearing -= dt;
         else quiet += dt;
         // The last phrase is in its ear until it fades; then the link is open with nothing said on it, which it hears as well.
+        Emotions.Hears(Heard, VoiceMap.Note(saidPhrase, said));
         if (hearing > 0f) Sense(heard, 1f);
         else Sense(Stimulus.Silence, Mathf.Clamp01(quiet / SilenceSeconds));
         Study.Hold("silence", Silent, EmotionSense.Rise, dt);
@@ -206,40 +290,49 @@ public class PhoneticExperiment : ExperimentController
     /// <summary>Another cartridge goes in, or for one that hears only the pitch another carrier: the last phrase breaks off, so that there is time to calm a subject.</summary>
     void Cut()
     {
-        if (hearing <= 0f || heard == Chosen) return;
+        if (hearing <= 0f || (Profile.HearsPitch ? saidCarrier == frequencyDial.Index : heard == Chosen)) return;
         hearing = quiet = 0f;
     }
 
     protected override void Idle(float dt)
     {
+        if (mixedAt >= 0f && Time.time > mixedAt + 0.7f) Name();
         response = Mathf.MoveTowards(response, 0f, dt * 0.35f);
         rapport = 0f;
         transmitLeft = hearing = quiet = 0f;
+        System.Array.Clear(leans, 0, leans.Length);
         UpdateLamp();
     }
 
     void Evaluate()
     {
         var p = Profile;
-        int phrase = phraseCartridges.Selected, emotion = emotionPanel.Selected, freq = frequencyDial.Index;
+        int phrase = saidPhrase, freq = saidCarrier;
         var weights = p.MatchWeights / Mathf.Max(0.01f, p.MatchWeights.x + p.MatchWeights.y + p.MatchWeights.z);
+        // The nearer the tone, the better: a fader a step off is as good as right.
+        float near = 1f - Mathf.InverseLerp(0.1f, 0.8f, Vector2.Distance(VoiceMap.Tone(said), VoiceMap.Tone(targetVoice)));
         float match = (phrase == targetPhrase ? weights.x : 0f)
-                      + (emotion == targetEmotion ? weights.y : 0f)
+                      + near * weights.y
                       + weights.z * (1f - Mathf.Abs(freq - targetFrequency) / 5f);
         lastMatch = match;
         response = match;
         rapport = Mathf.Max(rapport, Mathf.InverseLerp(0.2f, 1f, match));
-        heard = Chosen;
-        hearing = hearingAll = Mathf.Lerp(HeardFor.x, HeardFor.y, match);
+        heard = p.HearsPitch ? Stimulus.Hz110 + Pitch(freq, said) : Stimulus.SaidHello + phrase;
+        field = p.HearsPitch ? null : VoiceMap.Field(p, VoiceMap.At(phrase, said));
+        hearing = hearingAll = Mathf.Lerp(HeardFor.x, HeardFor.y, match) * Mathf.Lerp(0.55f, 1f, loud);
 
-        bool hostile = (emotion == 3 || emotion == 5) && emotion != targetEmotion;
+        // How much anger and despair there is in it that nobody asked for.
+        float harsh = Harsh(said);
+        bool hostile = harsh >= 0.45f && Harsh(targetVoice) < 0.3f;
         if (match >= 0.6f) Study.Found("match");
         if (match >= 0.95f) Study.Found("trial");
         if (hostile) Study.Found("hostile");
         if (freq >= 4) Study.Found("shrill");
         if (ResearchProgress.Has("p_analyzer"))
-            screen.Log(Loc.F("ANALYZER: PHRASE {0}  INFLECTION {1}  CARRIER {2}", Loc.T(phrase == targetPhrase ? "MATCHES" : "--"), Loc.T(emotion == targetEmotion ? "MATCHES" : "--"),
+            screen.Log(Loc.F("ANALYZER: PHRASE {0}  INFLECTION {1}  CARRIER {2}", Loc.T(phrase == targetPhrase ? "MATCHES" : "--"), near >= 0.8f ? Loc.T("MATCHES") : Wanting(),
                 Loc.T(freq == targetFrequency ? "MATCHES" : freq < targetFrequency ? "TOO LOW" : "TOO HIGH")), TerminalScreen.Dim);
+
+        Lean(near);
 
         if (match >= 0.95f)
         {
@@ -248,6 +341,7 @@ public class PhoneticExperiment : ExperimentController
             Collect(6f);
             trial++;
             NewTrial();
+            System.Array.Clear(leans, 0, leans.Length);
         }
         else if (match >= 0.6f)
         {
@@ -267,8 +361,44 @@ public class PhoneticExperiment : ExperimentController
         else screen.Log("No response detected.", TerminalScreen.Dim);
 
         if (hostile) screen.Log(Reply(1, phrase), TerminalScreen.Amber);
-        JoltFrom(phrase, emotion, freq, match, hostile);
+        JoltFrom(phrase, freq, match, hostile ? harsh : 0f);
         Answered?.Invoke(match, hostile);
+    }
+
+    /// <summary>
+    /// The equalizer: which way each fader has to go from the voice that was just answered to the one that is waited for.
+    /// Never how far, and as long as the tone isn't right there is always one that moves. Nothing for a subject that hears
+    /// only the pitch: the tone is as good as nothing to it, but for what it does to the carrier.
+    /// </summary>
+    void Lean(float near)
+    {
+        System.Array.Clear(leans, 0, leans.Length);
+        leansAt = Time.time;
+        if (near >= 0.97f || Profile.HearsPitch || !ResearchProgress.Has("p_eq")) return;
+        int most = -1;
+        float widest = 0f;
+        for (int i = 0; i < leans.Length; i++)
+        {
+            float off = targetVoice[i] - said[i];
+            // At its end already: the others have to make room for it.
+            if (off > 0f ? toneFaders[i].Normalized >= 1f : toneFaders[i].Normalized <= 0f) continue;
+            if (Mathf.Abs(off) >= 0.08f) leans[i] = off > 0f ? 1 : -1;
+            if (Mathf.Abs(off) > widest) { widest = Mathf.Abs(off); most = i; }
+        }
+        if (most >= 0) leans[most] = targetVoice[most] > said[most] ? 1 : -1;
+        if (toldOfLeans) return;
+        toldOfLeans = true;
+        screen.Log("EQUALIZER: the light in a fader runs the way its tone is wanted.", TerminalScreen.Dim);
+    }
+
+    static float Harsh(float[] voice) => voice[VoiceMap.Anger] + voice[VoiceMap.Despair];
+
+    /// <summary>What the subject misses most in the tone of the last transmission, or has too much of: MORE JOY.</summary>
+    string Wanting()
+    {
+        int most = 1;
+        for (int i = 2; i < VoiceMap.Tones; i++) if (Mathf.Abs(targetVoice[i] - said[i]) > Mathf.Abs(targetVoice[most] - said[most])) most = i;
+        return Loc.F(targetVoice[most] > said[most] ? "MORE {0}" : "LESS {0}", Loc.T(VoiceMap.ToneNames[most]));
     }
 
     string Reply(int tier, int phrase)
@@ -286,14 +416,15 @@ public class PhoneticExperiment : ExperimentController
     /// Its profile says what each does to it. The dampening research softens all but the voice and
     /// the contact.
     /// </summary>
-    void JoltFrom(int phrase, int emotion, int freq, float match, bool hostile)
+    void JoltFrom(int phrase, int freq, float match, float hostile)
     {
         float scale = calmScale;
         Jolt(Stimulus.Voice, 1f);
         if (phrase == 1 || phrase == 3) Jolt(Stimulus.Question, 1f, scale);
         if (phrase == 2) Jolt(Stimulus.Plea, 1f, scale);
-        if (hostile) Jolt(Stimulus.Hostile, 1f, scale);
-        if (emotion == 1 || emotion == 5) Jolt(Stimulus.Fear, 1f, scale);
+        if (hostile > 0f) Jolt(Stimulus.Hostile, hostile, scale);
+        float afraid = said[VoiceMap.Fear] + said[VoiceMap.Despair];
+        if (afraid > 0.2f) Jolt(Stimulus.Fear, afraid, scale);
         if (freq >= 4) Jolt(Stimulus.Shrill, 1f, scale);
         Jolt(Stimulus.Contact, match >= 0.95f ? 1f : match >= 0.6f ? 0.6f : 0f);
     }
@@ -313,16 +444,23 @@ public class PhoneticExperiment : ExperimentController
             : $"{TerminalScreen.Meter(lastMatch, 20, lastMatch >= 0.6f ? TerminalScreen.Green : TerminalScreen.Amber)} {lastMatch * 100f:0}%";
         int freq = frequencyDial.Index;
         string ear = hearing > 0f ? $"{TerminalScreen.Meter(hearing / hearingAll, 10)} {Mathf.CeilToInt(hearing)} s" : $"<color={TerminalScreen.Dim}>{Loc.T(Silent ? "SILENCE" : "--")}</color>";
+        // The voice as it is mixed just now: what it is called, and how much of what is in it.
+        var voice = Voice;
+        var mix = new System.Text.StringBuilder($"{Loc.T("INFLECTION")} <color={TerminalScreen.White}>{Loc.T(VoiceMap.Called(voice))}</color>");
+        var tones = VoiceMap.Heard(voice);
+        for (int i = 0; i < Mathf.Min(tones.Count, 3); i++) mix.Append($"   {Loc.T(VoiceMap.ToneNames[tones[i]])} {voice[tones[i]] * 100f:0}%");
+        // One that hears only the pitch: what the tone makes of the carrier.
+        string bent = Profile.HearsPitch && Pitch(freq, voice) != freq ? $"<color={TerminalScreen.Amber}>{Loc.F("HEARD AT {0}", Frequencies[Pitch(freq, voice)])}</color>  " : "";
         return
-            $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {Loc.T("INFLECTION")} {Loc.T(Emotions[emotionPanel.Selected])}   {status}\n" +
-            $"{Loc.T("CARRIER")} {Frequencies[freq]}  {TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : Mathf.Max(0.08f, response * 0.6f), 0.6f + freq * 0.35f, Time.time, 48)}\n" +
+            $"{Loc.T("PHRASE")} <color={TerminalScreen.White}>\"{Loc.T(Phrases[phraseCartridges.Selected])}\"</color>   {status}\n{mix}\n" +
+            $"{Loc.T("CARRIER")} {Frequencies[freq]}  {bent}{TerminalScreen.Wave(transmitLeft > 0f ? 0.9f : Mathf.Max(0.08f, response * 0.6f), 0.6f + freq * 0.35f, Time.time, bent != "" ? 26 : 48)}\n" +
             $"{Loc.T("MATCH")} {match}   {Loc.T("RAPPORT")} {TerminalScreen.Meter(rapport, 12, TerminalScreen.Amber)}   {Loc.T("TRIAL")} {trial:00}\n" +
             $"{AgitationLine()}   {Loc.T("STILL HEARS")} {ear}";
     }
 
-    public override string ChoiceKind => Profile.HearsPitch ? "CARRIER" : "PHRASE";
-    public override string ToFindOut => Profile.HearsPitch ? "Transmit on a carrier, or say nothing at all. For as long as it is still heard, the subject shows what that brings out in it."
-        : "Play a phrase, or say nothing at all. For as long as it is still heard, the subject shows what that brings out in it.";
+    public override string ChoiceKind => Profile.HearsPitch ? "PITCH" : "PHRASE";
+    public override string ToFindOut => Profile.HearsPitch ? "It hears only the pitch: the carrier, and how far the tone of the voice bends it up or down. Or say nothing at all."
+        : "The phrase says where a voice begins, and each fader draws it towards its tone. Where it ends up is what the subject hears.";
     public override System.Collections.Generic.IEnumerable<DeskChoice> Choices
     {
         get
@@ -331,63 +469,77 @@ public class PhoneticExperiment : ExperimentController
             for (int i = 0; i < (pitch ? Frequencies.Length : Phrases.Length); i++)
             {
                 var said = (pitch ? Stimulus.Hz110 : Stimulus.SaidHello) + i;
-                bool fitted = pitch ? !frequencyDial.Sealed || i == frequencyDial.Index : !phraseCartridges.Zone(i).Sealed;
+                bool fitted = pitch ? !frequencyDial.Sealed || Reached(i - frequencyDial.Index) : !phraseCartridges.Zone(i).Sealed;
                 yield return new DeskChoice(pitch ? Frequencies[i] : $"\"{Loc.T(Phrases[i])}\"", said, fitted, hearing > 0f && heard == said);
             }
             yield return new DeskChoice(Loc.T("SILENCE"), Stimulus.Silence, true, Silent);
         }
     }
 
+    /// <summary>Whether a tone can bend the voice by so many steps of the carrier.</summary>
+    static bool Reached(int steps)
+    {
+        if (steps == 0) return true;
+        for (int i = 1; i < VoiceMap.Tones; i++)
+        {
+            var alone = new float[VoiceMap.Tones];
+            alone[i] = 1f;
+            float bend = VoiceMap.Bend(alone);
+            if (bend * steps > 0f && Mathf.Abs(bend) >= Mathf.Abs(steps)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// How a mix of tones bends the voice at a moment of it (seconds, and from 0 at its start to 1 at its end): faster is
+    /// higher. Fright trembles, sorrow sinks, anger is deep, joy rises, despair wavers, and each does as much as there is of it.
+    /// </summary>
+    static float Bent(float[] voice, float t, float u)
+    {
+        float bend = 1f - 0.06f * voice[VoiceMap.Anger] + (Mathf.Lerp(0.95f, 0.78f, u) - 1f) * voice[VoiceMap.Sadness] + (Mathf.Lerp(1.02f, 1.2f, u) - 1f) * voice[VoiceMap.Joy];
+        if (voice[VoiceMap.Fear] > 0f) bend += (0.07f + 0.055f * Mathf.Sin(t * 2f * Mathf.PI * 9f)) * voice[VoiceMap.Fear];
+        if (voice[VoiceMap.Despair] > 0f) bend += (0.1f + 0.09f * Mathf.Sin(t * 2f * Mathf.PI * 3f)) * voice[VoiceMap.Despair];
+        return bend;
+    }
+
     /// <summary>
     /// The phrase as the emitter plays it: somebody reading it out (Phrase in the SoundBank), on the carrier. The inflection
-    /// bends the voice and the carrier buzzes through every syllable, so that the dial is always heard. Each is made once and kept.
+    /// bends the voice and the carrier buzzes through every syllable, so that the dial is always heard.
     /// </summary>
-    static AudioClip Transmission(int phrase, int emotion, int freq)
+    static AudioClip Transmission(int phrase, float[] tones, int freq)
     {
-        var said = SoundBank.Take("Phrase", phrase);
-        if (said == null) return Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
-        return AnomalyAudio.Cached($"phrase{phrase}{emotion}{freq}", () =>
+        var read = SoundBank.Take("Phrase", phrase);
+        if (read == null) return Tone(Hz[freq], tones, Phrases[phrase].Split(' ').Length);
+        var voice = new float[read.samples * read.channels];
+        if (!read.LoadAudioData() || !read.GetData(voice, 0)) return Tone(Hz[freq], tones, Phrases[phrase].Split(' ').Length);
+        int rate = read.frequency;
+        var data = new System.Collections.Generic.List<float>(voice.Length * 2);
+        float at = 0f, phase = 0f, loud = 0f, anger = tones[VoiceMap.Anger];
+        while (at < voice.Length - 1)
         {
-            var voice = new float[said.samples * said.channels];
-            if (!said.LoadAudioData() || !said.GetData(voice, 0)) return Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
-            int rate = said.frequency;
-            var data = new System.Collections.Generic.List<float>(voice.Length * 2);
-            float at = 0f, phase = 0f, loud = 0f;
-            while (at < voice.Length - 1)
-            {
-                float t = data.Count / (float)rate, u = at / voice.Length;
-                // Faster is higher: how the voice is bent, and the carrier with it.
-                float bend = emotion switch
-                {
-                    1 => 1.07f + 0.055f * Mathf.Sin(t * 2f * Mathf.PI * 9f),
-                    2 => Mathf.Lerp(0.95f, 0.78f, u),
-                    3 => 0.94f,
-                    4 => Mathf.Lerp(1.02f, 1.2f, u),
-                    5 => 1.1f + 0.09f * Mathf.Sin(t * 2f * Mathf.PI * 3f),
-                    _ => 1f,
-                };
-                int i = (int)at;
-                float s = Mathf.Lerp(voice[i], voice[i + 1], at - i);
-                at += bend;
-                if (emotion == 3) s = (float)System.Math.Tanh(s * 4f) * 0.6f;
-                loud = Mathf.Max(Mathf.Abs(s), loud - loud * 40f / rate);
-                phase = (phase + Hz[freq] * bend / rate) % 1f;
-                float carrier = Mathf.Sin(2f * Mathf.PI * phase);
-                data.Add(s * (0.62f + 0.38f * carrier) + carrier * loud * 0.22f);
-            }
-            var made = data.ToArray();
-            AnomalyAudio.Normalize(made, 0.8f);
-            var clip = AudioClip.Create("Transmission", made.Length, 1, rate, false);
-            clip.SetData(made, 0);
-            return clip;
-        });
+            // The carrier is bent along with the voice.
+            float bend = Bent(tones, data.Count / (float)rate, at / voice.Length);
+            int i = (int)at;
+            float s = Mathf.Lerp(voice[i], voice[i + 1], at - i);
+            at += bend;
+            if (anger > 0f) s = Mathf.Lerp(s, (float)System.Math.Tanh(s * 4f) * 0.6f, anger);
+            loud = Mathf.Max(Mathf.Abs(s), loud - loud * 40f / rate);
+            phase = (phase + Hz[freq] * bend / rate) % 1f;
+            float carrier = Mathf.Sin(2f * Mathf.PI * phase);
+            data.Add(s * (0.62f + 0.38f * carrier) + carrier * loud * 0.22f);
+        }
+        var made = data.ToArray();
+        AnomalyAudio.Normalize(made, 0.8f);
+        var clip = AudioClip.Create("Transmission", made.Length, 1, rate, false);
+        clip.SetData(made, 0);
+        return clip;
     }
 
     /// <summary>
     /// The phrase without its recording: a carrier tone gated into syllables, shaped by the
     /// inflection (fear trembles, sadness falls, anger is harsh, joy rises, desperation wavers).
     /// </summary>
-    static AudioClip Tone(float frequency, int emotion, int words)
+    static AudioClip Tone(float frequency, float[] tones, int words)
     {
         const int rate = 44100;
         const float length = 1.4f;
@@ -397,17 +549,9 @@ public class PhoneticExperiment : ExperimentController
         for (int i = 0; i < data.Length; i++)
         {
             float t = i / (float)rate, u = t / length;
-            float f = frequency;
-            switch (emotion)
-            {
-                case 1: f *= 1f + 0.04f * Mathf.Sin(t * 2f * Mathf.PI * 9f); break;
-                case 2: f *= Mathf.Lerp(1f, 0.8f, u); break;
-                case 4: f *= Mathf.Lerp(0.95f, 1.2f, u); break;
-                case 5: f *= 1f + 0.12f * Mathf.Sin(t * 2f * Mathf.PI * 3f); break;
-            }
-            phase += 2f * Mathf.PI * f / rate;
+            phase += 2f * Mathf.PI * frequency * Bent(tones, t, u) / rate;
             float s = Mathf.Sin(phase);
-            if (emotion == 3) s = Mathf.Clamp(s * 3f, -1f, 1f);
+            s = Mathf.Lerp(s, Mathf.Clamp(s * 3f, -1f, 1f), tones[VoiceMap.Anger]);
             float gate = Mathf.Clamp01(Mathf.Sin(u * syllables * Mathf.PI) * 3f);
             float env = Mathf.Clamp01(t * 30f) * Mathf.Clamp01((length - t) * 20f);
             data[i] = s * gate * env * 0.25f;

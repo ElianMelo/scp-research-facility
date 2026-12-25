@@ -144,9 +144,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 102169415693
-    m_Localized: "Ascolta [[le parole, non la voce]]. Alla domanda sul suo nome ha
-      risposto con [[il nome di chi glielo chiedeva]]. Un tono ostile per lui \xE8
-      [[un sintomo]], e il silenzio [[un lutto]]. A una trasmissione ha risposto
+    m_Localized: "Ascolta [[le parole quanto il tono]]. Alla domanda sul suo nome
+      ha risposto con [[il nome di chi glielo chiedeva]]. Un tono ostile per lui
+      \xE8 [[un sintomo]], e il silenzio [[un lutto]]. A una trasmissione ha risposto
       con [[un inchino e una ricetta per l'operatore]]. La dose era [[giusta per
       il suo peso]]."
     m_Metadata:
@@ -349,22 +349,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025602
-    m_Localized: "Scegli una frase e premi TRASMETTI. La prima apre la sessione,
-      e da l\xEC in poi la conoscenza arriva ogni secondo.\nFinch\xE9 si sente ancora,
-      ogni frase suscita un'altra emozione, e cos\xEC il silenzio. Alcune rendono
-      e agitano il soggetto, altre lo calmano: cambia in tempo.\nSINTONIA dice quanto
-      frase, intonazione e portante sono vicine a ci\xF2 che il soggetto aspetta.
-      Una buona rende di pi\xF9 finch\xE9 dura."
+    m_Localized: "Scegli una frase, mescola il suo tono sui cursori e premi TRASMETTI.
+      La prima apre la sessione, e da l\xEC in poi la conoscenza arriva ogni secondo.\nFinch\xE9
+      si sente ancora, la frase e il suo tono insieme suscitano un'emozione, e cos\xEC
+      il silenzio. Alcune rendono e agitano il soggetto, altre lo calmano: cambia
+      in tempo.\nSINTONIA dice quanto frase, intonazione e portante sono vicine a
+      ci\xF2 che il soggetto aspetta. Una buona rende di pi\xF9 finch\xE9 dura."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
     m_Localized: "Arriva a una sintonia del 60 %.|Un legame [[moltiplica ci\xF2 che
       arriva]], e svanisce [[in un quarto di minuto]]. Migliore \xE8 la sintonia,
-      [[pi\xF9 a lungo si sente]].\nPorta il soggetto a un'emozione.|Ogni frase ha
-      [[un'emozione sua, un'altra in ogni soggetto]]. Un soggetto [[sente l'altezza
-      e non le parole]].\nResta su un'emozione che agita il soggetto.|Rende [[circa
-      il doppio]] e pu\xF2 rompere il contenimento [[in mezzo minuto]].\nPassa a
-      una frase che lo calmi.|Un'emozione quieta calma il soggetto [[in pochi secondi]].
+      [[pi\xF9 a lungo si sente]].\nPorta il soggetto a un'emozione.|Frase e tono
+      [[ne suscitano una insieme, un'altra in ogni soggetto]]. Un soggetto [[sente
+      l'altezza e non le parole]].\nResta su un'emozione che agita il soggetto.|Rende
+      [[circa il doppio]] e pu\xF2 rompere il contenimento [[in mezzo minuto]].\nPassa
+      a una voce che lo calmi.|Un'emozione quieta calma il soggetto [[in pochi secondi]].
       Chiudere la sessione [[non calma niente]].\nNon dire nulla finch\xE9 l'ultima
       frase non svanisce.|Il silenzio [[si sente anch'esso]]. Calma alcuni soggetti,
       e altri [[non lo sopportano]].\nTrova la sintonia esatta.|Frase, intonazione

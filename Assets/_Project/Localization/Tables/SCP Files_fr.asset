@@ -138,9 +138,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 102169415693
-    m_Localized: "Il \xE9coute [[les mots, pas la voix]]. \xC0 la question de son
-      nom, il a donn\xE9 [[celui de la personne qui la posait]]. Un ton hostile est
-      pour lui [[un sympt\xF4me]], et le silence, [[un deuil]]. \xC0 une transmission,
+    m_Localized: "Il \xE9coute [[les mots autant que le ton]]. \xC0 la question de
+      son nom, il a donn\xE9 [[celui de la personne qui la posait]]. Un ton hostile
+      est pour lui [[un sympt\xF4me]], et le silence, [[un deuil]]. \xC0 une transmission,
       il a r\xE9pondu par [[une r\xE9v\xE9rence et une ordonnance pour l'op\xE9rateur]].
       La dose \xE9tait [[juste pour son poids]]."
     m_Metadata:
@@ -344,30 +344,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025602
-    m_Localized: "Choisissez une phrase et appuyez sur \xC9METTRE. La premi\xE8re
-      ouvre la session, et d\xE8s lors le savoir arrive \xE0 chaque seconde.\nTant
-      qu'elle s'entend encore, chaque phrase \xE9veille une autre \xE9motion, et
-      le silence aussi. Certaines rapportent et agitent le sujet, d'autres l'apaisent
-      : changez \xE0 temps.\nACCORD dit \xE0 quel point phrase, intonation et porteuse
-      approchent de ce que le sujet attend. Un bon rapporte plus tant qu'il dure."
+    m_Localized: "Choisissez une phrase, m\xE9langez son ton aux curseurs et appuyez
+      sur \xC9METTRE. La premi\xE8re ouvre la session, et d\xE8s lors le savoir arrive
+      \xE0 chaque seconde.\nTant qu'elle s'entend encore, la phrase et son ton \xE9veillent
+      ensemble une \xE9motion, et le silence aussi. Certaines rapportent et agitent
+      le sujet, d'autres l'apaisent : changez \xE0 temps.\nACCORD dit \xE0 quel point
+      phrase, intonation et porteuse approchent de ce que le sujet attend. Un bon
+      rapporte plus tant qu'il dure."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
     m_Localized: "Atteindre un accord de 60 %.|Un lien [[multiplie ce qui arrive]],
       et dispara\xEEt [[en un quart de minute]]. Meilleur est l'accord, [[plus longtemps
-      il s'entend]].\nAmenez le sujet \xE0 une \xE9motion.|Chaque phrase a [[une
-      \xE9motion \xE0 elle, une autre chez chaque sujet]]. Un sujet [[entend la hauteur,
+      il s'entend]].\nAmenez le sujet \xE0 une \xE9motion.|Phrase et ton [[en \xE9veillent
+      une ensemble, une autre chez chaque sujet]]. Un sujet [[entend la hauteur,
       pas les mots]].\nRestez sur une \xE9motion qui agite le sujet.|Elle rapporte
       [[environ le double]] et peut rompre le confinement [[en une demi-minute]].\nPasser
-      \xE0 une phrase qui l'apaise.|Une \xE9motion tranquille calme le sujet [[en
-      quelques secondes]]. Clore la session [[n'apaise rien]].\nNe rien dire jusqu'\xE0
-      ce que la derni\xE8re phrase s'\xE9teigne.|Le silence [[s'entend aussi]]. Il
-      apaise certains sujets, et d'autres [[ne le supportent pas]].\nTrouver l'accord
-      exact.|Phrase, intonation et porteuse [[comptent une \xE0 une]] : changez [[une
-      chose \xE0 la fois]]. Ensuite le sujet [[veut entendre autre chose]].\nMontez
-      la porteuse aux plus hauts degr\xE9s.|Les sons stridents [[crispent la plupart
-      des sujets]].\nParlez avec col\xE8re ou d\xE9sespoir sans qu'on le demande.|Une
-      voix hostile [[provoque le sujet]], quels que soient [[les mots]]."
+      \xE0 une voix qui l'apaise.|Une \xE9motion tranquille calme le sujet [[en quelques
+      secondes]]. Clore la session [[n'apaise rien]].\nNe rien dire jusqu'\xE0 ce
+      que la derni\xE8re phrase s'\xE9teigne.|Le silence [[s'entend aussi]]. Il apaise
+      certains sujets, et d'autres [[ne le supportent pas]].\nTrouver l'accord exact.|Phrase,
+      intonation et porteuse [[comptent une \xE0 une]] : changez [[une chose \xE0
+      la fois]]. Ensuite le sujet [[veut entendre autre chose]].\nMontez la porteuse
+      aux plus hauts degr\xE9s.|Les sons stridents [[crispent la plupart des sujets]].\nParlez
+      avec col\xE8re ou d\xE9sespoir sans qu'on le demande.|Une voix hostile [[provoque
+      le sujet]], quels que soient [[les mots]]."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219905

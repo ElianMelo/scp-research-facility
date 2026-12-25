@@ -555,6 +555,8 @@ public static class InterferenceRigBuilder
             m.SetColor("_Flash", new Color(0.55f, 0.58f, 0.5f));
         }, ResourceDir);
         RoomMaterials();
+        // One of them coming apart in the flashlight (BeamBurn).
+        Mat("Undone", "SCP/Anomaly/Undone", VfxTextureBuilder.Generate().Item1, m => m.SetColor("_Ember", new Color(1.7f, 1.05f, 0.5f)), ResourceDir);
         Mat("HijackGlint", "Universal Render Pipeline/Unlit", null, m => m.SetColor("_BaseColor", new Color(0.95f, 0.98f, 1f)), ResourceDir);
     }
 

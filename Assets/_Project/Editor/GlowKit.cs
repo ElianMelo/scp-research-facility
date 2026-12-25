@@ -252,6 +252,15 @@ internal static class GlowKit
         Fit(slider.gameObject, light, slot, jewel >= 0 ? Slot(knob, jewel, light, Body(light, 0.15f)) : null, Spill(slot, 0.06f, 0.6f, light));
     }
 
+    /// <summary>A fader of the tone board: the slot it runs in, lit from 0 up to its cap.</summary>
+    internal static void Fader(StepControl fader, Transform strip, Color light)
+    {
+        const float travel = ControlKit.ToneTravel;
+        var middle = strip.InverseTransformPoint(fader.transform.position);
+        var slot = Bar(strip, middle, Quaternion.identity, 0.0062f, travel + 0.022f, 0.0005f, 0.0026f, light, -travel * 0.5f, travel, true);
+        Fit(fader.gameObject, light, slot, Spill(slot, 0.034f, 0.55f, light));
+    }
+
     /// <summary>A toggle: a ring round its nut, and the tip of its bat.</summary>
     internal static void Toggle(StepControl toggle, Transform plate, Color light)
     {
@@ -356,43 +365,6 @@ internal static class GlowKit
         var foot = new Vector3(b.center.x, b.center.y, b.max.z);
         var under = Under(part, foot, Upright, cap * 2f + Vector2.one * 0.009f, cap, 0.003f, 0.0045f, light, 1.2f);
         Fit(cartridge.gameObject, light, under, window >= 0 ? Slot(r, window, light, new Color(0.02f, 0.015f, 0.01f)) : null, Spill(part, foot, Upright, ControlGlow.Shape.Pad, cap, 0.005f, 0.05f, 0.8f, light));
-    }
-
-    /// <summary>
-    /// A column of the equalizer, whose buttons are all one mesh: the slot its fader runs in is lit. The
-    /// slot is found in the part's own shape, from in front.
-    /// </summary>
-    internal static void Columns(PushButton[] zones, Transform part, Color light)
-    {
-        var b = Box(part);
-        float scale = part.lossyScale.x;
-        var probe = new GameObject("Probe") { hideFlags = HideFlags.HideAndDontSave };
-        probe.transform.SetPositionAndRotation(part.position, part.rotation);
-        probe.transform.localScale = part.lossyScale;
-        var shell = probe.AddComponent<MeshCollider>();
-        shell.sharedMesh = part.GetComponent<MeshFilter>().sharedMesh;
-        Physics.SyncTransforms();
-        // How far the front stands out of the part's middle (metres), at a point of its face.
-        float Out(float x, float y) => shell.Raycast(new Ray(part.TransformPoint(new Vector3(x, y, b.min.z - 0.2f)), part.forward), out var hit, 1f) ? -part.InverseTransformPoint(hit.point).z * scale : -1f;
-        float across = zones[0].GetComponent<BoxCollider>().size.x, row = b.min.y + b.size.y * 0.72f;
-        foreach (var zone in zones)
-        {
-            float x = zone.GetComponent<BoxCollider>().center.x;
-            float face = Out(x + across * 0.4f, row), from = 0f, to = 0f;
-            bool found = false;
-            for (float d = -0.35f; d <= 0.35f; d += 0.01f)
-            {
-                if (Out(x + across * d, row) > face - 0.003f) continue;
-                if (!found) from = x + across * d;
-                to = x + across * d;
-                found = true;
-            }
-            float middle = found ? (from + to) * 0.5f : x, low = b.min.y + b.size.y * 0.36f, high = b.min.y + b.size.y * 0.92f;
-            float length = (high - low) * scale;
-            var slot = Bar(part, new Vector3(middle, (low + high) * 0.5f, 0f), Upright, 0.0052f, length, face - 0.006f, face + 0.0012f, light, -length * 0.5f, length, false);
-            Fit(zone.gameObject, light, slot, Spill(slot, 0.03f, 0.5f, light));
-        }
-        Object.DestroyImmediate(probe);
     }
 
     /// <summary>The breaker's two pilot lamps: green while the halls are lit (on its lever, the control), red once they have tripped. Returns the red one.</summary>

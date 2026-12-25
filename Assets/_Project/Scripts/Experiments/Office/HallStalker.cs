@@ -7,13 +7,14 @@ using UnityEngine.Rendering.Universal;
 /// then where the halls cross, then at the glass, then in a doorway, each nearer than the last, and
 /// then it is in the room. Some visits only go past. Each keeps its own manner (its file, CLAUDE.md):
 ///   SCP-939 runs in the dark, rears up at the glass, fogs it with its breath and scores it on the way
-///           out. Light on its back drives it off; a shutter keeps it out.
-///   SCP-049 walks up, stands and looks, knocks. It minds neither light nor being seen, but it will
+///           out. A shutter keeps it out.
+///   SCP-049 walks up, stands and looks, knocks. It doesn't mind being seen, but it will
 ///           not force a door: a shutter turns it away.
 ///   SCP-650 never moves while it is looked straight at (at the edge of the eye it does, as the lamps
 ///           drop). Watching it holds it for a while, a shutter keeps it out; it ends up standing
 ///           behind the chair.
-///   SCP-106 hangs from the ceiling and rots the frame. A shutter doesn't stop it; bright light does.
+///   SCP-106 hangs from the ceiling and rots the frame. A shutter doesn't stop it.
+/// The flashlight held on any of them takes it apart (BeamBurn), 939 and 106 the soonest, and calms the subject a little.
 /// 650 and 106 leave their chamber to do it, so the camera shows it empty.
 /// If it gets in, the lights go, one frame of it fills the screen, and the subject is that much
 /// nearer to an interference. While an interference lasts, it stands where that interference puts it.
@@ -34,7 +35,7 @@ public class HallStalker : MonoBehaviour
     [SerializeField] Vector2 between = new Vector2(34f, 58f);
     [Tooltip("Seconds it stays far off, where the halls cross, at the glass and in a doorway.")]
     [SerializeField] Vector4 stays = new Vector4(6f, 6f, 7.5f, 6f);
-    [Tooltip("Seconds of light in its face before it runs from it.")]
+    [Tooltip("Seconds of light in its face before there is nothing left of it: a third more for those that light hurts, about twice for the others.")]
     [SerializeField] float burn = 0.75f;
     [Tooltip("How much nearer an interference it brings the subject to get into the room.")]
     [SerializeField] float provocation = 0.35f;
@@ -43,6 +44,7 @@ public class HallStalker : MonoBehaviour
 
     const uint FaceLayer = 1u << 6;
     StaringFigure figure;
+    BeamBurn undone;
     Light faceLight;
     SubjectMotion motion;
     Camera eye;
@@ -91,6 +93,8 @@ public class HallStalker : MonoBehaviour
     /// </summary>
     bool Held => Style == SubjectMotion.Style.Statue && staring && staredFor < stareLimit;
     bool FearsLight => Style == SubjectMotion.Style.Prowler || Style == SubjectMotion.Style.Phaser;
+    float BurnFor => burn * (FearsLight ? 1.35f : 2.2f);
+    bool Burnt => Out && lit >= BurnFor;
     int StepKind => Style == SubjectMotion.Style.Prowler ? 1 : Style == SubjectMotion.Style.Phaser ? 2 : 0;
 
     public void Configure(ExperimentController e, Office o, OperatorInteraction v, OperatorFlashlight torch, ControlRoomAnomalyFx effects)
@@ -109,6 +113,7 @@ public class HallStalker : MonoBehaviour
         figure = StaringFigure.Copy(experiment.Subject, transform, 0, 3u | FaceLayer);
         figure.Glints = true;
         RoomMelt.Spare(figure.Root);
+        undone = BeamBurn.Of(figure.Root.gameObject, figure.Height);
         faceLight = new GameObject("FaceLight").AddComponent<Light>();
         faceLight.transform.SetParent(transform, false);
         faceLight.type = LightType.Spot;
@@ -227,7 +232,9 @@ public class HallStalker : MonoBehaviour
         if (staring) staredFor += dt;
         seenFor = seen ? seenFor + dt : 0f;
         unseenFor = seen ? 0f : unseenFor + dt;
-        lit = inBeam ? lit + dt : Mathf.Max(0f, lit - dt * 0.4f);
+        // Held on it, the light takes it apart; taken off too soon, it closes up again.
+        lit = inBeam ? lit + dt * flashlight.Level : Mathf.Max(0f, lit - dt * 0.6f);
+        if (Out) undone.Set(lit / BurnFor, figure.HeadPoint(), flashlight != null ? flashlight.Beam.transform.forward : Vector3.forward);
         // The first time it is seen close to, the operator's heart is heard. Nothing louder: a run has no jumpscares.
         if (seen && !stung && spot != null && spot.place >= Office.Place.Hall)
         {
@@ -290,9 +297,10 @@ public class HallStalker : MonoBehaviour
     void Visit(float dt)
     {
         if (jumpAt > 0f) return;
-        if (FearsLight && lit > burn) { Flee(); return; }
-        // The lamps coming back on over it does the same to 939 and 106, but only out in the hall.
+        if (Burnt) { Banish(); return; }
         if (walking) { Walk(dt); return; }
+        // With the light on it it does nothing but stand in it.
+        if (lit > 0.2f) return;
         bool watched = Held;
         if (spot.place == Office.Place.Door) { AtDoor(dt, watched); return; }
         if (watched) return;
@@ -362,9 +370,11 @@ public class HallStalker : MonoBehaviour
     void Inside(float dt)
     {
         if (jumpAt > 0f) return;
+        // Turned round to with the light on, it is gone before it has done anything.
+        if (Burnt) { nearer = 0f; Banish(); return; }
         timer -= dt;
         if (seenFor > 0.4f) nearer = 1f;
-        bool done = nearer > 0f && unseenFor > 0.25f;
+        bool done = nearer > 0f && unseenFor > 0.25f && lit <= 0f;
         if (!done && timer > 0f) return;
         nearer = 0f;
         if (done) Provoke(provocation * 0.6f);
@@ -385,13 +395,13 @@ public class HallStalker : MonoBehaviour
     void Pass(float dt)
     {
         if (jumpAt > 0f) return;
+        if (Burnt) { Banish(); return; }
         if (!figure.Moves)
         {
             timer -= dt;
             if (timer <= 0f && !Held) Leave();
             return;
         }
-        if (FearsLight && lit > burn) { Flee(); return; }
         if (Style == SubjectMotion.Style.Walker && lit > 0.4f && timer > 0f)
         {
             if (walking) { walking = false; Stand(); }
@@ -540,16 +550,29 @@ public class HallStalker : MonoBehaviour
         if (state != State.Directed) state = State.Waiting;
     }
 
-    /// <summary>The light is more than it can stand.</summary>
-    void Flee()
+    /// <summary>The light has been held on it until there was nothing left of it, and the one in the chamber is the quieter for it.</summary>
+    void Banish()
     {
-        bool pack = Style == SubjectMotion.Style.Prowler;
-        var cry = SoundBank.Any(pack ? "Hurt939" : "Hurt106");
-        if (cry != null) OfficeAmbience.At(figure.HeadPoint(), cry, 0.85f, Random.Range(0.95f, 1.06f));
-        else OfficeAmbience.At(figure.HeadPoint(), pack ? AnomalyAudio.Snarl(Random.Range(0, 7)) : OfficeAudio.Groan(3), 0.8f, pack ? Random.Range(0.95f, 1.1f) : 1.3f);
-        if (spot.lamp >= 0) office.Lamps[spot.lamp].Trip();
-        Leave();
+        var at = figure.HeadPoint();
+        if (FearsLight)
+        {
+            bool pack = Style == SubjectMotion.Style.Prowler;
+            var cry = SoundBank.Any(pack ? "Hurt939" : "Hurt106");
+            if (cry != null) OfficeAmbience.At(at, cry, 0.6f, Random.Range(0.95f, 1.06f));
+            else OfficeAmbience.At(at, pack ? AnomalyAudio.Snarl(Random.Range(0, 7)) : OfficeAudio.Groan(3), 0.6f, pack ? Random.Range(0.95f, 1.1f) : 1.3f);
+        }
+        if (spot != null && spot.lamp >= 0) office.Lamps[spot.lamp].Flicker(0.9f, 0.8f);
+        undone.Gone(at, flashlight.Beam.transform.forward);
+        flashlight.Falter(0.22f);
+        Vanish();
         wait = Random.Range(between.x, between.y);
+        experiment.Banished(0.12f, Style switch
+        {
+            SubjectMotion.Style.Prowler => "The light was on its back, and it is gone.",
+            SubjectMotion.Style.Walker => "It bowed to the light, and is not there.",
+            SubjectMotion.Style.Statue => "The beam faltered. The statue is not there.",
+            _ => "It has sunk away from the light.",
+        });
     }
 
     void Vanish()
@@ -649,11 +672,11 @@ public class HallStalker : MonoBehaviour
     {
         Weather(a, severity, dt);
         if (jumpAt > 0f) return;
+        // What light does to it, it does here too, but then it is only gone for a moment.
+        if (Burnt) { Banish(); nextMove = Time.time + Mathf.Lerp(7f, 3.5f, severity); return; }
         if (walking) { Walk(dt); return; }
-        // What light does to it, it does here too: it is only driven off for a moment.
-        if (Out && FearsLight && lit > burn) { Flee(); nextMove = Time.time + Mathf.Lerp(6f, 2.5f, severity); return; }
         if (Time.time < nextMove) return;
-        if (Out && Held && a != Anomaly.LostSight) return;
+        if (Out && (Held && a != Anomaly.LostSight || lit > 0.15f)) return;
 
         Office.Place? want = null;
         float stay = 5f;

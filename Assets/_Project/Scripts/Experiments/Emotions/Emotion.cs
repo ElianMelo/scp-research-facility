@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>What a subject can be brought to feel by the experiment.</summary>
 public enum Emotion { Happiness, Sadness, Fear, Anger, Surprise, Disgust }
@@ -24,12 +25,26 @@ public sealed class Elicitation
     public readonly Protocol Protocol;
     public readonly Stimulus Stimulus;
 
+    /// <summary>For a voice: the middle of the field that it falls in (VoiceMap), and the tone of the one that it is named after.</summary>
+    public readonly Vector2? At;
+    public readonly int Tone;
+    /// <summary>What a first sight of it is worth beside the others: something found by mixing tones is one of many.</summary>
+    public readonly float Worth = 1f;
+
     public Elicitation(Protocol protocol, Stimulus stimulus) { Protocol = protocol; Stimulus = stimulus; }
 
+    /// <summary>A field of voices, named after a phrase, and the tone that takes it there from where it is in a plain voice.</summary>
+    public Elicitation(Stimulus phrase, int tone, Vector2 at) : this(Protocol.Phonetic, phrase)
+    {
+        Tone = tone; At = at;
+        // All the tones are there from the first run, so that these can all be had at once.
+        if (tone != VoiceMap.Neutral) Worth = 0.25f;
+    }
+
     /// <summary>As the file writes it down: "COLD ON TARGET". Always in English: it is saved under that.</summary>
-    public string Caption => EmotionCatalog.Name(Stimulus);
+    public string Caption => Tone == VoiceMap.Neutral ? EmotionCatalog.Name(Stimulus) : $"{EmotionCatalog.Name(Stimulus)} + {VoiceMap.ToneNames[Tone]}";
     /// <summary>The same in the player's language, for a terminal or a file.</summary>
-    public string Written => Loc.T(Caption);
+    public string Written => Tone == VoiceMap.Neutral ? Loc.T(Caption) : $"{Loc.T(EmotionCatalog.Name(Stimulus))} + {Loc.T(VoiceMap.ToneNames[Tone])}";
 }
 
 /// <summary>One subject's one emotion: what brings it on, what it does to the run, and what is seen of it.</summary>
@@ -52,7 +67,19 @@ public sealed class Response
     /// <summary>Adds what brings it on in a chamber.</summary>
     public Response By(Protocol protocol, Stimulus stimulus)
     {
-        Elicitations.Add(new Elicitation(protocol, stimulus));
+        // A phrase in a plain voice is a voice like any other.
+        bool said = stimulus >= Stimulus.SaidHello && stimulus <= Stimulus.SaidWant;
+        Elicitations.Add(said ? new Elicitation(stimulus, VoiceMap.Neutral, VoiceMap.Phrase(stimulus - Stimulus.SaidHello)) : new Elicitation(protocol, stimulus));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a field of voices that brings it on, by the middle of it on the plane they all lie on (VoiceMap), and names it
+    /// after a phrase and a tone that fall in it.
+    /// </summary>
+    public Response Said(Stimulus phrase, int tone, float x, float y)
+    {
+        Elicitations.Add(new Elicitation(phrase, tone, new Vector2(x, y)));
         return this;
     }
 

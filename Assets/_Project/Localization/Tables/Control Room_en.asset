@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: JOY
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: DESPERATION
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: SULFURIC ACID
     m_Metadata:
@@ -854,10 +850,6 @@ MonoBehaviour:
     m_Localized: "Off the target, at {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: Load a phrase cartridge, set inflection and frequency, then TRANSMIT.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "On the target, at {0} \xB0C."
     m_Metadata:
@@ -983,11 +975,6 @@ MonoBehaviour:
     m_Localized: '{0} CONTAINMENT BREACH.'
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: Play a phrase, or say nothing at all. For as long as it is still
-      heard, the subject shows what that brings out in it.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: Lockdown lifted. {0} recontained.
     m_Metadata:
@@ -1003,11 +990,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52959115579392
     m_Localized: Select a profile, then push the EXPERIMENT lever forward to start.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: Transmit on a carrier, or say nothing at all. For as long as it
-      is still heard, the subject shows what that brings out in it.
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2515,15 +2497,6 @@ MonoBehaviour:
     m_Localized: 'Target: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: It is stirring. Some phrases calm it, and so may silence.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: Each phrase brings out its own emotion. A good MATCH pays more until
-      it fades.
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: It is stirring. Some carriers calm it, and so may silence.
     m_Metadata:
@@ -2565,6 +2538,147 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: Hold an agent's vapour on the target, and the subject shows what
       that brings out in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: DESPAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: FORLORN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: CORNERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: NERVOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: TERRIFIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: BITTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: WISTFUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: HOPELESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: MOCKING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: FURIOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: HYSTERICAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: BROKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: MORE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: LESS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: HEARD AT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: PITCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: Every fader is down. Nothing goes out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: Load a phrase cartridge, mix its inflection on the faders, then
+      TRANSMIT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: It is stirring. Some voices calm it, and so may silence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: 'It hears only the pitch: the carrier, and how far the tone of the
+      voice bends it up or down. Or say nothing at all.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: The phrase says where a voice begins, and each fader draws it towards
+      its tone. Where it ends up is what the subject hears.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: The light was on its back, and it is gone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: It bowed to the light, and is not there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: The beam faltered. The statue is not there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: It has sunk away from the light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: The light has taken the shape off the wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: There is nobody in the doorway. There is no doorway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: The light went through him. He will be back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: Agitation -{0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: SOMEBODY OUT THERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: HOLD THE FLASHLIGHT ON IT [{0}] UNTIL IT IS GONE. THE SUBJECT CALMS
+      DOWN A LITTLE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: Phrase and tone bring out an emotion together. A good MATCH pays
+      more until it fades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: 'EQUALIZER: the light in a fader runs the way its tone is wanted.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: HOSTILE VOICE
     m_Metadata:
       m_Items: []
   references:

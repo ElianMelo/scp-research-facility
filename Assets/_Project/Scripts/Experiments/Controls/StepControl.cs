@@ -53,7 +53,8 @@ public class StepControl : PanelControl
     public Func<int, string> Reads { get; set; }
     public string Value => Reads != null ? Reads(index) : steps.Length > 0 ? Loc.Desk(steps[Mathf.Clamp(index, 0, steps.Length - 1)]) : "";
     public float Normalized => steps.Length > 1 ? index / (float)(steps.Length - 1) : 0f;
-    public override string Label => $"{Name}{Loc.Colon}{Value}";
+    // One of a row is named after the row and itself: "INFLECTION: FEAR 0.5".
+    public override string Label => $"{Name}{(label.Contains(":") ? " " : Loc.Colon)}{Value}";
 
     Quaternion restRotation;
     Vector3 restPosition;

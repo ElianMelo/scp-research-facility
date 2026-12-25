@@ -1372,12 +1372,6 @@ MonoBehaviour:
       die Untersuchung. Die Dosis macht den Trakt krank; es bietet Heilung an."
     m_Metadata:
       m_Items: []
-  - m_Id: 101155078508554
-    m_Localized: "Senden Sie S\xE4tze mit gew\xE4hlter Betonung und Tr\xE4gerfrequenz.
-      Jeder Satz, und auch die Stille, weckt ein anderes Gef\xFChl: Manche bringen
-      viel ein, andere beruhigen das Objekt."
-    m_Metadata:
-      m_Items: []
   - m_Id: 105000571052
     m_Localized: Die erschreckende Statue
     m_Metadata:
@@ -2194,6 +2188,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 264470488518679
     m_Localized: TRAINING WIEDERHOLEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283290015993856
+    m_Localized: "Senden Sie S\xE4tze und mischen Sie den Ton, in dem sie gesagt
+      werden. Satz und Ton zusammen, und auch die Stille, wecken ein Gef\xFChl: Manche
+      bringen viel ein, andere beruhigen das Objekt."
     m_Metadata:
       m_Items: []
   references:

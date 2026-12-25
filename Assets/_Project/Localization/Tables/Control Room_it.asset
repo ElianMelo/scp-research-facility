@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: GIOIA
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: DISPERAZIONE
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: ACIDO SOLFORICO
     m_Metadata:
@@ -853,10 +849,6 @@ MonoBehaviour:
     m_Localized: "Fuori mira, a {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: Carica una frase, regola intonazione e frequenza, poi TRASMETTI.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "Sulla mira, a {0} \xB0C."
     m_Metadata:
@@ -983,11 +975,6 @@ MonoBehaviour:
     m_Localized: 'VIOLAZIONE DEL CONTENIMENTO: {0}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: "Riproduci una frase, o non dire nulla. Finch\xE9 la sente ancora,
-      il soggetto mostra che cosa suscita in lui."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: Isolamento revocato. {0} di nuovo contenuto.
     m_Metadata:
@@ -1003,11 +990,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52959115579392
     m_Localized: Scegli un profilo, poi spingi la leva ESPERIMENTO per iniziare.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: "Trasmetti su una portante, o non dire nulla. Finch\xE9 la sente
-      ancora, il soggetto mostra che cosa suscita in lui."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2528,16 +2510,6 @@ MonoBehaviour:
     m_Localized: 'Mira: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: Il soggetto si agita. Alcune frasi lo calmano, e forse anche il
-      silenzio.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: "Ogni frase suscita la sua emozione. Una buona SINTONIA rende di
-      pi\xF9 finch\xE9 dura."
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: Il soggetto si agita. Alcune portanti lo calmano, e forse anche
       il silenzio.
@@ -2581,6 +2553,147 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: Tieni il vapore di un agente sulla mira, e il soggetto mostra che
       cosa suscita in lui.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: DISPERAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: SCONFORTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: ALLE STRETTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: NERVOSISMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: TERRORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: AMAREZZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: NOSTALGIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: SCORAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: SCHERNO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: FURIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: ISTERIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: SPEZZATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: "PI\xD9 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: MENO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: SENTITO A {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: ALTEZZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: Tutti i cursori sono a zero. Non esce nulla.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: Carica una frase, mescola l'intonazione sui cursori, poi TRASMETTI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: Il soggetto si agita. Alcune voci lo calmano, e forse anche il silenzio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: 'Sente solo l''altezza: la portante, e quanto il tono della voce
+      la alza o la abbassa. Oppure non dire nulla.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: "La frase dice da dove parte la voce, e ogni cursore la attira verso
+      il suo tono. Dove finisce \xE8 ci\xF2 che il soggetto sente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: "La luce era sul suo dorso, ed \xE8 sparito."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: "Si \xE8 inchinato alla luce, e non c'\xE8 pi\xF9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: "Il fascio ha vacillato. La statua non c'\xE8."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: "\xC8 sprofondato, lontano dalla luce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: La luce ha tolto la sagoma dal muro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: "Sulla soglia non c'\xE8 nessuno. Non c'\xE8 nessuna soglia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: "La luce lo ha attraversato. Torner\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: Agitazione -{0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: "QUALCUNO L\xC0 FUORI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: "TIENI LA TORCIA SU DI LUI [{0}] FINCH\xC9 SPARISCE. IL SOGGETTO
+      SI CALMA UN PO'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: "Frase e tono insieme suscitano un'emozione. Una buona SINTONIA
+      rende di pi\xF9 finch\xE9 dura."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: "EQUALIZZATORE: la luce in un cursore corre nel verso in cui il
+      suo tono \xE8 voluto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: VOCE OSTILE
     m_Metadata:
       m_Items: []
   references:

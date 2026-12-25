@@ -202,11 +202,15 @@ Between interferences the subject comes visiting (`HallStalker`): far off by the
 
 | SCP | How it comes | What keeps it out |
 |---|---|---|
-| 939 | Walks on all fours, rears up at the glass, fogs and scores it | Light on it (flashlight), or a shutter, which it batters |
-| 049 | Walks up, stands, looks, knocks | A shutter; it is too polite to force a door. Light means nothing to it |
-| 650 | Only moves when it is not looked straight at; ends up behind the chair | Watching it (not for ever: the lamp over it fails in the end), or a shutter |
-| 106 | Hangs from the ceiling, rots the frames; a shutter doesn't stop it | Bright light |
+| 939 | Walks on all fours, rears up at the glass, fogs and scores it | The flashlight, or a shutter, which it batters |
+| 049 | Walks up, stands, looks, knocks | A shutter; it is too polite to force a door. The flashlight, held longer |
+| 650 | Only moves when it is not looked straight at; ends up behind the chair | Watching it (not for ever: the lamp over it fails in the end), a shutter, or the flashlight, held longer |
+| 106 | Hangs from the ceiling, rots the frames; a shutter doesn't stop it | The flashlight |
 
+- **The flashlight held on a figure undoes it, and calms the subject a little** (asked for: "if you hold the flashlight pointing to them they should dissapear and reduce a little bit the agitation"). It goes for whatever of the subject is seen near the operator:
+  - It takes about 1 s for 939 and 106, and 1.7 s for 049 and 650. It chars and falls to ash from where the beam lands (`BeamBurn`, shader `Anomaly/Undone`), and the agitation drops by 12 %. A shape on a wall, somebody at an extra door and the dead doctor take about a second and give 6 %. One right after another gives less (`ExperimentController.Banished`).
+  - During an interference it is only gone for some seconds and comes back. **The countermeasure station is still what clears one.**
+  - While it is lit it does nothing. The light fails for a moment as it goes, and its 13 s are the price.
 - During an interference it stands where that interference puts it, stage by stage (`HallStalker.Direct`), and its marks are on the glass: breath, handprints, rot.
 - 650 and 106 leave the chamber to do it, so the camera shows it empty. 939 and 049 are still on the camera while they are at the window: *it may not be them.*
 - **The room is alive** (`OfficeAmbience`): steps past the window, knocks, pipes, a shutter shivering, a music box somewhere down the hall, a dead loudspeaker. Loose things have moved when they are looked at again. The desk fan slows down when something is near.
@@ -219,7 +223,7 @@ Each experiment (protocol) has one chamber and one desk. **Any subject can be lo
 | SCP (partner) | Experiment | What the player changes |
 |---|---|---|
 | SCP-939 | Thermal (first room) | Humidity, temperature and pressure: cryogenics, incineration, cold, hot, vacuum. Engaging interfaces and possible minigames for each thermal manipulation. |
-| SCP-049 | Phonetic | Emits sounds and tones; changes pitch and frequency; plays phrases with emotion: "Hello?", "How old are you?", "Please Help!", "What is your name?", "What do you want?" |
+| SCP-049 | Phonetic | Emits sounds and tones; changes pitch and frequency; plays phrases with a mix of emotions, on faders: "Hello?", "How old are you?", "Please Help!", "What is your name?", "What do you want?" |
 | SCP-650 | Radiological | Wavelength, radiation, tests with lights and emissions. Radioactive elements (uranium, plutonium, radium), infrared and ultraviolet light. |
 | SCP-106 | Chemical | Injects mists and gases of different chemicals: sulfuric acid, pesticide, glycerol, caustic soda, solvent, mineral oil. |
 
@@ -254,19 +258,41 @@ Asked for ("yes, all three") after the thermal one: **every desk has six things 
 
 | Protocol | What is chosen | When it brings its emotion out | What multiplies the knowledge besides |
 |---|---|---|---|
-| Phonetic | The phrase, and **silence** (4 s with nothing said). SCP-650 hears only the pitch: for it the **carrier** is the choice (`HearsPitch`) | For as long as the phrase is still in its ear: 6 to 12 s, longer the better it matched. TRANSMIT's ring runs down with it. Another cartridge breaks the last one off | RAPPORT: how near the phrase, inflection and carrier are to what the subject waits for in this trial. The dial and the equalizer make it worth more |
+| Phonetic | The phrase **and the tone it is said in**, mixed on six faders, and **silence** (4 s with nothing said). SCP-650 hears only the pitch: for it the choice is the **carrier**, bent by the tone (`HearsPitch`) | For as long as the phrase is still in its ear: 6 to 12 s, longer the better it matched. TRANSMIT's ring runs down with it. Another cartridge breaks the last one off | RAPPORT: how near the phrase, inflection and carrier are to what the subject waits for in this trial. The dial and the faders make it worth more |
 | Radiological | The emission | On its **peak**, one hidden place on the dial for each emission. Found peaks are drawn on the terminal's scale. The peak in use moves on after 20 to 34 s of being held; the others stay where they are, so it pays to know a calm one in advance | ABSORPTION, more with intensity and with the harder emissions. A stronger beam makes every emotion stronger |
 | Chemical | The agent | With the vapour on the **target density**, drawn anew every 20 to 34 s. It stays the same when the agent is changed, so that is instant | MIST (the denser and the harsher, the more) and TARGET (up to 1.75 times). Vapour thins by itself: by hand with INJECT, or settled with FLOW and DISPERSION |
 
-What goes with what follows each subject's file (`EmotionCatalog`, one `By(protocol, stimulus)` for each). **Bold** calms; 106's happiness never does.
+What goes with what follows each subject's file (`EmotionCatalog`, one `By(protocol, stimulus)` for each, `Said` for a voice). **Bold** calms; 106's happiness never does.
 
-| SCP | HELLO | AGE | HELP | NAME | WANT | Silence |
-|---|---|---|---|---|---|---|
-| 939 | **happiness** | disgust | **sadness** | surprise | fear | anger |
-| 049 | **happiness** | surprise | fear | anger | disgust | **sadness** |
-| 106 | surprise | anger | happiness | **sadness** | fear | **disgust** |
+| SCP | Phrase | NEUTRAL | FEAR | SADNESS | ANGER | JOY | DESPAIR |
+|---|---|---|---|---|---|---|---|
+| 939 | HELLO | **happiness** | surprise | **sadness** | fear | disgust | anger |
+| 939 | AGE | disgust | **happiness** | **sadness** | anger | **happiness** | fear |
+| 939 | HELP | **sadness** | surprise | disgust | fear | disgust | anger |
+| 939 | NAME | surprise | **happiness** | **sadness** | anger | disgust | **sadness** |
+| 939 | WANT | fear | surprise | **sadness** | anger | disgust | anger |
+| 049 | HELLO | **happiness** | fear | **sadness** | disgust | surprise | surprise |
+| 049 | AGE | surprise | fear | **sadness** | disgust | **happiness** | disgust |
+| 049 | HELP | fear | **happiness** | surprise | anger | **happiness** | surprise |
+| 049 | NAME | anger | fear | **sadness** | disgust | surprise | fear |
+| 049 | WANT | disgust | anger | **sadness** | anger | **happiness** | surprise |
+| 106 | HELLO | surprise | happiness | **sadness** | fear | anger | fear |
+| 106 | AGE | anger | happiness | **disgust** | surprise | surprise | fear |
+| 106 | HELP | happiness | surprise | anger | **disgust** | **sadness** | fear |
+| 106 | NAME | **sadness** | happiness | **disgust** | anger | anger | happiness |
+| 106 | WANT | fear | **sadness** | **disgust** | surprise | **sadness** | happiness |
 
-SCP-650 by carrier: 110 Hz **sadness**, 220 disgust, 432 surprise, 880 fear, 1760 and 3520 anger, silence **happiness**.
+Each tone in this table is alone and at full. Silence: 939 anger, 049 **sadness**, 106 **disgust**.
+
+SCP-650 by the pitch it hears: 110 Hz **sadness**, 220 disgust, 432 surprise, 880 fear, 1760 and 3520 anger, silence **happiness**. The tone bends the carrier (`VoiceMap.Bend`): fear and joy one step up, sadness one down, anger two down, despair two up.
+
+**Phrase and tone make the emotion together** (asked for: "hello with angry should trigger different emotion from hello with neutral ... you are invited to experiment", and "instead of binary value should be a slider ... so you can have 0.5 angry, 1 happy"):
+
+- **A voice is a point on a plane** (`VoiceMap`). The phrase says where it begins, and each fader draws it towards its own tone, further the higher it stands. What is mixed ends up in between, and NEUTRAL thins the others. The nearest of the subject's fields answers (`EmotionCatalog`, `Said`). So half of a tone is not a weaker whole one, but another place on the way. Two tones together have a name of their own (MOCKING is anger and joy).
+- **The board has six faders from 0 to 1**, 1.5 times as large as the keys it had, a tenth to a notch of the wheel (`ToneBoard`, `ToneFader` in `ControlKit`). The light in each slot shows how far it is up. **All six are there from the first run** (the user's choice, over buying them on the grid). Loudness goes by all of them: with nothing up, next to nothing is heard.
+- **14 packs in a pairing** here: the five phrases in a plain voice and silence count in full, the eight fields that need a tone count a quarter (`Elicitation.Worth`). They can nearly all be had on the first desk, and at half the phonetic wing was bought in three runs instead of five.
+- **The two nodes that used to fit the faders** make them better instead. INFLECTION EQUALIZER: after an answer the light in each fader runs the way its tone is wanted, as on the countermeasure stations (never how far; who only follows it is right in about three transmissions), and RAPPORT is worth more. SCP-650 gets no such light, since it hears only the pitch. HOSTILE INFLECTIONS: anger and despair in what is still heard bring in up to 1.5 times as much (HOSTILE VOICE on the card), and provoke as before.
+- After changing a field, play it: `AgentScripts/voice/Voices.cs` says any mix and compares what is felt with what the map says, `AgentScripts/voice/Equal.cs` follows the equalizer's light, and `AgentScripts/ui/VoiceRun.cs` plays whole runs.
 
 | SCP | VISIBLE | INFRARED | UV | MICROWAVE | X-RAY | GAMMA |
 |---|---|---|---|---|---|---|
@@ -284,7 +310,7 @@ SCP-650 by carrier: 110 Hz **sadness**, 220 disgust, 432 surprise, 880 fear, 176
 
 - **No terminal says what a choice brings out** (the user's correction, at the thermal one: "this should be on SCP file"). A terminal has what is happening now: readings, target, agitation, the emotion that is felt. What the operator has learnt is on the subject's sheet. A room tells the sheet what there is to choose with `Choices`, `ChoiceKind` and `ToFindOut`.
 - The subject's own answers to what the chamber does (`Feels`) still count, at a quarter (`Touchiness`; half in the thermal room), and still provoke its interferences in full.
-- After changing any of this, play the rooms with `AgentScripts/ui/RoomRun.cs` (a careful and a greedy player, first tools or all).
+- After changing any of this, play the rooms with `AgentScripts/ui/RoomRun.cs` (a careful and a greedy player, first tools or all; `VoiceRun.cs` for the phonetic room).
 
 ### Papers in the control room
 
@@ -299,6 +325,7 @@ Asked for: a file that explains the experiment while it runs, "like SCP file (us
 - **Reading stops nothing:** the run goes on, the picture stays clear beside the sheet, and the operator can walk and work. Nothing is laid over the paper.
 - **Two tabs, 1 and 2, or a click on them.** Tab opens the one that was read last. The tab that is turned away says how much is new on it.
 - **The subject's sheet is live:** a row is under bars until its emotion has been seen, and then comes out from under them while it is looked at; the marker and a red pointer are on what is chosen now; a choice whose tool isn't there says NOT FITTED YET. Until an emotion is confirmed it shows signs (`+` to `+++`, one to three arrows), and then the figures. The SCP file's emotion page has the same signs in blue pencil.
+- **In the phonetic room it is a chart instead of rows** (`VoiceChart`): the plane of voices as a disc, the tones round it and the phrases A to E on it, black where nothing has been tried. A field is shaded in the emotion's colour once it has been seen. A red needle goes from the phrase to where the faders have taken it, so that a mix can be aimed before it is sent. Its figures and its pack stand below. SCP-650 has rows, by pitch.
 - **A finding is a rule of the protocol under a bar**, with a line that hints at what to try. Doing it (`Study.Found` in the room) takes the bar off and pays 14 s of knowledge. One that needs a tool says NOT FITTED YET. They are kept across runs.
 - The texts are in the SCP Files table (`protocol/thermal.findings`, `notice/steps`), with the same rules for brackets and order as the SCP files. **A rule that is changed in the code is changed there too.**
 - Keep the desk's left wing round the clipboard clear, and the notice in reach from the station and with nothing in front of it.
@@ -340,7 +367,7 @@ Happiness, sadness, fear, anger, surprise and disgust (`Scripts/Experiments/Emot
 | Aggression | how fast agitation rises, and how much a jolt provokes an interference |
 | Power use | how fast the desk's power drains |
 
-- **One choice, one emotion:** each emotion is brought on by one thing that can be chosen at each desk (`Elicitation`: a protocol and a `Stimulus`): a profile, a phrase or silence, an emission, an agent, held where the subject answers to it. It replaced combinations of two or three conditions, which nobody could aim for. Every subject can be brought to all six in every protocol, each in its own way, following its file. The tables are in "The thermal protocol" and "The other three protocols".
+- **One choice, one emotion:** each emotion is brought on by one thing that can be chosen at each desk (`Elicitation`: a protocol and a `Stimulus`): a profile, a phrase in a tone or silence, an emission, an agent, held where the subject answers to it. It replaced combinations of two or three conditions, which nobody could aim for. Every subject can be brought to all six in every protocol, each in its own way, following its file. The tables are in "The thermal protocol" and "The other three protocols".
 - **One at a time:** the condition has to hold for about 3 s, then the emotion lasts for exactly as long as the condition does, give or take a second. Another choice puts another in its place; the same one can't come straight back. The terminal names it (EMOTION), and the subject's animation and its log line show it.
 - **Confirming one:** each subject's emotion has to be reached **a number of times drawn at random between 5 and 15**. The file counts how often it has been reached but never says how often is needed. Until then the figures are under bars, though they already work. **Confirming it shows the figures and makes them better**: knowledge goes up, aggression and power use go down (anger's knowledge 2.0x becomes 2.6x).
 - **The first time pays a pack of knowledge** (asked for: "to reward the player to experiment others modules instead of just being with the one that calms and the one that irritates"). See "Progression".
@@ -404,7 +431,7 @@ The user's correction, and a hard rule: **nothing jumps out while a run is on.**
 - **While a run is on, never:** a picture of the subject over the screen or in its middle, a sting or scream, a jerk of the view, anything that appears at once.
 - **Instead, strange things around the operator:** on the walls beside what they are looking at, in the halls, on the glass, and quiet sounds from one side.
 - **In the world, not on the screen** (the user's correction, after a blurred ghost at the screen's edge "looked bad"): every effect of a run lies on the room's real surfaces and stays there when the head turns. A **shadow**, never a picture of the model. What is done to the operator's own eyes (double sight, tunnel, blood, specks) is cut to a trace (`ControlRoomAnomalyFx.Eyes`); don't add to it.
-- `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in four ways (the fourth: behind them, where they have turned to glass). Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes when it is looked straight at. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
+- `WallFigure` is the basis for it: the subject filmed black on white on a stage far below, and put on the real walls in four ways (the fourth: behind them, where they have turned to glass). Its **shadow** walks in along the wall (106 hangs from the ceiling, 650 only stands), stops and leans towards the operator; its **body** presses through the wall from the other side; its **print** is what a flash leaves on the paint (650, Lost Sight). It eases in over about two seconds, at the side of the view and never in its middle, and goes about a second after it is looked straight at, so that there is time to put the flashlight on it, which burns it away. Close to a wall, as at a station, it is placed by its head at eye level. Straight ahead of three of the desks there is only glass, so there the halls do the work.
 - **Mix and match** (asked for): `Oddities` makes something happen beside the operator every 3 to 8 s, the more often the worse it is, never the same twice running: the shadow or the body first, else a surge of whatever the room is going through, claws, something leaning on the wall, the lamps sinking. Each interference also borrows something small from another from stage 2 on (`Borrow`, `Lend`), so that no two are quite alike.
 - The monitor's picture sinks, not snaps, before 650 is seen in its glass.
 
@@ -523,7 +550,7 @@ Asked for with the five above: small things that `Oddities` mixes with anything 
 | Claws | `RoomMarks` cuts them, `Traces` draws them | **They go through whatever is on the wall**: gouges in ice, glowing cuts in a burnt crust, scratches on glass. They come in all three of 939's interferences (the user hadn't noticed them: they were rare, and drawn under the melt) |
 | Footprints | `RoomTraces.Walk` | Wet prints, one at a time and heard, from a door to behind the chair, or up a wall and over the ceiling: boots, paws, bare feet. 650's come in pairs, only while nobody looks |
 | Writing | `RoomTraces.Write` | Scratched into the paint a stroke at a time, in words that suit the subject. 650 only writes unwatched |
-| An extra door | `ExtraDoor` | Ajar where there was none, with somebody at the end of a corridor; gone when looked back at. Where no wall has room for it (radiological, chemical) it is a **hatch in the ceiling**, with somebody leaning over the edge |
+| An extra door | `ExtraDoor` | Ajar where there was none, with somebody at the end of a corridor; gone when looked back at. The flashlight on it puts out its lamp and shuts it. Where no wall has room for it (radiological, chemical) it is a **hatch in the ceiling**, with somebody leaning over the edge |
 | The wrong window | `WrongWindow` | A window shows this same room from behind, with the operator in the chair, who turns their head a moment late |
 
 - They are placed on bare wall by `RoomMarks.Plain`, `Blank` and `BareCeiling`, clear of controls, windows and props.
@@ -531,7 +558,7 @@ Asked for with the five above: small things that `Oddities` mixes with anything 
 
 ### SCP-049-2 in "The Cured"
 
-- **He is seen** (`CuredVisit`, `CuredBody`): a dead doctor in a bloody white coat, with his badge on it. Stage 1 he comes down the hall, stage 2 he stands at the glass and beats on it, leaving red hands, stage 3 he is in a doorway and a second one is at a window. SCP-049 waits far down the hall. A shutter pushes him back out of the doorway; SEAL CONTROL ROOM sends them all away.
+- **He is seen** (`CuredVisit`, `CuredBody`): a dead doctor in a bloody white coat, with his badge on it. Stage 1 he comes down the hall, stage 2 he stands at the glass and beats on it, leaving red hands, stage 3 he is in a doorway and a second one is at a window. SCP-049 waits far down the hall. A shutter pushes him back out of the doorway, and the flashlight sends him back to the far end of the hall for some seconds; SEAL CONTROL ROOM sends them all away.
 - **Mocap first:** he walks and stands with 100STYLE's Zombie and LimpLeft takes. Only his blow and flinch come from a pack, on the upper body.
 - `Editor/CuredBuilder.cs` builds him into `_Licensed/AssetStore/Built` (Tools → Experiments → Build SCP-049-2, and Build All). Without the packs he is heard and not seen.
 
@@ -571,14 +598,14 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 - **Knowledge comes in by itself for every second an experiment runs** (asked for: "passive"); it never takes stopping one to get it. What the operator does multiplies it (`ExperimentController.Boost`): the target, the emotions, the protocol's own work; a control fault cuts it. CONTINUOUS LOGGING raises what comes in anyway.
 - **It is the run's until the run ends** (`RunLedger`): then it is filed, and only then can it be spent. **If containment breaks, all of it is lost.** Quitting in the middle of a run files it, unless an interference is on.
-- **Packs reward variety** (asked for): the first time that a choice on a desk brings its emotion out in a subject, the run gets a pack at once (`ExperimentController.Discover`), once for each subject, protocol and choice.
+- **Packs reward variety** (asked for): the first time that a choice on a desk brings its emotion out in a subject, the run gets a pack at once (`ExperimentController.Discover`), once for each subject, protocol and choice (in the phonetic room each field of voices, those that need a tone at a quarter: see "The other three protocols").
   - A pack is worth 45 % of what a full battery would bring in at the bare rate, and 7 % more for each one already had in that pairing, so the last ones of a pairing are the best. It doubles with a new pairing like everything else; emotions and faults don't touch it.
   - It is the run's like the rest: a breach takes it, and then **it can be had again**. It counts as found when the run is filed.
   - It is shown on the knowledge card for a few seconds, with a mark for each pack of the pairing, and the subject's sheet says what the next one is worth.
 - **All of it is on one card, at the top left** (`KnowledgeCard`; asked for, after data and knowledge stood in two corners): gathered in this run, how much a second, the power left, the facility's total, what is multiplying the rate just now, and a pack when one is found. Don't put any of these figures anywhere else.
-- **Pace** (asked for): a run should pay for **one to three new nodes**, from the first run to the last wing. With the packs it is about two on average, and five in the very first run. When a price, a rate, a pack or the power is changed, work out a whole playthrough again with a careful player and a careless one. Power lasts 60 s at the start (120 s were too long for the user), and its upgrades are big ones for that (AUXILIARY CELLS +15 s each, up to COLD FUSION +90 s).
+- **Pace** (asked for): a run should pay for **one to three new nodes**, from the first run to the last wing. With the packs it is about two on average, and five in the very first run. When a price, a rate, a pack or the power is changed, work out a whole playthrough again with a careful player and a careless one (`AgentScripts/ui/playthrough.py`, on the table that `Nodes.cs` writes). Power lasts 60 s at the start (120 s were too long for the user), and its upgrades are big ones for that (AUXILIARY CELLS +15 s each, up to COLD FUSION +90 s).
 - A **run** is one stay in a room: it ends when desk power runs out or when the operator ends it early with **END RUN** (`EndRunButton`; asked for in place of a row on the pause screen): a red mushroom in a yellow box, in the same place on the right wing of every desk (`TripoMockupKit.PlaceStop`), in reach of a palm from where the operator starts. It has to be held down for 0.9 s while its ring fills, so that a stray click ends nothing. Keep the wing round it clear. The run report then says what was filed or lost. Progress is saved in `research_progress.json` under `Application.persistentDataPath`.
-- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each. **Keystones** cost a few runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
+- The **research grid** (`Scripts/Progression`) is the upgrade tree, laid out left to right by subject. Small multi-level nodes have costs that grow exponentially. **Tool nodes** unseal one desk control each, or make one better. **Keystones** cost a few runs' worth of knowledge: 049, 650 and 106 each clear a new SCP and its partner experiment together (049 + phonetic, 650 + radiological, 106 + chemical); O5 caps the grid and doubles all knowledge. A wing's tool nodes fit its protocol's desk, whichever subject is in the chamber.
 - **What to run is chosen on the main menu's case board** (see "The main menu"). Sessions per pairing, the files, the findings and the emotions are saved with the rest of the progress.
 - Nodes are hidden until a neighbour is owned or visible; nodes next to an owned one show as `???`. Every purchase gives feedback for each case: affordable, already authorized, not enough knowledge, classified.
 - At the start only the basic tools are on the desk. Every other control is **not fitted**: it is simply absent, with its mount, label and light, until its tool node is bought. Nothing is shown locked or covered. A button that is part of a shared mesh (a strip, the equalizer, the mixer) is cut out of a runtime copy of that mesh, leaving a dark blanked socket (`ZoneMask`, `DeskPartProfile`). A control authorized mid-run drops into place. Rooms choose which controls are fitted in `ApplyResearch`.
@@ -617,7 +644,7 @@ The concept images were generated from these prompts, in this order. Use them as
   - the operator's arms and body: `OperatorArmsBuilder.cs`; the floor they can walk on, their chair: `ExperimentSceneBuilder.AddWalk`. A number kept in a scene wins over the one in the script: after changing a serialized default of the operator's, rebuild the rooms;
   - the lit parts of the controls: `GlowKit.cs` (runtime `ControlGlow` and `ControlFaults` in `Scripts/Experiments/Controls`, shaders `ControlGlow`, `ControlLegend` and `ControlSpill` in `Shaders/Controls`);
   - chamber effects: `ChamberVfxBuilder.cs` (runtime in `Scripts/Experiments/Vfx`, shaders in `Shaders/VFX`);
-  - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, the materials of what else can happen to the room, haze, feed material, dust) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
+  - interferences: the countermeasure station's place is made by `OfficeKit.Countermeasures`, the station in it by `StationKit.cs` (runtime in `Scripts/Experiments/Interference/Stations`, shaders in `Shaders/Stations`), called from `ExperimentSceneBuilder.AddInterference`; the control-room rig (shadow caster, emergency lamp, the marks on its walls, the room's melt with its four looks, the materials of what else can happen to the room, haze, feed material, dust, and what the flashlight leaves of a figure, `Resources/Undone`) is built by `InterferenceRigBuilder.cs` (runtime in `Scripts/Experiments/Interference`, shaders in `Shaders/Anomaly`).
 - Each room's logic is an `ExperimentController` subclass in `Scripts/Experiments/Rooms`. Subjects and protocols are defined in `Scripts/Experiments/Subjects/SubjectCatalog.cs`; the scheduler's choice is passed to the room in `Loadout`.
 - A room's scene is named after its partner (`Experiment_939_Thermal`…) but holds **all four subject models**: `ExperimentSceneBuilder.AddSubjects` places the other three where the partner stands, facing the CCTV camera, each with its `SubjectMotion`, and leaves only the partner active. On load the room activates the subject in `Loadout`. The menu's 16 previews (`MenuPreview_<Protocol>_<SCP>.png`) are captured during Build All.
 - The chamber is seen only through the 480×360, 12 fps CCTV feed on the CRT (raised from 320×240 because the user found it too low), so check visuals at that resolution. It is set by `FeedWidth` and `FeedHeight` in `TripoMockupKit`. The control room is seen at full resolution.

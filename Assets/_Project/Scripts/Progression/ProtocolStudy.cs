@@ -14,7 +14,7 @@ public sealed class ProtocolSheet
     static readonly (string id, string needs)[][] Ids =
     {
         new[] { ("target", ""), ("emotion", ""), ("stirs", ""), ("calm", ""), ("moves", ""), ("swing", ""), ("direction", ""), ("air", "t_humid") },
-        new[] { ("match", ""), ("emotion", ""), ("stirs", ""), ("calm", ""), ("silence", ""), ("trial", ""), ("shrill", "p_dial"), ("hostile", "p_eq2") },
+        new[] { ("match", ""), ("emotion", ""), ("stirs", ""), ("calm", ""), ("silence", ""), ("trial", ""), ("shrill", "p_dial"), ("hostile", "") },
         new[] { ("near", ""), ("emotion", ""), ("stirs", ""), ("calm", ""), ("moves", ""), ("output", "r_stick"), ("dose", "r_ion"), ("burst", "r_burst") },
         new[] { ("target", ""), ("emotion", ""), ("stirs", ""), ("calm", ""), ("first", ""), ("toxic", ""), ("air", "c_vent"), ("purge", "c_purge") },
     };

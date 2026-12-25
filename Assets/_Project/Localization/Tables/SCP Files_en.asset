@@ -137,8 +137,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 102169415693
-    m_Localized: It listens to [[the words, not the voice]]. Asked its name, it gave
-      [[the name of the person asking]]. A hostile tone it hears as [[a symptom]],
+    m_Localized: It listens to [[the words and the tone alike]]. Asked its name,
+      it gave [[the name of the person asking]]. A hostile tone it hears as [[a symptom]],
       and silence as [[a bereavement]]. One transmission it answered with [[a bow,
       and a prescription for the operator]]. The dose was [[right for their weight]].
     m_Metadata:
@@ -356,16 +356,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025602
-    m_Localized: 'Choose a phrase and press TRANSMIT. The first one opens the session,
-      and knowledge comes in every second from then on.
+    m_Localized: 'Choose a phrase, mix its tone on the faders and press TRANSMIT.
+      The first one opens the session, and knowledge comes in every second from then
+      on.
 
-      As long as it is still
-      heard, each phrase brings out another emotion, and so does silence. Some pay
-      and stir the subject up, others calm it: change over in time.
+      For as long as it is still heard, the phrase and its tone bring
+      out an emotion together, and so does silence. Some pay and stir the subject
+      up, others calm it: change over in time.
 
-      MATCH
-      says how near phrase, inflection and carrier are to what the subject waits
-      for. A good one pays more until it fades.'
+      MATCH says how near phrase,
+      inflection and carrier are to what the subject waits for. A good one pays more
+      until it fades.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -373,15 +374,15 @@ MonoBehaviour:
       and is gone [[after a quarter of a minute]]. The better the match, [[the longer
       it is heard]].
 
-      Bring the subject to an emotion.|Every phrase has [[an
-      emotion of its own, another in every subject]]. One subject [[hears the pitch
+      Bring the subject to an emotion.|Phrase and tone [[bring
+      one out together, another in every subject]]. One subject [[hears the pitch
       and not the words]].
 
       Stay with an emotion that stirs the subject up.|It
       pays [[about twice as much]] and can break containment [[in half a minute]].
 
       Change
-      to a phrase that calms it.|A quiet emotion brings the subject down [[in a few
+      to a voice that calms it.|A quiet emotion brings the subject down [[in a few
       seconds]]. Ending the session [[calms nothing]].
 
       Say nothing until the

@@ -44,6 +44,25 @@ public static class TripoPhoneticMockup
 
     // ---------------------------------------------------------------- control room
 
+    /// <summary>The tone board and its six strips and faders (ToneStrip_0, ToneFader_0... from the left), in the order of VoiceMap.ToneNames.</summary>
+    static void PlaceTones(Transform root, MeshCollider desk, float x, float z)
+    {
+        var board = DeskAt(Spawn("ToneBoard", root, Vector3.zero), desk, x, z, true, 4f);
+        if (board == null) return;
+        for (int i = 0; i < VoiceMap.Tones; i++)
+        {
+            var strip = Spawn("ToneStrip", root, Vector3.zero);
+            strip.name = "ToneStrip_" + i;
+            strip.transform.SetPositionAndRotation(board.transform.TransformPoint(ControlKit.ToneStripAt(i)), board.transform.rotation);
+            ControlKit.Letters(strip.transform, VoiceMap.ToneNames[i], ControlKit.ToneNameAt, Quaternion.identity, 0.0077f, ControlKit.Chalk * 1.3f, 0.0405f);
+            foreach (var (level, text) in new[] { (0f, "0"), (1f, "1") })
+                ControlKit.Letters(strip.transform, text, ControlKit.ToneMarkAt(level), Quaternion.identity, 0.0085f, ControlKit.Chalk * 1.1f, 0.008f);
+            var cap = Spawn("ToneFader", root, Vector3.zero);
+            cap.name = "ToneFader_" + i;
+            cap.transform.SetPositionAndRotation(board.transform.TransformPoint(ControlKit.ToneAt(i)), board.transform.rotation);
+        }
+    }
+
     static void BuildControlRoom(Transform root, RenderTexture feed)
     {
         // The room and the halls round it (The Ward); the desk stands against its long window.
@@ -63,13 +82,12 @@ public static class TripoPhoneticMockup
         var crt = PlaceMonitor(root, deskSurface, feed);
 
         // Desktop, on two rows curving round the seat, each part turned to face it:
-        //   back row:  equalizer (tone) | transmit and end session
+        //   back row:  the board with a fader for each tone | transmit and end session
         //   front row: the phrase cartridges (centred)
         // The carrier's frequency dial is on the front of the generator to the left of the desk, out
         // of easy reach: the operator has to turn away from the window to tune it.
         var area = deskSurface.GetComponent<Renderer>().bounds;
-        DeskInto(Spawn("Equalizer", root, Vector3.zero), deskSurface, -0.13f, BackRow(area, 0.13f) - 0.02f);
-        Tag("INFLECTION", root, deskSurface, -0.105f, BackRow(area, 0.13f) - 0.155f);
+        PlaceTones(root, deskSurface, -0.2f, BackRow(area, 0.2f) - 0.053f);
         // Transmit first: ExperimentSceneBuilder takes them in this order.
         Tint(TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.09f), V(area, BackRow(area, 0.09f) - 0.05f), FacingYaw(area, 0.09f, BackRow(area, 0.09f))), "Mock_ButtonTransmit", new Color(0.62f, 0.27f, 0.02f));
         TripoThermalMockup.PlaceButton(root, deskSurface, U(area, 0.25f), V(area, BackRow(area, 0.25f) - 0.05f), FacingYaw(area, 0.25f, BackRow(area, 0.25f)));

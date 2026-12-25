@@ -387,10 +387,6 @@ MonoBehaviour:
     m_Key: JOY
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Key: DESPERATION
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Key: SULFURIC ACID
     m_Metadata:
@@ -821,10 +817,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123224
     m_Key: INTERLOCK. STOP THE EXPERIMENT
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123227
-    m_Key: Load a phrase cartridge, set inflection and frequency, then TRANSMIT.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123229
@@ -2484,15 +2476,6 @@ MonoBehaviour:
     m_Key: 'Target: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Key: It is stirring. Some phrases calm it, and so may silence.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Key: Each phrase brings out its own emotion. A good MATCH pays more until it
-      fades.
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Key: It is stirring. Some carriers calm it, and so may silence.
     m_Metadata:
@@ -2537,16 +2520,6 @@ MonoBehaviour:
       in it.
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Key: Play a phrase, or say nothing at all. For as long as it is still heard,
-      the subject shows what that brings out in it.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Key: Transmit on a carrier, or say nothing at all. For as long as it is still
-      heard, the subject shows what that brings out in it.
-    m_Metadata:
-      m_Items: []
   - m_Id: 99038938894340
     m_Key: Hold an emission on its peak, and the subject shows what that brings out
       in it.
@@ -2555,6 +2528,146 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Key: Hold an agent's vapour on the target, and the subject shows what that
       brings out in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Key: DESPAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Key: FORLORN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Key: CORNERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Key: NERVOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Key: TERRIFIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Key: BITTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Key: WISTFUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Key: HOPELESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Key: MOCKING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Key: FURIOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Key: HYSTERICAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Key: BROKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Key: MORE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Key: LESS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Key: HEARD AT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Key: PITCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Key: Every fader is down. Nothing goes out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Key: Load a phrase cartridge, mix its inflection on the faders, then TRANSMIT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Key: It is stirring. Some voices calm it, and so may silence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Key: 'It hears only the pitch: the carrier, and how far the tone of the voice
+      bends it up or down. Or say nothing at all.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Key: The phrase says where a voice begins, and each fader draws it towards
+      its tone. Where it ends up is what the subject hears.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Key: The light was on its back, and it is gone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Key: It bowed to the light, and is not there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Key: The beam faltered. The statue is not there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Key: It has sunk away from the light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Key: The light has taken the shape off the wall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Key: There is nobody in the doorway. There is no doorway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Key: The light went through him. He will be back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Key: Agitation -{0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Key: SOMEBODY OUT THERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Key: HOLD THE FLASHLIGHT ON IT [{0}] UNTIL IT IS GONE. THE SUBJECT CALMS DOWN
+      A LITTLE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Key: Phrase and tone bring out an emotion together. A good MATCH pays more
+      until it fades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Key: 'EQUALIZER: the light in a fader runs the way its tone is wanted.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Key: HOSTILE VOICE
     m_Metadata:
       m_Items: []
   m_Metadata:

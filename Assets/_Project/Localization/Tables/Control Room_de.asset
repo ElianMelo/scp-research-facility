@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: FREUDE
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: VERZWEIFLUNG
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: "SCHWEFELS\xC4URE"
     m_Metadata:
@@ -855,10 +851,6 @@ MonoBehaviour:
     m_Localized: "Neben dem Ziel, bei {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: Satz einlegen, Betonung und Frequenz einstellen, dann SENDEN.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "Am Ziel, bei {0} \xB0C."
     m_Metadata:
@@ -985,11 +977,6 @@ MonoBehaviour:
     m_Localized: "EIND\xC4MMUNGSBRUCH: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: Einen Satz abspielen, oder gar nichts sagen. Solange er nachklingt,
-      zeigt das Objekt, was das in ihm weckt.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: "Abriegelung aufgehoben. {0} wieder einged\xE4mmt."
     m_Metadata:
@@ -1005,11 +992,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52959115579392
     m_Localized: "Profil w\xE4hlen, dann den Hebel EXPERIMENT nach vorn schieben."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: "Auf einem Tr\xE4ger senden, oder gar nichts sagen. Solange er nachklingt,
-      zeigt das Objekt, was das in ihm weckt."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2542,16 +2524,6 @@ MonoBehaviour:
     m_Localized: 'Ziel: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: "Das Objekt regt sich. Manche S\xE4tze beruhigen es, vielleicht
-      auch die Stille."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: "Jeder Satz weckt sein eigenes Gef\xFChl. Ein guter TREFFER bringt
-      mehr, bis er vergeht."
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: "Das Objekt regt sich. Manche Tr\xE4ger beruhigen es, vielleicht
       auch die Stille."
@@ -2594,6 +2566,148 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: Den Dampf eines Stoffs auf dem Ziel halten, und das Objekt zeigt,
       was das in ihm weckt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: VERZWEIFLUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: VERLORENHEIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: IN DIE ENGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: "NERVOSIT\xC4T"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: PANIK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: BITTERKEIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: WEHMUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: MUTLOSIGKEIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: SPOTT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: RASEREI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: HYSTERIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: GEBROCHEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: MEHR {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: WENIGER {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: "GEH\xD6RT BEI {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: "TONH\xD6HE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: Alle Regler stehen auf null. Es geht nichts hinaus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: Satz einlegen, Betonung an den Reglern mischen, dann SENDEN.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: Das Objekt regt sich. Manche Stimmen beruhigen es, vielleicht auch
+      die Stille.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: "Es h\xF6rt nur die Tonh\xF6he: den Tr\xE4ger, und wie weit der
+      Ton der Stimme ihn hebt oder senkt. Oder gar nichts sagen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: "Der Satz bestimmt, wo die Stimme beginnt, und jeder Regler zieht
+      sie zu seinem Ton. Wo sie endet, das h\xF6rt das Objekt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: "Das Licht lag auf seinem R\xFCcken, und es ist fort."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: Er hat sich vor dem Licht verneigt und ist nicht mehr da.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: Der Strahl setzte aus. Die Statue ist nicht da.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: Er ist vor dem Licht versunken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: Das Licht hat die Gestalt von der Wand genommen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: "In der T\xFCr steht niemand. Da ist keine T\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: Das Licht ging durch ihn hindurch. Er kommt wieder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: Unruhe -{0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: JEMAND DA DRAUSSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: DIE LAMPE DARAUF HALTEN [{0}], BIS ES FORT IST. DAS OBJEKT BERUHIGT
+      SICH ETWAS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: "Satz und Ton wecken zusammen ein Gef\xFChl. Ein guter TREFFER bringt
+      mehr, bis er vergeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: "EQUALIZER: Das Licht in einem Regler l\xE4uft dorthin, wo sein
+      Ton gew\xFCnscht ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: FEINDSELIGE STIMME
     m_Metadata:
       m_Items: []
   references:

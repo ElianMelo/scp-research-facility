@@ -398,10 +398,6 @@ MonoBehaviour:
     m_Localized: "ALEGR\xCDA"
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123113
-    m_Localized: "DESESPERACI\xD3N"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123114
     m_Localized: "\xC1CIDO SULF\xDARICO"
     m_Metadata:
@@ -847,10 +843,6 @@ MonoBehaviour:
     m_Localized: "Fuera de la meta, a {0} \xB0C."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123227
-    m_Localized: "Carga una frase, ajusta entonaci\xF3n y frecuencia, y TRANSMITIR."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959115579398
     m_Localized: "En la meta, a {0} \xB0C."
     m_Metadata:
@@ -977,11 +969,6 @@ MonoBehaviour:
     m_Localized: "BRECHA DE CONTENCI\xD3N: {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 99038938894338
-    m_Localized: "Reproduce una frase, o no digas nada. Mientras a\xFAn se oye, el
-      sujeto muestra lo que eso despierta en \xE9l."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123262
     m_Localized: Cierre levantado. {0} contenido de nuevo.
     m_Metadata:
@@ -997,11 +984,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52959115579392
     m_Localized: Elige un perfil y empuja la palanca EXPERIMENTO para empezar.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 99038938894339
-    m_Localized: "Transmite en una portadora, o no digas nada. Mientras a\xFAn se
-      oye, el sujeto muestra lo que eso despierta en \xE9l."
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385093
@@ -2534,16 +2516,6 @@ MonoBehaviour:
     m_Localized: 'Meta: {0} mg/m3.'
     m_Metadata:
       m_Items: []
-  - m_Id: 90063405158411
-    m_Localized: "El sujeto se agita. Algunas frases lo calman, y quiz\xE1 tambi\xE9n
-      el silencio."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 90063409352704
-    m_Localized: "Cada frase despierta su propia emoci\xF3n. Una buena SINTON\xCDA
-      rinde m\xE1s hasta apagarse."
-    m_Metadata:
-      m_Items: []
   - m_Id: 90063409352705
     m_Localized: "El sujeto se agita. Algunas portadoras lo calman, y quiz\xE1 tambi\xE9n
       el silencio."
@@ -2587,6 +2559,148 @@ MonoBehaviour:
   - m_Id: 99038938894341
     m_Localized: "Mant\xE9n el vapor de un agente en la meta, y el sujeto muestra
       lo que eso despierta en \xE9l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198338449408
+    m_Localized: DESESPERO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307008
+    m_Localized: DESAMPARO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307009
+    m_Localized: ACORRALADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307010
+    m_Localized: NERVIOSISMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307011
+    m_Localized: PAVOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307012
+    m_Localized: AMARGURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307013
+    m_Localized: "A\xD1ORANZA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307014
+    m_Localized: DESALIENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307015
+    m_Localized: BURLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307016
+    m_Localized: FURIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307017
+    m_Localized: HISTERIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307018
+    m_Localized: QUEBRADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307019
+    m_Localized: "M\xC1S {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307020
+    m_Localized: MENOS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307021
+    m_Localized: LO OYE A {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307022
+    m_Localized: ALTURA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198443307023
+    m_Localized: "Todos los controles est\xE1n a cero. No sale nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501312
+    m_Localized: "Carga una frase, mezcla la entonaci\xF3n en los controles, y TRANSMITIR."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501313
+    m_Localized: "El sujeto se agita. Algunas voces lo calman, y quiz\xE1 tambi\xE9n
+      el silencio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501315
+    m_Localized: "Solo oye la altura: la portadora, y cu\xE1nto la sube o la baja
+      el tono de la voz. O no digas nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501316
+    m_Localized: "La frase dice d\xF3nde empieza la voz, y cada control la lleva
+      hacia su tono. Donde acaba es lo que oye el sujeto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501317
+    m_Localized: "La luz le dio en el lomo, y ya no est\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501318
+    m_Localized: "Se inclin\xF3 ante la luz, y ya no est\xE1 ah\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501319
+    m_Localized: "El haz fall\xF3. La estatua no est\xE1 ah\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501320
+    m_Localized: Se ha hundido, lejos de la luz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501321
+    m_Localized: La luz ha borrado la forma de la pared.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501322
+    m_Localized: No hay nadie en la puerta. No hay puerta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501323
+    m_Localized: "La luz lo atraves\xF3. Volver\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501324
+    m_Localized: "Agitaci\xF3n -{0} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501325
+    m_Localized: "ALGUIEN AH\xCD FUERA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272198447501326
+    m_Localized: "MANT\xC9N LA LINTERNA SOBRE \xC9L [{0}] HASTA QUE DESAPAREZCA.
+      EL SUJETO SE CALMA UN POCO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274237252538368
+    m_Localized: "La frase y el tono juntos despiertan una emoci\xF3n. Una buena
+      SINTON\xCDA rinde m\xE1s hasta apagarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921709965312
+    m_Localized: 'ECUALIZADOR: la luz de un control corre hacia donde se quiere su
+      tono.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282921726742528
+    m_Localized: VOZ HOSTIL
     m_Metadata:
       m_Items: []
   references:

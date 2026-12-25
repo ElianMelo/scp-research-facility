@@ -572,10 +572,9 @@ MonoBehaviour:
     m_Localized: "SCP-049 // ALA FON\xC9TICA"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: "Autoriza las pruebas con SCP-049 y abre la CAM 04 para ensayos
-      de respuesta fon\xE9tica, con \xE9l o cualquier sujeto autorizado. Empieza
-      con dos cartuchos de frases, una voz neutra y una portadora fija."
+  - m_Id: 282919365349376
+    m_Localized: "Tras cada transmisi\xF3n, la luz de los controles corre hacia donde
+      los quiere el sujeto. Una buena SINTON\xCDA vale m\xE1s."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -599,17 +598,8 @@ MonoBehaviour:
     m_Localized: ECUALIZADOR DE TONOS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: "Instala MIEDO, TRISTEZA y ALEGR\xCDA en el ecualizador."
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: ENTONACIONES HOSTILES
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: "Instala IRA y DESESPERACI\xD3N. A veces el sujeto las quiere; a
-      menudo lo provocan."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -850,6 +840,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: "+{0}% DE CONOCIMIENTO QU\xCDMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: "Lo que se dice con ira o desesperaci\xF3n rinde hasta la mitad
+      m\xE1s mientras a\xFAn se oye. Provoca igual que antes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: "Autoriza las pruebas con SCP-049 y abre la CAM 04 para ensayos
+      de respuesta fon\xE9tica, con \xE9l o cualquier sujeto autorizado. Empieza
+      con dos cartuchos de frases, todos los tonos de voz y una portadora fija."
     m_Metadata:
       m_Items: []
   references:

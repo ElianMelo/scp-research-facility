@@ -201,7 +201,7 @@ public static class UpgradeCatalog
             "Fits the CHAMBER LIGHTS toggle. Some subjects settle in the dark (939); others move when nobody can see them (650).", "t_yield");
 
         Add("k_049", "049", "SCP-049 // PHONETIC WING", NodeKind.Keystone, NodeBranch.Phonetic, 6, 0, 6500,
-            "Clears SCP-049 for testing and opens CAM 04 for phonetic response trials, on it or any cleared subject. Starts with two phrase cartridges, a neutral voice and a fixed carrier.", "t_vacuum");
+            "Clears SCP-049 for testing and opens CAM 04 for phonetic response trials, on it or any cleared subject. Starts with two phrase cartridges, every tone of voice and a fixed carrier.", "t_vacuum");
 
         // ---------------------------------------------------------------- SCP-049 phonetic
         Add("p_cart", "PH2", "PHRASE CARTRIDGES II", NodeKind.Tool, NodeBranch.Phonetic, 7, 0, 6500,
@@ -209,9 +209,9 @@ public static class UpgradeCatalog
         Add("p_dial", "HZ", "CARRIER DIAL", NodeKind.Tool, NodeBranch.Phonetic, 8, 0, 11000,
             "Fits the CARRIER FREQUENCY dial, fixed at 432 Hz until then.", "p_cart");
         Add("p_eq", "EQ", "INFLECTION EQUALIZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 0, 20000,
-            "Fits FEAR, SADNESS and JOY on the equalizer.", "p_dial");
+            "After each transmission the light in the faders runs the way the subject wants them. A good MATCH is worth more.", "p_dial");
         Add("p_eq2", "EQ2", "HOSTILE INFLECTIONS", NodeKind.Tool, NodeBranch.Phonetic, 10, 0, 32000,
-            "Fits ANGER and DESPERATION. A subject sometimes wants them; often they provoke it.", "p_eq");
+            "What is said in anger or despair brings in up to half as much again, for as long as it is heard. It provokes as before.", "p_eq");
         Add("p_cart2", "PH3", "PHRASE CARTRIDGES III", NodeKind.Tool, NodeBranch.Phonetic, 8, 1, 13000,
             "Fits the last phrase cartridge: What do you want?", "p_cart");
         Add("p_analyzer", "ANL", "SPECTRAL ANALYZER", NodeKind.Tool, NodeBranch.Phonetic, 9, 1, 20000,

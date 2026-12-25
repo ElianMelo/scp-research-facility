@@ -571,10 +571,9 @@ MonoBehaviour:
     m_Localized: SCP-049 // PHONETIK
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: "Gibt SCP-049 f\xFCr Tests frei und \xF6ffnet CAM 04 f\xFCr phonetische
-      Reaktionsversuche, mit ihm oder jedem freigegebenen Objekt. Beginnt mit zwei
-      Satzkassetten, neutraler Stimme und festem Tr\xE4ger."
+  - m_Id: 282919365349376
+    m_Localized: "Nach jeder \xDCbertragung l\xE4uft das Licht in den Reglern dorthin,
+      wo das Objekt sie haben will. Ein guter TREFFER ist mehr wert."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -599,17 +598,8 @@ MonoBehaviour:
     m_Localized: BETONUNGS-EQUALIZER
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: Baut ANGST, TRAUER und FREUDE in den Equalizer ein.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: FEINDSELIGE BETONUNGEN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: Baut WUT und VERZWEIFLUNG ein. Manchmal will ein Objekt sie; oft
-      reizen sie es.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -847,6 +837,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: +{0} % CHEMISCHES WISSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: "Was in Wut oder Verzweiflung gesagt wird, bringt bis zur H\xE4lfte
+      mehr, solange es nachklingt. Es reizt wie zuvor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: "Gibt SCP-049 f\xFCr Tests frei und \xF6ffnet CAM 04 f\xFCr phonetische
+      Reaktionsversuche, mit ihm oder jedem freigegebenen Objekt. Beginnt mit zwei
+      Satzkassetten, jedem Tonfall und festem Tr\xE4ger."
     m_Metadata:
       m_Items: []
   references:

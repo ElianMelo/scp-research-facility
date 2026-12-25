@@ -575,10 +575,9 @@ MonoBehaviour:
     m_Localized: "SCP-049 // PHON\xC9TIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: "Autorise les essais sur SCP-049 et ouvre la CAM 04 aux essais de
-      r\xE9ponse phon\xE9tique, avec lui ou tout sujet autoris\xE9. Au d\xE9part\_:
-      deux cartouches de phrases, une voix neutre et une porteuse fixe."
+  - m_Id: 282919365349376
+    m_Localized: "Apr\xE8s chaque \xE9mission, la lumi\xE8re des curseurs file dans
+      le sens que veut le sujet. Un bon ACCORD vaut davantage."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -602,17 +601,8 @@ MonoBehaviour:
     m_Localized: "\xC9GALISEUR D'INTONATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: "Monte PEUR, TRISTESSE et JOIE sur l'\xE9galiseur."
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: INTONATIONS HOSTILES
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: "Monte COL\xC8RE et D\xC9SESPOIR. Un sujet les r\xE9clame parfois\_;
-      souvent, ils le provoquent."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -854,6 +844,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: +{0} % DE SAVOIR CHIMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: "Ce qui est dit avec col\xE8re ou d\xE9sespoir rapporte jusqu'\xE0
+      moiti\xE9 plus tant que cela s'entend. Cela provoque comme avant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: "Autorise les essais sur SCP-049 et ouvre la CAM 04 aux essais de
+      r\xE9ponse phon\xE9tique, avec lui ou tout sujet autoris\xE9. Au d\xE9part
+      : deux cartouches de phrases, tous les tons de voix et une porteuse fixe."
     m_Metadata:
       m_Items: []
   references:

@@ -16,7 +16,7 @@ public class KnowledgeCard : MonoBehaviour
     const int Most = 7;
     /// <summary>How high a pack stands on the card, for how long, and the most marks for how many are found.</summary>
     const float PackHigh = 92f, PackFor = 6f;
-    const int MostMarks = 8;
+    const int MostMarks = 16;
 
     ExperimentController room;
     RunController run;
@@ -32,6 +32,7 @@ public class KnowledgeCard : MonoBehaviour
     RawImage mask;
     TextMeshProUGUI packName, packWhat, packWorth;
     readonly Image[] marks = new Image[MostMarks];
+    float markX;
     ScpFileTheme theme;
 
     /// <summary>The card itself, for whoever points at it.</summary>
@@ -103,6 +104,7 @@ public class KnowledgeCard : MonoBehaviour
         packWorth.rectTransform.sizeDelta = new Vector2(w * 0.42f, 44f);
         packWorth.rectTransform.anchoredPosition += new Vector2(w * 0.58f, 0f);
         foreach (var t in new[] { packWhat, packName, packWorth }) FacilityUi.MayShrink(t, 0.5f);
+        markX = x;
         for (int i = 0; i < MostMarks; i++) marks[i] = FacilityUi.Panel(pack, "Mark", x + i * 17f, PackHigh - 25f, 12, 7, FacilityUi.Amber, false).GetComponent<Image>();
         pack.gameObject.SetActive(false);
 
@@ -132,9 +134,13 @@ public class KnowledgeCard : MonoBehaviour
         Set(packWhat, Loc.T("DISCOVERED"));
         Set(packName, Loc.T(EmotionCatalog.Name(p.Emotion)));
         Set(packWorth, $"+{FacilityUi.Num(p.Amount)}");
+        // Side by side, however many there are: voices have twice as many as the other desks.
+        float step = Mathf.Min(17f, (Wide - 20f - markX - 14f) / Mathf.Max(1, p.Of));
         for (int i = 0; i < MostMarks; i++)
         {
             marks[i].enabled = i < p.Of;
+            marks[i].rectTransform.anchoredPosition = new Vector2(markX + i * step, marks[i].rectTransform.anchoredPosition.y);
+            marks[i].rectTransform.sizeDelta = new Vector2(step * 0.7f, marks[i].rectTransform.sizeDelta.y);
             // The last one fills a moment after the rest.
             float full = i < p.Number - 1 ? 1f : i == p.Number - 1 ? Mathf.Clamp01((age - 0.5f) * 2.5f) : 0f;
             marks[i].color = Color.Lerp(new Color(FacilityUi.Amber.r, FacilityUi.Amber.g, FacilityUi.Amber.b, 0.2f), FacilityUi.Amber, full);

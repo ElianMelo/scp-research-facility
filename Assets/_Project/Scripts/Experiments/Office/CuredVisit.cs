@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 /// lasts. The first is the doctor whose badge was read: he is seen far off by the experiment room, comes
 /// on to where the halls cross, then to the glass, and beats on it with bloody hands. At the end he is in
 /// a doorway, beating on the shutter or on its frame, and there is another one at the window. They
-/// have no fear of light and no patience. Sealing the room sends them away.
+/// have no patience. The flashlight held on one of them burns him away for a while; sealing the room sends them all off.
 ///
 /// The bodies are made from a store pack that is not in the repo (CuredBuilder). Without it there is no
 /// visit, and the blows fall on the doors from somebody nobody sees (ControlRoomAnomalyFx).
@@ -29,6 +29,8 @@ public class CuredVisit : MonoBehaviour
     sealed class One
     {
         public CuredBody body;
+        public BeamBurn undone;
+        public float lit;
         public Light glow;
         public Office.Spot[] way;
         public int at;
@@ -47,7 +49,9 @@ public class CuredVisit : MonoBehaviour
     }
 
     readonly One[] ones = { new One(), new One() };
+    const float BurnFor = 1.5f;
     ContainmentInterference director;
+    OperatorFlashlight torch;
     Camera eye;
     bool running;
     int seeds;
@@ -70,6 +74,7 @@ public class CuredVisit : MonoBehaviour
     {
         director = experiment != null ? experiment.Interference : null;
         eye = view != null ? view.GetComponent<Camera>() : null;
+        torch = view != null ? view.GetComponent<OperatorFlashlight>() : null;
         // Only SCP-049 has any.
         if (body == null || director == null || office == null || experiment.Profile == null || System.Array.IndexOf(experiment.Profile.Interferences, Anomaly.TheCured) < 0) { enabled = false; return; }
         for (int i = 0; i < ones.Length; i++)
@@ -210,6 +215,25 @@ public class CuredVisit : MonoBehaviour
         else if (one.walking) Walk(one, dt);
         else if (one.Spot.place < one.upTo && t >= one.nextMove && t >= one.freeAt) Advance(one);
 
+        if (torch != null && !one.leaving)
+        {
+            bool lit = torch.Lights(one.body.Mouth) && HallStalker.Clear(eye.transform.position, one.body.Mouth);
+            one.lit = lit ? one.lit + dt * torch.Level : Mathf.Max(0f, one.lit - dt * 0.6f);
+            if (one.undone == null) one.undone = BeamBurn.Of(one.body.gameObject, 1.8f);
+            one.undone.Set(one.lit / BurnFor, one.body.Mouth, torch.Beam.transform.forward);
+            if (one.lit >= BurnFor)
+            {
+                Moan(one, 0.6f);
+                one.undone.Gone(one.body.Mouth, torch.Beam.transform.forward);
+                torch.Falter(0.22f);
+                Vanish(one);
+                // He comes up the same hall again, from its far end.
+                one.at = 0;
+                one.appearAt = t + Random.Range(5f, 8f);
+                experiment.Banished(0.06f, "The light went through him. He will be back.");
+                return;
+            }
+        }
         if (one.landAt > 0f && t >= one.landAt) Land(one);
         if (one.freeAt > 0f && t >= one.freeAt && !one.walking && !one.leaving) { one.freeAt = 0f; one.body.Stand(); }
         if (t >= one.moanAt) Moan(one, one.Spot.place >= Office.Place.Glass ? 0.8f : 0.55f);
@@ -343,6 +367,7 @@ public class CuredVisit : MonoBehaviour
     void Vanish(One one)
     {
         one.body.Visible = false;
+        one.lit = 0f;
         one.leaving = one.walking = false;
         one.blinkAt = one.landAt = -1f;
         one.glow.enabled = false;

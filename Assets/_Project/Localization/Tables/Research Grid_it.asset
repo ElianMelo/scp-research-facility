@@ -572,10 +572,9 @@ MonoBehaviour:
     m_Localized: SCP-049 // ALA FONETICA
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256001
-    m_Localized: Autorizza i test su SCP-049 e apre la CAM 04 alle prove di risposta
-      fonetica, con lui o con qualsiasi soggetto autorizzato. Si parte con due cartucce
-      di frasi, una voce neutra e una portante fissa.
+  - m_Id: 282919365349376
+    m_Localized: "Dopo ogni trasmissione la luce nei cursori corre nel verso che
+      vuole il soggetto. Una buona SINTONIA vale di pi\xF9."
     m_Metadata:
       m_Items: []
   - m_Id: 56338256002
@@ -598,17 +597,8 @@ MonoBehaviour:
     m_Localized: EQUALIZZATORE DEI TONI
     m_Metadata:
       m_Items: []
-  - m_Id: 56338256007
-    m_Localized: Monta PAURA, TRISTEZZA e GIOIA sull'equalizzatore.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338256008
     m_Localized: INTONAZIONI OSTILI
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338256009
-    m_Localized: Monta RABBIA e DISPERAZIONE. A volte un soggetto le vuole; spesso
-      lo provocano.
     m_Metadata:
       m_Items: []
   - m_Id: 56338256012
@@ -847,6 +837,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52956875821062
     m_Localized: +{0}% DI CONOSCENZA CHIMICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919369543680
+    m_Localized: "Ci\xF2 che \xE8 detto con rabbia o disperazione rende fino alla
+      met\xE0 in pi\xF9 finch\xE9 si sente. Provoca come prima."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282919285657600
+    m_Localized: Autorizza i test su SCP-049 e apre la CAM 04 alle prove di risposta
+      fonetica, con lui o con qualsiasi soggetto autorizzato. Si parte con due cartucce
+      di frasi, tutti i toni di voce e una portante fissa.
     m_Metadata:
       m_Items: []
   references:

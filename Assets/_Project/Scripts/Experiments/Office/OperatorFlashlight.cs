@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>
 /// The operator's flashlight: held on with F, it swings a little behind the head and runs down
 /// quickly, browning out before it dies, and charges again slowly in its cradle. It is the only
-/// light the operator can point: light drives some of what comes up the halls away, and shows the
-/// rest for what it is (HallStalker).
+/// light the operator can point: held on a figure in the halls, on a shadow on the wall or on somebody at the
+/// end of a corridor that isn't there, it makes them go (BeamBurn), and the subject quiets a little.
 /// </summary>
 public class OperatorFlashlight : MonoBehaviour
 {
@@ -39,6 +39,9 @@ public class OperatorFlashlight : MonoBehaviour
         beam.enabled = false;
         aim = view != null ? view.transform.rotation : Quaternion.identity;
     }
+
+    /// <summary>It drops out for a moment.</summary>
+    public void Falter(float seconds) { failUntil = Time.time + seconds; failLevel = 0f; }
 
     /// <summary>Whether the beam falls on a point (within its bright middle).</summary>
     public bool Lights(Vector3 point)
