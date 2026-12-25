@@ -87,7 +87,7 @@ internal sealed class OfficeKit
         black = Lit("Black", "Office_Metal", new Color(0.05f, 0.05f, 0.05f), 0.3f, 0.5f, 0.8f);
         rubber = Lit("Rubber", null, new Color(0.03f, 0.03f, 0.03f), 0f, 0.35f, 1f);
         pipe = Lit(id + "_Pipe", "Office_Metal", Color.Lerp(look.hallDado, new Color(0.3f, 0.2f, 0.13f), 0.45f), 0.7f, 0.9f, 0.7f);
-        tube = Unlit("Tube", look.lamp);
+        tube = Unlit(id + "_Tube", look.lamp);
         shaft = Shaded("LightShaft", "SCP/Office/LightShaft", m => m.SetFloat("_Strength", 0.05f));
         glass = Shaded(id + "_Glass", "SCP/Office/Glass", m =>
         {

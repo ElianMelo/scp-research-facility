@@ -69,6 +69,8 @@ crashlytics-build.properties
 
 # Packed Addressables
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+# The folder that a build makes for them, which holds nothing else
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/Windows.meta
 
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta

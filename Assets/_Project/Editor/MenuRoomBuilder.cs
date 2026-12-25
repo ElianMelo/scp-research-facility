@@ -130,6 +130,10 @@ internal static class MenuRoomBuilder
         mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
         mat.SetFloat("_Surface", 1f);
         mat.SetFloat("_Blend", 0f);
+        // URP works these out again whenever it checks the material: say it its way, or the file changes back and forth.
+        mat.SetFloat("_BlendModePreserveSpecular", 0f);
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.SetFloat("_QueueOffset", -10f);
         mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
         mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
         mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);

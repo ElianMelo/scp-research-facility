@@ -682,6 +682,8 @@ public static class TripoMockupKit
         var mat = TripoReviewScenes.GetOrCreateMaterial(materialName, color);
         mat.CopyPropertiesFromMaterial(source);
         mat.SetColor("_BaseColor", color);
+        // URP keeps the old name for the colour in step by itself, which would change the file again later.
+        mat.SetColor("_Color", color);
         EditorUtility.SetDirty(mat);
         go.GetComponent<Renderer>().sharedMaterial = mat;
     }
