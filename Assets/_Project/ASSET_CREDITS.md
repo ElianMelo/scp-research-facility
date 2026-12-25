@@ -5,8 +5,9 @@ Where the control rooms' controls, props and recorded sounds come from, and what
 | Source | Used for | Licence | In the repo? |
 |---|---|---|---|
 | Free Asset Store packs (below) | Levers, buttons, sliders, the hall breaker, props, SCP-049-2's body, screams | Standard Unity Asset Store EULA | No: `Assets/_Licensed/`, which git ignores |
-| "Pro Sound Collection", Gamemaster Audio | Control, door, machine and ambience recordings | Unity Asset Store EULA (paid, one of the owner's packs) | No: `Assets/_Licensed/` |
+| "Pro Sound Collection" and "Magic and Spell Sounds", Gamemaster Audio | Control, door, machine, ambience, body, paper and typewriter recordings | Unity Asset Store EULA (paid, two of the owner's packs) | No: `Assets/_Licensed/` |
 | CC0 packs from OpenGameArt (below) | The same sounds, for a copy of the project without the pack above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes: `Resources/Sounds/` |
+| LibriVox readings and other free recordings (below) | Everything that is spoken, the whispers, a music box, a buzzer, a Geiger counter | Public domain, CC0, CC BY 3.0 | Yes: `Resources/Sounds/` |
 | SCP Unity asset pack, `Models/FPS Arms` | The operator's bare hands and their skin, adapted | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Yes: `Models/Hands/LabCoat/`, under the same licence |
 | "Special Elite", Astigmatic (Brian J. Bonislawsky) | The SCP file's typewriter | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Yes: `Fonts/ScpFile/`, with the licence |
 | "Oswald", The Oswald Project Authors; "Indie Flower", Kimberly Geswein | The SCP file's headings; Dr. C.'s handwriting | [SIL OFL 1.1](https://openfontlicense.org) | Yes: `Fonts/ScpFile/`, with the licence |
@@ -60,9 +61,30 @@ The recordings are cut into the game's clips by `Tools/Blender/cut_sounds.py` wi
 | [Zombie Monster Animations FREE](https://assetstore.unity.com/packages/package/259680) | Kevin Iglesias | His blow and his flinch (see `Models/ANIMATION_CREDITS.md`) |
 | [Idle MoCap](https://assetstore.unity.com/packages/package/28345) | Morro Motion | Some of SCP-049's manners (see `Models/ANIMATION_CREDITS.md`) |
 | [Mangled Screams](https://assetstore.unity.com/packages/package/64088) | SoundBits | The screams of the hijack, cries, moans |
-| [SoundBits Free Sound FX Collection](https://assetstore.unity.com/packages/package/31837) | SoundBits | The same, and blows on the glass |
+| [SoundBits Free Sound FX Collection](https://assetstore.unity.com/packages/package/31837) | SoundBits | The same, blows on the glass, wet sounds, a typewriter |
+| UI - Mechanical Free Sample Pack | InspectorJ | The menus' and the grid's sounds |
 
 Fetched as well, but not used yet: [Megapoly.Art Vintage Control Room](https://assetstore.unity.com/packages/package/190538) (Megapoly Art), [Retro Electro Free](https://assetstore.unity.com/packages/package/138631) (Ex Lumina Corp), [Keypad FREE](https://assetstore.unity.com/packages/package/262151) (Navarone), [Pipes FREE Collection](https://assetstore.unity.com/packages/package/215079) (DEXSOFT), [Old Office Props Free](https://assetstore.unity.com/packages/package/53735) (Jake Sullivan).
+
+## Voices
+
+What is spoken in the game was read by volunteers of [LibriVox](https://librivox.org), whose recordings are in the public domain and kept by the [Internet Archive](https://archive.org). Nothing has to be credited; they are named anyway. A few words were cut out of each reading, some lines are put together from two or three, and all of them are changed to sound like the subject, the intercom or a camera's microphone (`Tools/Blender/cut_sounds.py`). `Tools/Blender/readings.tsv` says which recording and which seconds of it every one comes from, and `fetch_readings.py` gets them again.
+
+| Who speaks | Clips | Reader |
+|---|---|---|
+| SCP-049 | `LineEvening` … `LineCured`, `VoiceDoctor` | [Richard Kilmer](https://librivox.org/reader/4078) |
+| The voice SCP-939 took, in its ending | `LineHello`, `LinePlease`, `LineThere` | [Lynne T](https://librivox.org/reader/7756) |
+| The operator | `LineOperator` | [David Wales](https://librivox.org/reader/6454) |
+| SCP-939 over the intercom | `VoiceMimic` | [Tom Weiss](https://librivox.org/reader/3488), [Sonia](https://librivox.org/reader/10179), [Patti Cunningham](https://librivox.org/reader/4145), [SionedV](https://librivox.org/reader/9779), [Corinna Schultz](https://librivox.org/reader/5570), [Crln Yldz Ksr](https://librivox.org/reader/5244), [Mark F. Smith](https://librivox.org/reader/204), [Roger Melin](https://librivox.org/reader/2156), [Deon Gines](https://librivox.org/reader/7879) |
+| The phonetic room's cartridges | `Phrase` | [Daryl Wor](https://librivox.org/reader/6415) |
+
+## Other free recordings
+
+| Recording | Author | Licence | Used for |
+|---|---|---|---|
+| [LICH_REAPER's Horror Voicepack](https://opengameart.org/content/lichs-horror-voicepack) | LICH_REAPER | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), adapted. Credit asked for: "LICH_REAPER's Horror Voicepack - https://www.youtube.com/watch?v=7gf5eoXsLYg" | The whispers (`VoiceWhisper`) |
+| [Plush music box #2](https://bigsoundbank.com/plush-music-box-2-s0416.html) and a low continuous buzzer (no. 0593) | Joseph Sardin, BigSoundBank | CC0 | The music box down the hall, the buzzer of a refused control |
+| [Geiger counter](https://freesound.org/s/555933/) | cookies+policy, Freesound | CC0 | The Geiger counter's ticks |
 
 ## CC0 sounds
 

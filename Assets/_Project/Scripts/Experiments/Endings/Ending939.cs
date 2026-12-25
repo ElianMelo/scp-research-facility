@@ -11,7 +11,8 @@ using UnityEngine;
 /// </summary>
 public sealed class Ending939 : Ending
 {
-    const string Hello = "HH AH L OW1 ? IH Z S AH1 M B AA D IY IH N DH EH1 R ?";
+    const string Hello = "HH AH L OW1 ? HH UW1 IH Z DH EH1 R ?";
+    const string Anybody = "HH AH L OW1 ? IH Z DH EH1 R EH1 N IY B AA D IY DH EH1 R ?";
     const string Please = "P L IY1 Z . DH EY T UH K DH AX AH1 DH ER Z . L EH1 T M IY IH1 N .";
     const string There = "DH EH1 R Y UW AA1 R .";
 
@@ -26,9 +27,9 @@ public sealed class Ending939 : Ending
 
     protected override IEnumerator Story()
     {
-        var hello = EndingVoice.Say(EndingVoice.Who.Stolen, Hello, 0.4f);
-        var please = EndingVoice.Say(EndingVoice.Who.Stolen, Please, 0.35f);
-        var there = EndingVoice.Say(EndingVoice.Who.Stolen, There, 0.05f);
+        var hello = EndingVoice.Say(EndingVoice.Who.Stolen, "LineHello", Hello, 0.4f);
+        var please = EndingVoice.Say(EndingVoice.Who.Stolen, "LinePlease", Please, 0.35f);
+        var there = EndingVoice.Say(EndingVoice.Who.Stolen, "LineThere", There, 0.05f);
         var way = AnyWay();
         var door = way.frame + Vector3.up * 1.05f;
         var toDoor = Vector3.ProjectOnPlane(way.frame - seat, Vector3.up).normalized;
@@ -54,7 +55,7 @@ public sealed class Ending939 : Ending
         // ---- somebody at the door.
         yield return Shot(5.2f, (t, u) =>
         {
-            if (At(0.25f)) Say(hello, "Hello?   ...is somebody in there?", 0.62f, way.hall + Vector3.up);
+            if (At(0.25f)) Say(hello, "Hello?   Who is there?", 0.62f, way.hall + Vector3.up);
             if (t > 0.7f) Look(door, 1.1f);
             Zoom(BaseFov - 9f * Smooth(1.5f, 5f, t), 1f);
         });
@@ -168,7 +169,7 @@ public sealed class Ending939 : Ending
         var infrared = Lamp("Infrared", lens, Color.white, 9f, 5.5f, Everything, Vector3.Lerp(way.In(0.4f) + Vector3.up * 0.5f, chair, 0.4f), 100f, true);
         one.Stand(way.In(0.65f), -way.inward);
         one.Act("Call", 0f, 0.7f, 0f);
-        var own = EndingVoice.Say(EndingVoice.Who.Operator, Hello, 0.35f, true);
+        var own = EndingVoice.Say(EndingVoice.Who.Operator, "LineOperator", Anybody, 0.35f, true);
         // It gives off heat: in infrared it is the brightest thing in the room.
         var warmth = Lamp("Warmth", Vector3.Lerp(way.In(0.6f), lens, 0.45f), Color.white, 5f, 5f, OnlyThem);
         Camera00(lens, way.In(0.5f) + Vector3.up * 0.8f, chair, "CAM 00   CONTROL ROOM\nINFRARED   +00:40:12");
@@ -176,9 +177,9 @@ public sealed class Ending939 : Ending
         {
             if (At(0f)) Under(AnomalyAudio.Hum(), 0.12f);
             one.Jaw(17f + 3f * Mathf.Sin(t * 1.3f));
-            if (At(1.7f)) Say(own, "Hello?   ...is somebody in there?", 0.7f, null, 1f, 1.2f);
+            if (At(1.7f)) Say(own, "Hello?   Is there anybody there?", 0.7f, null, 1f, 1.2f);
             if (At(4.1f)) Label("CAM 00   CONTROL ROOM\nINFRARED   +00:40:12\nVOICE MATCH:  OPERATOR ON DUTY");
-            if (At(4.1f)) Sound(AnomalyAudio.Tick(), 0.3f);
+            if (At(4.1f)) Sound(AnomalyAudio.Click(), 0.3f);
             foreach (float at in new[] { 6.0f, 6.55f, 7.1f, 7.62f, 8.1f }) if (At(at)) Sound(OfficeAudio.Step(0, Mathf.RoundToInt(at * 9f)), 0.1f + (at - 6f) * 0.12f, 0.95f);
             // Somebody is coming to see. It steps back from the door, out of the light of it.
             if (t > 6.9f) one.Watch(one.At + one.Forward * 3f + Vector3.up * 0.4f, 0.7f, 0.6f);

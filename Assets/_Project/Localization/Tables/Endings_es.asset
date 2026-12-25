@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Localized: "\xBFHola?   ...\xBFhay alguien ah\xED?"
+    m_Localized: "\xBFHola?   \xBFQui\xE9n est\xE1 ah\xED?"
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -78,15 +78,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Localized: No tiene buen aspecto.
+    m_Localized: No tiene muy buen aspecto.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Localized: Shh.   La huelo en usted.
+    m_Localized: Silencio.   La veo en sus ojos.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
-    m_Localized: La Pestilencia.
+    m_Localized: Pestilencia.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247630
@@ -94,7 +94,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Localized: Quieto.   Lo peor ha pasado.
+    m_Localized: "Quieto.   Est\xE1 usted bien."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -198,6 +198,10 @@ MonoBehaviour:
   - m_Id: 55759441938
     m_Localized: "Volvi\xF3 cincuenta minutos despu\xE9s. Se sabe que SCP-106 suelta
       a algunas de las personas que se lleva. Se cree que le gusta volver a empezar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Localized: "\xBFHola?   \xBFHay alguien ah\xED?"
     m_Metadata:
       m_Items: []
   references:

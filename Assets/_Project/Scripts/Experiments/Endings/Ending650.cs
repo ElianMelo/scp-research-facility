@@ -51,7 +51,7 @@ public sealed class Ending650 : Ending
             ScreenLight = 0.75f;
             if (At(0.4f)) { breathRate = 14f; breathVolume = 0.16f; }
             if (At(0.7f)) Write("OBSERVERS REQUIRED:  3\nOBSERVERS PRESENT:  1", 3.0f);
-            if (At(0.7f)) Sound(AnomalyAudio.Tick(), 0.25f);
+            if (At(0.7f)) Sound(AnomalyAudio.Click(), 0.25f);
             if (t < 2.5f) Look(Monitor, 0.8f);
             else Look(way.frame + Vector3.up * 1.35f, 1.1f);
         });

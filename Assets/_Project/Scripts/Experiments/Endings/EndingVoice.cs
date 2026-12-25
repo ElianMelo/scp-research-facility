@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Says the lines of the endings: a small formant synthesizer that speaks real words, sound by sound (AnomalyAudio's
-/// voices only murmur). It is no recording and doesn't pretend to be one; with the words under the picture they are
-/// heard. Each speaker is a throat of its own: the voice SCP-939 stole and, afterwards, the operator's; SCP-049 behind
+/// Says the lines of the endings. Each is a recording of somebody reading (Line... in the SoundBank, from LibriVox: see
+/// ASSET_CREDITS.md). For a copy of the game without them there is a small formant synthesizer here that speaks real
+/// words, sound by sound (AnomalyAudio's voices only murmur); with the words under the picture they are heard. Each speaker is a throat of its own: the voice SCP-939 stole and, afterwards, the operator's; SCP-049 behind
 /// its mask. A line said twice is the same sound twice, which is how 939 repeats itself.
 ///
 /// Lines are written in sounds (the ARPAbet names, a 1 after a vowel for stress), with , . and ? for the pauses and
@@ -48,9 +48,12 @@ public static class EndingVoice
     static Sound Stop(float at, float hiss, float voice) =>
         new Sound { from = new Vector3(280, at < 1000 ? 850 : at > 3000 ? 1750 : 2100, 2500), to = new Vector3(280, at < 1000 ? 850 : at > 3000 ? 1750 : 2100, 2500), ms = 52, hiss = hiss, at = at, wide = at * 0.45f, voice = voice, kind = 's' };
 
-    /// <summary>A line, once as it is and then kept. echo: how much of a bare room is round it. radio: through a security camera's microphone.</summary>
-    public static AudioClip Say(Who who, string line, float echo = 0.25f, bool radio = false) =>
-        AnomalyAudio.Cached($"say{who}{radio}{echo:0.0}{line}", () =>
+    /// <summary>
+    /// A line: the recording called take, which has its room and its throat in it already, or else spoken here, once as it is and
+    /// then kept. echo: how much of a bare room is round it. radio: through a security camera's microphone.
+    /// </summary>
+    public static AudioClip Say(Who who, string take, string line, float echo = 0.25f, bool radio = false) =>
+        SoundBank.Take(take) ?? AnomalyAudio.Cached($"say{who}{radio}{echo:0.0}{line}", () =>
         {
             var d = Speak(who, line, 1f);
             // Under the voice 939 has taken there is always its own throat, an octave down and never quite together with it.

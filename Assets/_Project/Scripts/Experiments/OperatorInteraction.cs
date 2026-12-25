@@ -184,7 +184,7 @@ public class OperatorInteraction : MonoBehaviour
         audioSource.minDistance = 0.8f;
         audioSource.maxDistance = 8f;
         audioSource.dopplerLevel = 0f;
-        clickClip = MakeClick();
+        clickClip = SoundBank.Take("Tap") ?? MakeClick();
         PanelControl.Feedback = PlayTouch;
         solid = new HashSet<Collider>(blockers ?? new Collider[0]);
         if (hoverLabel != null)

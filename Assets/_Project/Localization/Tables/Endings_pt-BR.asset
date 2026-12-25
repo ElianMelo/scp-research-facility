@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Localized: "Ol\xE1?   ...tem algu\xE9m a\xED?"
+    m_Localized: "Ol\xE1?   Quem est\xE1 a\xED?"
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -72,15 +72,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Localized: "Voc\xEA n\xE3o parece bem."
+    m_Localized: "Voc\xEA n\xE3o parece nada bem."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Localized: "Shh.   Eu sinto o cheiro dela em voc\xEA."
+    m_Localized: "Sil\xEAncio.   Eu a vejo nos seus olhos."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
-    m_Localized: "A Pestil\xEAncia."
+    m_Localized: "Pestil\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247630
@@ -88,7 +88,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Localized: "Fique quieto.   O pior j\xE1 passou."
+    m_Localized: "Fique quieto.   Est\xE1 tudo bem."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -192,6 +192,10 @@ MonoBehaviour:
   - m_Id: 55759441938
     m_Localized: "Ele voltou cinquenta minutos depois. Sabe-se que SCP-106 solta
       algumas das pessoas que leva. Acredita-se que goste de come\xE7ar de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Localized: "Ol\xE1?   Tem algu\xE9m a\xED?"
     m_Metadata:
       m_Items: []
   references:

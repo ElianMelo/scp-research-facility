@@ -63,13 +63,28 @@ AK STUDIO ART | Surveillance Camera
 Studio New Punch | Zombie Male
 
 #SOUND
-Gamemaster Audio | Pro Sound Collection
+Gamemaster Audio | Pro Sound Collection, Magic and Spell Sounds
 SoundBits | Mangled Screams, Free Sound FX Collection
+InspectorJ | UI - Mechanical
+LICH_REAPER's Horror Voicepack | CC BY 3.0, adapted
+youtube.com/watch?v=7gf5eoXsLYg
+BigSoundBank | Music box, buzzer, CC0
+cookies+policy | Geiger counter, CC0
 And on opengameart.org, given to everyone under CC0
 bart, CleytonKauffman, rubberduck, primbal, themightyglider
 StarNinjas, OwlishMedia, AntumDeluge, Ogrebane, sinny
 0new4y, YCbCr, qubodup, psychhead_, BMacZero, Thimras
 Darsycho, Spring Spring, SketchMan3, yd
+
+#VOICES
+Read for LibriVox, in the public domain, and changed for the game
+Richard Kilmer | SCP-049
+Lynne T | the voice SCP-939 took
+David Wales | the operator
+Daryl Wor | the phonetic cartridges
+Over the intercom: Tom Weiss, Sonia, Patti Cunningham
+SionedV, Corinna Schultz, Crln Yldz Ksr, Mark F. Smith
+Roger Melin, Deon Gines
 
 #MADE WITH
 Unity

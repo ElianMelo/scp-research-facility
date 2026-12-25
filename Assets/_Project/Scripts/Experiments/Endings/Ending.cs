@@ -783,7 +783,7 @@ public abstract class Ending : MonoBehaviour
             {
                 shown += dt * 62f;
                 tick -= dt;
-                if (tick <= 0f) { tick = 0.055f; Sound(AnomalyAudio.Tick(), 0.10f, UnityEngine.Random.Range(1.3f, 1.6f)); }
+                if (tick <= 0f) { tick = 0.055f; Sound(AnomalyAudio.Click(), 0.10f, UnityEngine.Random.Range(1.3f, 1.6f)); }
                 text.maxVisibleCharacters = Mathf.FloorToInt(shown);
             }
             else since += dt;

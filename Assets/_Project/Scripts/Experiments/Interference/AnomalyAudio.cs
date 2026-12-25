@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The sounds of interference. Those with a recording in the SoundBank play it; the rest, and any
-/// whose recording is missing, are synthesized: voices made by
-/// formant synthesis, a glottal pulse train shaped by three vowel resonances gliding from syllable
-/// to syllable, pushed through a bad intercom; thuds and bangs; loops for rumble, drone, hum and
+/// The sounds of interference. Every one of them is a recording in the SoundBank; the code under each
+/// is only for a copy of the game that lacks that recording (the Asset Store's are not in the repo):
+/// voices made by formant synthesis, a glottal pulse train shaped by three vowel resonances gliding from
+/// syllable to syllable, pushed through a bad intercom; thuds and bangs; loops for rumble, drone, hum and
 /// sizzling corrosion; Geiger ticks; the relay of a countermeasure.
 /// Clips are made once and cached.
 /// </summary>
@@ -93,7 +93,7 @@ public static class AnomalyAudio
     public static AudioClip Snarl(int seed) => SoundBank.Take("Snarl", seed) ?? Voice(seed, VoiceStyle.Mimic);
 
     /// <summary>A phrase of murmured speech in a style: words you can almost make out.</summary>
-    public static AudioClip Voice(int seed, VoiceStyle style) => Cached($"voice{style}{seed}", () => MakeVoice(seed, style));
+    public static AudioClip Voice(int seed, VoiceStyle style) => SoundBank.Take("Voice" + style, seed) ?? Cached($"voice{style}{seed}", () => MakeVoice(seed, style));
 
     static AudioClip MakeVoice(int seed, VoiceStyle style)
     {
@@ -262,7 +262,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>Corrosion: hiss, crackle, the odd wet drip.</summary>
-    public static AudioClip Sizzle() => Cached("sizzle", () =>
+    public static AudioClip Sizzle() => SoundBank.Take("Sizzle") ?? Cached("sizzle", () =>
     {
         var rng = new System.Random(5);
         var d = new float[(int)(Rate * 5f)];
@@ -322,7 +322,12 @@ public static class AnomalyAudio
     // ---------------------------------------------------------------- one-shots
 
     /// <summary>One Geiger counter tick.</summary>
-    public static AudioClip Tick() => Cached("tick", () =>
+    public static AudioClip Tick() => SoundBank.Any("GeigerTick") ?? MadeTick();
+
+    /// <summary>A small dry click: a control that gives, a letter on a screen, a recording that skips. Not a Geiger counter.</summary>
+    public static AudioClip Click() => SoundBank.Any("Click") ?? MadeTick();
+
+    static AudioClip MadeTick() => Cached("tick", () =>
     {
         var rng = new System.Random(9);
         var d = new float[Rate / 120];
@@ -389,7 +394,7 @@ public static class AnomalyAudio
     });
 
     /// <summary>A countermeasure refused: a dull buzzer.</summary>
-    public static AudioClip Buzzer() => Cached("buzzer", () =>
+    public static AudioClip Buzzer() => SoundBank.Any("Buzzer") ?? Cached("buzzer", () =>
     {
         var d = new float[(int)(Rate * 0.45f)];
         for (int i = 0; i < d.Length; i++)

@@ -259,7 +259,7 @@ public abstract class CountermeasureStation : MonoBehaviour
     {
         answered = true;
         Tell();
-        for (int i = 0; i < Axes; i++) OfficeAmbience.At(settings[i].transform.position, AnomalyAudio.Tick(), 0.5f, Way(i) == 0 ? 1.5f : 0.75f);
+        for (int i = 0; i < Axes; i++) OfficeAmbience.At(settings[i].transform.position, AnomalyAudio.Click(), 0.5f, Way(i) == 0 ? 1.5f : 0.75f);
         string fault = Fault;
         if (fault.Length == 0) handle.Say(Loc.T("THAT IS RIGHT. PULL IT ALL THE WAY"), 6f);
         else if (Tests >= Patient) handle.Say(fault.ToUpperInvariant(), 6f);
@@ -319,7 +319,7 @@ public abstract class CountermeasureStation : MonoBehaviour
             tugAt[i] = Time.time + Random.Range(1.9f, 2.6f);
             if (Way(i) == 0 || Stale(i) || settings[i] is not FreeControl free || free.Held) continue;
             free.Tug(-Way(i));
-            OfficeAmbience.At(free.transform.position, AnomalyAudio.Tick(), 0.12f, 0.6f);
+            OfficeAmbience.At(free.transform.position, AnomalyAudio.Click(), 0.12f, 0.6f);
         }
     }
 

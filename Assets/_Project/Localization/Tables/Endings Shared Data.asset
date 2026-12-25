@@ -28,7 +28,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Key: Hello?   ...is somebody in there?
+    m_Key: Hello?   Who is there?
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -73,15 +73,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Key: You do not look well.
+    m_Key: You don't look so very well.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Key: Shh.   I can smell it on you.
+    m_Key: Hush.   I can see it in your eyes.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
-    m_Key: The Pestilence.
+    m_Key: Pestilence.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247630
@@ -89,7 +89,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Key: Be still.   The worst is over.
+    m_Key: Be still.   You are all right.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -187,6 +187,10 @@ MonoBehaviour:
   - m_Id: 55759441938
     m_Key: It came back for them fifty minutes later. SCP-106 is known to release
       some of the people it takes. It is thought that it likes to begin again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Key: Hello?   Is there anybody there?
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Localized: "Pronto?   ...c'\xE8 qualcuno l\xE0 dentro?"
+    m_Localized: "Pronto?   Chi c'\xE8 l\xE0?"
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -77,15 +77,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Localized: Non ha una bella cera.
+    m_Localized: Non ha una gran bella cera.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Localized: Shh.   La sento su di Lei.
+    m_Localized: Silenzio.   La vedo nei Suoi occhi.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
-    m_Localized: La Pestilenza.
+    m_Localized: Pestilenza.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247630
@@ -93,7 +93,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Localized: "Stia fermo.   Il peggio \xE8 passato."
+    m_Localized: Stia fermo.   Va tutto bene.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -197,6 +197,10 @@ MonoBehaviour:
   - m_Id: 55759441938
     m_Localized: "\xC8 tornato cinquanta minuti dopo. Si sa che SCP-106 rilascia
       alcune delle persone che prende. Si pensa che gli piaccia ricominciare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Localized: "Pronto?   C'\xE8 qualcuno?"
     m_Metadata:
       m_Items: []
   references:

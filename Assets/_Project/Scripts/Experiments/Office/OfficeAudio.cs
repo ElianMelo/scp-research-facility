@@ -61,6 +61,7 @@ public static class OfficeAudio
     /// <summary>A desk fan with a worn bearing.</summary>
     public static AudioClip Fan()
     {
+        if (SoundBank.Take("Fan") is AudioClip recorded) return recorded;
         float lp = 0f;
         return Make("Fan", 4f, 107, (t, r) =>
         {
@@ -115,6 +116,7 @@ public static class OfficeAudio
     /// <summary>A control with bad contacts (ControlFaults).</summary>
     public static AudioClip BadContact()
     {
+        if (SoundBank.Take("BadContact") is AudioClip recorded) return recorded;
         float lp = 0f, spit = 0f;
         return Make("BadContact", 2.3f, 211, (t, r) =>
         {
@@ -254,10 +256,10 @@ public static class OfficeAudio
     }
 
     /// <summary>
-    /// A music box running down, badly out of tune, in some room along the hall. A few plain notes,
-    /// not a tune anyone wrote.
+    /// A music box running down in some room along the hall. Without the recording, a few plain notes
+    /// badly out of tune, not a tune anyone wrote.
     /// </summary>
-    public static AudioClip MusicBox() => AnomalyAudio.Cached("office_MusicBox", () =>
+    public static AudioClip MusicBox() => SoundBank.Any("MusicBox") ?? AnomalyAudio.Cached("office_MusicBox", () =>
     {
         var rng = new System.Random(193);
         float[] scale = { 659.3f, 783.99f, 880f, 987.8f, 1174.7f, 1318.5f };

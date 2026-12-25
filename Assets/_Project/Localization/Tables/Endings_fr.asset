@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Localized: "All\xF4\_?   ...il y a quelqu'un\_?"
+    m_Localized: "All\xF4\_?   Qui est l\xE0\_?"
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -72,11 +72,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Localized: Vous n'avez pas bonne mine.
+    m_Localized: "Vous n'avez pas tr\xE8s bonne mine."
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Localized: Chut.   Je la sens sur vous.
+    m_Localized: Chut.   Je la vois dans vos yeux.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
@@ -88,7 +88,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Localized: "Ne bougez pas.   Le pire est pass\xE9."
+    m_Localized: Ne bougez pas.   Tout va bien.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -182,6 +182,10 @@ MonoBehaviour:
   - m_Id: 55759441938
     m_Localized: "Il est revenu cinquante minutes plus tard. On sait que SCP-106
       rel\xE2che certains de ceux qu'il prend. On pense qu'il aime recommencer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Localized: "All\xF4\_?   Il y a quelqu'un\_?"
     m_Metadata:
       m_Items: []
   references:

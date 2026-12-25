@@ -177,7 +177,7 @@ public class PhoneticExperiment : ExperimentController
         Transmitted?.Invoke(phrase, emotion, freq);
         if (speaker != null)
         {
-            speaker.clip = Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
+            speaker.clip = Transmission(phrase, emotion, freq);
             speaker.Play();
         }
     }
@@ -339,7 +339,52 @@ public class PhoneticExperiment : ExperimentController
     }
 
     /// <summary>
-    /// The phrase as the emitter plays it: a carrier tone gated into syllables, shaped by the
+    /// The phrase as the emitter plays it: somebody reading it out (Phrase in the SoundBank), on the carrier. The inflection
+    /// bends the voice and the carrier buzzes through every syllable, so that the dial is always heard. Each is made once and kept.
+    /// </summary>
+    static AudioClip Transmission(int phrase, int emotion, int freq)
+    {
+        var said = SoundBank.Take("Phrase", phrase);
+        if (said == null) return Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
+        return AnomalyAudio.Cached($"phrase{phrase}{emotion}{freq}", () =>
+        {
+            var voice = new float[said.samples * said.channels];
+            if (!said.LoadAudioData() || !said.GetData(voice, 0)) return Tone(Hz[freq], emotion, Phrases[phrase].Split(' ').Length);
+            int rate = said.frequency;
+            var data = new System.Collections.Generic.List<float>(voice.Length * 2);
+            float at = 0f, phase = 0f, loud = 0f;
+            while (at < voice.Length - 1)
+            {
+                float t = data.Count / (float)rate, u = at / voice.Length;
+                // Faster is higher: how the voice is bent, and the carrier with it.
+                float bend = emotion switch
+                {
+                    1 => 1.07f + 0.055f * Mathf.Sin(t * 2f * Mathf.PI * 9f),
+                    2 => Mathf.Lerp(0.95f, 0.78f, u),
+                    3 => 0.94f,
+                    4 => Mathf.Lerp(1.02f, 1.2f, u),
+                    5 => 1.1f + 0.09f * Mathf.Sin(t * 2f * Mathf.PI * 3f),
+                    _ => 1f,
+                };
+                int i = (int)at;
+                float s = Mathf.Lerp(voice[i], voice[i + 1], at - i);
+                at += bend;
+                if (emotion == 3) s = (float)System.Math.Tanh(s * 4f) * 0.6f;
+                loud = Mathf.Max(Mathf.Abs(s), loud - loud * 40f / rate);
+                phase = (phase + Hz[freq] * bend / rate) % 1f;
+                float carrier = Mathf.Sin(2f * Mathf.PI * phase);
+                data.Add(s * (0.62f + 0.38f * carrier) + carrier * loud * 0.22f);
+            }
+            var made = data.ToArray();
+            AnomalyAudio.Normalize(made, 0.8f);
+            var clip = AudioClip.Create("Transmission", made.Length, 1, rate, false);
+            clip.SetData(made, 0);
+            return clip;
+        });
+    }
+
+    /// <summary>
+    /// The phrase without its recording: a carrier tone gated into syllables, shaped by the
     /// inflection (fear trembles, sadness falls, anger is harsh, joy rises, desperation wavers).
     /// </summary>
     static AudioClip Tone(float frequency, int emotion, int words)

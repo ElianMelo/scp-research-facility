@@ -586,7 +586,7 @@ public class RoomAfflictions : MonoBehaviour
             // Something tears, and is sewn.
             case Affliction.Stitch: OfficeAmbience.At(at, OfficeAudio.Scrape(Random.Range(0, 3)), volume * 0.8f, Random.Range(0.8f, 1.05f), 9f); break;
             case Affliction.Breath: OfficeAmbience.At(at, OfficeAudio.Groan(Random.Range(0, 4)), volume * 0.8f, Random.Range(0.7f, 0.9f), 9f); break;
-            case Affliction.Record: OfficeAmbience.At(at, AnomalyAudio.Tick(), volume, Random.Range(0.5f, 0.8f), 9f); break;
+            case Affliction.Record: OfficeAmbience.At(at, AnomalyAudio.Click(), volume, Random.Range(0.5f, 0.8f), 9f); break;
             case Affliction.Flood: OfficeAmbience.At(at, OfficeAudio.Drip(Random.Range(0, 9)), volume, 0.55f, 9f); break;
             case Affliction.Rise: OfficeAmbience.At(at, OfficeAudio.Drip(Random.Range(0, 9)), volume, 1.35f, 9f); break;
             case Affliction.Dark: OfficeAmbience.At(at, OfficeAudio.Scrape(Random.Range(0, 2)), volume, 0.7f, 9f); break;

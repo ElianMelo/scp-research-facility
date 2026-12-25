@@ -54,17 +54,24 @@ PACKS = {
 FINE = {"Cured": 2048}
 
 
-# The clips that Tools/Blender/cut_sounds.py works from, of Gamemaster Audio's Pro Sound Collection (a paid pack) and
-# of SoundBits' two free ones (64088, 31837). They go to folders Unity does not import; without them the game plays
-# the CC0 recordings in Resources/Sounds, or makes the sound in code.
+# The clips that Tools/Blender/cut_sounds.py works from: Gamemaster Audio's Pro Sound Collection and Magic and Spell
+# Sounds (paid packs), SoundBits' two free ones (64088, 31837), and InspectorJ's free mechanical interface sounds. They
+# go to folders Unity does not import; without them the game plays the CC0 recordings in Resources/Sounds.
 PRO_SOUND = (r"/(switch_button_push|lever_turn_push_crank_handle|lever_small_winding|metal_small_gear_lever_winding|door_lock_(slide|open|close|turn)"
           r"|metal_door_hatch_close_slam|door_hatch_squeak|metal_low_creaking_ship_structure|metal_scrape_deep_grind_squeak|light_fluorescent_hum_flicker"
           r"|movie_camera_vintage_lever|small_object_close_lid|hum_electric|background_(room_interior_hum|steam_boiler)|wind_cold_howling_haunted"
-          r"|voice_monster_roar_growl_groan_distant|cinematic_deep_boom_impact|radio_tv_electronic_static|water_drop_drip_single|metal_hit_small)_[^/]*\.wav$")
+          r"|voice_monster_roar_growl_groan_distant|cinematic_deep_boom_impact|radio_tv_electronic_static|water_drop_drip_single|metal_hit_small"
+          r"|background_(fan_air_vent|hum_air_fan_device|air_vent_vacumm_hum_motor|gas_air_vent_hiss)|electric_sparks_lightning|cooking_sizzle|taser_stun_gun"
+          r"|gas_leak|hydraulic_strut|car_window_open_close_whir|troll_monster_breath|zombie_voice_(breathing|eating)|bone_break_neck|comedy_bite_creature"
+          r"|voice_male_[bc]_breath|bullet_impact_body_thump|impact_deep_thud|metal_drum_impact|metal_impact_light|footstep_(concrete|mud)_(walk|land)"
+          r"|engine_dying|sci-fi_(power_down_object|sub_bass_rumble)|cinematic_(LowDrone|deep_bass_rumble)|typing_keystroke_single_hard|ui_(stamp|menu_button_error)"
+          r"|printer_scanner|bell_(med|large|small)_ringing|glass_(break|smash|shatter|impact)[a-z_]*small|ghost_witch_voice_hiss|heart_?beat|knock)[^/]*\.wav$")
 SOUNDS = {
     "ProSound": ("Pro Sound Collection", PRO_SOUND),
+    "Magic": ("Magic and Spell Sounds", r"/(boiling_bubbling_water_gurgle|cinematic_deep_low_whoosh_impact|magic_spell_book_page_turn)_[^/]*\.wav$"),
     "Screams": ("Mangled Screams Free", r"_(mangled_scream|voxpat)_[^/]*\.wav$"),
-    "SoundBits": ("SoundBits Free Sound FX Collection", r"/(scsh_|ss2-[hm]_|sotd_2013-10-(22|30|31)|cs-d_glass|jmg_|jg_|ucns_|oc_door|ji-e2_|dark_scifi_drone|cht2_cinematic_hit)[^/]*\.wav$"),
+    "SoundBits": ("SoundBits Free Sound FX Collection", r"/(scsh_|ss2-[hm]_|sotd_2013-10-(22|30|31)|cs-d_glass|jmg_|jg_|ucns_|oc_door|ji-e2_|dark_scifi_drone|cht2_cinematic_hit|etw_)[^/]*\.wav$"),
+    "Mechanical": ("UI - Mechanical Free Sample Pack", r"/UI_Mechanical_[^/]*\.wav$"),
 }
 
 

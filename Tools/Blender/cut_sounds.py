@@ -10,7 +10,7 @@ they go in the ignored Assets/_Licensed, where they take the place of the CC0 on
     blender -b --factory-startup -P Tools/Blender/cut_sounds.py -- Assets/_Licensed/ProSound~ Assets/_Licensed/Resources/SoundsLicensed pro
 
 The screams, moans and hurt cries come from SoundBits' free packs, unpacked beside it in Screams~ and SoundBits~
-(keys "Screams" and "SoundBits" of unpack_packs.py). A clip whose pack is missing is left out, and the game makes do.
+(keys "Screams" and "SoundBits" of unpack_packs.py), a few magic and mechanical sounds from Magic~ and Mechanical~. A clip whose pack is missing is left out, and the game makes do.
 
 The packs are not in the repo: each comes from OpenGameArt (see Assets/_Project/ASSET_CREDITS.md) and is
 unpacked into its own folder, named as in the recipes below. Blender is used because its audio library
@@ -126,15 +126,44 @@ def loop(d, fade=0.6):
     return o
 
 
+def loudness_of(d, seconds):
+    """How loud it is round each moment (a running average, as np.convolve with "same" would give, but quick)."""
+    k = max(1, min(len(d), int(seconds * SR)))
+    c = np.concatenate([[0.0], np.cumsum(d ** 2)])
+    i = np.arange(len(d)) + (k - 1) // 2 + 1
+    return np.sqrt(np.maximum(0, c[np.minimum(i, len(d))] - c[np.clip(i - k, 0, len(d))]) / k)
+
+
 def steady(d, seconds=0.8, amount=0.8):
     """Evens out the slow swells of a recording meant as a bed."""
-    k = int(seconds * SR)
-    e = np.sqrt(np.convolve(d ** 2, np.ones(k) / k, "same")) + 1e-4
+    e = loudness_of(d, seconds) + 1e-4
     return d * (e.mean() / e) ** amount
 
 
 def drive(d, k=1.8):
     return np.tanh(d / max(1e-6, np.abs(d).max()) * k)
+
+
+def wind_down(path, seconds, to=0.12, **kw):
+    """A machine losing its power: a running recording slowed to a stop."""
+    d = L(path, fade=0, tail=0, **kw)[1]
+    n = int(seconds * SR)
+    speed = to + (1 - to) * np.linspace(1, 0, n) ** 1.7
+    at = np.cumsum(speed)
+    d = np.tile(d, int(at[-1] / len(d)) + 1)
+    return np.interp(at, np.arange(len(d)), d) * np.linspace(1, 0, n) ** 0.7
+
+
+def level(d, peak, loud=None):
+    """To a peak; or to a loudness (of its loudest 40 ms), with the peaks that stick out rounded off."""
+    d = d - d.mean()
+    d = d / max(1e-6, np.abs(d).max())
+    if not loud:
+        return d * peak
+    d = d * loud / max(1e-6, loudness_of(d, 0.04).max())
+    over = np.abs(d) > peak * 0.7
+    d[over] = np.sign(d[over]) * peak * (0.7 + 0.3 * np.tanh((np.abs(d[over]) / peak - 0.7) / 0.3))
+    return d
 
 
 def bed(path, seconds=None, speed=1.0, gain=1.0, hp=0, lp=0, start=0.0):
@@ -152,6 +181,86 @@ def bed(path, seconds=None, speed=1.0, gain=1.0, hp=0, lp=0, start=0.0):
 def sum_beds(*beds):
     n = min(len(b) for b in beds)
     return sum(b[:n] for b in beds)
+
+
+# ---------------------------------------------------------------- voices: words out of readings
+
+def say(name, a, b, speed=1.0, low=70):
+    """Words out of a reading: from the quietest moment near a to the quietest near b, and as loud as those of any other."""
+    d = load(f"readings/{name}.mp3")
+    e = loudness_of(d, 0.015)
+
+    def quiet(t, before, after):
+        i = max(0, int((t - before) * SR))
+        return i + int(e[i:int((t + after) * SR)].argmin())
+    d = band(d[quiet(a, 0.07, 0.03):quiet(b, 0.03, 0.12)], low, 0)
+    d[:300] *= np.linspace(0, 1, 300)
+    d[-900:] *= np.linspace(1, 0, 900)
+    e = loudness_of(d, 0.03)
+    d = d / np.sqrt((d[e > e.max() * 0.15] ** 2).mean()) * 0.1
+    return d if speed == 1.0 else faster(d, speed)
+
+
+def faster(d, speed):
+    if speed > 1:
+        d = band(d, 0, SR / 2 / speed * 0.9)
+    return np.interp(np.arange(int(len(d) / speed)) * speed, np.arange(len(d)), d)
+
+
+def line(*parts):
+    """Words one after the other; a number is a silence of so many seconds."""
+    return np.concatenate([np.zeros(int(p * SR)) if isinstance(p, float) else p for p in parts])
+
+
+def stretch(d, k):
+    """k times as long at the same pitch: overlapping pieces, each laid where it fits the one before it."""
+    w, s = int(0.04 * SR), int(0.012 * SR)
+    h = w // 2
+    n = int(len(d) * k)
+    o, win = np.zeros(n + w), np.hanning(w)
+    d = np.pad(d, (s, w + h + 2 * s + SR // 10))
+    at = s
+    for i in range(0, n, h):
+        want = d[at + h:at + h + w]
+        at = int(i / k) + s
+        if i:
+            at += int(np.correlate(d[at - s:at + s + w], want, "valid").argmax()) - s
+        o[i:i + w] += d[at:at + w] * win
+    return o[:n]
+
+
+def under(d, amount, late=0.0):
+    """A second throat an octave below, never quite together with the first."""
+    deep = stretch(faster(d, 0.5), 0.5)
+    n = int(late * SR)
+    o = np.concatenate([d, np.zeros(n + 200)])
+    m = min(len(deep), len(o) - n)
+    o[n:n + m] += deep[:m] * amount
+    return o
+
+
+def mask(d):
+    """Behind SCP-049's beak: hollow, with the edge off."""
+    late = np.concatenate([np.zeros(int(0.0013 * SR)), d])[: len(d)]
+    return band(under(d, 0.2), 60, 5200)[: len(d)] + band(d, 240, 640) * 0.45 + band(late, 300, 3000) * 0.3
+
+
+def wire(d, k=2.0):
+    """Through a cheap microphone and the loudspeaker at the other end."""
+    return drive(band(d, 420, 3100), k)
+
+
+def whisper(d, seed):
+    """Speech with the voice taken out of it: the shape of its sound, a moment at a time, filled with breath."""
+    r = np.random.default_rng(seed)
+    w, h = 1024, 256
+    win = np.hanning(w)
+    d = np.pad(d, w)
+    o = np.zeros(len(d))
+    for i in range(0, len(d) - w, h):
+        shape = np.convolve(np.abs(np.fft.rfft(d[i:i + w] * win)), np.ones(9) / 9, "same")
+        o[i:i + w] += np.fft.irfft(shape * np.exp(2j * np.pi * r.random(len(shape))), w) * win
+    return band(o, 350, 9000)
 
 
 # ---------------------------------------------------------------- the packs
@@ -442,8 +551,121 @@ PRO_RECIPES.update({
                            (SB + "ss2-h_male_scream_032", 0.9), (MS + "ms_mangled_scream_12", 0.8), (MS + "sb_mangled_scream_03", 0.85)))], 0.7),
 })
 
+# ---------------------------------------------------------------- what the code used to make by itself
+
+MG, UI, TW = "Magic~/", "Mechanical~/UI_Mechanical_", SB + "etw_3006_hammer-mechanism_random-strokes_01"
+
+
+def strokes(*times):
+    """Single strokes out of a recording of an electric typewriter."""
+    return [L(TW, start=a, length=b - a, hp=120, tail=0.05) for a, b in times]
+
+
+# (clips, peak, how loud its loudest moment is)
+PRO_RECIPES.update({
+    "Fan": (lambda: [loop(sum_beds(bed("background_fan_air_vent_loop_01", 13, gain=0.9), bed("background_hum_air_fan_device_loop_01", 13, gain=0.6, hp=70)), 0.6)], 0.6, 0.13),
+    "BadContact": (lambda: [loop(sum_beds(bed("hum_electric_sparks_interference_loop_01", 6, gain=0.9), bed("electric_sparks_lightning_loop1", 6, gain=0.35)), 0.3)], 0.7, 0.18),
+    "Sizzle": (lambda: [loop(sum_beds(bed("cooking_sizzle_fry_burn_02_loop", 14, hp=250, lp=9000, gain=0.8), bed("cooking_sizzle_fry_burn_03_loop", 14, speed=0.6, lp=4500, gain=0.5),
+                                      bed(MG + "boiling_bubbling_water_gurgle_02", 14, speed=0.8, gain=0.45)), 0.8)], 0.75, 0.15),
+    "Click": (lambda: [trim(f"typing_keystroke_single_hard_{n:02d}", hp=250, length=0.11, tail=0.05) for n in (1, 5, 7, 13)], 0.7),
+
+    # ---- the endings
+    "BreathIn": (lambda: [
+        L("voice_male_c_breath_single_02", speed=0.72, hp=120, fade=0.06, tail=0.08),
+        L("voice_male_b_breathing_08_sequence_short_02", start=0.37, length=0.29, speed=0.55, hp=120, fade=0.05, tail=0.08),
+        L("voice_male_c_breath_gasp_02", speed=0.8, hp=120, lp=8000, tail=0.08),
+    ], 0.8, 0.22),
+    "BreathOut": (lambda: [
+        L("voice_male_b_breath_sigh_06", hp=120, tail=0.25), L("voice_male_c_breath_single_01", speed=0.7, hp=120, tail=0.15), L("voice_male_b_breath_wheeze_02", length=0.62, speed=0.8, hp=120, tail=0.2),
+    ], 0.8, 0.2),
+    "Bite": (lambda: [
+        hall(mix(trim("bone_break_neck_snap_crack_03"), trim("bone_break_neck_snap_crack_01", at=0.05, gain=0.6, speed=0.8), trim(SB + "jmg_crunch_rip_014", at=0.02, gain=0.6, length=0.7, tail=0.3),
+                 trim("impact_deep_thud_bounce_05", gain=0.7), trim("zombie_voice_eating_chewing_02", at=0.26, gain=0.28, speed=0.8, tail=0.3)), 0.7, 0.1),
+    ], 0.97, 0.36),
+    "Crack": (lambda: [mix(trim("bone_break_neck_snap_crack_02", speed=0.9), trim("impact_deep_thud_bounce_01", gain=0.25)), trim("bone_break_neck_snap_crack_04", speed=0.85),
+                       mix(trim(SB + "jmg_bone-break_snap_027", length=0.8, tail=0.2), trim("bone_break_neck_snap_crack_02", at=0.03, gain=0.5, speed=0.7))], 0.9, 0.2),
+    "Wet": (lambda: [L(SB + "jmg_blood-squeeze_drip_058", start=0.03, length=0.88, speed=0.85, tail=0.2), mix(trim(SB + "jg_squeeze_spurt_13", speed=0.8, length=0.9, tail=0.3), trim("zombie_voice_eating_chewing_05", gain=0.3, speed=0.6, lp=3000, tail=0.3)),
+                     mix(L("zombie_voice_eating_slurping_blood_01", start=1.2, length=1.1, speed=0.7, lp=5000, fade=0.15, tail=0.5), trim(SB + "jg_splat_splatter_33", at=0.35, gain=0.4, speed=0.7, length=0.6, tail=0.3))], 0.8, 0.17),
+    "Ring": (lambda: [band(loop(sum_beds(bed("bell_small_ringing_04", 9, start=0.8, hp=2200, gain=0.8), bed("bell_small_ringing_01", 9, start=0.7, speed=1.6, hp=3000, gain=0.4)), 1.0), 2400, 0)], 0.45, 0.17),
+    "PowerDown": (lambda: [
+        mix((0, wind_down("background_air_vent_vacumm_hum_motor_loop_01", 2.9) * 0.9), (0, wind_down("background_steam_boiler_room_machine_loop_01", 2.4, 0.2, lp=2500) * 0.5),
+            trim(CRANK + "_med_01", gain=0.5, speed=0.8), trim(UI + "Turning-Off_02_Raw", at=0.02, gain=0.35, lp=5000)),
+    ], 0.85, 0.27),
+    "Fall": (lambda: [hall(mix(trim("bullet_impact_body_thump_05", speed=0.62), trim("impact_deep_thud_bounce_05", speed=0.9, gain=0.9), trim("bullet_impact_body_thump_01", at=0.17, speed=0.7, gain=0.45),
+                               trim("impact_deep_thud_bounce_01", at=0.18, gain=0.35)), 0.8, 0.15)], 0.97, 0.38),
+    "Swallow": (lambda: [mix(trim("footstep_mud_land_04", speed=0.42, lp=1800, tail=0.5), L(MG + "boiling_bubbling_water_gurgle_02", start=2.0, length=1.3, speed=0.55, at=0.25, lp=1400, gain=0.7, fade=0.3, tail=0.8),
+                             trim("impact_deep_thud_bounce_06", speed=0.5, gain=0.6))], 0.92, 0.32),
+
+    # ---- menus, the grid and the papers
+    "UiTick": (lambda: [trim(UI + "Move_02"), trim(UI + "Move_03")], 0.22),
+    "UiChime": (lambda: [trim(UI + "Confirm_01_FX", length=2.4, tail=1.2)], 0.5, 0.11),
+    "UiPack": (lambda: [trim(UI + "Notification_01_FX", length=2.6, tail=1.2)], 0.5, 0.11),
+    "UiBuzz": (lambda: [trim(UI + "Error_01_FX", length=1.2, tail=0.5)], 0.5, 0.13),
+    "UiClunk": (lambda: [trim(UI + "Cancel_01_FX", tail=0.3)], 0.45, 0.11),
+    "UiOpen": (lambda: [trim(UI + "Select_01_FX", length=1.4, tail=0.7)], 0.4, 0.08),
+    "UiStamp": (lambda: [mix(trim("ui_stamp_01"), trim("impact_deep_thud_bounce_08", gain=0.5, lp=700)), mix(trim("ui_stamp_02"), trim("impact_deep_thud_bounce_08", gain=0.55, speed=0.95, lp=700))], 0.55),
+    "UiPage": (lambda: [trim(MG + f"magic_spell_book_page_turn_{n:02d}") for n in (1, 2, 3, 4, 5)], 0.3, 0.05),
+    "UiKey": (lambda: strokes((0.24, 0.4), (0.99, 1.15), (4.77, 4.93), (6.27, 6.43), (2.15, 2.31)), 0.2),
+    "UiTeletype": (lambda: strokes((2.57, 3.35), (3.4, 4.2)), 0.13),
+})
+
+# ---------------------------------------------------------------- readings and other free recordings
+
+BSB, FS, LICH = "bigsoundbank/", "freesound/", "lich/"
+
+
+def stolen(d, wet):
+    return hall(under(d, 0.3, 0.012), 1.1, wet, 3600)
+
+
+def doctor(d, wet, speed=0.92):
+    return hall(mask(faster(d, speed)), 0.9, wet, 3000)
+
+
+def intercom(d, speed=1.0):
+    return wire(under(faster(d, speed), 0.14, 0.009))
+
+
+def heard(name, a, b, seed):
+    """Somebody who speaks no language anybody knows, whispering."""
+    return whisper(L(LICH + name + ".wav", start=a, length=b - a, fade=0.05, tail=0.12)[1], seed)
+
+
+# Every reading is one of LibriVox's, in the public domain; fetch_readings.py gets them, readings.tsv says whose they are.
+RECIPES.update({
+    "MusicBox": (lambda: [hall(L(BSB + "0416.ogg", length=15.2, tail=0.8)[1], 2.5, 0.5, 2600)], 0.6, 0.25),
+    "GeigerTick": (lambda: [L(FS + "555933.mp3", start=t - 0.002, length=0.05, fade=0.001, tail=0.03) for t in (0.158, 1.281, 1.65, 20.439, 20.797, 21.291)], 0.77),
+    "Buzzer": (lambda: [L(BSB + "0593.ogg", start=1.0, length=0.45, tail=0.05)], 0.6, 0.36),
+
+    # ---- SCP-049: one reader
+    "LineEvening": (lambda: [doctor(say("D_evening", 11.5, 12.45), 0.22)], 0.9, 0.32),
+    "LineUnwell": (lambda: [doctor(say("D_dontlook", 9.1, 10.28), 0.15, 0.82)], 0.9, 0.32),
+    "LineSmell": (lambda: [doctor(line(say("D_hush", 10.55, 10.98), 0.75, faster(say("D_yousee", 14.52, 15.95), 0.93)), 0.15)], 0.9, 0.32),
+    "LinePestilence": (lambda: [doctor(say("D_pest", 8.26, 9.05), 0.15, 0.88)], 0.9, 0.32),
+    "LineAfraid": (lambda: [doctor(say("D_afraid", 1.48, 2.35), 0.08)], 0.9, 0.32),
+    "LineStill": (lambda: [doctor(line(say("D_still2", 1.52, 2.25), 0.7, say("D_still2", 9.84, 10.8)), 0.18)], 0.9, 0.32),
+    "LineThereItIs": (lambda: [doctor(line(say("D_ah", 10.66, 11.05), 0.55, say("D_there", 6.5, 6.97)), 0.18)], 0.9, 0.32),
+    "LineCured": (lambda: [doctor(line(say("D_youarec", 18.58, 18.82), say("D_cured", 14.1, 14.74)), 0.1)], 0.9, 0.32),
+    "VoiceDoctor": (lambda: [wire(mask(faster(d, 0.92)), 1.5) for d in (
+        say("D_feel", 1.6, 2.74), line(say("D_still2", 8.8, 9.4), 0.45, say("D_still2", 9.84, 10.8)), say("D_ill3", 9.9, 10.56), say("D_willcure", 5.1, 6.2), say("D_sit", 11.3, 11.95), say("D_morning", 1.45, 2.5), say("D_fear", 2.2, 2.85))], 0.7, 0.2),
+
+    # ---- SCP-939: one voice that it took, many over the intercom, and then the operator's own
+    "LineHello": (lambda: [stolen(line(say("S_hello", 1.8, 2.3), 0.45, say("S_who", 9.18, 10.1)), 0.3)], 0.9, 0.32),
+    "LinePlease": (lambda: [stolen(line(say("S_please", 7.98, 8.35), 0.5, say("S_took", 4.12, 4.52), 0.05, say("S_others", 9.8, 10.18), 0.55, say("S_letmein", 11.84, 12.5)), 0.28)], 0.9, 0.32),
+    "LineThere": (lambda: [stolen(say("S_there3", 1.66, 2.35), 0.05)], 0.9, 0.32),
+    "LineOperator": (lambda: [hall(wire(line(say("O_hello3", 6.56, 7.05), 0.45, say("O_anybody", 13.9, 15.25)), 1.6), 1.0, 0.25)], 0.9, 0.32),
+    "VoiceMimic": (lambda: [intercom(d) for d in (
+        say("M_david", 15.76, 16.4), say("M_helpme", 8.72, 10.85), say("M_letmein", 8.7, 9.4), say("M_hear", 2.42, 3.26), say("M_answer", 10.4, 11.95),
+        say("M_isthat", 4.04, 5.18), say("M_behind", 10.12, 11.3), say("M_helpman", 2.6, 3.7), say("M_anybody", 1.64, 2.35))], 0.7, 0.27),
+    "VoiceWhisper": (lambda: [heard("cultist_-_idle_vanilla", *t, k) for k, t in enumerate(((6.2, 8.7), (9.6, 11.7), (14.7, 16.5), (20.5, 22.9)))]
+                     + [L(LICH + "hollowman_idle.wav", start=a, length=b - a, hp=200, fade=0.05, tail=0.15)[1] for a, b in ((0.4, 1.7), (10.5, 12.9))], 0.7, 0.21),
+
+    # ---- the phonetic room's cartridges: one reader for all five
+    "Phrase": (lambda: [say("P_hello", 8.66, 9.25), say("P_old", 4.46, 5.5), say("P_help", 12.86, 13.3), say("P_name", 13.28, 14.0), say("P_want", 6.6, 7.55)], 0.8, 0.3),
+})
+
 os.makedirs(OUT, exist_ok=True)
-for key, (make, peak) in (PRO_RECIPES if PRO else RECIPES).items():
+for key, (make, *loudness) in (PRO_RECIPES if PRO else RECIPES).items():
     if ONLY and key not in ONLY:
         continue
     try:
@@ -455,8 +677,7 @@ for key, (make, peak) in (PRO_RECIPES if PRO else RECIPES).items():
         continue
     for i, clip in enumerate(clips):
         d = clip[1] if isinstance(clip, tuple) else clip
-        d = d - d.mean()
-        d = d / max(1e-6, np.abs(d).max()) * peak
+        d = level(d, *loudness)
         path = os.path.abspath(os.path.join(OUT, f"{key}_{i}.ogg"))
         aud.Sound.buffer(d.astype(np.float32).reshape(-1, 1), SR).write(path, SR, 1, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 112000)
         print(f"{key}_{i}  {len(d) / SR:.2f}s  rms {np.sqrt((d ** 2).mean()):.3f}")

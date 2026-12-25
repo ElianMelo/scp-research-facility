@@ -419,7 +419,7 @@ Asked for in place of the hijack (a full-screen jumpscare of faces staring into 
 - **How it is made** (`Scripts/Experiments/Endings`): `Ending` is the projector, with a camera for the eyes, the state of those eyes (`Shaders/Ending/EndingSight`: lids, dryness, tunnel, double sight, black rising, rot), the lamps and sounds, captions, skipping and the file. A scene is a coroutine of `Shot`s in `Ending939`, `Ending049`, `Ending650` and `Ending106`. `EndingActor` is the subject in its own clips, with its head, jaw and hand moved on top (its `Reach` arrives where it is told). Places come from the room itself (`Ways`, `Floor`, `Corner`), so every scene plays in every room.
 - While one plays, `ControlRoomAnomalyFx` takes the room's lamps, the monitor and the hands from it (`Handed`), `Controls` holds the lights of the desk's controls (`ControlGlow.Held`; `PowerCut` puts them out), and `OperatorInteraction.Possess` has let go of the operator.
 - **Dark, but it has to be readable:** the subject has lamps of its own (`OnlyThem`), a rim from behind and a little sheen from the operator's side. Judge pictures at the brightness of the screen.
-- **The voices are synthesized** (`EndingVoice`, phonemes and formants) with captions under them. Recordings can replace them clip by clip.
+- **The voices are real people reading** (LibriVox, public domain), a clip for each line (`LineEvening`…), with the room, the mask or the camera's microphone mixed in already; captions stand under them and say exactly what is said. `EndingVoice` speaks a line with a synthesizer only where its clip is missing.
 - The materials are made by `EndingBuilder` (Tools → Experiments → Build Ending Materials, and Build All).
 
 ### Countermeasure stations
@@ -534,10 +534,11 @@ Asked for: panning noise, UV distortion, curvature masks, edge falloff, opacity 
 
 ## Sound
 
-- **Recordings first, code as the fallback.** `SoundBank.Take(key, n)` finds a recording in `_Licensed/Resources/SoundsLicensed` (Asset Store, not in the repo), then in `Resources/Sounds` (CC0, in the repo). `OfficeAudio` and `AnomalyAudio` synthesize what neither has.
+- **Recordings first, code as the fallback.** `SoundBank.Take(key, n)` finds a recording in `_Licensed/Resources/SoundsLicensed` (Asset Store, not in the repo), then in `Resources/Sounds` (free ones, in the repo). **Sounds made in code "don't feel good"** (the user's correction): every sound has a recording now, and what `OfficeAudio`, `AnomalyAudio`, `EndingAudio`, `EndingVoice` and `UiSounds` synthesize is only for a copy without the packs. A new sound gets a recording: from the owner's packs first, then CC0, public domain or CC BY. Two are tones on purpose: the Safe Wave station's carrier, and the one that buzzes through the phonetic room's phrases.
 - **Every control has a voice** (`ControlVoice`): what it sounds like when it is pressed, moved a step, stopped at an end and let go. It is heard from where the hand is. Set it when adding a control.
 - 939 and 106 cry out when a light drives them off (`Hurt<number>`). 650 has no voice. The screams (`Shriek<number>`) are not used in the endings.
 - The clips are cut and mixed from their packs by `Tools/Blender/cut_sounds.py`. Change a recipe there instead of editing a clip.
+- **Whatever is spoken is cut out of LibriVox readings:** 049 is always the same reader, 939 a different one for each thing it says over the intercom, the phonetic room's five phrases one reader (`Phrase`, bent by the inflection and ring-modulated by the carrier as it plays). `Tools/Blender/readings.tsv` says where each comes from, `fetch_readings.py` gets them again. To find a new line, search the transcripts of the Multilingual LibriSpeech set, then check the cut clip with speech recognition. If a line's words change, its caption changes in the Endings table too.
 
 ## Subject animation
 

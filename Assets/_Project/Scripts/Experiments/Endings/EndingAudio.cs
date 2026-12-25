@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The sounds only an ending has, made in code: a frightened person's breath, a bite, a joint giving way, a knife at
+/// The sounds only an ending has, recorded, or without the recording made in code: a frightened person's breath, a bite, a joint giving way, a knife at
 /// work, the ringing of a silence. Everything else is the room's own (OfficeAudio, AnomalyAudio, SoundBank).
 /// </summary>
 public static class EndingAudio
@@ -24,6 +24,7 @@ public static class EndingAudio
     /// <summary>The operator's own breath, in or out, through a dry mouth, with a catch in it.</summary>
     public static AudioClip Breath(bool inward, int seed)
     {
+        if (SoundBank.Take(inward ? "BreathIn" : "BreathOut", seed) is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator(); var b = new AnomalyAudio.Resonator(); var c = new AnomalyAudio.Resonator();
         int n = 0;
         float seconds = inward ? 0.78f : 1.02f;
@@ -42,6 +43,7 @@ public static class EndingAudio
     /// <summary>One bite: teeth meeting through bone.</summary>
     public static AudioClip Bite()
     {
+        if (SoundBank.Take("Bite") is AudioClip recorded) return recorded;
         float low = 0f;
         var hollow = new AnomalyAudio.Resonator(); hollow.Tune(230f, 3f);
         var cracks = new float[26];
@@ -61,6 +63,7 @@ public static class EndingAudio
     /// <summary>A joint, or a tendon, giving way.</summary>
     public static AudioClip Crack(int seed)
     {
+        if (SoundBank.Take("Crack", seed) is AudioClip recorded) return recorded;
         var bone = new AnomalyAudio.Resonator(); bone.Tune(900f + 170f * seed, 5f);
         float low = 0f;
         return Make("Crack" + seed, 0.5f, 443 + seed, 0.9f, (t, r) =>
@@ -75,6 +78,7 @@ public static class EndingAudio
     /// <summary>Something wet being opened, or closed.</summary>
     public static AudioClip Wet(int seed)
     {
+        if (SoundBank.Take("Wet", seed) is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator(); var b = new AnomalyAudio.Resonator();
         int n = 0;
         float seconds = 0.8f + 0.2f * seed;
@@ -94,12 +98,13 @@ public static class EndingAudio
     }
 
     /// <summary>What is left when every sound has gone: the ears themselves.</summary>
-    public static AudioClip Ring() => Make("Ring", 6f, 463, 0.4f, (t, r) =>
+    public static AudioClip Ring() => SoundBank.Take("Ring") ?? Make("Ring", 6f, 463, 0.4f, (t, r) =>
         Mathf.Sin(2f * Mathf.PI * 5230f * t) * (0.7f + 0.3f * Mathf.Sin(t * 1.7f)) * 0.5f + Mathf.Sin(2f * Mathf.PI * 3911f * t) * 0.3f + White(r) * 0.05f, 0.5f);
 
     /// <summary>The power of a building running down.</summary>
     public static AudioClip PowerDown()
     {
+        if (SoundBank.Take("PowerDown") is AudioClip recorded) return recorded;
         float phase = 0f;
         return Make("PowerDown", 2.6f, 467, 0.75f, (t, r) =>
         {
@@ -113,6 +118,7 @@ public static class EndingAudio
     /// <summary>A heavy body meeting a concrete floor.</summary>
     public static AudioClip Fall()
     {
+        if (SoundBank.Take("Fall") is AudioClip recorded) return recorded;
         float low = 0f;
         return Make("Fall", 0.9f, 479, 0.95f, (t, r) =>
         {
@@ -125,6 +131,7 @@ public static class EndingAudio
     /// <summary>Thick fluid closing over something.</summary>
     public static AudioClip Swallow()
     {
+        if (SoundBank.Take("Swallow") is AudioClip recorded) return recorded;
         var a = new AnomalyAudio.Resonator();
         int n = 0;
         return Make("Swallow", 1.9f, 487, 0.9f, (t, r) =>

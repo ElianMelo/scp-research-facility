@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247618
-    m_Localized: Hallo?   ...ist da jemand drin?
+    m_Localized: Hallo?   Wer ist da?
     m_Metadata:
       m_Items: []
   - m_Id: 55755247619
@@ -76,15 +76,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247627
-    m_Localized: Sie sehen nicht gesund aus.
+    m_Localized: Sie sehen gar nicht gut aus.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247628
-    m_Localized: Schh.   Ich rieche sie an Ihnen.
+    m_Localized: Still.   Ich sehe sie in Ihren Augen.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247629
-    m_Localized: Die Pestilenz.
+    m_Localized: Pestilenz.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247630
@@ -92,7 +92,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 55755247631
-    m_Localized: Ganz ruhig.   Das Schlimmste ist vorbei.
+    m_Localized: Ganz ruhig.   Es ist alles gut.
     m_Metadata:
       m_Items: []
   - m_Id: 55755247632
@@ -197,6 +197,10 @@ MonoBehaviour:
     m_Localized: "F\xFCnfzig Minuten sp\xE4ter kam es zur\xFCck. Es ist bekannt,
       dass SCP-106 manche seiner Opfer freil\xE4sst. Man nimmt an, dass es gern von
       vorn anf\xE4ngt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115875865006080
+    m_Localized: Hallo?   Ist da jemand?
     m_Metadata:
       m_Items: []
   references:

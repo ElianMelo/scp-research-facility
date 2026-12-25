@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// SCP-049, "The Plague Doctor". It is courteous, it believes it is curing people, and it is gentle about it. So: a knock
-/// at the open door, and a bow. It asks after the operator's health, smells the Pestilence on them, and puts a hand to
+/// at the open door, and a bow. It asks after the operator's health, sees the Pestilence in them, and puts a hand to
 /// their throat, which is all it takes. What comes after is the cure, seen from the table in the moments the eyes come
 /// open, and then the patient, back in the chair, looking at what used to be their hands.
 /// (Its own words here are the game's. Game addition: that the dead still see a little of it.)
@@ -11,11 +11,11 @@ using UnityEngine;
 public sealed class Ending049 : Ending
 {
     const string Evening = "G UH D IY1 V N IH NG , D AA1 K T ER .";
-    const string Unwell = "Y UW D UW N AA1 T L UH K W EH1 L .";
-    const string Smell = "SH SH . AY K AE N S M EH1 L IH T AA N Y UW1 .";
-    const string Pestilence = "DH AX P EH1 S T IH L EH N S .";
+    const string Unwell = "Y UW D OW1 N T L UH K S OW1 V EH R IY W EH1 L .";
+    const string Smell = "HH AH1 SH . AY K AE N S IY1 IH T IH N Y AO R AY1 Z .";
+    const string Pestilence = "P EH1 S T IH L EH N S .";
     const string Afraid = "D UW N AA1 T B IY AX F R EY1 D .";
-    const string Still = "B IY S T IH1 L . DH AX W ER1 S T IH Z OW1 V ER .";
+    const string Still = "B IY S T IH1 L . Y UW AA R AO1 L R AY1 T .";
     const string ThereItIs = "AA1 . DH EH1 R IH T IH Z .";
     const string Cured = "Y UW AA R K Y UH1 R D .";
 
@@ -28,15 +28,15 @@ public sealed class Ending049 : Ending
         "SCP-049 went back to its cell when asked and washed its hands. It says that the operation was a success, and that it is sorry they were not friends for longer.",
     });
 
-    static AudioClip Voice(string line, float echo = 0.25f) => EndingVoice.Say(EndingVoice.Who.Doctor, line, echo);
+    static AudioClip Voice(string take, string line, float echo = 0.25f) => EndingVoice.Say(EndingVoice.Who.Doctor, take, line, echo);
 
     protected override IEnumerator Story()
     {
-        var evening = Voice(Evening, 0.35f);
-        var unwell = Voice(Unwell);
-        var smell = Voice(Smell);
-        var pestilence = Voice(Pestilence);
-        var afraid = Voice(Afraid, 0.12f);
+        var evening = Voice("LineEvening", Evening, 0.35f);
+        var unwell = Voice("LineUnwell", Unwell);
+        var smell = Voice("LineSmell", Smell);
+        var pestilence = Voice("LinePestilence", Pestilence);
+        var afraid = Voice("LineAfraid", Afraid, 0.12f);
         var way = AnyWay();
         var toDoor = Vector3.ProjectOnPlane(way.frame - seat, Vector3.up).normalized;
         var doctor = Actor();
@@ -89,7 +89,7 @@ public sealed class Ending049 : Ending
             if (t > 0.9f && !doctor.Walk(close, "Stroll", 0.52f)) Tread(doctor);
             else if (t > 1.5f) { doctor.Act("StandFolded", 0f, 0.8f, 0.6f); doctor.Turn(eye); }
             doctor.Watch(eye, 0.95f, 0.5f, 8f * Smooth(2f, 4f, t));
-            if (At(2.3f)) Say(unwell, "You do not look well.", 0.8f, doctor.Head);
+            if (At(2.3f)) Say(unwell, "You don't look so very well.", 0.8f, doctor.Head);
             if (At(3.4f)) { heartRate = 96f; heartVolume = 0.35f; }
             heartRate = t > 3.4f ? 96f + 20f * u : 0f;
         });
@@ -104,8 +104,8 @@ public sealed class Ending049 : Ending
             var where = t < 1.7f ? eye + Vector3.down * 0.55f : t < 3.1f ? eye + Vector3.down * 0.18f : eye;
             doctor.Watch(where, 1f, 0.8f, 8f + 13f * Smooth(1.2f, 3f, t));
             doctor.Lean(7f * Smooth(0.6f, 3.2f, t));
-            if (At(0.9f)) Say(smell, "Shh.   I can smell it on you.", 0.85f, doctor.Head);
-            if (At(5.0f)) Say(pestilence, "The Pestilence.", 0.8f, doctor.Head);
+            if (At(0.9f)) Say(smell, "Hush.   I can see it in your eyes.", 0.85f, doctor.Head);
+            if (At(5.0f)) Say(pestilence, "Pestilence.", 0.8f, doctor.Head);
             heartRate = 116f + 14f * u;
             heartVolume = 0.35f + 0.25f * u;
             tunnel = 0.16f * u;
@@ -180,10 +180,10 @@ public sealed class Ending049 : Ending
         var table = ground + cut * 0.46f + side * -0.36f + Vector3.up * 1.0f;
         var lamp = Lamp("Surgery", ground + cut * 0.42f + Vector3.up * (ceilingY - 0.12f), new Color(1f, 0.93f, 0.78f), 4f, 9f, OnlyThem | Room, ground + cut * 0.35f + Vector3.up, 88f, true);
         var kind = Lamp("Bounce", table + cut * 0.35f + Vector3.up * 0.1f, new Color(1f, 0.86f, 0.7f), 1.6f, 0.35f, OnlyThem);
-        yield return Table(5.6f, doctor, table, Voice(Still), "Be still.   The worst is over.", 1.0f, 0.22f, 0.42f);
+        yield return Table(5.6f, doctor, table, Voice("LineStill", Still), "Be still.   You are all right.", 1.0f, 0.22f, 0.42f);
         yield return Black(1.3f, t => { if (At(0.5f)) Sound(EndingAudio.Wet(1), 0.4f, 0.8f); });
         doctor.Stand(ground, cut, 13f);
-        yield return Table(4.6f, doctor, table - side * -0.08f, Voice(ThereItIs), "Ah.   There it is.", 0.8f, 0.10f, 0.30f);
+        yield return Table(4.6f, doctor, table - side * -0.08f, Voice("LineThereItIs", ThereItIs), "Ah.   There it is.", 0.8f, 0.10f, 0.30f);
         lamp.enabled = kind.enabled = false;
         yield return Black(3.0f, t =>
         {
@@ -202,7 +202,7 @@ public sealed class Ending049 : Ending
         doctor.Stand(beside, Vector3.ProjectOnPlane(seat - beside, Vector3.up));
         doctor.Act("StandFolded", 0.4f, 0.7f, 0f);
         var moan = SoundBank.Take("CuredMoan", 1) ?? EndingAudio.Breath(false, 2);
-        var cured = Voice(Cured, 0.15f);
+        var cured = Voice("LineCured", Cured, 0.15f);
         yield return Shot(9.6f, (t, u) =>
         {
             lids = 1f - Smooth(0.2f, 1.6f, t) * 0.88f;
