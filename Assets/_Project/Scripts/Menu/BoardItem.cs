@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class BoardItem : MonoBehaviour
 {
-    public enum Kind { Subject, Protocol, Order, Upgrades, Files, Back }
+    public enum Kind { Subject, Protocol, Order, Upgrades, Files, Back, Training }
 
     static readonly int ColorId = Shader.PropertyToID("_BaseColor"), MapId = Shader.PropertyToID("_BaseMap");
 

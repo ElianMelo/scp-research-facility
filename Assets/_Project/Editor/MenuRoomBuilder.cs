@@ -799,15 +799,15 @@ internal static class MenuRoomBuilder
         items.Add(Item(order, BoardItem.Kind.Order, 0, ow, oh, new TMP_Text[] { head, what, begin }, null, null, orderPaper));
 
         // The notes that lead elsewhere.
-        var notes = new[] { (BoardItem.Kind.Upgrades, new Color(0.86f, 0.74f, 0.26f), -2f), (BoardItem.Kind.Files, new Color(0.83f, 0.5f, 0.33f), 1.5f), (BoardItem.Kind.Back, new Color(0.56f, 0.68f, 0.62f), -1f) };
+        var notes = new[] { (BoardItem.Kind.Training, new Color(0.60f, 0.72f, 0.80f), 1.5f), (BoardItem.Kind.Upgrades, new Color(0.86f, 0.74f, 0.26f), -2f), (BoardItem.Kind.Files, new Color(0.83f, 0.5f, 0.33f), 1.5f), (BoardItem.Kind.Back, new Color(0.56f, 0.68f, 0.62f), -1f) };
         for (int i = 0; i < notes.Length; i++)
         {
             var (kind, colour, turn) = notes[i];
             const float w = 0.225f, h = 0.2f;
-            var t = Hang("Note_" + kind, -0.27f + i * 0.27f, -0.448f, turn);
+            var t = Hang("Note_" + kind, -0.31f + i * 0.24f, -0.448f, turn);
             var paper = Leaf(t, "Paper", Print("Note_" + kind, theme.papers[1], colour, 0.08f), 0f, Over, w, h, 0f, 0.024f);
             var text = Letters(t, theme.hand, "Text", -w * 0.5f + 0.012f, Over - 0.03f, w - 0.024f, h - 0.05f, 0.044f, Marker, TextAlignmentOptions.Center);
-            Pin(t, new Vector3(0f, 0f, -0.001f), i == 0 ? ControlKit.Brass : PinRed);
+            Pin(t, new Vector3(0f, 0f, -0.001f), kind == BoardItem.Kind.Upgrades ? ControlKit.Brass : PinRed);
             items.Add(Item(t, kind, 0, w, h, new TMP_Text[] { text }, null, null, paper));
         }
 

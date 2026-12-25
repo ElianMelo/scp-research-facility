@@ -1811,6 +1811,381 @@ MonoBehaviour:
       CONHECIMENTO: [{0}] [2].'
     m_Metadata:
       m_Items: []
+  - m_Id: 264470387855360
+    m_Localized: TREINAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935744
+    m_Localized: COMECE AQUI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935745
+    m_Localized: FAZER UM TURNO PASSO A PASSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935746
+    m_Localized: SAIR DO TREINAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130048
+    m_Localized: "NADA DO QUE ACONTECE AQUI \xC9 ARQUIVADO,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130049
+    m_Localized: E NADA SE PERDE AO SAIR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130050
+    m_Localized: "SEGUIR PARA O TURNO QUE VOC\xCA PEDIU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130051
+    m_Localized: PULAR ESTE PASSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130052
+    m_Localized: BACKSPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130053
+    m_Localized: A SALA DE CONTROLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130054
+    m_Localized: O EXPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130055
+    m_Localized: A ENTIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130056
+    m_Localized: "QUANDO D\xC1 ERRADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130057
+    m_Localized: "POR CONTA PR\xD3PRIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130058
+    m_Localized: O EXPERIMENTO PAROU. CLIQUE NA ALAVANCA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130059
+    m_Localized: APERTE A TECLA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130060
+    m_Localized: "ESPERE: A C\xC2MARA EST\xC1 INDO PARA {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130061
+    m_Localized: "MAIS FRIO: {0} PARA A ESQUERDA, AT\xC9 MARCAR CERCA DE {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130062
+    m_Localized: "MAIS QUENTE: {0} PARA A DIREITA, AT\xC9 MARCAR CERCA DE {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130063
+    m_Localized: 'PARE O EXPERIMENTO: CLIQUE NA ALAVANCA {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130064
+    m_Localized: "Damos as boas-vindas. O mouse \xE9 a sua cabe\xE7a: s\xF3 voc\xEA
+      vira a vis\xE3o, e nada aqui vai fazer isso por voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130065
+    m_Localized: OLHE EM VOLTA COM O MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130066
+    m_Localized: "Voc\xEA est\xE1 de p\xE9, e atr\xE1s de voc\xEA h\xE1 coisas at\xE9
+      as quais vai ter de andar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130067
+    m_Localized: ANDE COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130068
+    m_Localized: "A c\xE2mera mostra a c\xE2mara de teste com o SCP-939 dentro. Embaixo
+      da imagem est\xE3o as leituras e, ao lado, como a entidade est\xE1. A mesma
+      tecla traz voc\xEA de volta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130069
+    m_Localized: "V\xC1 AT\xC9 A MESA, OLHE PARA O MONITOR E APERTE {0} PARA VER
+      DE PERTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130070
+    m_Localized: "Um perfil \xE9 o que a c\xE2mara faz com a entidade, e cada um
+      desperta outra emo\xE7\xE3o. FRIO \xE9 um de que ela gosta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130071
+    m_Localized: MIRE NA TECLA {0} E APERTE COM {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130072
+    m_Localized: "Esta alavanca inicia e para o experimento. Ele s\xF3 rende enquanto
+      est\xE1 rodando, e s\xF3 roda enquanto h\xE1 energia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130073
+    m_Localized: 'INICIE: CLIQUE NA ALAVANCA {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130074
+    m_Localized: "Alavancas, cursores e bot\xF5es girat\xF3rios se seguram e se movem.
+      Esta diz a temperatura: em p\xE9 \xE9 o meio, \xE0 esquerda mais frio, \xE0
+      direita mais quente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324352
+    m_Localized: SEGURE {0} COM {1} E GIRE A RODA, OU SEGURE {2} E MOVA O MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324353
+    m_Localized: "A entidade s\xF3 responde a uma temperatura: o ALVO. A c\xE2mara
+      segue a alavanca em alguns segundos. O que voc\xEA segura fica na m\xE3o enquanto
+      olha para o monitor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324354
+    m_Localized: "\xC9 ISSO: DEIXE A ALAVANCA ONDE EST\xC1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324355
+    m_Localized: "Mantido no alvo, um perfil desperta a sua emo\xE7\xE3o. Leva uns
+      tr\xEAs segundos, e dura enquanto voc\xEA ficar ali."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324356
+    m_Localized: "FIQUE NO ALVO AT\xC9 A ENTIDADE SENTIR ALGO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324357
+    m_Localized: "{0}: esta linha diz o que a entidade sente. Algumas emo\xE7\xF5es
+      a acalmam e rendem pouco, como esta. Outras rendem o dobro, e a agitam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324358
+    m_Localized: "OLHE PARA A EMO\xC7\xC3O NO MONITOR, OU APERTE {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324359
+    m_Localized: "NEUTRO desperta {0} nesta entidade, e essa rende. Cada entidade
+      \xE9 diferente: descobrir o que desperta o qu\xEA \xE9 o trabalho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324360
+    m_Localized: "FIQUE NO ALVO AT\xC9 ELA SENTIR {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324361
+    m_Localized: "O pre\xE7o \xE9 a AGITA\xC7\xC3O. Ela sobe enquanto a entidade
+      sentir isto. Com a barra cheia a conten\xE7\xE3o se rompe, e tudo o que o turno
+      juntou se perde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324362
+    m_Localized: "FIQUE, E VEJA A AGITA\xC7\xC3O FICAR \xC2MBAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324363
+    m_Localized: "Agora acalme-a. Parar o experimento n\xE3o acalma nada: s\xF3 outra
+      emo\xE7\xE3o acalma. Pegue o que rende, volte ao que acalma, e seja r\xE1pido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324364
+    m_Localized: "FIQUE NO ALVO AT\xC9 A AGITA\xC7\xC3O BAIXAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324365
+    m_Localized: "LONGE DEMAIS. Num turno de verdade a conten\xE7\xE3o se romperia
+      num instante, e tudo isto se perderia. FRIO, no alvo, acalma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324366
+    m_Localized: "O conhecimento entra a cada segundo: quanto este turno tem, em
+      que ritmo, e o que o multiplica. Na primeira vez que uma escolha desperta uma
+      emo\xE7\xE3o vem um PACOTE a mais. A barra \xE9 a energia da mesa: uns 60 segundos
+      rodando, mas no treinamento ela n\xE3o acaba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324367
+    m_Localized: "LEIA O CART\xC3O, DEPOIS APERTE {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324368
+    m_Localized: "Bem no alvo ele entra quase duas vezes mais r\xE1pido, mas o alvo
+      muda a cada 20 a 34 segundos. Siga-o com calma: uma temperatura que oscila
+      agita a entidade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324369
+    m_Localized: NO ALVO DE NOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324370
+    m_Localized: "Voc\xEA n\xE3o precisa decorar nada disso. A primeira folha diz
+      como se conduz o protocolo; a segunda vai anotando o que cada escolha desperta
+      nesta entidade, se acalma ou agita, e quanto rende."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324371
+    m_Localized: ABRA A PASTA COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324372
+    m_Localized: PASSE PARA A FOLHA DA ENTIDADE COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324373
+    m_Localized: "ISTO \xC9 O QUE VOC\xCA DESCOBRIU AT\xC9 AGORA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324374
+    m_Localized: GUARDE-A COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324375
+    m_Localized: "A entidade entrou num controle: a luz dele fica cinza e falha,
+      e ele n\xE3o faz nada. Cada um fora de servi\xE7o custa 30% do conhecimento.
+      Numa tecla se bate at\xE9 acender; {0} se move de um lado para o outro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324376
+    m_Localized: "SEGURE {0} E MOVA PARA L\xC1 E PARA C\xC1 AT\xC9 ACENDER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324377
+    m_Localized: "Uma ANOMALIA. \xC9 assim que se reconhece uma: as luzes enfraquecem,
+      as paredes mudam, h\xE1 vozes ou sombras, e o terminal registra em vermelho.
+      Em uns 26 segundos ela toma a sua sala, e com ela o turno. Aqui ela espera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324378
+    m_Localized: "Com o experimento parado ela s\xF3 cresce na metade da velocidade.
+      O que acaba com ela \xE9 a esta\xE7\xE3o na parede atr\xE1s da mesa. Toda sala
+      tem uma, com um aviso ao lado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324379
+    m_Localized: "VIRE-SE E ANDE AT\xC9 A ESTA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518656
+    m_Localized: "Em algum ponto destes dois volantes est\xE1 o ajuste que acaba
+      com ela, e \xE9 outro a cada vez. S\xF3 a manivela sabe: ela gira at\xE9 onde
+      o ajuste est\xE1 certo. Solte quando ela parar, ou ela escapa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518657
+    m_Localized: 'PUXE {0}: SEGURE {1} NELA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518658
+    m_Localized: "Agora leia a luz em cada volante. Ela corre para a frente onde
+      falta e para tr\xE1s onde sobra, e fica verde onde est\xE1 certo. Ajuste, puxe
+      de novo, e siga at\xE9 a manivela dar a volta toda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518659
+    m_Localized: 'MAIS {0}: A LUZ CORRE PARA A FRENTE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518660
+    m_Localized: "MENOS {0}: A LUZ CORRE PARA TR\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518661
+    m_Localized: PUXE {0} DE NOVO, E SOLTE QUANDO PARAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518662
+    m_Localized: "A sala \xE9 sua de novo, e nada do turno se perdeu. Num turno de
+      verdade: perceba, pare, vire-se, puxe, ajuste, puxe. Depois continue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518663
+    m_Localized: "VOLTE \xC0 MESA E CLIQUE NA ALAVANCA {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518664
+    m_Localized: "Agora sem ajuda. Deixe-a sentir o que rende, vigie a AGITA\xC7\xC3O,
+      e acalme-a antes de a barra ficar vermelha. Daqui em diante o alvo muda sozinho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518665
+    m_Localized: JUNTE {0} DE CONHECIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518666
+    m_Localized: "Um turno termina quando a energia acaba, ou quando voc\xEA decide.
+      S\xF3 ent\xE3o o conhecimento \xE9 arquivado, e \xE9 seu para gastar em melhorias.
+      Terminar a tempo \xE9 melhor do que perder tudo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518667
+    m_Localized: "SEGURE {0} APERTADO AT\xC9 ENTRAR POR INTEIRO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518668
+    m_Localized: "RELAT\xD3RIO DO TREINAMENTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518669
+    m_Localized: "TREINAMENTO CONCLU\xCDDO. ACESSO \xC0 C\xC2MARA LIBERADO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518670
+    m_Localized: O QUE LEMBRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518671
+    m_Localized: Escolha um perfil, inicie, e siga o alvo com a alavanca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518672
+    m_Localized: "Uma emo\xE7\xE3o que rende agita a entidade. Volte a uma que a
+      acalme antes de a barra ficar vermelha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518673
+    m_Localized: "Cada escolha rende um pacote na primeira vez que desperta a sua
+      emo\xE7\xE3o: experimente todas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518674
+    m_Localized: "Um controle de luz cinza se move at\xE9 acender de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518675
+    m_Localized: 'Luzes, paredes, vozes, uma linha vermelha: pare, vire-se, puxe,
+      ajuste os volantes pela luz, puxe.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518676
+    m_Localized: "S\xF3 \xE9 seu o que est\xE1 arquivado. Termine o turno enquanto
+      h\xE1 o que arquivar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518677
+    m_Localized: "PAGO UMA S\xD3 VEZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518678
+    m_Localized: "COME\xC7AR UM TURNO DE VERDADE NESTA C\xC2MARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518679
+    m_Localized: REFAZER O TREINAMENTO
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

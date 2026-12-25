@@ -70,8 +70,8 @@ public class TutorialHud : MonoBehaviour
         Refresh();
     }
 
-    /// <summary>Not under the pause screen or a report, nor in an ending.</summary>
-    bool Wanted => GameSettings.Tutorial && !FacilityUi.ModalOpen && (interaction == null || !interaction.Locked) && (run == null || !run.Over);
+    /// <summary>Not under the pause screen or a report, nor in an ending; and in the training there is somebody to say it all.</summary>
+    bool Wanted => GameSettings.Tutorial && !TrainingRun.On && !FacilityUi.ModalOpen && (interaction == null || !interaction.Locked) && (run == null || !run.Over);
 
     void Refresh()
     {

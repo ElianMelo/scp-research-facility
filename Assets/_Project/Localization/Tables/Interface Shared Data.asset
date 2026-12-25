@@ -1795,6 +1795,377 @@ MonoBehaviour:
       KNOWLEDGE: [{0}] [2].'
     m_Metadata:
       m_Items: []
+  - m_Id: 264470387855360
+    m_Key: TRAINING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935744
+    m_Key: START HERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935745
+    m_Key: GO THROUGH A RUN STEP BY STEP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935746
+    m_Key: LEAVE THE TRAINING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130048
+    m_Key: NOTHING THAT HAPPENS HERE IS FILED,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130049
+    m_Key: AND NOTHING IS LOST BY LEAVING.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130050
+    m_Key: ON TO THE RUN THAT YOU ORDERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130051
+    m_Key: SKIP THIS STEP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130052
+    m_Key: BACKSPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130053
+    m_Key: THE CONTROL ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130054
+    m_Key: THE EXPERIMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130055
+    m_Key: THE SUBJECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130056
+    m_Key: WHEN IT GOES WRONG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130057
+    m_Key: ON YOUR OWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130058
+    m_Key: THE EXPERIMENT HAS STOPPED. CLICK THE {0} LEVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130059
+    m_Key: PRESS THE {0} KEY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130060
+    m_Key: 'WAIT: THE CHAMBER IS ON ITS WAY TO {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130061
+    m_Key: 'COLDER: {0} TO THE LEFT, UNTIL IT READS ABOUT {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130062
+    m_Key: 'HOTTER: {0} TO THE RIGHT, UNTIL IT READS ABOUT {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130063
+    m_Key: 'STOP THE EXPERIMENT: CLICK THE {0} LEVER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130064
+    m_Key: 'Welcome, Doctor. The mouse is your head: only you turn the view, and
+      nothing here ever will.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130065
+    m_Key: LOOK ABOUT WITH THE MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130066
+    m_Key: You are on your feet, and there are things behind you that you will have
+      to walk to.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130067
+    m_Key: WALK WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130068
+    m_Key: The camera shows the chamber with SCP-939 in it. Under the picture are
+      the readings, and beside it is how the subject is. The same key takes you back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130069
+    m_Key: GO TO THE DESK, LOOK AT THE MONITOR AND PRESS {0} FOR A CLOSER LOOK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130070
+    m_Key: A profile is what the chamber does to the subject, and each one brings
+      out another emotion. COLD is one that it likes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130071
+    m_Key: AIM AT THE {0} KEY AND PRESS IT WITH {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130072
+    m_Key: This lever starts the experiment and stops it. It only pays while it is
+      running, and it only runs while there is power.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130073
+    m_Key: 'START IT: CLICK THE {0} LEVER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130074
+    m_Key: 'Levers, sliders and knobs are held and worked. This one says how hot
+      it shall be: upright is the middle, left is colder, right is hotter.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324352
+    m_Key: HOLD {0} WITH {1} AND TURN THE WHEEL, OR HOLD {2} AND MOVE THE MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324353
+    m_Key: 'The subject answers at one temperature only: the TARGET. The chamber
+      follows the lever in a few seconds. What you hold stays in your hand while
+      you look up at the monitor.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324354
+    m_Key: 'THAT IS IT: LEAVE THE LEVER WHERE IT IS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324355
+    m_Key: Held on its target, a profile brings out its emotion. That takes about
+      three seconds, and it lasts for as long as you stay there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324356
+    m_Key: STAY ON THE TARGET UNTIL THE SUBJECT FEELS SOMETHING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324357
+    m_Key: '{0}: this line says what the subject feels. Some emotions calm it and
+      pay little, like this one. Others pay twice as much, and stir it up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324358
+    m_Key: LOOK AT THE EMOTION ON THE MONITOR, OR PRESS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324359
+    m_Key: 'NEUTRAL brings out {0} in this subject, and that one pays. Every subject
+      is different: finding out what brings out what is the work.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324360
+    m_Key: STAY ON THE TARGET UNTIL IT FEELS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324361
+    m_Key: The price is AGITATION. It climbs for as long as the subject feels this.
+      When the bar is full containment breaks, and all that the run has gathered
+      is lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324362
+    m_Key: STAY, AND WATCH AGITATION TURN AMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324363
+    m_Key: 'Now calm it. Stopping the experiment calms nothing: only another emotion
+      does. Take what pays, go back to what calms, and be quick about it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324364
+    m_Key: STAY ON THE TARGET UNTIL AGITATION IS LOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324365
+    m_Key: TOO FAR. In a real run containment would break in a moment, and all of
+      this would be lost. COLD, on its target, calms it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324366
+    m_Key: 'Knowledge comes in every second: what this run has, how fast, and what
+      multiplies it. The first time that a choice brings out an emotion there is
+      a PACK on top. The bar is the desk''s power: about 60 seconds of running, though
+      in training it holds.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324367
+    m_Key: READ THE CARD, THEN PRESS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324368
+    m_Key: 'Right on the target it comes in almost twice as fast, but the target
+      moves every 20 to 34 seconds. Follow it gently: a temperature that swings to
+      and fro stirs the subject.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324369
+    m_Key: ON IT AGAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324370
+    m_Key: You need not remember any of it. The first sheet says how the protocol
+      is run; the second fills in what each choice brings out in this subject, whether
+      it calms or stirs, and what it pays.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324371
+    m_Key: OPEN THE FOLDER WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324372
+    m_Key: TURN TO THE SUBJECT'S SHEET WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324373
+    m_Key: THAT IS WHAT YOU HAVE FOUND OUT SO FAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324374
+    m_Key: PUT IT AWAY WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324375
+    m_Key: 'The subject has got into a control: its light is grey and stutters, and
+      it does nothing. Each one that is out costs 30% of the knowledge. A key is
+      hit until it lights; {0} is worked to and fro.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324376
+    m_Key: HOLD {0} AND WORK IT BACK AND FORTH UNTIL IT LIGHTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324377
+    m_Key: 'An ANOMALY. This is how you know one: the lamps sag, the walls change,
+      there are voices or shadows, and the terminal logs it in red. It has your room
+      in about 26 seconds, and with it the run. Here it waits.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324378
+    m_Key: With the experiment stopped it only grows at half the speed. What gets
+      rid of it is the station on the wall behind the desk. Every room has one, with
+      a notice beside it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324379
+    m_Key: TURN ROUND AND WALK TO THE STATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518656
+    m_Key: 'Somewhere on these two wheels is a setting that clears it, another one
+      every time. Only the handle can tell: it goes round as far as the setting is
+      good. Let go when it stops, or it slips.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518657
+    m_Key: 'PULL {0}: HOLD {1} ON IT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518658
+    m_Key: Now read the light in each wheel. It runs forward where more is wanted
+      and back where less is, and it is green where it is right. Set them, pull again,
+      and go on until the handle goes all the way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518659
+    m_Key: 'MORE {0}: ITS LIGHT RUNS FORWARD'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518660
+    m_Key: 'LESS {0}: ITS LIGHT RUNS BACK'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518661
+    m_Key: PULL {0} AGAIN, AND LET GO WHEN IT STOPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518662
+    m_Key: 'The room is yours again, and nothing of the run is lost. In a real run:
+      see it, stop, turn round, pull, set, pull. Then go on.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518663
+    m_Key: GO BACK TO THE DESK AND CLICK THE {0} LEVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518664
+    m_Key: Now without help. Let it feel what pays, watch AGITATION, and calm it
+      before the bar is red. The target moves by itself from here on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518665
+    m_Key: GATHER {0} KNOWLEDGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518666
+    m_Key: A run ends when the power is out, or when you say so. Only then is its
+      knowledge filed, and yours to spend on upgrades. Ending in time beats losing
+      it all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518667
+    m_Key: HOLD {0} DOWN UNTIL IT GOES RIGHT IN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518668
+    m_Key: TRAINING REPORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518669
+    m_Key: TRAINING COMPLETE. YOU ARE CLEARED FOR THE CHAMBER.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518670
+    m_Key: WHAT TO REMEMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518671
+    m_Key: Pick a profile, start, and follow the target with the lever.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518672
+    m_Key: An emotion that pays stirs the subject. Go back to one that calms it before
+      the bar is red.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518673
+    m_Key: 'Every choice pays a pack the first time that it brings its emotion out:
+      try them all.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518674
+    m_Key: A control whose light has gone grey is worked until it lights again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518675
+    m_Key: 'Lamps, walls, voices, a red line: stop, turn round, pull, set the wheels
+      by their light, pull.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518676
+    m_Key: Only what is filed is yours. End the run while there is something to file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518677
+    m_Key: PAID ONCE, FOR THE FIRST TRAINING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518678
+    m_Key: BEGIN A REAL RUN IN THIS CHAMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518679
+    m_Key: GO THROUGH THE TRAINING AGAIN
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items:
     - rid: 5280131350621586355

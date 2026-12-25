@@ -1815,6 +1815,387 @@ MonoBehaviour:
       [{0}] [2].'
     m_Metadata:
       m_Items: []
+  - m_Id: 264470387855360
+    m_Localized: TRAINING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935744
+    m_Localized: HIER ANFANGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935745
+    m_Localized: "EINEN DURCHGANG SCHRITT F\xDCR SCHRITT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935746
+    m_Localized: TRAINING VERLASSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130048
+    m_Localized: NICHTS, WAS HIER GESCHIEHT, KOMMT ZU DEN AKTEN,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130049
+    m_Localized: UND WER GEHT, VERLIERT NICHTS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130050
+    m_Localized: WEITER ZUM BESTELLTEN DURCHGANG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130051
+    m_Localized: "SCHRITT \xDCBERSPRINGEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130052
+    m_Localized: "R\xDCCKTASTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130053
+    m_Localized: DER KONTROLLRAUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130054
+    m_Localized: DAS EXPERIMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130055
+    m_Localized: DAS OBJEKT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130056
+    m_Localized: WENN ES SCHIEFGEHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130057
+    m_Localized: AUF SICH GESTELLT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130058
+    m_Localized: DAS EXPERIMENT STEHT. KLICKEN SIE DEN HEBEL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130059
+    m_Localized: "DR\xDCCKEN SIE DIE TASTE {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130060
+    m_Localized: "WARTEN: DIE KAMMER N\xC4HERT SICH {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130061
+    m_Localized: "K\xC4LTER: {0} NACH LINKS, BIS ETWA {1} ANGEZEIGT WERDEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130062
+    m_Localized: 'HEISSER: {0} NACH RECHTS, BIS ETWA {1} ANGEZEIGT WERDEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130063
+    m_Localized: 'EXPERIMENT STOPPEN: KLICKEN SIE DEN HEBEL {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130064
+    m_Localized: "Willkommen. Die Maus ist Ihr Kopf: Nur Sie drehen den Blick, nichts
+      hier wird es je f\xFCr Sie tun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130065
+    m_Localized: SEHEN SIE SICH MIT DER MAUS UM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130066
+    m_Localized: "Sie stehen, und hinter Ihnen sind Dinge, zu denen Sie werden gehen
+      m\xFCssen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130067
+    m_Localized: GEHEN SIE MIT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130068
+    m_Localized: "Die Kamera zeigt die Kammer mit SCP-939. Unter dem Bild stehen
+      die Messwerte, daneben, wie es dem Objekt geht. Dieselbe Taste bringt Sie zur\xFCck."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130069
+    m_Localized: "ANS PULT GEHEN, AUF DEN MONITOR SEHEN UND MIT {0} N\xC4HER HERANGEHEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130070
+    m_Localized: "Ein Profil ist das, was die Kammer mit dem Objekt macht, und jedes
+      weckt ein anderes Gef\xFChl. KALT ist eines, das es mag."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130071
+    m_Localized: "ZIELEN SIE AUF DIE TASTE {0} UND DR\xDCCKEN SIE {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130072
+    m_Localized: "Dieser Hebel startet und stoppt das Experiment. Es bringt nur etwas
+      ein, solange es l\xE4uft, und es l\xE4uft nur, solange Strom da ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130073
+    m_Localized: 'STARTEN: KLICKEN SIE DEN HEBEL {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130074
+    m_Localized: "Hebel, Schieber und Kn\xF6pfe h\xE4lt man fest und bewegt sie.
+      Dieser gibt die Temperatur vor: aufrecht ist die Mitte, links k\xE4lter, rechts
+      hei\xDFer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324352
+    m_Localized: '{0} MIT {1} HALTEN UND AM MAUSRAD DREHEN, ODER {2} HALTEN UND DIE
+      MAUS BEWEGEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324353
+    m_Localized: "Das Objekt reagiert nur bei einer Temperatur: dem ZIEL. Die Kammer
+      folgt dem Hebel in ein paar Sekunden. Was Sie halten, bleibt in der Hand, w\xE4hrend
+      Sie auf den Monitor sehen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324354
+    m_Localized: 'GENAU SO: LASSEN SIE DEN HEBEL, WO ER IST'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324355
+    m_Localized: "Auf seinem Ziel gehalten, weckt ein Profil sein Gef\xFChl. Das
+      dauert etwa drei Sekunden und h\xE4lt an, solange Sie dort bleiben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324356
+    m_Localized: "AUF DEM ZIEL BLEIBEN, BIS DAS OBJEKT ETWAS F\xDCHLT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324357
+    m_Localized: "{0}: Diese Zeile sagt, was das Objekt f\xFChlt. Manche Gef\xFChle
+      beruhigen es und bringen wenig, wie dieses. Andere bringen doppelt so viel
+      und w\xFChlen es auf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324358
+    m_Localized: "SEHEN SIE AUF DAS GEF\xDCHL AM MONITOR, ODER {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324359
+    m_Localized: 'NEUTRAL weckt bei diesem Objekt {0}, und das bringt etwas ein.
+      Jedes Objekt ist anders: Herauszufinden, was was weckt, ist die Arbeit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324360
+    m_Localized: "AUF DEM ZIEL BLEIBEN BIS ZUM GEF\xDCHL {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324361
+    m_Localized: "Der Preis ist die ERREGUNG. Sie steigt, solange das Objekt das
+      f\xFChlt. Ist der Balken voll, bricht die Eind\xE4mmung, und alles, was der
+      Durchgang gesammelt hat, ist verloren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324362
+    m_Localized: BLEIBEN, UND ZUSEHEN, WIE DIE ERREGUNG GELB WIRD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324363
+    m_Localized: "Jetzt beruhigen. Das Experiment zu stoppen beruhigt nichts, nur
+      ein anderes Gef\xFChl tut es. Nehmen, was einbringt, zur\xFCck zu dem, was
+      beruhigt, und zwar schnell."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324364
+    m_Localized: AUF DEM ZIEL BLEIBEN, BIS DIE ERREGUNG NIEDRIG IST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324365
+    m_Localized: "ZU WEIT. In einem echten Durchgang br\xE4che gleich die Eind\xE4mmung,
+      und all das w\xE4re verloren. KALT, auf seinem Ziel, beruhigt es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324366
+    m_Localized: "Wissen kommt jede Sekunde herein: wie viel dieser Durchgang hat,
+      wie schnell, und was es vervielfacht. Weckt eine Wahl zum ersten Mal ein Gef\xFChl,
+      gibt es ein PAKET dazu. Der Balken ist der Strom des Pults: etwa 60 Sekunden
+      Betrieb, im Training h\xE4lt er."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324367
+    m_Localized: KARTE LESEN, DANN {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324368
+    m_Localized: "Genau auf dem Ziel kommt es fast doppelt so schnell, aber das Ziel
+      wandert alle 20 bis 34 Sekunden. Folgen Sie ihm sanft: Eine Temperatur, die
+      hin und her schwingt, w\xFChlt das Objekt auf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324369
+    m_Localized: WIEDER DARAUF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324370
+    m_Localized: "Sie m\xFCssen sich nichts davon merken. Das erste Blatt sagt, wie
+      das Protokoll l\xE4uft; auf dem zweiten steht nach und nach, was jede Wahl
+      bei diesem Objekt weckt, ob es beruhigt oder aufw\xFChlt, und was es einbringt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324371
+    m_Localized: "MAPPE MIT {0} \xD6FFNEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324372
+    m_Localized: MIT {0} ZUM BLATT DES OBJEKTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324373
+    m_Localized: DAS HABEN SIE BISHER HERAUSGEFUNDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324374
+    m_Localized: MIT {0} WEGLEGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324375
+    m_Localized: "Das Objekt steckt in einem Regler: Sein Licht ist grau und stottert,
+      und er tut nichts mehr. Jeder ausgefallene kostet 30 % des Wissens. Auf eine
+      Taste schl\xE4gt man, bis sie leuchtet; {0} bewegt man hin und her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324376
+    m_Localized: '{0} HALTEN UND HIN UND HER BEWEGEN, BIS ES LEUCHTET'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324377
+    m_Localized: "Eine ANOMALIE. So erkennt man sie: Die Lampen sacken ab, die W\xE4nde
+      ver\xE4ndern sich, da sind Stimmen oder Schatten, und das Terminal meldet es
+      in Rot. In etwa 26 Sekunden hat sie Ihren Raum, und damit den Durchgang. Hier
+      wartet sie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324378
+    m_Localized: "Steht das Experiment, w\xE4chst sie nur halb so schnell. Was sie
+      vertreibt, ist die Station an der Wand hinter dem Pult. Jeder Raum hat eine,
+      mit einem Aushang daneben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324379
+    m_Localized: UMDREHEN UND ZUR STATION GEHEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518656
+    m_Localized: "Irgendwo auf diesen zwei R\xE4dern liegt die Einstellung, die sie
+      vertreibt, jedes Mal eine andere. Nur der Griff wei\xDF es: Er dreht sich so
+      weit, wie die Einstellung stimmt. Loslassen, wenn er steht, sonst rutscht er
+      ab."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518657
+    m_Localized: '{0} ZIEHEN: {1} DARAUF HALTEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518658
+    m_Localized: "Jetzt das Licht in jedem Rad lesen. Es l\xE4uft vorw\xE4rts, wo
+      mehr n\xF6tig ist, r\xFCckw\xE4rts, wo weniger n\xF6tig ist, und ist gr\xFCn,
+      wo es stimmt. Einstellen, wieder ziehen, und so weiter, bis der Griff ganz
+      herumgeht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518659
+    m_Localized: "MEHR {0}: DAS LICHT L\xC4UFT VORW\xC4RTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518660
+    m_Localized: "WENIGER {0}: DAS LICHT L\xC4UFT R\xDCCKW\xC4RTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518661
+    m_Localized: '{0} WIEDER ZIEHEN, LOSLASSEN, WENN ES STEHT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518662
+    m_Localized: "Der Raum geh\xF6rt wieder Ihnen, und vom Durchgang ist nichts verloren.
+      Im Ernstfall: erkennen, stoppen, umdrehen, ziehen, einstellen, ziehen. Dann
+      weiter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518663
+    m_Localized: "ZUR\xDCCK ANS PULT UND DEN HEBEL {0} KLICKEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518664
+    m_Localized: "Jetzt ohne Hilfe. Lassen Sie es f\xFChlen, was einbringt, achten
+      Sie auf die ERREGUNG, und beruhigen Sie es, bevor der Balken rot ist. Das Ziel
+      wandert ab jetzt von selbst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518665
+    m_Localized: '{0} WISSEN SAMMELN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518666
+    m_Localized: "Ein Durchgang endet, wenn der Strom aus ist oder wenn Sie es sagen.
+      Erst dann kommt sein Wissen zu den Akten und l\xE4sst sich f\xFCr Upgrades
+      ausgeben. Rechtzeitig aufh\xF6ren ist besser, als alles zu verlieren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518667
+    m_Localized: "{0} GEDR\xDCCKT HALTEN, BIS ES GANZ DRIN IST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518668
+    m_Localized: TRAININGSBERICHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518669
+    m_Localized: "TRAINING ABGESCHLOSSEN. FREIGABE F\xDCR DIE KAMMER ERTEILT."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518670
+    m_Localized: WAS MAN SICH MERKT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518671
+    m_Localized: "Profil w\xE4hlen, starten und dem Ziel mit dem Hebel folgen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518672
+    m_Localized: "Ein Gef\xFChl, das einbringt, w\xFChlt das Objekt auf. Zur\xFCck
+      zu einem, das beruhigt, bevor der Balken rot ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518673
+    m_Localized: "Jede Wahl bringt ein Paket, wenn sie ihr Gef\xFChl zum ersten Mal
+      weckt: Probieren Sie alle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518674
+    m_Localized: Einen Regler mit grauem Licht bewegt man, bis er wieder leuchtet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518675
+    m_Localized: "Lampen, W\xE4nde, Stimmen, eine rote Zeile: stoppen, umdrehen,
+      ziehen, R\xE4der nach ihrem Licht stellen, ziehen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518676
+    m_Localized: "Nur was bei den Akten ist, geh\xF6rt Ihnen. Beenden Sie den Durchgang,
+      solange es etwas abzulegen gibt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518677
+    m_Localized: EINMALIG GEZAHLT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518678
+    m_Localized: ECHTEN DURCHGANG IN DIESER KAMMER BEGINNEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518679
+    m_Localized: TRAINING WIEDERHOLEN
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

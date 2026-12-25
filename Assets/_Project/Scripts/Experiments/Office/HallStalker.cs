@@ -251,7 +251,7 @@ public class HallStalker : MonoBehaviour
 
     void Wait(float dt)
     {
-        if (Out) return;
+        if (Out || TrainingRun.On) return;
         float haste = (experiment.IsRunning ? 1f : 0.35f) * (0.75f + experiment.Agitation) * (office.HallsDark ? 1.5f : 1f);
         wait -= dt * haste;
         if (wait > 0f) return;

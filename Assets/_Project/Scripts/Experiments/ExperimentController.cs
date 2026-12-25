@@ -151,6 +151,7 @@ public abstract class ExperimentController : MonoBehaviour
         emotions = gameObject.AddComponent<SubjectEmotions>();
         emotions.Configure(this);
         Study = new ProtocolStudy(this);
+        if (TrainingRun.On) gameObject.AddComponent<TrainingGuide>();
     }
 
     /// <summary>
@@ -282,7 +283,8 @@ public abstract class ExperimentController : MonoBehaviour
                 float mood = emotions.Stirring;
                 agitation += (emotions.Felt == null ? -Settling : mood > 0f ? mood * agitationScale : mood) * dt;
                 Remark(calm);
-                if (agitation >= 0.999f)
+                // In training it stays at the brink, where the guide says what would come next.
+                if (agitation >= 0.999f && !TrainingRun.On)
                 {
                     breachTimer += dt;
                     if (breachTimer >= breachAfter + ResearchProgress.Stat(UpgradeStat.BreachTolerance) + ResearchProgress.Stat(UpgradeStat.LockdownReduction)) Breach();
@@ -435,7 +437,8 @@ public abstract class ExperimentController : MonoBehaviour
     {
         var game = GameManager.Instance;
         if (game == null) return;
-        game.DrainPaused = false;
+        // Nobody learns by the clock: in training the power holds.
+        game.DrainPaused = TrainingRun.On;
         if (game.CurrentState != GameState.Research) game.TriggerResearchPhase();
     }
 

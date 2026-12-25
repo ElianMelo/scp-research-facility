@@ -297,7 +297,7 @@ public class RoomAfflictions : MonoBehaviour
         Second = Affliction.None;
         // Two of them in two out of three: the other at the second stage, or not before the third.
         float r = Random.value;
-        joinStage = r < 0.38f ? 2 : r < 0.68f ? 3 : 0;
+        joinStage = TrainingRun.On ? 0 : r < 0.38f ? 2 : r < 0.68f ? 3 : 0;
         partner = joinStage > 0 ? Draw(a, Main) : Affliction.None;
         before = last;
         last = Main;

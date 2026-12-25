@@ -50,6 +50,14 @@ public abstract class CountermeasureStation : MonoBehaviour
     /// <summary>How much of the interference the handle is holding back right now, 0 to 1.</summary>
     public float Relief => Armed && handle.Pulling ? handle.Turn : solved > 0f ? 1f : 0f;
     public bool Testing => Armed && handle.Pulling;
+
+    /// <summary>For the training: how many of its settings have a right place, and each one's control.</summary>
+    public int Settings => Axes;
+    public PanelControl SettingOf(int axis) => settings[axis];
+    /// <summary>A test has said which way to go, and it still stands.</summary>
+    public bool Answered => Armed && told;
+    /// <summary>What the last test wanted of a setting: 1 more, -1 less, 0 nothing.</summary>
+    public int Wanted(int axis) => Answered ? -Way(axis) : 0;
     /// <summary>How far the interference is kept from growing: by a handle that gives, for the first moments of a pull. It can't be held off by just hanging on.</summary>
     public float Breather => Testing ? Mathf.Clamp01(handle.Turn * 2.2f) * Mathf.Clamp01(2.8f - pulling) : 0f;
 
@@ -186,6 +194,8 @@ public abstract class CountermeasureStation : MonoBehaviour
     public void Arm(ExperimentController experiment, float tolerance, int cleared)
     {
         wide = (1f + tolerance * 0.9f) * Mathf.Max(0.76f, 1f - 0.06f * cleared);
+        // The first one ever is easier to hit.
+        if (TrainingRun.On) wide *= 1.6f;
         for (int i = 0; i < 40; i++)
         {
             Hide(experiment, Random.value < Leaning);

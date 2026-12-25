@@ -42,6 +42,7 @@ public static class ResearchProgress
         public List<ScpArchive.Record> files = new List<ScpArchive.Record>();
         public List<string> findings = new List<string>();
         public List<string> unreadFindings = new List<string>();
+        public bool trained, trainingSeen;
     }
 
     static readonly Dictionary<string, int> levels = new Dictionary<string, int>();
@@ -50,7 +51,10 @@ public static class ResearchProgress
     static float knowledge;
     static float lifetime;
     static int runs;
+    static bool trained, trainingSeen;
     static bool loaded;
+    // The facility's own record, put away while a training run works on an empty one (Rehearse).
+    static string shelved;
 
     /// <summary>Knowledge or a node changed (buy, credit, cheat, wipe).</summary>
     public static event Action Changed;
@@ -61,6 +65,7 @@ public static class ResearchProgress
     static void ResetStatics()
     {
         loaded = false;
+        shelved = null;
         Changed = null;
     }
 
@@ -192,6 +197,46 @@ public static class ResearchProgress
         if (unreadFindings.Remove(key)) Save();
     }
 
+    // ---------------------------------------------------------------- the training run
+
+    /// <summary>The training has been gone through to its end, and paid for: that is done once.</summary>
+    public static bool Trained { get { Load(); return trained; } }
+    /// <summary>It has been offered, and gone through or left: it doesn't come by itself again.</summary>
+    public static bool TrainingSeen { get { Load(); return trainingSeen; } }
+
+    /// <summary>
+    /// Puts the facility's record away and goes on with an empty one, of which nothing is saved: a training run
+    /// (TrainingRun) has the desk, the file and the findings of a first day, whoever does it, and leaves no trace.
+    /// </summary>
+    public static void Rehearse()
+    {
+        if (shelved != null) return;
+        Load();
+        shelved = JsonUtility.ToJson(Written());
+        Read(new SaveData());
+    }
+
+    /// <summary>Takes the facility's record out again, as it was. Nobody is told: the room it was for is on its way out.</summary>
+    public static void EndRehearsal()
+    {
+        if (shelved == null) return;
+        var data = JsonUtility.FromJson<SaveData>(shelved);
+        shelved = null;
+        Read(data);
+    }
+
+    /// <summary>Files that the training was seen, and whether to its end. Returns the knowledge that it pays, which it does once.</summary>
+    public static int FileTraining(bool done, int pay)
+    {
+        Load();
+        bool first = done && !trained;
+        trainingSeen = true;
+        trained |= done;
+        if (first) { knowledge += pay; lifetime += pay; }
+        Save();
+        return first ? pay : 0;
+    }
+
     public static void RecordRun()
     {
         Load();
@@ -220,6 +265,9 @@ public static class ResearchProgress
         ScpArchive.Wipe();
         knowledge = lifetime = 0f;
         runs = 0;
+        trained = trainingSeen = false;
+        // Asked for in the middle of a training run, it is the facility's record that goes.
+        if (shelved != null) { shelved = JsonUtility.ToJson(new SaveData()); Write(new SaveData()); }
         Save();
         Changed?.Invoke();
     }
@@ -232,27 +280,12 @@ public static class ResearchProgress
     {
         if (loaded) return;
         loaded = true;
-        levels.Clear();
-        pairings.Clear();
-        findings.Clear();
-        unreadFindings.Clear();
-        knowledge = lifetime = 0f;
-        runs = 0;
+        Empty();
         try
         {
             if (!File.Exists(SavePath)) return;
             var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-            if (data == null) return;
-            knowledge = data.knowledge;
-            lifetime = data.lifetime;
-            runs = data.runs;
-            for (int i = 0; i < data.ids.Count && i < data.levels.Count; i++)
-                if (UpgradeCatalog.Get(data.ids[i]) != null) levels[data.ids[i]] = data.levels[i];
-            if (data.pairings != null && data.pairingSessions != null)
-                for (int i = 0; i < data.pairings.Count && i < data.pairingSessions.Count; i++) pairings[data.pairings[i]] = data.pairingSessions[i];
-            if (data.findings != null) findings.UnionWith(data.findings);
-            if (data.unreadFindings != null) unreadFindings.UnionWith(data.unreadFindings);
-            ScpArchive.Restore(data.files);
+            if (data != null) Read(data);
         }
         catch (Exception e)
         {
@@ -260,9 +293,38 @@ public static class ResearchProgress
         }
     }
 
-    static void Save()
+    static void Empty()
     {
-        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs, files = ScpArchive.Stored(), findings = findings.ToList(), unreadFindings = unreadFindings.ToList() };
+        levels.Clear();
+        pairings.Clear();
+        findings.Clear();
+        unreadFindings.Clear();
+        knowledge = lifetime = 0f;
+        runs = 0;
+        trained = trainingSeen = false;
+    }
+
+    /// <summary>Takes over what a record says.</summary>
+    static void Read(SaveData data)
+    {
+        Empty();
+        knowledge = data.knowledge;
+        lifetime = data.lifetime;
+        runs = data.runs;
+        trained = data.trained;
+        trainingSeen = data.trainingSeen;
+        for (int i = 0; i < data.ids.Count && i < data.levels.Count; i++)
+            if (UpgradeCatalog.Get(data.ids[i]) != null) levels[data.ids[i]] = data.levels[i];
+        if (data.pairings != null && data.pairingSessions != null)
+            for (int i = 0; i < data.pairings.Count && i < data.pairingSessions.Count; i++) pairings[data.pairings[i]] = data.pairingSessions[i];
+        if (data.findings != null) findings.UnionWith(data.findings);
+        if (data.unreadFindings != null) unreadFindings.UnionWith(data.unreadFindings);
+        ScpArchive.Restore(data.files);
+    }
+
+    static SaveData Written()
+    {
+        var data = new SaveData { knowledge = knowledge, lifetime = lifetime, runs = runs, trained = trained, trainingSeen = trainingSeen, files = ScpArchive.Stored(), findings = findings.ToList(), unreadFindings = unreadFindings.ToList() };
         foreach (var pair in levels)
         {
             data.ids.Add(pair.Key);
@@ -273,6 +335,17 @@ public static class ResearchProgress
             data.pairings.Add(pair.Key);
             data.pairingSessions.Add(pair.Value);
         }
+        return data;
+    }
+
+    static void Save()
+    {
+        // A training run leaves no trace.
+        if (shelved == null) Write(Written());
+    }
+
+    static void Write(SaveData data)
+    {
         try { File.WriteAllText(SavePath, JsonUtility.ToJson(data, true)); }
         catch (Exception e) { Debug.LogWarning("Research progress could not be saved: " + e.Message); }
     }

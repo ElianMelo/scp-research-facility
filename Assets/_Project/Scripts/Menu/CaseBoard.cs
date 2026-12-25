@@ -9,8 +9,8 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// The case board, where an experiment is put together: photographs of the subjects on the left, the protocols' cards
 /// on the right, red wool from the one that is picked to the other, and between them a still of that pairing with its
-/// case sheet. Under them are the record of every pairing and the work order that begins the run; two notes lead to
-/// the upgrades and to the files. Thin wool joins every pairing that has a session on file.
+/// case sheet. Under them are the record of every pairing and the work order that begins the run; notes lead to
+/// the training, the upgrades and the files. Thin wool joins every pairing that has a session on file.
 /// What isn't cleared hangs there too, but barred. Anything can be picked with the mouse, or with the arrows and Enter;
 /// 1 to 4 pick a protocol, Q and E go through the subjects.
 /// Placed by Tools → Experiments → Build Main Menu (MenuRoomBuilder).
@@ -53,7 +53,7 @@ public class CaseBoard : MonoBehaviour
     /// <summary>What the player is told at the moment, for the line at the bottom of the screen.</summary>
     public string Line { get; private set; } = "";
 
-    public event Action Upgrades, Files, Back;
+    public event Action Training, Upgrades, Files, Back;
     public event Action<SubjectId, Protocol> Begin;
 
     public void Configure(BoardItem[] pinned, Renderer picture, Transform picturePin, TMP_Text title, TMP_Text typed, TMP_Text table, GameObject barred, Renderer mark, Transform[] over,
@@ -108,6 +108,7 @@ public class CaseBoard : MonoBehaviour
             if (keyboard.escapeKey.wasPressedThisFrame) { Back?.Invoke(); return; }
             if (keyboard.rKey.wasPressedThisFrame || keyboard.gKey.wasPressedThisFrame) { Upgrades?.Invoke(); return; }
             if (keyboard.fKey.wasPressedThisFrame) { Files?.Invoke(); return; }
+            if (keyboard.tKey.wasPressedThisFrame) { Training?.Invoke(); return; }
             if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) Step(Vector2.left);
             if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame) Step(Vector2.right);
             if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Step(Vector2.up);
@@ -216,6 +217,7 @@ public class CaseBoard : MonoBehaviour
                 lastProtocol = protocol;
                 Begin?.Invoke(Subject, Protocol);
                 break;
+            case BoardItem.Kind.Training: Training?.Invoke(); break;
             case BoardItem.Kind.Upgrades: Upgrades?.Invoke(); break;
             case BoardItem.Kind.Files: Files?.Invoke(); break;
             case BoardItem.Kind.Back: Back?.Invoke(); break;
@@ -290,6 +292,7 @@ public class CaseBoard : MonoBehaviour
             case BoardItem.Kind.Protocol:
                 return SubjectCatalog.Cleared((Protocol)focus.Index) ? Loc.F("ASSIGN THE {0} PROTOCOL", Loc.T(SubjectCatalog.Of((Protocol)focus.Index).Short)) : Loc.T("CLEARANCE REQUIRED");
             case BoardItem.Kind.Order: return Loc.F("BEGIN: {0} / {1}", SubjectCatalog.Of(Subject).Designation, Loc.T(SubjectCatalog.Of(Protocol).Short));
+            case BoardItem.Kind.Training: return Loc.T("GO THROUGH A RUN STEP BY STEP");
             case BoardItem.Kind.Upgrades: return Loc.T("OPEN THE RESEARCH GRID");
             case BoardItem.Kind.Files: return Loc.T("READ THE SCP FILES");
             default: return Loc.T("BACK TO THE MAIN MENU");
@@ -329,6 +332,9 @@ public class CaseBoard : MonoBehaviour
                     i.Write(0, Loc.T("WORK ORDER"));
                     i.Write(1, $"<color={Soft}>{Loc.T("SUBJECT")}</color>\n{SubjectCatalog.Of(Subject).Designation}\n<color={Soft}>{Loc.T("PROTOCOL")}</color>\n{Loc.T(SubjectCatalog.Of(Protocol).Short)}");
                     i.Write(2, Loc.T("BEGIN EXPERIMENT"));
+                    break;
+                case BoardItem.Kind.Training:
+                    i.Write(0, Loc.T("TRAINING") + (ResearchProgress.TrainingSeen || ResearchProgress.Runs > 0 ? "" : $"\n<color={Red}>{Loc.T("START HERE")}</color>"));
                     break;
                 case BoardItem.Kind.Upgrades:
                     int ready = ResearchProgress.AffordableCount();

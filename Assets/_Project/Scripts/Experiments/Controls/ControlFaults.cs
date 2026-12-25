@@ -62,7 +62,8 @@ public class ControlFaults : MonoBehaviour
         float dt = Time.deltaTime;
         var interference = experiment.Interference;
         bool quiet = interference == null || !interference.Blocking;
-        if (experiment.IsRunning && quiet && broken.Count < (experiment.Agitation > 0.6f ? Most : 1))
+        // In training one fails when it is its turn (TrainingGuide).
+        if (!TrainingRun.On && experiment.IsRunning && quiet && broken.Count < (experiment.Agitation > 0.6f ? Most : 1))
         {
             float drills = Mathf.Clamp(ResearchProgress.Stat(UpgradeStat.InterferenceTolerance), 0f, 0.7f);
             wait -= dt * (1f + experiment.Agitation * 0.9f) * (1f - drills * 0.6f);
@@ -91,7 +92,7 @@ public class ControlFaults : MonoBehaviour
 
     void OnStage(Anomaly anomaly, int stage)
     {
-        if (stage >= 2) Trigger();
+        if (stage >= 2 && !TrainingRun.On) Trigger();
     }
 
     /// <summary>Spoils one of the controls that can fail now; false when there is none.</summary>

@@ -67,6 +67,7 @@ public class MainMenu : MonoBehaviour
         board.Upgrades += () => StartCoroutine(ToUpgrades());
         board.Files += () => StartCoroutine(ToFiles());
         board.Begin += (s, p) => StartCoroutine(BeginRun(p));
+        board.Training += () => StartCoroutine(BeginTraining());
 
         BuildWords();
         Loc.Changed += Reword;
@@ -205,7 +206,21 @@ public class MainMenu : MonoBehaviour
             yield return new WaitForSecondsRealtime(0.85f);
         }
         yield return view.Fade(1f, 0.55f);
+        // Whoever has never run anything is shown how, first.
+        if (TrainingRun.Due) { TrainingRun.Begin(true); scene = TrainingRun.Scene; }
         SceneManager.LoadScene(scene);
+    }
+
+    /// <summary>The training that is pinned to the board, for whoever wants it.</summary>
+    IEnumerator BeginTraining()
+    {
+        if (busy) yield break;
+        busy = true;
+        UiSounds.Page();
+        board.Leave();
+        yield return view.Fade(1f, 0.55f);
+        TrainingRun.Begin(false);
+        SceneManager.LoadScene(TrainingRun.Scene);
     }
 
     /// <summary>The tube goes out.</summary>
@@ -257,7 +272,7 @@ public class MainMenu : MonoBehaviour
     {
         hintsFor = view.At;
         hints.text = view.At == MenuPlace.Board
-                ? $"[1-4] {Loc.T("PROTOCOL")}   [Q E] {Loc.T("SUBJECT")}   [R] {Loc.T("UPGRADES")}   [F] {Loc.T("FILES")}   [ENTER] {Loc.T("PICK")}   [ESC] {Loc.T("BACK")}"
+                ? $"[1-4] {Loc.T("PROTOCOL")}   [Q E] {Loc.T("SUBJECT")}   [R] {Loc.T("UPGRADES")}   [F] {Loc.T("FILES")}   [T] {Loc.T("TRAINING")}   [ENTER] {Loc.T("PICK")}   [ESC] {Loc.T("BACK")}"
                 : $"[{Loc.T("ARROWS")}] {Loc.T("NAVIGATE")}   [ENTER] {Loc.T("CONFIRM")}";
     }
 }

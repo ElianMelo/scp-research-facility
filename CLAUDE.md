@@ -35,7 +35,23 @@ Asked for: a clean screen. **What explains the game is a soft tutorial**: hidden
 - **No instructions on things in the room** (the user's correction, at a card on the station's plate that told how to work it): a plate has names and marks. How a thing is worked goes in the H panel and in the terminal's log. **The papers are the exception the user asked for**: the two sheets on the clipboard and the notice beside the station (see "Papers in the control room").
 - **How a control is worked** (`[WHEEL, OR RIGHT BUTTON + MOUSE]`) stands beside its name only while the tutorial is on. What the operator has to know at that moment always shows: the control's name and value, STEP CLOSER, and what a failed control needs.
 - TUTORIAL MESSAGES in the settings, off, hides the H line, the panel and the bracketed text (see "Settings").
+- The one place where things are explained unasked is **the guided training** (below), which is a run of its own.
 - To silence the game for a scene set `GameSettings.Hush`, never `AudioListener.volume`, which is the player's.
+
+### The guided training
+
+Asked for: a "fully working tutorial, that guide you step by step (theres popup indicate what you should do, wait until you perform the action and them proceed to the next step)", from starting an experiment, levers, buttons and profiles to anomalies, agitation, emotions and how to earn well. **It is a real run in the thermal room with SCP-939, where somebody says one thing at a time and waits until it is done** (`Scripts/Experiments/Training`).
+
+- **When it comes:** a new player's first order opens as one (`TrainingRun.Due`: no run on file, never been through or left, TUTORIAL MESSAGES on). Whoever leaves it goes on to the run they ordered. After that it is the TRAINING note on the case board (T), for good.
+- **It is a rehearsal:** it runs on an empty record (`ResearchProgress.Rehearse`), so everybody has the same desk, and nothing that happens in it is filed. The first one gone through to its end pays 220, enough for a first upgrade.
+- **Nothing in it can go wrong for good:** the power holds, containment doesn't break, an anomaly grows to 60 % and waits, and no fault, visit or interference comes by itself. A new thing that happens by itself in a run has to ask `TrainingRun.On`.
+- **23 steps in six chapters** (`TrainingGuide`): the control room, the experiment, the subject, knowledge, when it goes wrong, on your own. `Measure` goes by the steps' numbers: look at it when one is added.
+- **A step is over when it has been done, never by a click on OK.** Only what is there to be read goes on with Enter. One that would be over by itself stays for as long as its text takes to read (`ReadBy`).
+- **What is asked for is worked out anew every frame** from the room as it is: whoever stops the experiment, picks another profile or drifts off the target is told how to put that right, and then the step goes on. There is no state in which nothing useful is asked for. After 40 s a step can be skipped (Backspace).
+- **The popup** (`TrainingCard`) is along the bottom, clear of the picture and of the open folder: at most three lines that say why, and one that says what to do, with the key in amber and a fill that shows how far along it is. Amber edge: something has to be put right. Red: danger.
+- **The marker** (`TrainingMarker`) puts amber brackets on the control, or on the line of the monitor, that is meant; arrows round the middle of the view point to it when it is out of sight. **It never turns the view.**
+- **It teaches the station's light, not the answer**: it says which way the light runs, and only after a pull.
+- After a change, play all of it with something that does only what the card asks, and with somebody who does the opposite.
 
 ### Settings
 
@@ -73,7 +89,7 @@ Asked for with a picture of a horror game's menu (an old television, a dark room
 - **The camera only moves from one context to another**, about a second, eased, and never turns by itself within one: no sway, no parallax. MENU CAMERA: CUT in the settings makes every move a short fade.
 - **Everything works by mouse and by keys**, with one line of keys at the bottom right.
 - **A screen on glass** is a `WorldScreen`: a canvas far below the room, filmed for the tube, and the pointer is found through the curved glass. Things on the board are `BoardItem`s: they lift under the pointer, what isn't cleared lies face down with bars and a stamp, and a click on it says what clears it.
-- **The board is the experiment scheduler**: pick a cleared subject, then a cleared protocol (1–4), Enter to begin; red wool ties the two to the still. The **cross-test record** shows the sessions on file for every pairing, and how much of each SCP file is open. All that the first run of a new pairing gathers counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. A run goes back to the board or to the grid, not to the title.
+- **The board is the experiment scheduler**: pick a cleared subject, then a cleared protocol (1–4), Enter to begin; red wool ties the two to the still. The **cross-test record** shows the sessions on file for every pairing, and how much of each SCP file is open. All that the first run of a new pairing gathers counts double ("NEW PAIRING"), which is the reason to mix; the run report names the protocol and the bonus. A run goes back to the board or to the grid, not to the title. Four notes at the bottom: TRAINING (with START HERE in red until it has been seen), research grid, SCP files, back.
 - `MainMenu` is the director, the places and screens are in `Scripts/Menu`, the room is modelled by `Editor/MenuRoomBuilder.cs` (`MainMenuBuilder` takes the 16 stills, builds the file's theme and the scene).
 - **The credits roll** (`CreditsScreen`) names every source with a licence that asks for it: when one is added to a credits file, add it there too.
 

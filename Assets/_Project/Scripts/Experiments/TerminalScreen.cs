@@ -206,6 +206,64 @@ public class TerminalScreen : MonoBehaviour
     /// <summary>The monitor's glass, for what is seen in it (MonitorReflection).</summary>
     public Renderer Glass => crtScreen;
 
+    /// <summary>What can be pointed at on it: a line of the status panel, or of the readout.</summary>
+    public enum Spot { Status, Emotion, Target, Gauge, Agitation }
+
+    static readonly Vector3[] four = new Vector3[4];
+
+    /// <summary>
+    /// Where a line of the picture is on the monitor's glass, in the world: its four corners. The picture bulges on
+    /// the tube (CrtScreen), and the glass itself is curved. False while it isn't there.
+    /// </summary>
+    public bool Find(Spot spot, Vector3[] corners)
+    {
+        // The lines are the ones that ExperimentController and the thermal room write; the readout's gauges end where their bracket closes.
+        bool panel = spot is Spot.Status or Spot.Emotion;
+        var text = panel ? status : readout;
+        int line = spot switch { Spot.Status => 1, Spot.Emotion => 3, Spot.Target => 0, Spot.Gauge => 1, _ => 3 };
+        if (text == null || crtScreen == null || text.textInfo == null || line >= text.textInfo.lineCount) return false;
+        var info = text.textInfo.lineInfo[line];
+        if (info.characterCount == 0) return false;
+        float left = info.lineExtents.min.x, right = info.lineExtents.max.x;
+        char end = spot switch { Spot.Gauge => ']', Spot.Agitation => '%', _ => '\0' };
+        if (end != '\0')
+            for (int i = info.firstCharacterIndex; i <= info.lastVisibleCharacterIndex; i++)
+                if (text.textInfo.characterInfo[i].character == end) { right = text.textInfo.characterInfo[i].topRight.x; break; }
+        four[0] = new Vector3(left, info.descender); four[1] = new Vector3(left, info.ascender);
+        four[2] = new Vector3(right, info.ascender); four[3] = new Vector3(right, info.descender);
+        if (film == null) film = GetComponentInParent<Canvas>().rootCanvas.worldCamera;
+        if (film == null) return false;
+        for (int i = 0; i < 4; i++) corners[i] = OnGlass(film.WorldToViewportPoint(text.transform.TransformPoint(four[i])));
+        return true;
+    }
+
+    Camera film;
+    float bulge = -1f;
+    Vector3[] tube;
+
+    /// <summary>A point of the picture (0 to 1) as it is seen on the glass.</summary>
+    Vector3 OnGlass(Vector2 at)
+    {
+        if (bulge < 0f)
+        {
+            bulge = crtScreen.sharedMaterial.HasFloat("_Curvature") ? crtScreen.sharedMaterial.GetFloat("_Curvature") : 0f;
+            var mesh = crtScreen.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+            tube = mesh != null && mesh.isReadable ? mesh.vertices : new Vector3[0];
+        }
+        // The shader pushes what is on the tube outwards by c (1 + |c|^2 k): this is the way back.
+        Vector2 want = at * 2f - Vector2.one, c = want;
+        for (int i = 0; i < 4; i++) c = want / (1f + c.sqrMagnitude * bulge);
+        var local = new Vector3(c.x * 0.5f, c.y * 0.5f, 0f);
+        float least = float.MaxValue, deep = 0f;
+        foreach (var v in tube)
+        {
+            float d = (v.x - local.x) * (v.x - local.x) + (v.y - local.y) * (v.y - local.y);
+            if (d < least) { least = d; deep = v.z; }
+        }
+        local.z = deep;
+        return crtScreen.transform.TransformPoint(local);
+    }
+
     /// <summary>0 is a steady picture, 1 a badly breaking one.</summary>
     public void SetGlitch(float amount)
     {

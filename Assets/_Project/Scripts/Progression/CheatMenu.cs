@@ -200,6 +200,7 @@ public class CheatMenu : MonoBehaviour
     {
         var room = FindFirstObjectByType<ExperimentController>();
         if (room != null && !room.ContainmentLost) room.Bank();
+        TrainingRun.End();
         var partner = SubjectCatalog.Of(who).Partner;
         string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
         Loadout.Chosen = who;

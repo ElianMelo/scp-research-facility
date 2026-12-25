@@ -85,6 +85,8 @@ public class OperatorInteraction : MonoBehaviour
     public PanelControl Grabbed => grabbed;
     /// <summary>What a hand is out for: what is held, or what has been looked at for longer than a glance over the desk.</summary>
     public PanelControl HandOn => grabbed != null ? grabbed : aimedFor > 0.09f ? hovered : null;
+    /// <summary>They are taking a closer look.</summary>
+    public bool Closer => zoom > 1.3f;
     /// <summary>An ending has the operator.</summary>
     public bool Locked => locked;
     public float Pace => walk != null ? walk.Pace : 0f;
@@ -456,7 +458,7 @@ public class OperatorInteraction : MonoBehaviour
         if (backing != null) backing.enabled = about != null;
         if (about == null) { hoverLabel.text = ""; return; }
         // How it is worked is one of the tutorial messages; what a control that has failed needs is always said.
-        string how = grabbed == null && !near ? Loc.T("STEP CLOSER") : byHand || grabbed != null && !grabbed.Drags ? "" : about.Faulty || GameSettings.Tutorial ? about.Action : "";
+        string how = grabbed == null && !near ? Loc.T("STEP CLOSER") : byHand || grabbed != null && !grabbed.Drags ? "" : about.Faulty || GameSettings.Tutorial || TrainingRun.On ? about.Action : "";
         if (how != "") how = $"  <color={TerminalScreen.Dim}>[{how}]</color>";
         hoverLabel.text = about.Caption + how;
         float unit = Screen.height / 1080f, wide = hoverLabel.preferredWidth * hoverLabel.rectTransform.lossyScale.x;
@@ -464,7 +466,7 @@ public class OperatorInteraction : MonoBehaviour
         float free = RunPapers.Free;
         hoverLabel.rectTransform.position = about == aim
             ? new Vector2(Mathf.Max(24f * unit, Mathf.Min(Screen.width * 0.5f, free - wide - 48f * unit) + 24f * unit), Screen.height * 0.5f - 18f * unit)
-            : new Vector2((free - wide) * 0.5f, Screen.height * 0.1f);
+            : new Vector2((free - wide) * 0.5f, Mathf.Max(Screen.height * 0.1f, TrainingCard.Top + 12f * unit + hoverLabel.preferredHeight * hoverLabel.rectTransform.lossyScale.y));
         if (backing == null) return;
         backing.rectTransform.position = hoverLabel.rectTransform.position + new Vector3(-10f, 4f);
         backing.rectTransform.sizeDelta = new Vector2(hoverLabel.preferredWidth + 20f, hoverLabel.preferredHeight + 8f);

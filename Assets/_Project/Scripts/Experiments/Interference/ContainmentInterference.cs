@@ -120,7 +120,8 @@ public class ContainmentInterference : MonoBehaviour
         float dt = Time.deltaTime;
         if (active == Anomaly.None)
         {
-            if (experiment.IsRunning)
+            // In training one comes when it is its turn (TrainingGuide).
+            if (experiment.IsRunning && !TrainingRun.On)
             {
                 if (graceLeft > 0f) graceLeft -= dt;
                 else if (cooldownLeft > 0f) cooldownLeft -= dt;
@@ -213,7 +214,7 @@ public class ContainmentInterference : MonoBehaviour
         float rate = (experiment.IsRunning ? 1f : stoppedRate) * (1f - tolerance * 0.7f) / TotalSeconds;
         // It can't grow against a handle that is giving.
         if (station != null) rate *= 1f - station.Breather;
-        severity += dt * rate;
+        severity = Mathf.Min(Furthest, severity + dt * rate);
         int next = StageAt(severity);
         if (next != stage)
         {
@@ -226,6 +227,9 @@ public class ContainmentInterference : MonoBehaviour
         }
         if (severity >= 1f) TakeOver();
     }
+
+    /// <summary>In training it stops short of its last stage, and never takes the room.</summary>
+    static float Furthest => TrainingRun.On ? 0.6f : 1f;
 
     int StageAt(float s)
     {
@@ -271,12 +275,18 @@ public class ContainmentInterference : MonoBehaviour
         Clear();
     }
 
+    /// <summary>Clears it without the station: somebody has given up on that step of the training.</summary>
+    public void Dismiss()
+    {
+        if (active != Anomaly.None && !lost) Clear();
+    }
+
     /// <summary>Forced against its stop: it costs time, and the room gets it back. What was learnt still holds.</summary>
     void OnSlipped(string fault)
     {
         if (active == Anomaly.None || lost) return;
         Screen.Log($"{Loc.F("{0}: the handle slipped.", Loc.T(station.Procedure))} {fault}", TerminalScreen.Red);
-        severity = Mathf.Min(1f, severity + slipPenalty / TotalSeconds);
+        severity = Mathf.Min(Furthest, severity + slipPenalty / TotalSeconds);
         Slipped?.Invoke(active);
     }
 

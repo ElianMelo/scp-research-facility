@@ -1817,6 +1817,383 @@ MonoBehaviour:
       DI CONOSCENZA: [{0}] [2].'
     m_Metadata:
       m_Items: []
+  - m_Id: 264470387855360
+    m_Localized: ADDESTRAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935744
+    m_Localized: INIZIA QUI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935745
+    m_Localized: FARE UN TURNO PASSO PER PASSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935746
+    m_Localized: LASCIA L'ADDESTRAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130048
+    m_Localized: "NIENTE DI CI\xD2 CHE ACCADE QUI VIENE ARCHIVIATO,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130049
+    m_Localized: E ANDANDOSENE NON SI PERDE NULLA.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130050
+    m_Localized: AVANTI CON IL TURNO RICHIESTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130051
+    m_Localized: SALTA QUESTO PASSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130052
+    m_Localized: BACKSPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130053
+    m_Localized: LA SALA DI CONTROLLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130054
+    m_Localized: L'ESPERIMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130055
+    m_Localized: IL SOGGETTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130056
+    m_Localized: QUANDO VA STORTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130057
+    m_Localized: TOCCA A TE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130058
+    m_Localized: "L'ESPERIMENTO \xC8 FERMO. CLICCA SULLA LEVA {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130059
+    m_Localized: PREMI IL TASTO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130060
+    m_Localized: 'ASPETTA: LA CAMERA SI STA PORTANDO A {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130061
+    m_Localized: "PI\xD9 FREDDO: {0} A SINISTRA, FINCH\xC9 SEGNA CIRCA {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130062
+    m_Localized: "PI\xD9 CALDO: {0} A DESTRA, FINCH\xC9 SEGNA CIRCA {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130063
+    m_Localized: 'FERMA L''ESPERIMENTO: CLICCA SULLA LEVA {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130064
+    m_Localized: "Ti diamo il benvenuto. Il mouse \xE8 la tua testa: solo tu giri
+      lo sguardo, e qui niente lo far\xE0 mai per te."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130065
+    m_Localized: GUARDATI INTORNO CON IL MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130066
+    m_Localized: Sei in piedi, e alle tue spalle ci sono cose che dovrai raggiungere
+      a piedi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130067
+    m_Localized: CAMMINA CON {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130068
+    m_Localized: La telecamera mostra la camera di prova con SCP-939. Sotto l'immagine
+      ci sono le letture e, a lato, come sta il soggetto. Lo stesso tasto ti riporta
+      indietro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130069
+    m_Localized: VAI AL BANCO, GUARDA IL MONITOR E PREMI {0} PER VEDERLO DA VICINO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130070
+    m_Localized: "Un profilo \xE8 ci\xF2 che la camera fa al soggetto, e ognuno suscita
+      un'altra emozione. FREDDO \xE8 uno di quelli che gli piacciono."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130071
+    m_Localized: PUNTA IL TASTO {0} E PREMILO CON {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130072
+    m_Localized: "Questa leva avvia e ferma l'esperimento. Rende solo mentre \xE8
+      in corso, ed \xE8 in corso solo finch\xE9 c'\xE8 energia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130073
+    m_Localized: 'AVVIALO: CLICCA SULLA LEVA {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130074
+    m_Localized: "Leve, cursori e manopole si tengono e si muovono. Questa d\xE0
+      la temperatura: dritta \xE8 il centro, a sinistra pi\xF9 freddo, a destra pi\xF9
+      caldo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324352
+    m_Localized: TIENI {0} CON {1} E GIRA LA ROTELLA, O TIENI {2} E MUOVI IL MOUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324353
+    m_Localized: "Il soggetto risponde a una sola temperatura: la MIRA. La camera
+      segue la leva in pochi secondi. Ci\xF2 che tieni resta in mano mentre guardi
+      il monitor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324354
+    m_Localized: "ECCO: LASCIA LA LEVA DOV'\xC8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324355
+    m_Localized: "Tenuto sulla sua mira, un profilo suscita la sua emozione. Ci vogliono
+      circa tre secondi, e dura finch\xE9 resti l\xEC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324356
+    m_Localized: "RESTA SULLA MIRA FINCH\xC9 IL SOGGETTO PROVA QUALCOSA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324357
+    m_Localized: '{0}: questa riga dice cosa prova il soggetto. Alcune emozioni lo
+      calmano e rendono poco, come questa. Altre rendono il doppio, e lo agitano.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324358
+    m_Localized: GUARDA L'EMOZIONE SUL MONITOR, O PREMI {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324359
+    m_Localized: "NEUTRO suscita {0} in questo soggetto, e quella rende. Ogni soggetto
+      \xE8 diverso: scoprire cosa suscita cosa \xE8 il lavoro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324360
+    m_Localized: "RESTA SULLA MIRA FINCH\xC9 PROVA {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324361
+    m_Localized: "Il prezzo \xE8 l'AGITAZIONE. Sale finch\xE9 il soggetto prova questo.
+      A barra piena il contenimento cede, e tutto ci\xF2 che il turno ha raccolto
+      \xE8 perso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324362
+    m_Localized: RESTA, E GUARDA L'AGITAZIONE DIVENTARE AMBRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324363
+    m_Localized: "Ora calmalo. Fermare l'esperimento non calma nulla: solo un'altra
+      emozione lo fa. Prendi ci\xF2 che rende, torna a ci\xF2 che calma, e fallo
+      in fretta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324364
+    m_Localized: "RESTA SULLA MIRA FINCH\xC9 L'AGITAZIONE \xC8 BASSA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324365
+    m_Localized: TROPPO OLTRE. In un turno vero il contenimento cederebbe fra un
+      attimo, e tutto questo andrebbe perso. FREDDO, sulla sua mira, lo calma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324366
+    m_Localized: "La conoscenza entra ogni secondo: quanta ne ha questo turno, a
+      che ritmo, e cosa la moltiplica. La prima volta che una scelta suscita un'emozione
+      c'\xE8 in pi\xF9 un PACCHETTO. La barra \xE8 l'energia del banco: circa 60
+      secondi di attivit\xE0, ma in addestramento non cala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324367
+    m_Localized: LEGGI LA SCHEDA, POI PREMI {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324368
+    m_Localized: "Proprio sulla mira entra quasi al doppio della velocit\xE0, ma
+      la mira si sposta ogni 20-34 secondi. Seguila con dolcezza: una temperatura
+      che oscilla agita il soggetto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324369
+    m_Localized: DI NUOVO SULLA MIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324370
+    m_Localized: Non serve ricordare nulla. Il primo foglio dice come si conduce
+      il protocollo; il secondo annota via via cosa suscita ogni scelta in questo
+      soggetto, se calma o agita, e quanto rende.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324371
+    m_Localized: APRI LA CARTELLA CON {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324372
+    m_Localized: PASSA AL FOGLIO DEL SOGGETTO CON {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324373
+    m_Localized: "ECCO CI\xD2 CHE HAI SCOPERTO FINORA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324374
+    m_Localized: RIPONILA CON {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324375
+    m_Localized: "Il soggetto \xE8 entrato in un comando: la sua luce \xE8 grigia
+      e sfarfalla, e non fa pi\xF9 nulla. Ognuno guasto costa il 30% della conoscenza.
+      Un tasto si colpisce finch\xE9 si accende; {0} si muove avanti e indietro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324376
+    m_Localized: "TIENI {0} E MUOVILA AVANTI E INDIETRO FINCH\xC9 SI ACCENDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324377
+    m_Localized: "Un'ANOMALIA. Si riconosce cos\xEC: le lampade calano, i muri cambiano,
+      ci sono voci o ombre, e il terminale la segna in rosso. In circa 26 secondi
+      si prende la tua stanza, e con essa il turno. Qui aspetta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324378
+    m_Localized: "Con l'esperimento fermo cresce solo a met\xE0 velocit\xE0. A liberartene
+      \xE8 la stazione sul muro dietro il banco. Ogni stanza ne ha una, con un avviso
+      accanto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324379
+    m_Localized: VOLTATI E RAGGIUNGI LA STAZIONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518656
+    m_Localized: "Da qualche parte su questi due volanti c'\xE8 la regolazione che
+      la elimina, ogni volta un'altra. Solo la maniglia lo sa: gira fin dove la regolazione
+      \xE8 giusta. Lasciala quando si ferma, o scivola."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518657
+    m_Localized: 'TIRA {0}: TIENI PREMUTO {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518658
+    m_Localized: "Ora leggi la luce in ogni volante. Corre in avanti dove serve di
+      pi\xF9 e indietro dove serve di meno, ed \xE8 verde dove va bene. Regolali,
+      tira ancora, e continua finch\xE9 la maniglia fa tutto il giro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518659
+    m_Localized: "PI\xD9 {0}: LA SUA LUCE CORRE IN AVANTI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518660
+    m_Localized: 'MENO {0}: LA SUA LUCE CORRE INDIETRO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518661
+    m_Localized: TIRA ANCORA {0}, E LASCIA QUANDO SI FERMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518662
+    m_Localized: "La stanza \xE8 di nuovo tua, e del turno non \xE8 andato perso
+      nulla. In un turno vero: accorgitene, ferma, voltati, tira, regola, tira. Poi
+      riprendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518663
+    m_Localized: TORNA AL BANCO E CLICCA SULLA LEVA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518664
+    m_Localized: "Ora senza aiuto. Lascia che provi ci\xF2 che rende, tieni d'occhio
+      l'AGITAZIONE, e calmalo prima che la barra sia rossa. Da qui in poi la mira
+      si sposta da sola."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518665
+    m_Localized: RACCOGLI {0} DI CONOSCENZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518666
+    m_Localized: "Un turno finisce quando l'energia \xE8 esaurita, o quando lo decidi
+      tu. Solo allora la conoscenza \xE8 archiviata, e puoi spenderla in potenziamenti.
+      Meglio finire in tempo che perdere tutto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518667
+    m_Localized: "TIENI PREMUTO {0} FINCH\xC9 ENTRA DEL TUTTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518668
+    m_Localized: RAPPORTO DI ADDESTRAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518669
+    m_Localized: ADDESTRAMENTO COMPLETATO. ACCESSO ALLA CAMERA AUTORIZZATO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518670
+    m_Localized: COSA RICORDARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518671
+    m_Localized: Scegli un profilo, avvia, e segui la mira con la leva.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518672
+    m_Localized: Un'emozione che rende agita il soggetto. Torna a una che lo calma
+      prima che la barra sia rossa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518673
+    m_Localized: "Ogni scelta d\xE0 un pacchetto la prima volta che suscita la sua
+      emozione: provale tutte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518674
+    m_Localized: "Un comando con la luce grigia si muove finch\xE9 si riaccende."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518675
+    m_Localized: 'Lampade, muri, voci, una riga rossa: ferma, voltati, tira, regola
+      i volanti con la loro luce, tira.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518676
+    m_Localized: "\xC8 tuo solo ci\xF2 che \xE8 archiviato. Chiudi il turno finch\xE9
+      c'\xE8 qualcosa da archiviare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518677
+    m_Localized: PAGATO UNA SOLA VOLTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518678
+    m_Localized: INIZIA UN TURNO VERO IN QUESTA CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518679
+    m_Localized: RIPETI L'ADDESTRAMENTO
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -132,6 +132,18 @@ public class ThermalExperiment : ExperimentController
     public float TargetTemperature => target;
     /// <summary>How near the temperature is to its target: 1 within the band, 0 far off.</summary>
     public float Closeness => Running ? closeness : 0f;
+    /// <summary>How far off it may be and still be on it.</summary>
+    public float TargetBand => Band;
+    /// <summary>What the lever has it make for.</summary>
+    public float LeverTemperature => Set;
+    public ZoneSelector ProfileKeys => profileStrip;
+    public StepControl TemperatureLever => temperatureLever;
+    public StepControl SessionLever => sessionLever;
+    public StepControl RecordToggle => recordToggle;
+    /// <summary>For the training: says where a profile's next target is, which then stays there until another is asked for (Retarget). Null draws them as usual.</summary>
+    public System.Func<int, float> Aims { get; set; }
+    /// <summary>A new target, now.</summary>
+    public void Retarget() { if (Running) Draw(true); }
     public bool LightsOn => lightsToggle == null || lightsToggle.Index == 1;
     /// <summary>The lever was thrown to the hot side (+1, the burners flare) or to the cold one (-1, coolant is let in), and how far: 1 to 5.</summary>
     public event System.Action<int, int> Injected;
@@ -255,6 +267,7 @@ public class ThermalExperiment : ExperimentController
             target = Mathf.Round(Random.Range(p.Low, p.High));
             if (Mathf.Abs(target - before) > span * 0.28f) break;
         }
+        if (Aims != null) target = Aims(profileStrip.Selected);
         targetLeft = Random.Range(TargetStays.x, TargetStays.y);
         inBandTime = 0f;
         wasInBand = false;
@@ -288,7 +301,7 @@ public class ThermalExperiment : ExperimentController
             return;
         }
 
-        if ((targetLeft -= dt) <= 0f) Draw(true);
+        if (Aims == null && (targetLeft -= dt) <= 0f) Draw(true);
 
         // The lever sets where the chamber would end up; it gets there by itself, and never quite stands still there.
         drive = Mathf.MoveTowards(drive, temperatureLever.Index / (float)LeverSide - 1f, dt * 2f);

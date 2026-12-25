@@ -1815,6 +1815,392 @@ MonoBehaviour:
       LOT DE SAVOIR : [{0}] [2]."
     m_Metadata:
       m_Items: []
+  - m_Id: 264470387855360
+    m_Localized: FORMATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935744
+    m_Localized: COMMENCEZ ICI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935745
+    m_Localized: "FAIRE UNE SESSION PAS \xC0 PAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470475935746
+    m_Localized: QUITTER LA FORMATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130048
+    m_Localized: "RIEN DE CE QUI SE PASSE ICI N'EST ARCHIV\xC9,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130049
+    m_Localized: ET RIEN N'EST PERDU EN PARTANT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130050
+    m_Localized: "PASSER \xC0 LA SESSION DEMAND\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130051
+    m_Localized: "PASSER CETTE \xC9TAPE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130052
+    m_Localized: RETOUR ARR.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130053
+    m_Localized: "LA SALLE DE CONTR\xD4LE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130054
+    m_Localized: "L'EXP\xC9RIENCE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130055
+    m_Localized: LE SUJET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130056
+    m_Localized: QUAND TOUT VA MAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130057
+    m_Localized: "\xC0 VOUS DE JOUER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130058
+    m_Localized: "L'EXP\xC9RIENCE EST ARR\xCAT\xC9E. CLIQUEZ SUR LE LEVIER {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130059
+    m_Localized: APPUYEZ SUR LA TOUCHE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130060
+    m_Localized: 'ATTENDEZ : LA CHAMBRE SE RAPPROCHE DE {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130061
+    m_Localized: "PLUS FROID : {0} VERS LA GAUCHE, JUSQU'\xC0 LIRE ENVIRON {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130062
+    m_Localized: "PLUS CHAUD : {0} VERS LA DROITE, JUSQU'\xC0 LIRE ENVIRON {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130063
+    m_Localized: "ARR\xCATEZ L'EXP\xC9RIENCE : CLIQUEZ SUR LE LEVIER {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130064
+    m_Localized: "Bienvenue, Docteur. La souris est votre t\xEAte : il n'y a que
+      vous qui tourniez le regard, rien ici ne le fera \xE0 votre place."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130065
+    m_Localized: REGARDEZ AUTOUR DE VOUS AVEC LA SOURIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130066
+    m_Localized: "Vous \xEAtes debout, et il y a derri\xE8re vous des choses jusqu'auxquelles
+      il faudra marcher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130067
+    m_Localized: MARCHEZ AVEC {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130068
+    m_Localized: "La cam\xE9ra montre la chambre d'essai et SCP-939. Sous l'image
+      se trouvent les mesures et, \xE0 c\xF4t\xE9, l'\xE9tat du sujet. La m\xEAme
+      touche vous ram\xE8ne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130069
+    m_Localized: "ALLEZ AU PUPITRE, REGARDEZ L'\xC9CRAN ET APPUYEZ SUR {0} POUR VOIR
+      DE PR\xC8S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130070
+    m_Localized: "Un profil est ce que la chambre fait subir au sujet, et chacun
+      \xE9veille une autre \xE9motion. FROID est l'un de ceux qu'il aime."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130071
+    m_Localized: VISEZ LA TOUCHE {0} ET APPUYEZ AVEC {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130072
+    m_Localized: "Ce levier lance l'exp\xE9rience et l'arr\xEAte. Elle ne rapporte
+      que tant qu'elle tourne, et ne tourne que tant qu'il y a de l'\xE9nergie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130073
+    m_Localized: 'LANCEZ-LA : CLIQUEZ SUR LE LEVIER {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470480130074
+    m_Localized: "Leviers, curseurs et boutons se tiennent et se man\u0153uvrent.
+      Celui-ci r\xE8gle la temp\xE9rature : droit au milieu, \xE0 gauche plus froid,
+      \xE0 droite plus chaud."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324352
+    m_Localized: TENEZ {0} AVEC {1} ET TOURNEZ LA MOLETTE, OU MAINTENEZ {2} ET BOUGEZ
+      LA SOURIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324353
+    m_Localized: "Le sujet ne r\xE9agit qu'\xE0 une temp\xE9rature : la CIBLE. La
+      chambre suit le levier en quelques secondes. Ce que vous tenez reste en main
+      pendant que vous regardez l'\xE9cran."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324354
+    m_Localized: "C'EST BON : LAISSEZ LE LEVIER O\xD9 IL EST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324355
+    m_Localized: "Maintenu sur sa cible, un profil \xE9veille son \xE9motion. Il
+      faut environ trois secondes, et elle dure tant que vous y restez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324356
+    m_Localized: "RESTEZ SUR LA CIBLE JUSQU'\xC0 CE QUE LE SUJET RESSENTE QUELQUE
+      CHOSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324357
+    m_Localized: "{0} : cette ligne dit ce que ressent le sujet. Certaines \xE9motions
+      le calment et rapportent peu, comme celle-ci. D'autres rapportent le double,
+      et l'agitent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324358
+    m_Localized: "REGARDEZ L'\xC9MOTION \xC0 L'\xC9CRAN, OU APPUYEZ SUR {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324359
+    m_Localized: "NEUTRE \xE9veille {0} chez ce sujet, et celle-l\xE0 rapporte. Chaque
+      sujet est diff\xE9rent : trouver ce qui \xE9veille quoi, c'est le travail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324360
+    m_Localized: "RESTEZ SUR LA CIBLE JUSQU'\xC0 CE QU'IL RESSENTE {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324361
+    m_Localized: "Le prix, c'est l'AGITATION. Elle monte tant que le sujet ressent
+      cela. Barre pleine, le confinement c\xE8de, et tout ce que la session a r\xE9uni
+      est perdu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324362
+    m_Localized: "RESTEZ, ET REGARDEZ L'AGITATION PASSER \xC0 L'ORANGE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324363
+    m_Localized: "Maintenant, calmez-le. Arr\xEAter l'exp\xE9rience ne calme rien
+      : seule une autre \xE9motion le fait. Prenez ce qui rapporte, revenez \xE0
+      ce qui calme, et faites vite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324364
+    m_Localized: "RESTEZ SUR LA CIBLE JUSQU'\xC0 CE QUE L'AGITATION RETOMBE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324365
+    m_Localized: "TROP LOIN. Dans une vraie session, le confinement c\xE9derait dans
+      un instant, et tout ceci serait perdu. FROID, sur sa cible, le calme."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324366
+    m_Localized: "Le savoir rentre \xE0 chaque seconde : ce qu'a cette session, \xE0
+      quel rythme, et ce qui le multiplie. La premi\xE8re fois qu'un choix \xE9veille
+      une \xE9motion, un LOT s'y ajoute. La barre est l'\xE9nergie du pupitre : environ
+      60 secondes de marche, mais en formation elle tient."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324367
+    m_Localized: LISEZ LA FICHE, PUIS APPUYEZ SUR {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324368
+    m_Localized: "En plein sur la cible, il rentre presque deux fois plus vite, mais
+      la cible bouge toutes les 20 \xE0 34 secondes. Suivez-la en douceur : une temp\xE9rature
+      qui oscille agite le sujet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324369
+    m_Localized: DE NOUVEAU DESSUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324370
+    m_Localized: "Inutile de tout retenir. La premi\xE8re feuille dit comment mener
+      le protocole ; la seconde note ce que chaque choix \xE9veille chez ce sujet,
+      s'il calme ou agite, et ce qu'il rapporte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324371
+    m_Localized: OUVREZ LE DOSSIER AVEC {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324372
+    m_Localized: "PASSEZ \xC0 LA FEUILLE DU SUJET AVEC {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324373
+    m_Localized: "VOIL\xC0 CE QUE VOUS AVEZ TROUV\xC9 JUSQU'ICI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324374
+    m_Localized: RANGEZ-LE AVEC {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324375
+    m_Localized: "Le sujet s'est gliss\xE9 dans une commande : sa lumi\xE8re est
+      grise et tremble, et elle ne fait plus rien. Chacune en panne co\xFBte 30 %
+      du savoir. Une touche se frappe jusqu'\xE0 ce qu'elle s'allume ; {0} se remue
+      d'un c\xF4t\xE9 \xE0 l'autre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324376
+    m_Localized: "TENEZ {0} ET REMUEZ-LE JUSQU'\xC0 CE QU'IL S'ALLUME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324377
+    m_Localized: "Une ANOMALIE. Voici comment la reconna\xEEtre : les lampes faiblissent,
+      les murs changent, il y a des voix ou des ombres, et le terminal l'inscrit
+      en rouge. En 26 secondes environ elle prend votre salle, et la session avec.
+      Ici, elle attend."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324378
+    m_Localized: "Exp\xE9rience arr\xEAt\xE9e, elle grandit deux fois moins vite.
+      Ce qui en vient \xE0 bout, c'est le poste au mur, derri\xE8re le pupitre. Chaque
+      salle en a un, avec un avis \xE0 c\xF4t\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470484324379
+    m_Localized: RETOURNEZ-VOUS ET MARCHEZ JUSQU'AU POSTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518656
+    m_Localized: "Quelque part sur ces deux volants se trouve le r\xE9glage qui la
+      chasse, un autre \xE0 chaque fois. Seule la poign\xE9e le sait : elle tourne
+      aussi loin que le r\xE9glage est bon. L\xE2chez quand elle s'arr\xEAte, sinon
+      elle glisse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518657
+    m_Localized: 'TIREZ {0} : MAINTENEZ {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518658
+    m_Localized: "Lisez maintenant la lumi\xE8re de chaque volant. Elle court en
+      avant s'il en faut plus, en arri\xE8re s'il en faut moins, et elle est verte
+      quand c'est juste. R\xE9glez, tirez encore, et continuez jusqu'\xE0 ce que
+      la poign\xE9e aille au bout."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518659
+    m_Localized: "PLUS DE {0} : SA LUMI\xC8RE COURT EN AVANT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518660
+    m_Localized: "MOINS DE {0} : SA LUMI\xC8RE COURT EN ARRI\xC8RE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518661
+    m_Localized: "TIREZ ENCORE {0}, ET L\xC2CHEZ QUAND ELLE S'ARR\xCATE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518662
+    m_Localized: "La salle est de nouveau \xE0 vous, et rien de la session n'est
+      perdu. Dans une vraie session : rep\xE9rez, arr\xEAtez, retournez-vous, tirez,
+      r\xE9glez, tirez. Puis reprenez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518663
+    m_Localized: RETOURNEZ AU PUPITRE ET CLIQUEZ SUR LE LEVIER {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518664
+    m_Localized: "Maintenant, sans aide. Laissez-le ressentir ce qui rapporte, surveillez
+      l'AGITATION, et calmez-le avant que la barre soit rouge. D\xE9sormais, la cible
+      bouge d'elle-m\xEAme."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518665
+    m_Localized: "R\xC9UNISSEZ {0} DE SAVOIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518666
+    m_Localized: "Une session finit quand il n'y a plus d'\xE9nergie, ou quand vous
+      le d\xE9cidez. Alors seulement son savoir est archiv\xE9, et \xE0 vous pour
+      des am\xE9liorations. Mieux vaut finir \xE0 temps que tout perdre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518667
+    m_Localized: "MAINTENEZ {0} ENFONC\xC9 JUSQU'AU BOUT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518668
+    m_Localized: RAPPORT DE FORMATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518669
+    m_Localized: "FORMATION TERMIN\xC9E. ACC\xC8S \xC0 LA CHAMBRE AUTORIS\xC9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518670
+    m_Localized: "\xC0 RETENIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518671
+    m_Localized: Choisissez un profil, lancez, et suivez la cible avec le levier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518672
+    m_Localized: "Une \xE9motion qui rapporte agite le sujet. Revenez \xE0 une qui
+      le calme avant que la barre soit rouge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518673
+    m_Localized: "Chaque choix rapporte un lot la premi\xE8re fois qu'il \xE9veille
+      son \xE9motion : essayez-les tous."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518674
+    m_Localized: "Une commande \xE0 la lumi\xE8re grise se remue jusqu'\xE0 ce qu'elle
+      se rallume."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518675
+    m_Localized: "Lampes, murs, voix, une ligne rouge : arr\xEAtez, retournez-vous,
+      tirez, r\xE9glez les volants \xE0 leur lumi\xE8re, tirez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518676
+    m_Localized: "Seul ce qui est archiv\xE9 est \xE0 vous. Finissez la session tant
+      qu'il y a de quoi archiver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518677
+    m_Localized: "VERS\xC9 UNE SEULE FOIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518678
+    m_Localized: COMMENCER UNE VRAIE SESSION DANS CETTE CHAMBRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264470488518679
+    m_Localized: REFAIRE LA FORMATION
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

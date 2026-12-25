@@ -36,6 +36,9 @@ public class RunController : MonoBehaviour
     ScpFileScreen file;
     int fileClosedFrame = -1;
     FacilityUi.Row[] pauseRows, reportRows;
+    FacilityUi.Row leaveRow;
+    // This room is being left by a row of ours, which has seen to the training by itself.
+    bool left;
     int selected;
     float reportAge;
     string[] reportText;
@@ -71,6 +74,7 @@ public class RunController : MonoBehaviour
         ReleaseModal();
         Time.timeScale = 1f;
         AudioListener.pause = false;
+        if (!left) TrainingRun.End();
     }
 
     /// <summary>The run is ending or over: the report is coming or up.</summary>
@@ -148,11 +152,13 @@ public class RunController : MonoBehaviour
                     if (keyboard.escapeKey.wasPressedThisFrame) { Resume(); return; }
                     if (keyboard.fKey.wasPressedThisFrame) { ReadFile(); return; }
                     if (keyboard.oKey.wasPressedThisFrame) { OpenSettings(); return; }
+                    if (TrainingRun.On && keyboard.lKey.wasPressedThisFrame) { LeaveTraining(); return; }
                 }
                 if (Navigate(pauseRows, keyboard, pointer, click, out int pick))
                 {
                     if (pick == 0) { Resume(); return; }
                     if (pick == 1) { ReadFile(); return; }
+                    if (pick == 3) { LeaveTraining(); return; }
                     OpenSettings();
                     return;
                 }
@@ -160,6 +166,7 @@ public class RunController : MonoBehaviour
                 break;
             case Mode.Report:
                 AnimateReport();
+                if (TrainingRun.On) { AfterTraining(keyboard, pointer, click); break; }
                 if (keyboard != null)
                 {
                     if (keyboard.rKey.wasPressedThisFrame) { Leave(SceneManager.GetActiveScene().name, MenuPlace.Board); return; }
@@ -250,6 +257,12 @@ public class RunController : MonoBehaviour
 
     void RefreshPause()
     {
+        if (TrainingRun.On)
+        {
+            Set(pauseStatus, $"<color={FacilityUi.AmberHex}>{Loc.T("TRAINING")}</color>\n<color={FacilityUi.DimHex}>{Loc.T("NOTHING THAT HAPPENS HERE IS FILED,")}\n{Loc.T("AND NOTHING IS LOST BY LEAVING.")}</color>");
+            Set(pausePrompt, $"<color={FacilityUi.GreenHex}>> {Loc.T(selected switch { 3 => TrainingRun.InPlaceOfARun ? "ON TO THE RUN THAT YOU ORDERED" : "BACK TO THE CASE BOARD", 2 => "PICTURE, SOUND, KEYS, LANGUAGE", 1 => "WHAT IS KNOWN OF THE SUBJECT, AND WHAT ITS EMOTIONS ARE WORTH", _ => "THE CHAMBER IS HELD WHILE PAUSED" })}{FacilityUi.Caret}</color>");
+            return;
+        }
         var values = GlobalValuesManager.Instance;
         string power = values != null ? $"{values.Battery:0} / {values.MaxBattery:0} s" : "--";
         var ledger = experiment != null ? experiment.Ledger : null;
@@ -305,6 +318,7 @@ public class RunController : MonoBehaviour
         reportPanel.gameObject.SetActive(true);
         selected = 0;
         reportAge = 0f;
+        if (TrainingRun.On) { ReportTraining(); return; }
         PaintFileRows();
 
         var ledger = experiment != null ? experiment.Ledger : new RunLedger();
@@ -341,6 +355,69 @@ public class RunController : MonoBehaviour
         Set(reportHint, NextStepHint());
         reportHint.alpha = 0f;
         UiSounds.Open();
+    }
+
+    // ---------------------------------------------------------------- a training run
+
+    /// <summary>Its report: what there is to remember, and what it pays, which it does once.</summary>
+    void ReportTraining()
+    {
+        bool done = GetGuide() is { Complete: true };
+        string total = "", hint = "";
+        int paid = 0;
+        paid = TrainingRun.File(done, () => { total = FacilityUi.Num(ResearchProgress.Knowledge); hint = NextStepHint(); });
+        Set(reportTitle, Loc.T("TRAINING REPORT"));
+        Set(reportCause, $"<color={(done ? FacilityUi.GreenHex : FacilityUi.AmberHex)}>{Loc.T(done ? "TRAINING COMPLETE. YOU ARE CLEARED FOR THE CHAMBER." : "ENDED EARLY BY OPERATOR")}</color>");
+        var lessons = TrainingGuide.Lessons;
+        reportText = new string[lessons.Length + 1];
+        reportText[0] = $"<color={FacilityUi.DimHex}>{Loc.T("WHAT TO REMEMBER")}</color>";
+        for (int i = 0; i < lessons.Length; i++) reportText[i + 1] = $"<indent=0><color={FacilityUi.AmberHex}>{i + 1}</color></indent><indent=5%>{lessons[i]}</indent>";
+        reportLines.textWrappingMode = TextWrappingModes.Normal;
+        reportLines.fontSize = 30f;
+        FacilityUi.MayShrink(reportLines, 0.75f);
+        Set(reportTotal,
+            Name("KNOWLEDGE EARNED", 20) + $"<color={FacilityUi.GreenHex}>+{FacilityUi.Num(paid)}</color>" + (paid > 0 ? $"  <size=70%><color={FacilityUi.DimHex}>{Loc.T("PAID ONCE, FOR THE FIRST TRAINING")}</color></size>" : "") + "\n" +
+            "<size=75%>" + Name("FACILITY TOTAL", 20) + $"{total}</size>");
+        reportTotal.alpha = 0f;
+        Set(reportHint, hint);
+        reportHint.alpha = 0f;
+        gridRow.Text = $"[ENTER]  {Loc.T("OPEN RESEARCH GRID")}";
+        reportFileRow.Text = $"[R]  {Loc.T("BEGIN A REAL RUN IN THIS CHAMBER")}";
+        againRow.Text = $"[T]  {Loc.T("GO THROUGH THE TRAINING AGAIN")}";
+        UiSounds.Open();
+    }
+
+    TrainingGuide GetGuide() => experiment != null ? experiment.GetComponent<TrainingGuide>() : null;
+
+    void AfterTraining(Keyboard keyboard, Vector2 pointer, bool click)
+    {
+        int pick = -1;
+        if (keyboard != null)
+        {
+            if (keyboard.rKey.wasPressedThisFrame) pick = 1;
+            else if (keyboard.tKey.wasPressedThisFrame) pick = 2;
+            else if (keyboard.mKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame) pick = 3;
+        }
+        if (pick < 0 && !Navigate(reportRows, keyboard, pointer, click, out pick)) return;
+        TrainingRun.End();
+        if (pick == 0) Leave(ExperimentSceneSwitcher.MenuScene, MenuPlace.Upgrades);
+        else if (pick == 3) Leave(ExperimentSceneSwitcher.MenuScene, MenuPlace.Board);
+        else
+        {
+            if (pick == 2) TrainingRun.Begin(false);
+            else Loadout.Chosen = SubjectId.Scp939;
+            Leave(TrainingRun.Scene, MenuPlace.Board);
+        }
+    }
+
+    /// <summary>Whoever came for a run and got this first goes on to that run; the others go back to the board. It stays there for whoever wants it.</summary>
+    void LeaveTraining()
+    {
+        bool ordered = TrainingRun.InPlaceOfARun;
+        TrainingRun.File(false);
+        TrainingRun.End();
+        if (ordered) Loadout.Chosen = SubjectId.Scp939;
+        Leave(ordered ? TrainingRun.Scene : ExperimentSceneSwitcher.MenuScene, MenuPlace.Board);
     }
 
     /// <summary>The emotions the subject was brought to in this run: "ANGER x2, FEAR".</summary>
@@ -408,6 +485,7 @@ public class RunController : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false;
         MainMenu.OpenOn = place;
+        left = true;
         if (Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
         else Debug.LogWarning($"{scene} is not in the build settings.");
     }
@@ -434,7 +512,8 @@ public class RunController : MonoBehaviour
         dimmer = FacilityUi.Stretch(FacilityUi.Panel(canvas, "Dimmer", 0, 0, 0, 0, new Color(0f, 0.01f, 0.005f, 0.72f), false)).GetComponent<Image>();
 
         // Pause.
-        const float pw = 820f, ph = 546f;
+        const float pw = 820f;
+        float ph = TrainingRun.On ? 618f : 546f;
         pausePanel = FacilityUi.Panel(canvas, "Pause", (1920 - pw) / 2f, (1080 - ph) / 2f, pw, ph, FacilityUi.PanelColor, true);
         var title = FacilityUi.Text(pausePanel, "Title", 32, 24, pw - 64, 56, 54, TextAlignmentOptions.TopLeft);
         Loc.Sign(title, "RUN PAUSED");
@@ -448,7 +527,12 @@ public class RunController : MonoBehaviour
         fileRow = FacilityUi.MakeRow(pausePanel, "Row_File", 32, 334, pw - 64, 62, 38, "[F]  READ THE FILE");
         settingsRow = FacilityUi.MakeRow(pausePanel, "Row_Settings", 32, 406, pw - 64, 62, 38, "[O]  SETTINGS");
         pauseRows = new[] { resumeRow, fileRow, settingsRow };
-        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, 490, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
+        if (TrainingRun.On)
+        {
+            leaveRow = FacilityUi.MakeRow(pausePanel, "Row_Leave", 32, 478, pw - 64, 62, 38, "[L]  LEAVE THE TRAINING");
+            pauseRows = new[] { resumeRow, fileRow, settingsRow, leaveRow };
+        }
+        pausePrompt = FacilityUi.Text(pausePanel, "Prompt", 32, ph - 56f, pw - 64, 36, 28, TextAlignmentOptions.TopLeft);
 
         // Report.
         const float rw = 980f, rh = 936f;
@@ -482,6 +566,7 @@ public class RunController : MonoBehaviour
         pauseWhere.text = experiment != null ? $"{experiment.CamId}  //  {Loc.T(experiment.ChamberName)}" : "";
         resumeRow.Text = $"[ESC]  {Loc.T("RESUME RUN")}";
         settingsRow.Text = $"[O]  {Loc.T("SETTINGS")}";
+        if (leaveRow != null) leaveRow.Text = $"[L]  {Loc.T("LEAVE THE TRAINING")}";
         gridRow.Text = $"[ENTER]  {Loc.T("OPEN RESEARCH GRID")}";
         againRow.Text = $"[R]  {Loc.T("NEW RUN IN THIS CHAMBER")}";
         menuRow.Text = $"[M]  {Loc.T("BACK TO THE CASE BOARD")}";

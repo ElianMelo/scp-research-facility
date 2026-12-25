@@ -34,6 +34,9 @@ public class KnowledgeCard : MonoBehaviour
     readonly Image[] marks = new Image[MostMarks];
     ScpFileTheme theme;
 
+    /// <summary>The card itself, for whoever points at it.</summary>
+    public RectTransform Card => card;
+
     void Start()
     {
         // Over the tutorial's panel: what was just found has to be seen while that is open too.
@@ -186,7 +189,7 @@ public class KnowledgeCard : MonoBehaviour
 
     void Write(RunLedger ledger, float goneFor)
     {
-        Set(title, Loc.T("THIS RUN"));
+        Set(title, Loc.T(TrainingRun.On ? "TRAINING" : "THIS RUN"));
         bool running = room.IsRunning;
         Set(state, !running ? $"<color={FacilityUi.DimHex}>{Loc.T("STANDBY")}</color>"
             : room.IsRecording ? $"<color={FacilityUi.GreenHex}>{Loc.T("RECORDING")}</color>" : $"<color={FacilityUi.AmberHex}>{Loc.T("NOT RECORDED")}</color>");
