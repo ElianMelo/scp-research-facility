@@ -83,3 +83,7 @@ crashlytics-build.properties
 # Clips whose licence forbids sharing the files (Unity Asset Store EULA). The game builds without them.
 /[Aa]ssets/_Licensed/
 /[Aa]ssets/_Licensed.meta
+
+# Defines FIMPOSSIBLE where those packages are (Assets/_Project/Editor/FImpossibleSetup.cs)
+/[Aa]ssets/csc.rsp
+/[Aa]ssets/csc.rsp.meta

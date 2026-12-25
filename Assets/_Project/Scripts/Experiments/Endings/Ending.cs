@@ -300,6 +300,9 @@ public abstract class Ending : MonoBehaviour
         while (shotTime < shotLength) yield return null;
     }
 
+    /// <summary>The shot is over: what it waited for has happened.</summary>
+    protected void Cut() => shotLength = shotTime;
+
     /// <summary>True in the one frame of a shot that passes this moment.</summary>
     protected bool At(float when) => shotBefore < when && shotTime >= when;
 
@@ -411,24 +414,20 @@ public abstract class Ending : MonoBehaviour
             if (door == null) continue;
             var at = door.Threshold;
             at.y = floorY;
-            var inward = -Vector3.ProjectOnPlane(at - seat, Vector3.up).normalized;
-            float best = -1f;
-            foreach (var d in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
-            {
-                var p = at + d * 0.75f;
-                if (!office.Inside(new Vector2(p.x, p.z), 0.02f)) continue;
-                float straight = Vector3.Dot(d, inward);
-                if (straight > best) { best = straight; inward = d; }
-            }
+            // Square to its own wall, which needn't run along the room's axes (the thermal room's stand at an angle).
+            var inward = Vector3.ProjectOnPlane(door.transform.forward, Vector3.up).normalized;
+            if (Vector3.Dot(inward, seat - at) < 0f) inward = -inward;
             // To the wall itself: the first of the room's own floor.
             var frame = at;
-            for (float s = 0f; s < 0.8f; s += 0.05f)
+            for (float s = 0f; s < 0.8f; s += 0.01f)
             {
                 frame = at + inward * s;
                 if (office.Inside(new Vector2(frame.x, frame.z))) break;
             }
+            // As far out as the hall is wide.
+            float wide = Cast(at + Vector3.up * 1.4f, -inward, 1.6f, out var far) ? far.distance - 0.3f : 1.3f;
             door.Raise();
-            all.Add(new Way { door = door, frame = frame, inward = inward, hall = at - inward * 1.3f });
+            all.Add(new Way { door = door, frame = frame, inward = inward, hall = at - inward * Mathf.Min(1.3f, wide) });
         }
         return all.ToArray();
     }

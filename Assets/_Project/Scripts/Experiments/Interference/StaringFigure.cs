@@ -113,8 +113,20 @@ public class StaringFigure
         }
     }
 
-    /// <summary>Shuts out the scene's ambient light and reflections, so its unlit side is black.</summary>
     void Darken()
+    {
+        Darken(renderers);
+        Exposure = Style switch
+        {
+            SubjectMotion.Style.Statue => 0.5f,
+            SubjectMotion.Style.Phaser => 1f,
+            SubjectMotion.Style.Walker => 0.55f,
+            _ => 1.5f,
+        };
+    }
+
+    /// <summary>Shuts out the scene's ambient light and reflections, so the unlit side of a model is black.</summary>
+    public static void Darken(Renderer[] renderers)
     {
         var none = new MaterialPropertyBlock();
         none.CopySHCoefficientArraysFrom(new[] { new UnityEngine.Rendering.SphericalHarmonicsL2() });
@@ -129,13 +141,6 @@ public class StaringFigure
                 m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             }
         }
-        Exposure = Style switch
-        {
-            SubjectMotion.Style.Statue => 0.5f,
-            SubjectMotion.Style.Phaser => 1f,
-            SubjectMotion.Style.Walker => 0.55f,
-            _ => 1.5f,
-        };
     }
 
     /// <summary>

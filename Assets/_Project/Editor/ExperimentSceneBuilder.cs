@@ -61,6 +61,7 @@ public static class ExperimentSceneBuilder
         ControlKit.Build();
         PropKit.Build();
         CuredBuilder.Build();
+        BeastBuilder.Build();
         OperatorArmsBuilder.Build();
         var report = string.Join("\n", BuildThermal(), BuildPhonetic(), BuildRadiological(), BuildChemical());
         AddToBuildSettings();
