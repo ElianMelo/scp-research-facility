@@ -44,6 +44,7 @@ public sealed class Ending049 : Ending
 
         // ---- it has stopped. All of it.
         Sit();
+        MakeWay(way.In(-0.4f), seat);
         doctor.Stand(way.In(-0.12f), way.inward);
         doctor.Act("StandFolded", 0.2f, 0.8f, 0f);
         doctor.Eyes = true;

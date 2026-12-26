@@ -224,7 +224,8 @@ internal static class OfficeLayouts
         kit.Hang("WallClock", rear, 2.4f, 2.1f, RoomLayer);
         kit.Hang("RackC", westRear, 0.56f, 0f, RoomLayer);
         kit.Hang("CableTray", rear, 1.2f, 2.3f, RoomLayer);
-        kit.Hang("TapeRack", rear, 0.55f, 0f, RoomLayer);
+        // It is on castors, right by the door: whatever comes in there has to be able to push it aside.
+        kit.Shifts(kit.Hang("TapeRack", rear, 0.55f, 0f, RoomLayer), new Vector3(-0.07f, 0f, 0.05f), 9f);
         kit.Hang("CableTray", east, 1.3f, 2.3f, RoomLayer);
         kit.Shifts(kit.Stand("Chair", new Vector3(-2.2f, 0f, -0.5f), 100f, RoomLayer), new Vector3(0.1f, 0f, 0.15f), 70f);
         kit.Shifts(kit.Stand("MicStand", new Vector3(2.25f, 0f, 0.2f), -120f, RoomLayer), new Vector3(-0.4f, 0f, -0.15f), 120f);

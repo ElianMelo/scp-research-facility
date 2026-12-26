@@ -35,6 +35,7 @@ public class CuredBody : MonoBehaviour
     [SerializeField] bool rightHand = true;
 
     Transform head, neck, left, right;
+    SubjectLegs legs;
     Gait gait;
     float watching, watch, gape, gapeTo, seed, tilt;
     Vector3 lens, glass, inward;
@@ -70,6 +71,8 @@ public class CuredBody : MonoBehaviour
         neck = animator.GetBoneTransform(HumanBodyBones.Neck);
         left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
         right = animator.GetBoneTransform(HumanBodyBones.RightHand);
+        // He walks on dead feet, and drags them.
+        if (legs == null) legs = SubjectLegs.On(transform, animator, SubjectMotion.Style.Phaser);
         // Nothing lights him but the lamps: not the scene's ambient light. A patient has been dead longer.
         var block = new MaterialPropertyBlock();
         block.CopySHCoefficientArraysFrom(new[] { new UnityEngine.Rendering.SphericalHarmonicsL2() });

@@ -62,6 +62,7 @@ public class SubjectMotion : MonoBehaviour
     Camera view;
     SubjectProfile profile;
     SubjectRig rig;
+    SubjectLegs legs;
     readonly Dictionary<string, ClipInfo> states = new Dictionary<string, ClipInfo>();
     float groundY;
     Vector3 basePosition;
@@ -156,6 +157,8 @@ public class SubjectMotion : MonoBehaviour
         if (style == Style.Statue) Freeze(stand);
         else Play(stand, 0f);
         if (style == Style.Statue) wait = Manner.HabitEvery * 0.6f;
+        legs = SubjectLegs.On(transform, animator, style);
+        if (style == Style.Prowler) SubjectNeck.On(transform);
         started = true;
     }
 
@@ -212,6 +215,8 @@ public class SubjectMotion : MonoBehaviour
         if (passage != Passage.Here) UpdatePassage(mood);
         else UpdateBody(mood, dt);
         Stay();
+        // An act has its feet where it wants them; going through the floor, it has none on it.
+        if (legs != null) legs.Doing = passage != Passage.Here ? SubjectLegs.Stance.Off : acting != null ? SubjectLegs.Stance.Steps : SubjectLegs.Stance.Stands;
     }
 
     /// <summary>Reads its mood and what the experiment is putting it through.</summary>
@@ -433,6 +438,13 @@ public class SubjectMotion : MonoBehaviour
     /// <summary>Plays a walk at the rate that keeps its feet on the ground, going forwards or round.</summary>
     void Stride(string state, float stutter)
     {
+        if (legs != null && speed < 0.05f)
+        {
+            // It stands, and its own feet step round.
+            Play(stand, 0.3f);
+            Rate(Mathf.Clamp(pace, 0.6f, 1.2f));
+            return;
+        }
         Play(state, 0.3f);
         float reach = style == Style.Prowler ? 0.5f : 0.22f;
         float ground = Mathf.Max(speed, Mathf.Abs(turning) * Mathf.Deg2Rad * reach);

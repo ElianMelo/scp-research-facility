@@ -21,6 +21,8 @@ public sealed class EndingActor
         motion = subject.GetComponent<SubjectMotion>();
         figure = StaringFigure.Copy(subject, stage, 0, layers);
         figure.Glints = false;
+        // The scene puts its hands and its head where they have to be: its hips are not moved again after that.
+        figure.Walks(true);
         foreach (var t in figure.Root.GetComponentsInChildren<Transform>(true))
         {
             string name = t.name;
@@ -67,6 +69,7 @@ public sealed class EndingActor
         if (fade <= 0f || playing == null || frozen) { animator.Play(hash, 0, from); animator.Update(0f); }
         else if (playing != state) animator.CrossFadeInFixedTime(hash, fade);
         playing = state;
+        if (figure.Legs != null) figure.Legs.Doing = hanging ? SubjectLegs.Stance.Off : SubjectLegs.In(state);
     }
 
     /// <summary>Stopped dead in a moment of a clip.</summary>

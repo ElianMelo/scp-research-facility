@@ -15,7 +15,8 @@ using FIMSpace.FSpine;
 ///
 ///     its weight: it goes on for a moment when it stops, leans into a turn and sinks on to a hand that comes down
 ///     the neck comes after the shoulders (Spine Animator) and the head turns to what it feels (Look Animator)
-///     each arm and leg stands where it came down, or has hold of a door frame (BeastLimb)
+///     each arm and leg stands where it came down (BeastLimb)
+///     its mouth works: its jaw, its lips and each of its long teeth (BeastMouth)
 ///     the sixteen spines on its back lie down and rise (it feels the air with them), on springs
 ///     and last, no joint is ever turned further from the way it was bound than such a joint goes (Joints)
 ///
@@ -35,22 +36,14 @@ public sealed class EndingBeast : MonoBehaviour
         public float stride;
     }
 
-    /// <summary>A claw: the joint its finger or toe hangs from, the last one of it, and where its point is on that.</summary>
-    [Serializable]
-    public struct Claw
-    {
-        public Transform root, last;
-        public Vector3 point;
-        public int limb;
-    }
-
     [SerializeField] Take[] takes;
-    [SerializeField] Claw[] claws;
+    [Tooltip("The spit between its teeth.")]
+    [SerializeField] Material spit;
 
-    public void Configure(Take[] clips, Claw[] points)
+    public void Configure(Take[] clips, Material strands)
     {
         takes = clips;
-        claws = points;
+        spit = strands;
     }
 
     // ---------------------------------------------------------------- what the scene asks of it
@@ -63,8 +56,7 @@ public sealed class EndingBeast : MonoBehaviour
     public float Pace, Haste = 0.9f;
     /// <summary>Its spines: 0 flat along its back, 1 standing.</summary>
     public float Bristle = 1f;
-    /// <summary>Degrees its jaw hangs further open than the clip has it.</summary>
-    public float Jaw;
+    public BeastMouth Mouth { get; private set; }
     /// <summary>How deep it breathes, in degrees of its ribs.</summary>
     public float Breath = 1.6f;
     /// <summary>How far its neck is up from the clip's, in degrees: it walks with its head low, and lifts it to listen.</summary>
@@ -75,8 +67,6 @@ public sealed class EndingBeast : MonoBehaviour
 
     /// <summary>A hand or a foot came down there (true for a hand).</summary>
     public event Action<Vector3, bool> Stepped;
-    /// <summary>A hand has taken hold of the frame there.</summary>
-    public event Action<Vector3> Took;
 
     // Where they were last drawn: before it has moved in a frame, its neck may be back as it was bound.
     public Vector3 Head { get; private set; }
@@ -85,54 +75,11 @@ public sealed class EndingBeast : MonoBehaviour
     public Transform Bone(string name) => bones.TryGetValue(name, out var t) ? t : null;
     public SkinnedMeshRenderer Skin { get; private set; }
 
-    /// <summary>
-    /// Has a hand take the frame of a doorway on its way along a line: whichever hand and side of it its joints are made
-    /// for, and rather one that is seen from where the operator sits. Null if there is none: then it only walks. To be
-    /// asked before it is put on the line.
-    /// </summary>
-    public BeastLimb.Grasp Seize(Rail line, BeastLimb.Side one, BeastLimb.Side two, Vector3 eye)
-    {
-        float wall = line.Nearest((one.edge + two.edge) * 0.5f);
-        BeastLimb.Grasp best = null;
-        for (int i = 0; i < 2; i++)
-        {
-            limbs[i].Take(null);
-            float out_ = i == 1 ? shoulder.x : -shoulder.x;
-            // The shoulder as it is in its walk, which is lower than it was bound.
-            (Vector3, Quaternion) Body(float m)
-            {
-                var chest = Quaternion.LookRotation(line.Way(m + ahead[3], m + ahead[4]));
-                return (line.At(m + ahead[3]) + chest * new Vector3(out_, 0f, shoulder.z - ahead[3]) + Vector3.up * (shoulder.y - 0.17f), chest);
-            }
-            // On a face that is turned to them, and not behind its own neck and head.
-            float Shown(Vector3 at, Vector3 off, float m)
-            {
-                var to = at - eye;
-                float faces = Mathf.Clamp01(Vector3.Dot(-to.normalized, off) * 1.6f + 0.25f), clear = 1f;
-                for (float s = ahead[3]; s < Nose; s += 0.15f)
-                {
-                    var p = line.At(m + s) + Vector3.up * Mathf.Lerp(0.75f, 0.45f, (s - ahead[3]) / (Nose - ahead[3])) - eye;
-                    float along = Vector3.Dot(p, to) / to.sqrMagnitude;
-                    if (along < 0.98f) clear = Mathf.Min(clear, Mathf.InverseLerp(0.10f, 0.26f, (p - to * along).magnitude));
-                }
-                return faces * clear;
-            }
-            foreach (bool first in new[] { true, false })
-            {
-                var g = limbs[i].Plan(first ? one : two, first ? two : one, Body, Shown, wall - 1.6f, wall + 0.2f, Stride);
-                if (g != null && (best == null || g.worth > best.worth)) best = g;
-            }
-        }
-        if (best != null) limbs[best.right ? 1 : 0].Take(best);
-        return best;
-    }
-
-    /// <summary>The beat of a hand: where in its stride the body is when that hand comes down.</summary>
-    public static float Beat(bool right) => right ? 0.73f : 0.23f;
-    public BeastLimb Arm(bool right) => limbs[right ? 1 : 0];
 
     // ---------------------------------------------------------------- made of
 
+    /// <summary>Where in its stride the body is when each hand and foot comes down (bake_939_motion.py: BEATS).</summary>
+    static readonly float[] Beats = { 0.23f, 0.73f, 0f, 0.5f };
     static readonly string[] Links = { "Hips", "Spine1", "Spine2", "Spine3", "Neck1", "Neck2", "Head" };
     readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
     readonly Transform[] chain = new Transform[7];
@@ -141,7 +88,6 @@ public sealed class EndingBeast : MonoBehaviour
     readonly BeastLimb[] limbs = new BeastLimb[4];
     readonly List<Quill> quills = new List<Quill>();
     readonly List<Joint> joints = new List<Joint>();
-    Vector3 shoulder;
     SubjectRig rig;
     PlayableGraph graph;
     AnimationMixerPlayable mixer;
@@ -178,16 +124,14 @@ public sealed class EndingBeast : MonoBehaviour
         }
         ahead[7] = ahead[6] + 0.25f;
         foreach (var t in bones.Values) if (t != transform && t.parent != null) joints.Add(new Joint(t));
-        shoulder = transform.InverseTransformPoint(bones["UpArm.R"].position);
         var trunk = new[] { chain[0], chain[1], chain[2], chain[3], chain[4] };
         for (int i = 0; i < 4; i++)
         {
             bool arm = i < 2, right = (i & 1) == 1;
-            limbs[i] = new BeastLimb(transform, Bone, arm, right, arm ? Beat(right) : right ? 0.5f : 0f, trunk, claws);
-            limbs[i].Landed += (at, frame) =>
+            limbs[i] = new BeastLimb(transform, Bone, arm, right, Beats[i], trunk);
+            limbs[i].Landed += at =>
             {
-                if (frame) Took?.Invoke(at);
-                else Stepped?.Invoke(at, arm);
+                Stepped?.Invoke(at, arm);
                 // Its weight comes on to it.
                 sinks.y -= arm ? 0.10f : 0.07f;
             };
@@ -196,6 +140,7 @@ public sealed class EndingBeast : MonoBehaviour
         Skin = GetComponentInChildren<SkinnedMeshRenderer>(true);
         Skin.updateWhenOffscreen = true;
         rig = SubjectRig.Of(transform, transform.forward);
+        Mouth = new BeastMouth(transform, bones, spit);
 
         var animator = GetComponent<Animator>();
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -275,8 +220,7 @@ public sealed class EndingBeast : MonoBehaviour
 
     /// <summary>The metres that one round of its walk covers.</summary>
     public float Stride => Mathf.Max(0.1f, takes[Mathf.Max(0, Find("Stalk"))].stride);
-    /// <summary>How far ahead of its middle its shoulders are, and its nose.</summary>
-    public float Shoulders => ahead[3];
+    /// <summary>How far ahead of its middle its nose is.</summary>
     public float Nose => ahead[7];
     /// <summary>How far its hips are behind the place on its line that it is at.</summary>
     public float Rump => -ahead[0];
@@ -313,7 +257,6 @@ public sealed class EndingBeast : MonoBehaviour
         if (rig == null) return;
         wind += dt;
         rig.Breathe(Breath * Mathf.Sin(wind * 2.3f));
-        rig.Open(Jaw);
         Heads(dt);
     }
 
@@ -395,6 +338,7 @@ public sealed class EndingBeast : MonoBehaviour
         if (!cut) return;
         foreach (var l in limbs) l.Lose();
         foreach (var q in quills) q.Lose();
+        Mouth.Lose();
         sunk = sinks = Vector3.zero;
         leant = 0f;
         went = 0f;
@@ -421,10 +365,11 @@ public sealed class EndingBeast : MonoBehaviour
     {
         bool walks = Rail != null && now >= 0 && takes[now].stride > 0f;
         // Hung from a ceiling, all its limbs are where the clip has them.
-        if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], Along, Stride, transform.position.y, walks, dt);
+        if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks, dt);
         bristled = Mathf.MoveTowards(bristled, Bristle, dt * 1.1f);
         foreach (var q in quills) q.Move(bristled, Bristle > 0.5f, wind, dt);
         foreach (var j in joints) j.Hold();
+        Mouth.Move(dt);
         Seen();
     }
 

@@ -6,7 +6,7 @@ The first file has the rig and skin of bake_subjects.py ("939") with the subject
 
     Loom     from low behind a chair up on to its hind legs, its hands on the back of it, its head coming over
     Strike   the neck draws back and goes in, jaws open, then shut
-    Ambush   hung from the ceiling over a doorway, belly to it, head down in the opening, waiting for who comes in
+    Ambush   flat against the ceiling, belly to it, its limbs spread; then it creeps on, one limb at a time, and lets its head down
 
 Its file says what they are made of: 2.2 m and 250 kg, claws with three fingers and an opposable one that can take hold
 of things, limbs covered in setae that let it climb, no eyes but heat pits round the jaws, a single bite to the head or
@@ -408,37 +408,55 @@ def strike(beast, from_state):
     return played([(0.0, from_state), (0.16, back), (0.33, into), (0.42, shut), (0.7, {"Head.pitch": from_state["Head.pitch"] - 4})], 0.7)
 
 
-# The doorways of the four control rooms are all alike (OfficeKit.Door): the head of the door 2.08 m up, its housing
-# 0.07 m out from the wall and 0.3 m high, the ceiling at 2.6 m. The clip has the wall's face at Y = WALL.
-CEILING, LINTEL, HOUSING, WALL = 2.60, 2.08, 0.075, 1.02
+# The ceiling of a control room. Nothing else is taken for granted: the game looks for a piece of it that is free.
+CEILING = 2.60
 
 
 def ambush(beast):
+    """Flat against the ceiling with its limbs spread, as a gecko holds on: whoever sees it has to see what it hangs by."""
     s = beast.stand()
-    thick = 0.03
     for n in AXIS:
         s[n + ".roll"] = 180.0
     hips = beast.p0["Hips"]
-    s.update({"y": WALL - 1.52 - hips[1], "z": CEILING - 0.44 - hips[2], "jaw": -12.0,
-              "Hips.pitch": 4.0, "Spine1.pitch": 2.0, "Spine2.pitch": -4.0, "Spine3.pitch": -14.0, "Neck1.pitch": -34.0, "Neck2.pitch": -58.0, "Head.pitch": -40.0,
-              "elbow.out": -1.0, "elbow.y": -0.35, "elbow.z": -0.25, "knee.out": -1.0, "knee.y": 0.35, "knee.z": -0.35, "blade.out": 0.02})
-    # It lies on its back in the air: its left is where the right was.
-    for side, out in (("L", 1.0), ("R", -1.0)):
-        s.update({f"pad.{side}.x": out * 0.40, f"pad.{side}.y": WALL - (1.66 if side == "L" else 1.38), f"pad.{side}.z": CEILING - thick, f"pad.{side}.roll": 180.0, f"pad.{side}.yaw": out * -28.0,
-                  f"hock.{side}.pitch": 12.0, f"claw.{side}": -6.0, f"splay.{side}": 14.0})
-    # One hand flat on the ceiling, the other hooked over the housing of the shutter by its opposable finger.
-    s.update({"hand.L.x": 0.46, "hand.L.y": WALL - 0.42, "hand.L.z": CEILING - thick, "hand.L.roll": 180.0, "hand.L.yaw": 18.0, "curl.L": -4.0,
-              "hand.R.x": -0.34, "hand.R.y": WALL - HOUSING - 0.03, "hand.R.z": LINTEL + 0.12, "hand.R.pitch": -96.0, "hand.R.roll": 180.0, "curl.R": 14.0})
-    # It has been there for a long time. Then somebody is coming, and it lets itself down a little to meet them.
-    turned = {"Neck1.yaw": 7.0, "Neck2.yaw": 14.0, "Head.yaw": 24.0, "Head.roll": 168.0}
-    heard = {"Neck1.yaw": -4.0, "Neck2.yaw": -6.0, "Head.yaw": -6.0, "Head.roll": 184.0, "jaw": -15.0, "Neck1.pitch": -30.0, "Neck2.pitch": -46.0, "Head.pitch": -24.0}
-    lifts = {"hand.L.z": CEILING - 0.16, "hand.L.y": WALL - 0.30, "hand.L.x": 0.42, "hand.L.pitch": -40.0, "curl.L": 24.0, "y": s["y"] + 0.05, "Spine3.roll": 174.0}
-    takes = {"hand.L.x": 0.36, "hand.L.y": WALL - HOUSING - 0.03, "hand.L.z": LINTEL + 0.13, "hand.L.pitch": -96.0, "hand.L.yaw": 0.0, "curl.L": 14.0, "y": s["y"] + 0.11, "Spine3.roll": 180.0}
-    down = {"y": s["y"] + 0.17, "z": s["z"] - 0.03, "Spine2.pitch": -8.0, "Spine3.pitch": -24.0, "Neck1.pitch": -50.0, "Neck2.pitch": -52.0, "Head.pitch": -14.0, "Head.yaw": 0.0, "Neck1.yaw": 0.0, "Neck2.yaw": 0.0, "jaw": 4.0,
-            "blade.L.z": 0.04, "blade.R.z": 0.04}
-    order = {"Neck1": 0.05, "Neck2": 0.12, "Head": 0.2, "jaw": 0.3, "curl": 0.08}
-    states = played([(0.0, s), (1.6, {}), (3.2, turned), (5.4, {}), (6.0, heard), (6.5, {}), (6.95, lifts), (7.45, takes), (9.0, down)], 9.6, lambda k: order.get(k.split(".")[0], 0.0))
+    s.update({"y": -0.52 - hips[1], "z": CEILING - 0.37 - hips[2], "jaw": -30.0,
+              "Hips.pitch": 3.0, "Spine1.pitch": 3.0, "Spine2.pitch": -2.0, "Spine3.pitch": -8.0, "Neck1.pitch": -24.0, "Neck2.pitch": -44.0, "Head.pitch": -36.0,
+              # Its elbows and knees stand off from the ceiling, as a lizard's do from the ground.
+              "elbow.out": -1.0, "elbow.y": -0.55, "elbow.z": -0.75, "knee.out": -1.0, "knee.y": 0.30, "knee.z": -0.70, "blade.out": 0.02})
+    thick = 0.03
+    # It lies on its back in the air: its left is where the right was. No two of its limbs are held alike.
+    for side, out, foot, hand in (("L", 1.0, (0.56, -0.98), (0.60, 0.46)), ("R", -1.0, (0.60, -0.66), (0.54, 0.22))):
+        s.update({f"pad.{side}.x": out * foot[0], f"pad.{side}.y": foot[1], f"pad.{side}.z": CEILING - thick, f"pad.{side}.roll": 180.0, f"pad.{side}.yaw": out * -52.0,
+                  f"hock.{side}.pitch": 10.0, f"claw.{side}": -6.0, f"splay.{side}": 16.0,
+                  f"hand.{side}.x": out * hand[0], f"hand.{side}.y": hand[1], f"hand.{side}.z": CEILING - thick, f"hand.{side}.roll": 180.0, f"hand.{side}.yaw": out * -34.0, f"curl.{side}": -4.0})
+    # It has been there for a long time, and listens now to this side and now to that. Then somebody is coming.
+    turned = {"Neck1.yaw": 8.0, "Neck2.yaw": 16.0, "Head.yaw": 22.0, "Head.roll": 166.0}
+    heard = {"Neck1.yaw": -3.0, "Neck2.yaw": -5.0, "Head.yaw": -6.0, "Head.roll": 186.0, "Neck1.pitch": -12.0, "Neck2.pitch": -22.0, "Head.pitch": -22.0}
+    lower = {"Spine3.pitch": -16.0, "Neck1.pitch": -40.0, "Neck2.pitch": -50.0, "Head.pitch": -20.0, "Head.yaw": 0.0, "Head.roll": 180.0, "Neck1.yaw": 0.0, "Neck2.yaw": 0.0, "blade.L.z": 0.04, "blade.R.z": 0.04}
+    order = {"Neck1": 0.05, "Neck2": 0.12, "Head": 0.2, "jaw": 0.3}
+    states = played([(0.0, s), (1.6, {}), (3.2, turned), (5.0, {}), (5.6, heard), (7.7, {}), (9.0, lower)], 9.6, lambda k: order.get(k.split(".")[0], 0.0))
+    # It goes to meet them: one limb at a time lets go, reaches on and takes hold again, and the body is drawn after them.
+    for part, side, begins in CREEPS:
+        for f, now in enumerate(states):
+            u = (f / FPS - begins) / CREEP
+            on, up = smooth(u), math.sin(math.pi * min(max(u, 0.0), 1.0))
+            now[f"{part}.{side}.y"] += 0.24 * on
+            now[f"{part}.{side}.z"] -= (0.10 if part == "hand" else 0.07) * up
+            # Its palm peels off, and the claws are hooked while it is in the air.
+            now[f"{part}.{side}.pitch"] -= 34.0 * up * (1 - on)
+            now[f"{'curl' if part == 'hand' else 'claw'}.{side}"] += 26.0 * up
+    for f, now in enumerate(states):
+        t = f / FPS
+        now["y"] += sum(0.06 * smooth((t - begins - 0.12) / 0.55) for _, _, begins in CREEPS)
+        sway = sum((1.0 if side == "L" else -1.0) * math.sin(math.pi * min(max((t - begins) / 0.8, 0.0), 1.0)) for _, side, begins in CREEPS)
+        now["x"] += -0.025 * sway
+        now["Spine2.yaw"] += 4.0 * sway
+        now["Hips.yaw"] -= 3.0 * sway
     return breathing(states, 3.1, 0.9)
+
+
+# Which limb lets go when, and how long it is in the air (Ending939.Creeps has the same moments, for their sound).
+CREEPS = (("hand", "R", 5.95), ("pad", "L", 6.45), ("hand", "L", 7.00), ("pad", "R", 7.50))
+CREEP = 0.42
 
 
 def main():

@@ -142,7 +142,7 @@ public abstract class Ending : MonoBehaviour
         seat = body.HomePosition;
         ahead = Vector3.ProjectOnPlane(body.HomeRotation * Vector3.forward, Vector3.up).normalized;
         floorY = 0f;
-        ceilingY = Cast(new Vector3(office.Behind.x, seat.y, office.Behind.z), Vector3.up, 3f, out var top) ? top.point.y : 2.5f;
+        ceilingY = Ceiling();
 
         // Whoever was up is in the chair again; from here on the eyes are the scene's.
         body.Possess();
@@ -224,6 +224,67 @@ public abstract class Ending : MonoBehaviour
         level = 0f;
         Sit();
         return true;
+    }
+
+    /// <summary>
+    /// What stands in somebody's way is rolled to the nearest place on the floor where it doesn't, before there is light
+    /// to see it by. clear: how far a place is from anything that will come by there (metres).
+    /// </summary>
+    protected void MakeWay(System.Func<Vector3, float> clear)
+    {
+        foreach (var l in office.LooseThings)
+        {
+            if (l.thing == null || !l.thing.gameObject.activeInHierarchy) continue;
+            var parts = l.thing.GetComponentsInChildren<Collider>();
+            if (parts.Length == 0) continue;
+            var all = parts[0].bounds;
+            foreach (var c in parts) all.Encapsulate(c.bounds);
+            var from = new Vector3(all.center.x, floorY, all.center.z);
+            float size = Mathf.Max(all.extents.x, all.extents.z), room = size + 0.44f;
+            if (all.min.y > floorY + 0.3f || !office.Inside(new Vector2(from.x, from.z)) || clear(from) >= room) continue;
+            foreach (var c in parts) c.enabled = false;
+            Physics.SyncTransforms();
+            // The nearest with room enough, or else the one with the most of it.
+            var to = from;
+            float most = clear(from) + 0.05f;
+            for (float r = 0.1f; r < 3f && most < room; r += 0.1f)
+                for (int i = 0; i < 24 && most < room; i++)
+                {
+                    var at = from + Quaternion.AngleAxis(i * 15f, Vector3.up) * Vector3.forward * r;
+                    if (!office.Inside(new Vector2(at.x, at.z), size * 0.8f)) continue;
+                    float free = clear(at), round = size * 0.85f;
+                    if (free <= most || Physics.CheckCapsule(at + Vector3.up * (round + 0.05f), at + Vector3.up * Mathf.Max(round + 0.06f, all.size.y - round), round, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    most = free;
+                    to = at;
+                }
+            l.thing.position += to - from;
+            if (to != from) l.thing.RotateAround(to, Vector3.up, 50f);
+            foreach (var c in parts) c.enabled = true;
+            Physics.SyncTransforms();
+        }
+    }
+
+    /// <summary>The same for somebody who walks straight from one place to another.</summary>
+    protected void MakeWay(Vector3 from, Vector3 to)
+    {
+        var way = Vector3.ProjectOnPlane(to - from, Vector3.up);
+        MakeWay(at => Mathf.Min(Vector3.ProjectOnPlane(at - seat, Vector3.up).magnitude - 0.35f,
+            Vector3.ProjectOnPlane(at - from - way * Mathf.Clamp01(Vector3.Dot(at - from, way) / Mathf.Max(0.01f, way.sqrMagnitude)), Vector3.up).magnitude));
+    }
+
+    /// <summary>How high the room is: the highest that is met from below, since a duct or a lamp may hang over any one place.</summary>
+    float Ceiling()
+    {
+        float high = 0f;
+        var middle = Vector2.zero;
+        foreach (var p in office.Floor) middle += p / Mathf.Max(1, office.Floor.Length);
+        foreach (var p in office.Floor)
+            foreach (float part in new[] { 0.35f, 0.7f })
+            {
+                var q = Vector2.Lerp(middle, p, part);
+                if (Cast(new Vector3(q.x, seat.y, q.y), Vector3.up, 3f, out var top)) high = Mathf.Max(high, top.point.y);
+            }
+        return high > seat.y + 0.3f ? high : 2.6f;
     }
 
     /// <summary>The light that is everywhere goes with the lamps: with the power gone the room is really dark.</summary>
@@ -463,6 +524,8 @@ public abstract class Ending : MonoBehaviour
             score -= Vector3.Angle(a - c, b - c) * 0.03f;
             foreach (var target in new[] { a, b })
                 if (Cast(c, (target - c).normalized, (target - c).magnitude - 0.35f, out _)) score -= 2f;
+            // Nor in something that hangs there.
+            if (Physics.CheckSphere(c, 0.14f, ~0, QueryTriggerInteraction.Ignore)) score -= 4f;
             if (score > most) { most = score; best = c; }
         }
         return best;

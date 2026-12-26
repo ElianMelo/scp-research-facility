@@ -53,7 +53,7 @@ By RetroStyle Games, Unity Asset Store. Only the walk (`A_Walk`) is used: `Tools
 
 ## FImpossible Creations
 
-Not clips, but what moves SCP-939's neck and head on top of them in its ending: Spine Animator and Look Animator, Unity Asset Store EULA (paid; the project's owner has a seat). Kept in `Assets/_Licensed/FImpossible/`, which git ignores. Without them the neck is moved by simpler code. Its limbs, its spines and the line that it walks on are the project's own (`BeastLimb`, `EndingBeast`, `Rail`).
+Not clips, but what moves the subjects on top of them: Spine Animator and Look Animator (SCP-939's neck and head in its ending, and its neck in the chamber and the halls) and Legs Animator (the feet of SCP-049, SCP-106 and SCP-049-2), Unity Asset Store EULA (paid; the project's owner has a seat). Kept in `Assets/_Licensed/FImpossible/`, which git ignores. Without them the neck in the ending is moved by simpler code, and the feet by their clips alone. Its limbs, its spines and the line that it walks on are the project's own (`BeastLimb`, `EndingBeast`, `Rail`).
 
 ## SCP-650: to confirm
 

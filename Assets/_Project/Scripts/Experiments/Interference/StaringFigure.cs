@@ -26,6 +26,8 @@ public class StaringFigure
 
     public Animator Animator => animator;
     public SubjectRig Rig => rig;
+    /// <summary>Feet that hold the floor, once it has been given them.</summary>
+    public SubjectLegs Legs { get; private set; }
 
     readonly float yawOffset;
     readonly Quaternion tilt;
@@ -96,6 +98,25 @@ public class StaringFigure
         Object.Destroy(holder);
         return figure;
     }
+
+    /// <summary>
+    /// For one that is seen walking on a real floor: its feet hold it (SubjectLegs), and 939's neck swings. still: its
+    /// hips stay where the clip has them.
+    /// </summary>
+    public void Walks(bool still = false)
+    {
+        Legs = SubjectLegs.On(Root, animator, Style, still);
+        if (Style == SubjectMotion.Style.Prowler) SubjectNeck.On(Root);
+    }
+
+    /// <summary>What its feet do in what it is doing now.</summary>
+    void Tread(string state)
+    {
+        doing = state;
+        if (Legs != null) Legs.Doing = hanging ? SubjectLegs.Stance.Off : SubjectLegs.In(state);
+    }
+
+    string doing = "Idle";
 
     /// <summary>Removes everything but the model: its scripts, colliders, sounds, lights and effects.</summary>
     static void Strip(GameObject go)
@@ -212,6 +233,7 @@ public class StaringFigure
         animator.speed = speed;
         animator.Play(hash, 0, at);
         animator.Update(0f);
+        Tread(state);
         return true;
     }
 
@@ -226,6 +248,7 @@ public class StaringFigure
         animator.speed = speed;
         if (fade > 0f) animator.CrossFadeInFixedTime(hash, fade);
         else { animator.Play(hash, 0, Random.value); animator.Update(0f); }
+        Tread(state);
         return true;
     }
 
@@ -244,7 +267,7 @@ public class StaringFigure
     /// <summary>Stands it on the floor at a point, or (hanging) upside down from the ceiling there.</summary>
     public void Place(Vector3 point, bool hang = false)
     {
-        hanging = hang;
+        if (hanging != hang) { hanging = hang; Tread(doing); }
         Root.position = point;
     }
 

@@ -10,7 +10,7 @@ plain keys, one take per clip, in metres, standing on the origin and facing +Z i
 
 SCP-939's rig is for its ending (BeastBuilder in the Unity project): its hands and feet hang from its limbs here, so that
 they can be planted by inverse kinematics, and each of the spines on its back has a bone of its own (Spine_01 at the
-head to the last at the hips), so that they can lie flat and rise. bake_939_motion.py makes new motion on the same rig.
+head to the last at the hips), so that they can lie flat and rise, and so has each of its long teeth (Fang_U1.L ...). bake_939_motion.py makes new motion on the same rig.
 
 The import settings (humanoid avatar, loops, clip masks) are set by SubjectAnimationBuilder in the Unity project.
 """
@@ -122,8 +122,8 @@ def game_parent(bone, kept):
     return parent.name if parent else None
 
 
-def spines(body, material):
-    """The loose spikes along the middle of the back, from the head to the hips: (its vertices, root, tip, bone)."""
+def loose(body, material):
+    """The loose pieces of a mesh in one material: (its vertices, where each of them is, the bone that carries it)."""
     mesh = body.data
     wanted = [i for i, m in enumerate(mesh.materials) if m and m.name == material]
     leader = list(range(len(mesh.vertices)))
@@ -142,21 +142,48 @@ def spines(body, material):
         if polygon.material_index in wanted:
             pieces.setdefault(lead(polygon.vertices[0]), set()).update(polygon.vertices)
     names = {g.index: g.name for g in body.vertex_groups}
-    found = []
     for piece in pieces.values():
         at = {i: body.matrix_world @ mesh.vertices[i].co for i in piece}
         weights = {}
         for i in piece:
             for g in mesh.vertices[i].groups:
                 weights[names.get(g.group)] = weights.get(names.get(g.group), 0) + g.weight
-        bone = max(weights, key=weights.get)
+        yield sorted(piece), at, max(weights, key=weights.get)
+
+
+def spines(body, material):
+    """The spikes along the middle of the back, from the head to the hips: (its vertices, root, tip, bone)."""
+    found = []
+    for piece, at, bone in loose(body, material):
         if max(abs(p.x) for p in at.values()) > 0.02 or "Teeth" in bone:
             continue
         # A spike narrows: its root is the end with the wide rings, which is the one nearer to the body.
         tip = max(at.values(), key=lambda p: p.z + p.y * 0.2)
         root = max(at.values(), key=lambda p: (p - tip).length)
-        found.append((sorted(piece), root, tip, bone))
+        found.append((piece, root, tip, bone))
     return sorted(found, key=lambda f: f[1].y)
+
+
+def teeth(body, material):
+    """
+    Every tooth: (its vertices, root, tip, bone, name). The long ones have a name, Fang_U1.L at the front of the upper
+    jaw to Fang_D5.R at the back of the lower one, and get a bone of their own; the rest sit in the jaw.
+    """
+    found = []
+    for piece, at, bone in loose(body, material):
+        if "Teeth" not in bone:
+            continue
+        ends = sorted(at.values(), key=lambda p: p.z, reverse="Upper" in bone)
+        few = max(3, len(ends) // 6)
+        # Out of the gum on the one side, and to a point on the other.
+        root = sum(ends[:few], Vector()) / few
+        found.append([piece, root, max(at.values(), key=lambda p: (p - root).length), bone, None])
+    for row, sign in (("Upper", "U"), ("Bottom", "D")):
+        for side in (".L", ".R"):
+            long = [t for t in found if row in t[3] and len(t[0]) > 30 and (t[1].x > 0) == (side == ".L")]
+            for i, t in enumerate(sorted(long, key=lambda t: t[1].y)):
+                t[4] = f"Fang_{sign}{i + 1}{side}"
+    return found
 
 
 def build(subject):
@@ -216,7 +243,20 @@ def build(subject):
         lengths[name] = (tip - root).length * scale
         parents[name] = bone
         ordered.append(name)
-    fixed = {f"Spine_{i + 1:02}" for i in range(len(spikes))}
+    # And for each long tooth: along it, out of the gum.
+    mouth = teeth(body, spec["spines"]) if "spines" in spec else []
+    for _, root, tip, bone, name in mouth:
+        if name is None:
+            continue
+        y = (tip - root).normalized()
+        z = Vector((1, 0, 0)).cross(y).normalized()
+        m = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+        m.translation = root
+        rest[name] = game_matrix(m)
+        lengths[name] = (tip - root).length * scale
+        parents[name] = bone
+        ordered.append(name)
+    fixed = {f"Spine_{i + 1:02}" for i in range(len(spikes))} | {t[4] for t in mouth if t[4]}
     print("BAKE spines:", [(n, parents[n], round(lengths[n], 3)) for n in ordered if n in fixed])
 
     # The game rig.
@@ -255,6 +295,32 @@ def build(subject):
         for g in skin.vertex_groups:
             g.remove(piece)
         skin.vertex_groups.new(name=f"Spine_{i + 1:02}").add(piece, 1.0, "REPLACE")
+    if mouth:
+        # In the vertices' colours: how far a point is from the gum (0) to the tip of its tooth (1), which tooth it is,
+        # and how far round it, there and back again (0 at the front, 1 at the back), so that there is no seam.
+        colours = mesh.color_attributes.new("Tooth", "FLOAT_COLOR", "POINT")
+        mesh.materials.append(bpy.data.materials.new("scp939_teeth"))
+        of = {}
+        for i, (piece, root, tip, _, name) in enumerate(mouth):
+            axis = (tip - root).normalized()
+            ahead = (Vector((0, -1, 0)) - axis * -axis.y).normalized()
+            points = {v: body.matrix_world @ body.data.vertices[v].co for v in piece}
+            along = {v: (p - root).dot(axis) / (tip - root).length for v, p in points.items()}
+            for v in piece:
+                of[v] = i
+                # They are bent: round the middle of the tooth where this point is.
+                ring = [points[w] for w in piece if abs(along[w] - along[v]) < 0.10]
+                out = points[v] - sum(ring, Vector()) / len(ring)
+                out -= axis * out.dot(axis)
+                round_ = math.acos(min(max(out.normalized().dot(ahead), -1.0), 1.0)) / math.pi if out.length > 1e-6 else 0.5
+                colours.data[v].color = (min(max(along[v], 0.0), 1.0), (i * 0.618) % 1.0, round_, 1.0)
+            if name:
+                for g in skin.vertex_groups:
+                    g.remove(piece)
+                skin.vertex_groups.new(name=name).add(piece, 1.0, "REPLACE")
+        for polygon in mesh.polygons:
+            if polygon.vertices[0] in of:
+                polygon.material_index = len(mesh.materials) - 1
     skin.parent = rig
     modifier = skin.modifiers.new("Armature", "ARMATURE")
     modifier.object = rig
@@ -348,7 +414,7 @@ def export(rig, skin, baked, out):
         apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", add_leaf_bones=False,
         use_armature_deform_only=False, mesh_smooth_type="OFF", bake_anim=True, bake_anim_use_all_bones=True,
         bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False, bake_anim_force_startend_keying=True,
-        bake_anim_simplify_factor=0.25, path_mode="STRIP")
+        bake_anim_simplify_factor=0.25, path_mode="STRIP", colors_type="LINEAR")
     print("BAKE wrote", out)
 
 

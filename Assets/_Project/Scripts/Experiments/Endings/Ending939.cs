@@ -4,13 +4,14 @@ using UnityEngine;
 /// <summary>
 /// SCP-939, "With Many Voices". It has no eyes, it hunts in a pack, and it calls people to it in the voices of those it
 /// has already taken. So: the power goes, and somebody at the dark door asks to be let in. Something walks up the hall,
-/// on more than two feet, and claws close round the jamb as it comes by. It is not a person that comes in with the words.
-/// It comes low, its spines flat to go through the door, then raised to feel the air; it stops, listens, and goes round behind the chair, where nobody can turn to look. It is blind; the
-/// operator holds their breath and it goes by. It was never alone. The other one takes one bite, from the side nobody was
-/// watching. Afterwards it hangs over the door on the limbs that its file says it climbs with, and calls down the hall in
-/// the operator's own voice.
-/// (Game additions: the red emergency lamp, that a held breath is enough to be passed over, how it walks, of which its file
-/// says nothing, that it waits on the ceiling, and the door's voice lock.)
+/// on more than two feet, and it is not a person that comes in with the words: they come out of its mouth. It comes low,
+/// its spines flat to go through the door, then raised to feel the air; it stops with a hand off the floor, tastes the
+/// air, and goes round behind the chair, where nobody can turn to look. It is blind; the operator holds their breath and
+/// it goes by. It was never alone. The other one takes one bite, from the side nobody was watching. Afterwards it clings
+/// to the ceiling by the door, on the limbs that its file says it climbs with, and calls down the hall in the operator's
+/// own voice.
+/// (Game additions: the red emergency lamp, that a held breath is enough to be passed over, how it walks and how its mouth
+/// goes with the voices, of which its file says nothing, that it waits on the ceiling, and the door's voice lock.)
 /// </summary>
 public sealed class Ending939 : Ending
 {
@@ -50,14 +51,9 @@ public sealed class Ending939 : Ending
         var second = Beside(way, over, other.Rump, out var haunches, out var turnedIn);
         Loose(true);
         MakeWay(route, second, way.frame);
-        // It puts a hand to the door frame as it comes by, in the middle of a step, and swings itself in by it.
-        BeastLimb.Grasp hold = null;
-        yield return Black(1.2f, t =>
-        {
-            if (!At(0.3f)) return;
-            var across = Vector3.Cross(Vector3.up, way.inward);
-            hold = one.Seize(route, Edge(way, across), Edge(way, -across), seat);
-        });
+        // Where one of them is to be found afterwards.
+        var nest = Overhead(way, out var clings, out var lens);
+        yield return Black(1.2f);
 
         // ---- it is over. Then the power goes.
         Sit();
@@ -76,40 +72,26 @@ public sealed class Ending939 : Ending
 
         // ---- somebody at the door, and steps in the hall that aren't a person's.
         float wall = route.Nearest(way.frame);
-        bool rightHand = hold != null && hold.right;
-        float takes = hold?.lands ?? wall - 0.75f, starts = Unseen(route, wall, out bool dark);
-        const float Comes = 0.52f, Reaches = 0.27f;
-        float swing = 0.30f * one.Stride, walk = (takes - swing - starts) / Comes + swing / Reaches + 0.6f;
-        // It has hold of the frame that long after the words.
-        const float Taken = 3.4f, Asks = 5.2f;
-        float sets = Mathf.Max(0.2f, Asks + Taken - walk), clock = 0f;
-        one.Follow(route, starts, Mathf.Repeat(EndingBeast.Beat(rightHand) - (takes - starts) / one.Stride, 1f));
+        float starts = Unseen(route, wall, out bool dark);
+        // Its shoulders are in the room: there it stops, with a hand off the floor, and its spines come up.
+        const float Comes = 0.52f, Asks = 5.2f, Arrives = 4.7f;
+        float Next(float phase) { float m = starts + phase * one.Stride; return m + Mathf.Ceil((wall + 0.62f - m) / one.Stride) * one.Stride; }
+        float stop = Mathf.Min(Next(0.10f), Next(0.60f));
+        // It is there as the words end.
+        float sets = Mathf.Max(0.2f, Asks + Arrives - (stop - starts) / Comes - 0.6f), clock = 0f;
+        one.Follow(route, starts);
         one.Bristle = 0f;
         one.Haste = 1.4f;
         // Where all of it is in sight from the first, it has to come out of the dark.
         if (dark) emergency.range = Mathf.Clamp(Vector3.Distance(emergency.transform.position, route.At(starts + one.Nose)) - 0.2f, 2.2f, 6.5f);
-        float took = -1f;
-        one.Took += at =>
-        {
-            took = clock;
-            Sound(at, OfficeAudio.Step(1, 2), 0.42f, 1.5f, 8f);
-        };
-        // Its shoulders are in the room: there it stops, one hand off the floor, and its spines come up.
-        float stop = wall + 0.62f;
-        float first = Mathf.Repeat(EndingBeast.Beat(rightHand) - (takes - starts) / one.Stride, 1f);
-        float Next(float phase) { float m = starts + Mathf.Repeat(phase - first, 1f) * one.Stride; return m + Mathf.Ceil((stop - m) / one.Stride) * one.Stride; }
-        stop = Mathf.Min(Next(0.10f), Next(0.60f));
         void Approach()
         {
             clock += Time.deltaTime;
             // The lamps in the hall take a moment to die, and some windows look out on it: it is there once they have.
             one.Shown = clock > 0.7f;
             if (clock < sets) { one.Pace = 0f; return; }
-            // Up the hall, slower as the hand goes out, and still while its claws close, one after the other.
-            if (one.Along < takes) one.Pace = one.Along < takes - swing - 0.05f ? Comes : Reaches;
-            else if (hold != null && (took < 0f || clock - took < 1.15f)) one.Pace = 0f;
-            else one.Pace = Slowing(one, stop, 0.50f);
-            one.Haste = hold != null && one.Along >= takes && one.Pace == 0f ? 5f : 1.1f;
+            one.Pace = Slowing(one, stop, Comes);
+            one.Haste = 1.1f;
         }
         yield return Shot(Asks, (t, u) =>
         {
@@ -118,7 +100,6 @@ public sealed class Ending939 : Ending
             if (t > 0.7f) Look(door, 1.1f);
             Zoom(BaseFov - 9f * Smooth(1.5f, 5f, t), 1f);
         });
-        var edge = hold?.knuckles ?? door;
         float arrived = -1f;
 
         // It didn't come alone. The other one walks up the hall behind it, in by the same door, and stops beside the chair.
@@ -155,11 +136,9 @@ public sealed class Ending939 : Ending
             Approach();
             Second();
             if (!open && arrived >= 0f && t - arrived >= 2.2f + passes - Left()) SetOff();
-            bool near = one.Along > takes - 0.5f;
-            Look(took < 0f ? (near ? Vector3.Lerp(door, edge, 0.5f) : door) : clock - took < 1.0f ? Vector3.Lerp(door, edge, 0.7f) : one.Head, took < 0f ? 0.9f : 0.75f);
-            if (At(0.5f)) Say(please, "Please.   They took the others.   Let me in.", 0.66f, way.hall + Vector3.up * 0.9f);
-            // Its claws, on the metal.
-            for (int i = 1; i < 4; i++) if (took >= 0f && clock - took >= i * 0.15f && clock - took - Time.deltaTime < i * 0.15f) Sound(edge, OfficeAudio.Step(1, i), 0.34f, 1.6f + i * 0.08f, 8f);
+            // It is lower than whoever is looked for there. The eyes come down to it as it comes out of the dark.
+            Look(Vector3.Lerp(door, one.Head, Smooth(wall - one.Nose - 0.3f, wall - 0.35f, one.Along)), 0.8f);
+            if (At(0.5f)) one.Mouth.Speak(Say(please, "Please.   They took the others.   Let me in.", 0.66f, way.hall + Vector3.up * 0.9f));
             rim.intensity = 3.4f * Smooth(wall - 1.6f, wall - 0.7f, one.Along);
             float inside = Smooth(wall - 0.5f, stop, one.Along);
             Shine(one.Head, 0.95f * Smooth(wall - 1.0f, wall + 0.1f, one.Along));
@@ -168,10 +147,13 @@ public sealed class Ending939 : Ending
             float since = arrived < 0f ? -1f : t - arrived;
             one.Bristle = since > -0.5f && inside > 0.9f ? 1f : 0f;
             one.Rear = 34f * Smooth(0.75f, 1f, inside);
-            one.Jaw = 6f + 4f * Smooth(0f, 0.6f, since);
+            // Shut but for the words. Then it tastes the air in here.
+            one.Mouth.Open = 0.14f + 0.20f * Smooth(0.2f, 1.2f, since);
+            one.Mouth.Snarl = 0.15f + 0.45f * Smooth(0.3f, 1.4f, since);
+            one.Mouth.Taste = Smooth(0.5f, 1.2f, since);
             // The pits round its jaws, from one side to the other.
             one.Heed = Before(one, way.inward, Mathf.Sin(Mathf.Max(0f, since) * 2.1f) * 1.1f, 0.75f);
-            one.Heeding = 0.75f * Smooth(0.7f, 1f, inside);
+            one.Heeding = 0.25f + 0.5f * Smooth(0.7f, 1f, inside);
             if (since >= 0f && since - Time.deltaTime < 0f) { breathRate = 0f; Sound(EndingAudio.Breath(true, 1), 0.4f, 1.15f); heartRate = 92f; heartVolume = 0.4f; }
             if (since >= 0.6f && since - Time.deltaTime < 0.6f) Sound(one.Head, OfficeAudio.Breathing(), 0.5f, 0.85f, 6f);
             if (since > 2.2f) Cut();
@@ -196,8 +178,7 @@ public sealed class Ending939 : Ending
             Zoom(BaseFov + 2f, 1.2f);
             one.Haste = 0.9f;
             one.Pace = t < leaves ? Slowing(one, feels, 0.62f) : 0.64f;
-            if (At(0.45f)) Say(please, "Please.   They took the others.   Let me in.", 0.85f, one.Head, 0.80f);
-            one.Jaw = 7f + 3f * Mathf.Sin(t * 1.7f);
+            if (At(0.45f)) one.Mouth.Speak(Say(please, "Please.   They took the others.   Let me in.", 0.85f, one.Head, 0.80f));
             float held = Smooth(reaches - 0.5f, reaches, t) * (1f - Smooth(leaves - 0.1f, leaves + 0.6f, t));
             one.Heed = Vector3.Lerp(Before(one, one.Forward, Mathf.Sin(t * 1.6f) * 0.9f, 0.7f), eye - Vector3.up * 0.1f, held);
             one.Heeding = 0.5f + 0.4f * held;
@@ -205,6 +186,9 @@ public sealed class Ending939 : Ending
             Brush(one);
             one.Rear = 34f * (1f - Smooth(0.2f, 1.4f, t)) + 26f * held;
             one.Breath = Mathf.Lerp(1.6f, 3f, held);
+            one.Mouth.Open = Mathf.Lerp(0.34f, 0.16f, Smooth(0f, 0.8f, t)) + 0.30f * held;
+            one.Mouth.Snarl = 0.25f + 0.6f * held;
+            one.Mouth.Taste = 0.3f + 0.7f * held;
             if (At(reaches - 0.1f)) Sound(one.Head, OfficeAudio.Breathing(), 0.62f, 0.8f, 5f);
             float fear = Smooth(1f, reaches, t);
             heartRate = 92f + 46f * fear;
@@ -227,15 +211,18 @@ public sealed class Ending939 : Ending
             Brush(one);
             one.Pace = t < 0.8f ? 0.55f : 0f;
             one.Heeding = Mathf.MoveTowards(one.Heeding, 0.15f, Time.deltaTime);
-            one.Jaw = 4f;
+            one.Mouth.Open = one.Mouth.Snarl = 0.12f;
+            one.Mouth.Taste = 0f;
             // It gets up beside the chair, off its hands, once it is there.
             if (rises < 0f && t > 0.4f && other.Along > waits - 0.03f) { rises = t; other.Act("Loom", 0.7f); }
             float r = rises < 0f ? -1f : t - rises;
             Shine(one.Head, 0.34f * (1f - Smooth(1.8f, 2.4f, r)));
             if (r < 2.1f) Follow(one.Head, 0.6f);
             heartRate = r < 0.9f ? 138f : 0f;
-            if (r >= 1.9f && r - Time.deltaTime < 1.9f) Say(there, "There you are.", 0.75f, seat + over * 0.3f, 0.94f, 0.05f);
-            other.Jaw = 6f;
+            if (r >= 1.9f && r - Time.deltaTime < 1.9f) other.Mouth.Speak(Say(there, "There you are.", 0.75f, seat + over * 0.3f, 0.94f, 0.05f));
+            // It opens as it is turned to: the words have stopped, and it goes on opening.
+            other.Mouth.Open = 0.10f + 0.72f * Smooth(2.3f, 3.6f, r);
+            other.Mouth.Snarl = 0.3f + 0.7f * Smooth(2.1f, 3.2f, r);
             other.Bristle = 1f;
             other.Rear = 16f * Smooth(0f, 0.6f, r);
             other.Heed = eye + over * 0.04f;
@@ -250,7 +237,9 @@ public sealed class Ending939 : Ending
         yield return Shot(0.40f, (t, u) =>
         {
             if (At(0f)) { other.Act("Strike", 0.05f); Write("", 0.01f); }
-            other.Jaw = 12f + 10f * Smooth(0f, 0.2f, t);
+            // Wider than it has been, and then it is dark.
+            other.Mouth.Open = t < 0.27f ? 1.15f : 0f;
+            other.Mouth.Snarl = 1f;
             other.Heed = eye;
             other.Heeding = 1f;
             Look(other.Head, 0.12f);
@@ -277,33 +266,118 @@ public sealed class Ending939 : Ending
         ScreenLight = 0.05f;
         if (legs != null) legs.LeaveChair(true, Vector3.ProjectOnPlane(seat - ahead * 0.55f - toDoor * 0.35f, Vector3.up), 128f);
         var chair = new Vector3(seat.x, floorY + 0.7f, seat.z) - ahead * 0.4f;
-        // Hung a little lower than the others are: what there is to see is up under the ceiling, and so are the lamps.
-        var nest = way.In(0.62f) + Vector3.up * 2.05f;
-        var lens = Corner(nest, chair) - Vector3.up * 0.38f;
-        var infrared = Lamp("Infrared", lens, Color.white, 9f, 5.5f, Everything, Vector3.Lerp(way.In(0.4f) + Vector3.up * 0.5f, chair, 0.4f), 100f, true);
-        // Over the door, by its hands and feet, its head down in the opening. Whoever comes looks straight ahead.
-        one.Stand(way.In(1.02f) + Vector3.up * (ceilingY - 2.6f), -way.inward);
+        var infrared = Lamp("Infrared", lens, Color.white, 9f, 5.5f, Everything, Vector3.Lerp(way.In(0.4f) + Vector3.up * 0.9f, chair + Vector3.up * 0.4f, 0.35f), 92f, true);
+        // By the door, flat to the ceiling on its hands and feet. Whoever comes in looks straight ahead.
+        one.Stand(new Vector3(nest.x, ceilingY - 2.6f, nest.z), clings);
         one.Act("Ambush", 0f);
         one.Heeding = 0f;
         one.Bristle = 1f;
         one.Breath = 1.2f;
+        one.Mouth.Open = 0.10f;
+        one.Mouth.Snarl = one.Mouth.Taste = 0f;
         var own = EndingVoice.Say(EndingVoice.Who.Operator, "LineOperator", Anybody, 0.35f, true);
-        // It gives off heat: in infrared it is the brightest thing in the room.
-        var warmth = Lamp("Warmth", Vector3.Lerp(nest, lens, 0.4f) - Vector3.up * 0.5f, Color.white, 5f, 5f, OnlyThem);
-        Camera00(lens, nest + Vector3.up * 0.2f, chair + Vector3.up * 0.2f, "CAM 00   CONTROL ROOM\nINFRARED   +00:40:12");
+        // It gives off heat: in infrared it is the brightest thing in the room. What comes back up off the floor shows what
+        // it holds on to, and throws its shadow there.
+        var toLens = Vector3.ProjectOnPlane(lens - nest, Vector3.up).normalized;
+        var warmth = Lamp("Warmth", Vector3.Lerp(nest, lens, 0.4f) - Vector3.up * 0.5f, Color.white, 5f, 3.6f, OnlyThem);
+        var below = nest + toLens * 0.55f + Vector3.Cross(Vector3.up, toLens) * 0.35f + Vector3.down * 1.25f;
+        var floorlight = Lamp("Off the floor", below, Color.white, 4.5f, 5f, Everything, nest + Vector3.up * 0.4f, 128f, true);
+        // It hangs in the upper third of the picture, with the ceiling over it and the door and the chair under it.
+        const float Wide = 60f;
+        // Its head reaches out further than its feet do: the middle of the picture is half way from the one to the other.
+        Vector3 To(float along) => (nest + clings * along + Vector3.up * 0.1f - lens).normalized;
+        var sees = (To(1.4f) + To(-0.95f)).normalized;
+        Camera00(lens, lens + Quaternion.AngleAxis(Wide * 0.21f, Vector3.Cross(Vector3.up, sees)) * sees, "CAM 00   CONTROL ROOM\nINFRARED   +00:40:12", Wide);
         yield return Shot(9.2f, (t, u) =>
         {
             if (At(0f)) Under(AnomalyAudio.Hum(), 0.12f);
-            one.Jaw = 3f + 3f * Mathf.Sin(t * 1.3f);
-            if (At(1.7f)) Say(own, "Hello?   Is there anybody there?", 0.7f, null, 1f, 1.2f);
+            if (At(1.7f)) one.Mouth.Speak(Say(own, "Hello?   Is there anybody there?", 0.7f, null, 1f, 1.2f));
             if (At(4.1f)) Label("CAM 00   CONTROL ROOM\nINFRARED   +00:40:12\nVOICE MATCH:  OPERATOR ON DUTY");
             if (At(4.1f)) Sound(AnomalyAudio.Click(), 0.3f);
-            // Somebody is coming to see. It moves a hand nearer to the door, and lets itself down.
+            // Somebody is coming to see. It creeps on to meet them, one limb at a time, and lets its head down.
+            for (int i = 0; i < Creeps.Length; i++) if (At(Creeps[i])) Sound(nest, OfficeAudio.Step(1, i), 0.15f, 1.7f + 0.08f * i, 8f);
+            one.Mouth.Open = 0.10f + 0.55f * Smooth(7.8f, 9f, t);
+            one.Mouth.Snarl = Smooth(5.6f, 8.6f, t);
             foreach (float at in new[] { 6.0f, 6.55f, 7.1f, 7.62f, 8.1f, 8.6f }) if (At(at)) Sound(OfficeAudio.Step(0, Mathf.RoundToInt(at * 9f)), 0.1f + (at - 6f) * 0.12f, 0.95f);
             if (t > 8.95f) level = 0f;
         });
-        infrared.enabled = warmth.enabled = false;
+        infrared.enabled = warmth.enabled = floorlight.enabled = false;
         Under(null, 0f);
+    }
+
+    /// <summary>When each of its hands and feet takes hold of the ceiling again (bake_939_motion.py: CREEPS).</summary>
+    static readonly float[] Creeps = { 6.35f, 6.85f, 7.40f, 7.90f };
+
+    /// <summary>
+    /// Where it can cling to the ceiling by the door: a piece of it that is bare under each of its hands and feet, with
+    /// nothing hung where its body is, and its head towards whoever comes in. facing: which way that is. lens: the place
+    /// along the walls from which it is seen best, from the side and with nothing in front of it.
+    /// </summary>
+    Vector3 Overhead(Way way, out Vector3 facing, out Vector3 lens)
+    {
+        var across = Vector3.Cross(Vector3.up, way.inward);
+        var places = new System.Collections.Generic.List<(float bad, Vector3 at, Vector3 goes)>();
+        for (float m = 0.5f; m < 2.4f; m += 0.14f) for (float s = -1.4f; s < 1.41f; s += 0.14f) for (int i = -6; i <= 6; i++)
+        {
+            var at = way.In(m) + across * s;
+            if (!office.Inside(new Vector2(at.x, at.z), 0.35f)) continue;
+            var goes = Quaternion.AngleAxis(i * 15f, Vector3.up) * -way.inward;
+            var side = Vector3.Cross(Vector3.up, goes);
+            float bad = Vector3.Distance(at + goes * 0.8f, way.In(0.45f)) + Mathf.Abs(i) * 0.03f;
+            at.y = ceilingY - 0.42f;
+            // What it holds on to, from one hand's furthest reach to the other foot's, looked at from below all that hangs there; then the room that its body takes, and its neck.
+            for (float along = -1.05f; along < 0.8f && bad < 4f; along += 0.36f) for (int k = -1; k <= 1; k++)
+                if (!Physics.Raycast(at + goes * along + side * (k * 0.62f) - Vector3.up * 0.45f, Vector3.up, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - ceilingY) > 0.02f) bad += 0.9f;
+            if (bad < 4f && Physics.CheckBox(at - goes * 0.12f, new Vector3(0.66f, 0.36f, 1.0f), Quaternion.LookRotation(goes), ~0, QueryTriggerInteraction.Ignore)) bad += 1.5f;
+            // Its neck reaches 1.4 m out from the middle of it, and further down as it lets its head hang: all of that is in the room, and clear.
+            var head = at + goes * 1.5f;
+            if (!office.Inside(new Vector2(head.x, head.z), 0.12f)) continue;
+            foreach (float low in new[] { 0.12f, 0.42f })
+                if (bad < 4f && Physics.CheckCapsule(at + goes * 0.7f - Vector3.up * 0.22f, at + goes * 1.28f - Vector3.up * low, 0.2f, ~0, QueryTriggerInteraction.Ignore)) bad += 1.2f;
+            if (bad < 4f) places.Add((bad, at, goes));
+        }
+        places.Sort((a, b) => a.bad.CompareTo(b.bad));
+        if (places.Count == 0) places.Add((0f, new Vector3(0f, ceilingY - 0.42f, 0f) + way.In(1.1f), -way.inward));
+
+        var middle = Vector2.zero;
+        foreach (var p in office.Floor) middle += p / Mathf.Max(1, office.Floor.Length);
+        var best = places[0].at;
+        facing = places[0].goes;
+        lens = Corner(best, seat) - Vector3.up * 0.42f;
+        float least = float.MaxValue;
+        var plan = office.Floor;
+        for (int e = 0; e < plan.Length; e++) for (int part = 0; part < 4; part++)
+        {
+            var p = Vector2.Lerp(plan[e], plan[(e + 1) % plan.Length], part / 4f);
+            var q = p + (middle - p).normalized * 0.36f;
+            // From lower down than the others hang: what there is to see is up under the ceiling.
+            var from = new Vector3(q.x, ceilingY - 0.64f, q.y);
+            if (Physics.CheckSphere(from, 0.14f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            for (int n = 0; n < places.Count && places[n].bad < least; n++)
+            {
+                var (bad, at, goes) = places[n];
+                var side = Vector3.Cross(Vector3.up, goes);
+                var to = Vector3.ProjectOnPlane(at - from, Vector3.up);
+                float away = Vector3.Dot(goes, to.normalized), near = to.magnitude;
+                bad += Mathf.Abs(away) * 1.2f + Mathf.Max(0f, away) * 3.5f + Mathf.Abs(near - 2.6f) * 0.7f + (near < 1.9f ? 2f : 0f);
+                // Where its head is as it opens its mouth at the end: in sight, and not right in front of the lens.
+                var last = at + goes * 1.5f - Vector3.up * 0.36f - from;
+                bad += Mathf.Max(0f, 1.35f - last.magnitude) * 3f;
+                if (bad < least && Physics.SphereCast(from, 0.12f, last, out _, last.magnitude - 0.2f, ~0, QueryTriggerInteraction.Ignore)) bad += 1.8f;
+                // Above all what it holds on with, up at the ceiling.
+                var holds = Vector3.up * 0.34f;
+                foreach (var of in new[] { goes * 1.0f - holds, goes * 0.45f, Vector3.zero, goes * -0.5f, goes * 0.45f + side * 0.6f + holds, goes * 0.22f - side * 0.55f + holds, goes * -1.0f + side * 0.5f + holds, goes * -0.7f - side * 0.5f + holds })
+                {
+                    var there = at + of - from;
+                    if (bad < least && Physics.SphereCast(from, 0.07f, there, out _, there.magnitude - 0.12f, ~0, QueryTriggerInteraction.Ignore)) bad += 0.6f;
+                }
+                // Nothing large right beside the lens either.
+                foreach (int turn in new[] { -38, -20, 20, 38 })
+                    if (bad < least && Physics.Raycast(from, Quaternion.AngleAxis(turn, Vector3.up) * to - Vector3.up * 0.8f, 1.1f, ~0, QueryTriggerInteraction.Ignore)) bad += 0.35f;
+                if (bad < least) (least, best, facing, lens) = (bad, at, goes, from);
+            }
+        }
+        return best;
     }
 
     Light emergency, rim, sheen;
@@ -468,36 +542,7 @@ public sealed class Ending939 : Ending
                     least = Mathf.Min(least, Vector3.ProjectOnPlane(at - line.At(m), Vector3.up).magnitude);
             return least;
         }
-        foreach (var l in office.LooseThings)
-        {
-            if (l.thing == null || !l.thing.gameObject.activeInHierarchy) continue;
-            var parts = l.thing.GetComponentsInChildren<Collider>();
-            if (parts.Length == 0) continue;
-            var all = parts[0].bounds;
-            foreach (var c in parts) all.Encapsulate(c.bounds);
-            var from = new Vector3(all.center.x, floorY, all.center.z);
-            float size = Mathf.Max(all.extents.x, all.extents.z), room = size + 0.44f;
-            if (all.min.y > floorY + 0.3f || !office.Inside(new Vector2(from.x, from.z)) || Clear(from) >= room) continue;
-            foreach (var c in parts) c.enabled = false;
-            Physics.SyncTransforms();
-            // The nearest with room enough, or else the one with the most of it.
-            var to = from;
-            float most = Clear(from) + 0.05f;
-            for (float r = 0.1f; r < 3f && most < room; r += 0.1f)
-                for (int i = 0; i < 24 && most < room; i++)
-                {
-                    var at = from + Quaternion.AngleAxis(i * 15f, Vector3.up) * Vector3.forward * r;
-                    if (!office.Inside(new Vector2(at.x, at.z), size * 0.8f)) continue;
-                    float clear = Clear(at), round = size * 0.85f;
-                    if (clear <= most || Physics.CheckCapsule(at + Vector3.up * (round + 0.05f), at + Vector3.up * Mathf.Max(round + 0.06f, all.size.y - round), round, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    most = clear;
-                    to = at;
-                }
-            l.thing.position += to - from;
-            if (to != from) l.thing.RotateAround(to, Vector3.up, 50f);
-            foreach (var c in parts) c.enabled = true;
-            Physics.SyncTransforms();
-        }
+        MakeWay(Clear);
     }
 
     /// <summary>From the door on it finds its own way between what stands there and the operator. first: which of its places it starts from. straight: so much of its end, on which it is to stand, stays as it is.</summary>
@@ -520,15 +565,6 @@ public sealed class Ending939 : Ending
         knots.RemoveRange(first, knots.Count - first);
         knots.AddRange(band);
         return new Rail(knots.ToArray());
-    }
-
-    /// <summary>One side of the door frame: the front edge of its inner face, on the floor, as far in as that face goes.</summary>
-    BeastLimb.Side Edge(Way way, Vector3 into)
-    {
-        float deep = 0.05f, wide = 0.47f;
-        for (float m = -0.1f; m < 0.2f; m += 0.005f)
-            if (Cast(way.In(m) + Vector3.up * 0.7f, into, 0.7f, out var hit) && hit.distance < 0.49f) { deep = m; wide = hit.distance; }
-        return new BeastLimb.Side { edge = way.In(deep) + into * wide, inward = way.inward, into = into };
     }
 
     /// <summary>

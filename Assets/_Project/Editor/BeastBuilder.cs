@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// SCP-939 as it is in its ending (EndingBeast): a rig of its own, with clean bones, spines that move and clips made for
-/// that scene. Tools/Blender/bake_939_motion.py makes the model and its acts, and the walk, which is measured from a dog
+/// SCP-939 as it is in its ending (EndingBeast): a rig of its own, with clean bones, spines and long teeth that move,
+/// and clips made for that scene. Tools/Blender/bake_939_motion.py makes the model and its acts, and the walk, which is measured from a dog
 /// of the Asset Store and so lies in Assets/_Licensed. Without it the subject's own walk is used. Part of Build All, or
 /// on its own from the menu.
 /// </summary>
@@ -49,39 +49,10 @@ public static class BeastBuilder
             Add("Walking", walk, true, walk != null ? Stride(walk) : 0f);
             foreach (var (name, loops) in new[] { ("Loom", false), ("Strike", false), ("Ambush", false) })
                 Add(name, clips.FirstOrDefault(c => c.name == name), loops);
-            go.AddComponent<EndingBeast>().Configure(takes.ToArray(), Claws(go));
+            go.AddComponent<EndingBeast>().Configure(takes.ToArray(), Made("Spit", "SCP/Ending/BeastSpit"));
             PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
         }
         finally { Object.DestroyImmediate(go); }
-    }
-
-    /// <summary>The points of its claws: the furthest that the skin of each finger's and toe's last joint reaches.</summary>
-    static EndingBeast.Claw[] Claws(GameObject go)
-    {
-        var skin = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
-        var all = go.GetComponentsInChildren<Transform>(true).ToDictionary(t => t.name, t => t);
-        var points = skin.sharedMesh.vertices;
-        var weights = skin.sharedMesh.boneWeights;
-        var bind = skin.sharedMesh.bindposes;
-        var claws = new List<EndingBeast.Claw>();
-        foreach (string side in new[] { ".L", ".R" })
-            foreach (var (digit, joints, limb) in new[] { ("Index", "{0}{1}", 0), ("Middle", "{0}{1}", 0), ("Ring", "{0}{1}", 0), ("Thumb", "{0}{1}", 0), ("Toe1", "{0}_{1}", 2), ("Toe2", "{0}_{1}", 2), ("Toe3", "{0}_{1}", 2), ("Toe4", "{0}_{1}", 2) })
-            {
-                Transform Joint(int n) => all.TryGetValue(string.Format(joints, digit, n) + side, out var t) ? t : null;
-                int last = 0;
-                while (Joint(last + 1) != null) last++;
-                if (last == 0) continue;
-                int bone = System.Array.IndexOf(skin.bones, Joint(last));
-                var far = Vector3.zero;
-                for (int i = 0; bone >= 0 && i < points.Length; i++)
-                {
-                    if (weights[i].boneIndex0 != bone) continue;
-                    var p = bind[bone].MultiplyPoint3x4(points[i]);
-                    if (p.sqrMagnitude > far.sqrMagnitude) far = p;
-                }
-                claws.Add(new EndingBeast.Claw { root = Joint(1), last = Joint(last), point = far, limb = limb + (side == ".R" ? 1 : 0) });
-            }
-        return claws.ToArray();
     }
 
     static IEnumerable<AnimationClip> Clips(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview"));
@@ -117,9 +88,22 @@ public static class BeastBuilder
     /// <summary>The material that the subject in the chamber has in the slot of that name.</summary>
     static Material Look(Material slot)
     {
+        if (slot != null && slot.name == "scp939_teeth") return Made("Tooth", "SCP/Ending/BeastTooth");
         var subject = (ModelImporter)AssetImporter.GetAtPath(SubjectAnimationBuilder.Scp939Fbx);
         var match = subject.GetExternalObjectMap().FirstOrDefault(e => slot != null && e.Key.name == slot.name).Value as Material;
         return match != null ? match : slot;
+    }
+
+    /// <summary>A material of its own, made once with what its shader has for it; after that it is whoever changes it.</summary>
+    static Material Made(string name, string shader)
+    {
+        string path = $"Assets/_Project/Materials/Ending/Beast_{name}.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material != null) return material;
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        material = new Material(Shader.Find(shader));
+        AssetDatabase.CreateAsset(material, path);
+        return material;
     }
 
     static void Import(string path)
