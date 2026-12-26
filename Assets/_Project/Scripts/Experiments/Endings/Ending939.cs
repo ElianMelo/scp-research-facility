@@ -108,7 +108,7 @@ public sealed partial class Ending939 : Ending
         // A hall that lies open to its end can't hide it. There it waits beside the door until they have turned away from it.
         if (open) enters = doorway - 1.0f;
         // Where the first one goes by behind the chair, and where it stops.
-        float behind = route.Nearest(Lane), end = route.Length - 1.25f;
+        float behind = route.Nearest(Lane), furthest = Halts(route, one.Nose, route.Length - 0.85f), end = Mathf.Min(route.Length - 1.25f, furthest - 0.1f);
         float hurried = 0.84f, quietly = open ? 0.92f : 0.80f;
         bool walking = false;
         // How long it still has to go, in seconds.
@@ -131,7 +131,7 @@ public sealed partial class Ending939 : Ending
             walking = true;
         }
         // The first needs about this long from where it stands in the door to the far side of the chair.
-        float passes = (route.Length - 1.25f - stop) / 0.61f + 2.1f;
+        float passes = (end - stop) / 0.61f + 2.1f;
         yield return Shot(26f, (t, u) =>
         {
             Approach();
@@ -170,6 +170,7 @@ public sealed partial class Ending939 : Ending
         // A breath is held for a little longer where the other one has further to come.
         float late = Left() + (open ? 1.5f : 0f) - (reaches + 1.5f + (end - feels) / 0.62f) - 0.3f;
         bool bars = feels < route.Nearest(way.frame) + 1.9f;
+        var round = door;
         float leaves = reaches + 1.5f + (bars ? 0f : Mathf.Clamp(late, 0f, 1.4f)), goes = leaves + (end - feels) / 0.62f;
 
         yield return Shot(goes, (t, u) =>
@@ -202,8 +203,8 @@ public sealed partial class Ending939 : Ending
             if (about == StolenVoices.Phonetic)
             {
                 if (At(reaches + 0.1f)) other.Mouth.Speak(Say(hello, told.hello, 0.42f, other.Shown && walking ? other.Head : door, 0.86f));
-                float hears = Smooth(reaches + 0.4f, reaches + 0.8f, t);
-                one.Heed = Vector3.Lerp(one.Heed, door, hears);
+                if (At(reaches + 0.35f)) round = Round(one, one.Heed, door);
+                one.Heed = Vector3.Lerp(one.Heed, round, Smooth(reaches + 0.4f, reaches + 0.8f, t));
             }
             Air(one, other, way, 1f);
         });
@@ -221,7 +222,7 @@ public sealed partial class Ending939 : Ending
             // It doesn't turn round. It has no need to.
             one.Haste = 1.6f;
             Brush(one);
-            one.Pace = t < 0.8f ? 0.55f : 0f;
+            one.Pace = t < 0.8f && one.Along < furthest ? 0.55f : 0f;
             one.Heeding = Mathf.MoveTowards(one.Heeding, 0.15f, Time.deltaTime);
             one.Mouth.Open = one.Mouth.Snarl = 0.12f;
             one.Mouth.Taste = 0f;
@@ -526,6 +527,20 @@ public sealed partial class Ending939 : Ending
         return Follower(way, hips, facing);
     }
 
+    /// <summary>How far along its line it can stand with its nose clear of what is at the end of it, and at most that far.</summary>
+    static float Halts(Rail line, float nose, float most)
+    {
+        for (float back = 0f; back < 0.8f; back += 0.05f)
+        {
+            Vector3 neck = line.At(most - back + nose - 0.35f), tip = line.At(most - back + nose + 0.05f);
+            bool free = true;
+            // From where it smells at the floor to where it holds its head as it walks.
+            for (float h = 0.45f; h < 1.2f && free; h += 0.2f) free = !Physics.CheckCapsule(neck + Vector3.up * h, tip + Vector3.up * h, 0.14f, ~0, QueryTriggerInteraction.Ignore);
+            if (free) return most - back;
+        }
+        return most - 0.4f;
+    }
+
     /// <summary>How much room there is beside a line where it is narrowest, from there to its end.</summary>
     static float Beside(Rail line, float from)
     {
@@ -657,6 +672,24 @@ public sealed partial class Ending939 : Ending
                 if (before < 0.03f && before + by.magnitude >= 0.03f) Sound(middle, OfficeAudio.Scrape(1), 0.4f, 0.9f, 7f);
             }
         }
+    }
+
+    /// <summary>Where it looks when it wants to look from one place to another: as far round to it as its head can go before something stands there.</summary>
+    static Vector3 Round(EndingBeast who, Vector3 from, Vector3 to)
+    {
+        var neck = who.Bone("Neck1").position;
+        neck.y = who.Head.y;
+        Vector3 before = Vector3.ProjectOnPlane(from - neck, Vector3.up).normalized, after = Vector3.ProjectOnPlane(to - neck, Vector3.up);
+        float all = Vector3.SignedAngle(before, after, Vector3.up), turned = 0f;
+        for (float a = 0f; a < Mathf.Abs(all); a += 6f)
+        {
+            var way = Quaternion.AngleAxis(Mathf.Sign(all) * a, Vector3.up) * before;
+            if (Physics.CheckCapsule(neck + way * 0.4f, neck + way * 1.2f, 0.22f, ~0, QueryTriggerInteraction.Ignore)) return Aim(turned - 16f);
+            turned = a;
+        }
+        return to;
+
+        Vector3 Aim(float a) => neck + Quaternion.AngleAxis(Mathf.Sign(all) * Mathf.Max(0f, a), Vector3.up) * before * after.magnitude;
     }
 
     /// <summary>The pace to come to a stand right there.</summary>
