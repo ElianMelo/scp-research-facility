@@ -9,31 +9,31 @@ using UnityEngine;
 /// air, and goes round behind the chair, where nobody can turn to look. It is blind; the operator holds their breath and
 /// it goes by. It was never alone. The other one takes one bite, from the side nobody was watching. Afterwards it clings
 /// to the ceiling by the door, on the limbs that its file says it climbs with, and calls down the hall in the operator's
-/// own voice.
+/// own voice. What it says, and what is still on it of what was done to it, goes with the experiment (Ending939.Rooms.cs).
 /// (Game additions: the red emergency lamp, that a held breath is enough to be passed over, how it walks and how its mouth
 /// goes with the voices, of which its file says nothing, that it waits on the ceiling, and the door's voice lock.)
 /// </summary>
-public sealed class Ending939 : Ending
+public sealed partial class Ending939 : Ending
 {
     const string Hello = "HH AH L OW1 ? HH UW1 IH Z DH EH1 R ?";
     const string Anybody = "HH AH L OW1 ? IH Z DH EH1 R EH1 N IY B AA D IY DH EH1 R ?";
     const string Please = "P L IY1 Z . DH EY T UH K DH AX AH1 DH ER Z . L EH1 T M IY IH1 N .";
     const string There = "DH EH1 R Y UW AA1 R .";
 
-    protected override (string, string, string[]) File => ("939-41", "DECEASED", new[]
-    {
-        "One bite, to the back of the skull.",
-        "",
-        "Forty minutes later the voice lock at the end of the hall was opened from outside. The log has the operator asking, twice, whether somebody was in there. It is their voice. Two of the response team answered it.",
-        "",
-        "Voice locks have been taken off every door in this wing.",
-    });
+    protected override (string, string, string[]) File { get { Recall(); return ("939-41", "DECEASED", told.filed); } }
 
     protected override IEnumerator Story()
     {
-        var hello = EndingVoice.Say(EndingVoice.Who.Stolen, "LineHello", Hello, 0.4f);
-        var please = EndingVoice.Say(EndingVoice.Who.Stolen, "LinePlease", Please, 0.35f);
-        var there = EndingVoice.Say(EndingVoice.Who.Stolen, "LineThere", There, 0.05f);
+        Recall();
+        // It isn't in there any more.
+        experiment.Subject.gameObject.SetActive(false);
+        int which = Random.Range(0, told.there.Length);
+        var hello = Line("LineHello", EndingVoice.Who.Stolen, Hello, 0.4f);
+        var please = Line("LinePlease", EndingVoice.Who.Stolen, Please, 0.35f);
+        var there = Line("LineThere", EndingVoice.Who.Stolen, There, 0.05f, false, which);
+        // What it says again behind the chair: the same. Or else the last thing that it was told itself.
+        var (again, saying, slow) = (please, told.please, 0.80f);
+        if (experiment is PhoneticExperiment desk && about == StolenVoices.Phonetic && desk.LastSaid(out string sent) is AudioClip last) (again, saying, slow) = (last, sent, 0.88f);
         var way = AnyWay();
         var door = way.frame + Vector3.up * 1.05f;
         var toDoor = Vector3.ProjectOnPlane(way.frame - seat, Vector3.up).normalized;
@@ -96,9 +96,10 @@ public sealed class Ending939 : Ending
         yield return Shot(Asks, (t, u) =>
         {
             Approach();
-            if (At(0.25f)) Say(hello, "Hello?   Who is there?", 0.62f, way.hall + Vector3.up);
+            if (At(0.25f)) Say(hello, told.hello, 0.62f, way.hall + Vector3.up);
             if (t > 0.7f) Look(door, 1.1f);
             Zoom(BaseFov - 9f * Smooth(1.5f, 5f, t), 1f);
+            Air(one, other, way, Smooth(0f, 2.5f, t));
         });
         float arrived = -1f;
 
@@ -138,7 +139,7 @@ public sealed class Ending939 : Ending
             if (!open && arrived >= 0f && t - arrived >= 2.2f + passes - Left()) SetOff();
             // It is lower than whoever is looked for there. The eyes come down to it as it comes out of the dark.
             Look(Vector3.Lerp(door, one.Head, Smooth(wall - one.Nose - 0.3f, wall - 0.35f, one.Along)), 0.8f);
-            if (At(0.5f)) one.Mouth.Speak(Say(please, "Please.   They took the others.   Let me in.", 0.66f, way.hall + Vector3.up * 0.9f));
+            if (At(0.5f)) one.Mouth.Speak(Say(please, told.please, 0.66f, way.hall + Vector3.up * 0.9f));
             rim.intensity = 3.4f * Smooth(wall - 1.6f, wall - 0.7f, one.Along);
             float inside = Smooth(wall - 0.5f, stop, one.Along);
             Shine(one.Head, 0.95f * Smooth(wall - 1.0f, wall + 0.1f, one.Along));
@@ -156,6 +157,8 @@ public sealed class Ending939 : Ending
             one.Heeding = 0.25f + 0.5f * Smooth(0.7f, 1f, inside);
             if (since >= 0f && since - Time.deltaTime < 0f) { breathRate = 0f; Sound(EndingAudio.Breath(true, 1), 0.4f, 1.15f); heartRate = 92f; heartVolume = 0.4f; }
             if (since >= 0.6f && since - Time.deltaTime < 0.6f) Sound(one.Head, OfficeAudio.Breathing(), 0.5f, 0.85f, 6f);
+            if (about == StolenVoices.Rays) PutOut(since, way);
+            Air(one, other, way, 1f);
             if (since > 2.2f) Cut();
         });
 
@@ -178,7 +181,7 @@ public sealed class Ending939 : Ending
             Zoom(BaseFov + 2f, 1.2f);
             one.Haste = 0.9f;
             one.Pace = t < leaves ? Slowing(one, feels, 0.62f) : 0.64f;
-            if (At(0.45f)) one.Mouth.Speak(Say(please, "Please.   They took the others.   Let me in.", 0.85f, one.Head, 0.80f));
+            if (At(0.45f)) one.Mouth.Speak(Say(again, saying, 0.85f, one.Head, slow));
             float held = Smooth(reaches - 0.5f, reaches, t) * (1f - Smooth(leaves - 0.1f, leaves + 0.6f, t));
             one.Heed = Vector3.Lerp(Before(one, one.Forward, Mathf.Sin(t * 1.6f) * 0.9f, 0.7f), eye - Vector3.up * 0.1f, held);
             one.Heeding = 0.5f + 0.4f * held;
@@ -195,12 +198,21 @@ public sealed class Ending939 : Ending
             heartVolume = 0.4f + 0.35f * fear;
             tunnel = 0.22f * fear;
             unsteady = 1.3f + 0.6f * fear;
+            // They talk to each other in what they have heard: the one at the door asks, and this one turns its head to it.
+            if (about == StolenVoices.Phonetic)
+            {
+                if (At(reaches + 0.1f)) other.Mouth.Speak(Say(hello, told.hello, 0.42f, other.Shown && walking ? other.Head : door, 0.86f));
+                float hears = Smooth(reaches + 0.4f, reaches + 0.8f, t);
+                one.Heed = Vector3.Lerp(one.Heed, door, hears);
+            }
+            Air(one, other, way, 1f);
         });
 
         // ---- the chair creaks. Its steps stop.
         // What little light there is on its teeth.
         var breathed = Lamp("Teeth", seat + Vector3.up * 0.28f + ahead * 0.18f + over * 0.12f, new Color(1f, 0.62f, 0.5f), 1.7f, 0f, OnlyThem);
-        float rises = -1f;
+        // What takes longer to be said is heard to its end before they look.
+        float rises = -1f, more = there != null ? Mathf.Clamp(there.length / 0.94f - 2.0f, 0f, 2.4f) : 0f;
         yield return Shot(14f, (t, u) =>
         {
             SetOff();
@@ -219,19 +231,20 @@ public sealed class Ending939 : Ending
             Shine(one.Head, 0.34f * (1f - Smooth(1.8f, 2.4f, r)));
             if (r < 2.1f) Follow(one.Head, 0.6f);
             heartRate = r < 0.9f ? 138f : 0f;
-            if (r >= 1.9f && r - Time.deltaTime < 1.9f) other.Mouth.Speak(Say(there, "There you are.", 0.75f, seat + over * 0.3f, 0.94f, 0.05f));
+            if (r >= 1.9f && r - Time.deltaTime < 1.9f) other.Mouth.Speak(Say(there, told.there[which], 0.75f, seat + over * 0.3f, 0.94f, 0.05f));
             // It opens as it is turned to: the words have stopped, and it goes on opening.
-            other.Mouth.Open = 0.10f + 0.72f * Smooth(2.3f, 3.6f, r);
-            other.Mouth.Snarl = 0.3f + 0.7f * Smooth(2.1f, 3.2f, r);
+            other.Mouth.Open = 0.10f + 0.72f * Smooth(2.3f + more, 3.6f + more, r);
+            other.Mouth.Snarl = 0.3f + 0.7f * Smooth(2.1f + more, 3.2f + more, r);
             other.Bristle = 1f;
             other.Rear = 16f * Smooth(0f, 0.6f, r);
             other.Heed = eye + over * 0.04f;
             other.Heeding = 0.85f * Smooth(1.1f, 2.1f, r);
-            breathed.intensity = 0.6f * Smooth(2.1f, 2.8f, r);
+            breathed.intensity = 0.6f * Smooth(2.1f + more * 0.8f, 2.8f + more, r);
             // Round to it: there is only a mouth.
-            if (r > 2.1f) Look(other.Head, 0.55f);
+            if (r > 2.1f + more * 0.8f) Look(other.Head, 0.55f);
             tunnel = 0.22f;
-            if (r > 3.5f) Cut();
+            Air(one, other, way, 1f);
+            if (r > 3.5f + more) Cut();
         });
         Sound(EndingAudio.Breath(true, 2), 0.5f, 1.6f);
         yield return Shot(0.40f, (t, u) =>
@@ -250,6 +263,7 @@ public sealed class Ending939 : Ending
         // ---- what can still be heard.
         heartRate = breathRate = 0f;
         emergency.intensity = breathed.intensity = rim.intensity = sheen.intensity = 0f;
+        NoAir();
         yield return Black(3.6f, t =>
         {
             if (At(0f)) { World(0f, 20f); Muffle(0.75f); }
@@ -275,7 +289,7 @@ public sealed class Ending939 : Ending
         one.Breath = 1.2f;
         one.Mouth.Open = 0.10f;
         one.Mouth.Snarl = one.Mouth.Taste = 0f;
-        var own = EndingVoice.Say(EndingVoice.Who.Operator, "LineOperator", Anybody, 0.35f, true);
+        var own = Line("LineOperator", EndingVoice.Who.Operator, Anybody, 0.35f, true);
         // It gives off heat: in infrared it is the brightest thing in the room. What comes back up off the floor shows what
         // it holds on to, and throws its shadow there.
         var toLens = Vector3.ProjectOnPlane(lens - nest, Vector3.up).normalized;
@@ -291,7 +305,7 @@ public sealed class Ending939 : Ending
         yield return Shot(9.2f, (t, u) =>
         {
             if (At(0f)) Under(AnomalyAudio.Hum(), 0.12f);
-            if (At(1.7f)) one.Mouth.Speak(Say(own, "Hello?   Is there anybody there?", 0.7f, null, 1f, 1.2f));
+            if (At(1.7f)) one.Mouth.Speak(Say(own, told.own, 0.7f, null, 1f, 1.2f));
             if (At(4.1f)) Label("CAM 00   CONTROL ROOM\nINFRARED   +00:40:12\nVOICE MATCH:  OPERATOR ON DUTY");
             if (At(4.1f)) Sound(AnomalyAudio.Click(), 0.3f);
             // Somebody is coming to see. It creeps on to meet them, one limb at a time, and lets its head down.
@@ -299,8 +313,10 @@ public sealed class Ending939 : Ending
             one.Mouth.Open = 0.10f + 0.55f * Smooth(7.8f, 9f, t);
             one.Mouth.Snarl = Smooth(5.6f, 8.6f, t);
             foreach (float at in new[] { 6.0f, 6.55f, 7.1f, 7.62f, 8.1f, 8.6f }) if (At(at)) Sound(OfficeAudio.Step(0, Mathf.RoundToInt(at * 9f)), 0.1f + (at - 6f) * 0.12f, 0.95f);
+            if (about == StolenVoices.Cold || about == StolenVoices.Rays) Air(one, other, way, 0.5f);
             if (t > 8.95f) level = 0f;
         });
+        NoAir();
         infrared.enabled = warmth.enabled = floorlight.enabled = false;
         Under(null, 0f);
     }
@@ -666,9 +682,9 @@ public sealed class Ending939 : Ending
     {
         // Out in the hall, over and behind whoever stands in the door.
         // On its back as it comes in, and a little off the wet of it on the operator's side: enough to know what it is.
-        rim = Lamp("Rim", way.In(0.05f) + Vector3.up * 2.0f, new Color(1f, 0.16f, 0.09f), 5.5f, 0f, OnlyThem);
+        rim = Lamp("Rim", way.In(0.05f) + Vector3.up * 2.0f, Behind, 5.5f, 0f, OnlyThem);
         sheen = Lamp("Sheen", seat + Vector3.up * 0.75f + ahead * 0.5f, new Color(0.62f, 0.72f, 0.80f), 3.2f, 0f, OnlyThem);
-        emergency = Lamp("Emergency", way.hall - way.inward * 0.35f + Vector3.up * 2.2f, new Color(1f, 0.13f, 0.07f), 6.5f, 0f, Everything, null, 60f, true);
+        emergency = Lamp("Emergency", way.hall - way.inward * 0.35f + Vector3.up * 2.2f, Warning, 6.5f, 0f, Everything, null, 60f, true);
     }
 
     /// <summary>What there is of light on the wet of its head, from over it and a little to the operator's side: always enough to see where that is.</summary>

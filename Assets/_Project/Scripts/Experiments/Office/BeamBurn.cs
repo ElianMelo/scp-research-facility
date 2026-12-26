@@ -40,10 +40,11 @@ public sealed class BeamBurn : MonoBehaviour
         {
             if (r is ParticleSystemRenderer) continue;
             var whole = r.sharedMaterials;
-            if (whole.Length == 0 || System.Array.Exists(whole, m => m == null || !m.HasProperty("_BaseMap") || !m.HasProperty("_BumpMap"))) { laidOn.Add(r); continue; }
+            if (whole.Length == 0 || !System.Array.Exists(whole, Skin)) { laidOn.Add(r); continue; }
             var burning = System.Array.ConvertAll(whole, m =>
             {
-                var b = new Material(m) { shader = look.shader, name = m.name + " (burning)", renderQueue = -1 };
+                // Teeth have a shader of their own: they burn as pale skin.
+                var b = Skin(m) ? new Material(m) { shader = look.shader, name = m.name + " (burning)", renderQueue = -1 } : new Material(look);
                 b.SetTexture(NoiseId, look.GetTexture(NoiseId));
                 b.SetColor(EmberId, look.GetColor(EmberId));
                 return b;
@@ -59,6 +60,8 @@ public sealed class BeamBurn : MonoBehaviour
         hiss.volume = 0f;
         return skins.Count > 0;
     }
+
+    static bool Skin(Material m) => m != null && m.HasProperty("_BaseMap") && m.HasProperty("_BumpMap");
 
     void Show(bool on)
     {

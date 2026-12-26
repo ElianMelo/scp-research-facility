@@ -79,13 +79,15 @@ Darsycho, Spring Spring, SketchMan3, yd
 #VOICES
 Read for LibriVox, in the public domain, and changed for the game
 Richard Kilmer | SCP-049
-Lynne T | the voice SCP-939 took
+Lynne T, Elizabeth Klett, Celine Major | the voices SCP-939 took
+Tom Weiss, Patti Cunningham, Kenneth Sergeant Gaghan, UnaVersal
 David Wales | the operator
 Daryl Wor | the phonetic cartridges
 Their tones: WORLD vocoder | (c) 2010 M. Morise, modified BSD, adapted
 Over the intercom: Tom Weiss, Sonia, Patti Cunningham
 SionedV, Corinna Schultz, Crln Yldz Ksr, Mark F. Smith
-Roger Melin, Deon Gines
+Roger Melin, Deon Gines, KirksVoice, Anthony Wilson, Sharon Kilmer
+Phil Chenevert, Adrian Praetzellis, Gregg Margarite
 
 #MADE WITH
 Unity

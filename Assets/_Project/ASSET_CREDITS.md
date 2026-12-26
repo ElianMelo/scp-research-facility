@@ -75,8 +75,13 @@ What is spoken in the game was read by volunteers of [LibriVox](https://librivox
 |---|---|---|
 | SCP-049 | `LineEvening` … `LineCured`, `VoiceDoctor` | [Richard Kilmer](https://librivox.org/reader/4078) |
 | The voice SCP-939 took, in its ending | `LineHello`, `LinePlease`, `LineThere` | [Lynne T](https://librivox.org/reader/7756) |
-| The operator | `LineOperator` | [David Wales](https://librivox.org/reader/6454) |
+| … after the thermal protocol | `LineHelloCold`, `LinePleaseCold`, `LineThereCold`; `LineHelloHot`, `LinePleaseHot`, `LineThereHot` | [Elizabeth Klett](https://librivox.org/reader/1259), [Lynne T](https://librivox.org/reader/7756); [Tom Weiss](https://librivox.org/reader/3488), [Patti Cunningham](https://librivox.org/reader/4145), [Kenneth Sergeant Gaghan](https://librivox.org/reader/5183) |
+| … after the phonetic one | `LineHelloPhonetic`, `LinePleasePhonetic`, `LineTherePhonetic` | [Daryl Wor](https://librivox.org/reader/6415), as on the cartridges |
+| … after the radiological one | `LineHelloRays`, `LinePleaseRays`, `LineThereRays` | [Lynne T](https://librivox.org/reader/7756), [Tom Weiss](https://librivox.org/reader/3488) |
+| … after the chemical one | `LineHelloGas`, `LinePleaseGas`, `LineThereGas` | [Celine Major](https://librivox.org/reader/11697), [UnaVersal](https://librivox.org/reader/7507) |
+| The operator | `LineOperator`, and `LineOperatorCold`, `…Hot`, `…Phonetic`, `…Rays`, `…Gas` | [David Wales](https://librivox.org/reader/6454) |
 | SCP-939 over the intercom | `VoiceMimic` | [Tom Weiss](https://librivox.org/reader/3488), [Sonia](https://librivox.org/reader/10179), [Patti Cunningham](https://librivox.org/reader/4145), [SionedV](https://librivox.org/reader/9779), [Corinna Schultz](https://librivox.org/reader/5570), [Crln Yldz Ksr](https://librivox.org/reader/5244), [Mark F. Smith](https://librivox.org/reader/204), [Roger Melin](https://librivox.org/reader/2156), [Deon Gines](https://librivox.org/reader/7879) |
+| … about the experiment that is on | `VoiceMimicCold`, `…Hot`, `…Phonetic`, `…Rays`, `…Gas` | [KirksVoice](https://librivox.org/reader/6687), [Tom Weiss](https://librivox.org/reader/3488), [Elizabeth Klett](https://librivox.org/reader/1259), [Anthony Wilson](https://librivox.org/reader/2769), [Sharon Kilmer](https://librivox.org/reader/4837), [Phil Chenevert](https://librivox.org/reader/5717), [Celine Major](https://librivox.org/reader/11697), [Roger Melin](https://librivox.org/reader/2156), [David Wales](https://librivox.org/reader/6454), [Adrian Praetzellis](https://librivox.org/reader/1331), [Gregg Margarite](https://librivox.org/reader/3490) |
 | The phonetic room's cartridges | `Phrase` | [Daryl Wor](https://librivox.org/reader/6415) |
 
 ## Other free recordings

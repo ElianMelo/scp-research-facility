@@ -441,7 +441,8 @@ internal static class MenuRoomBuilder
             if (model != null)
             {
                 // It stands as its clip begins; nothing plays, so that it is never seen to move.
-                SubjectAnimationBuilder.Stand(model, sub.Id);
+                if (model.TryGetComponent<EndingBeast>(out var beast)) beast.enabled = false;
+                else SubjectAnimationBuilder.Stand(model, sub.Id);
                 foreach (var animator in model.GetComponentsInChildren<Animator>()) animator.enabled = false;
             }
             stand.transform.SetPositionAndRotation(spots[1].position, spots[1].rotation);

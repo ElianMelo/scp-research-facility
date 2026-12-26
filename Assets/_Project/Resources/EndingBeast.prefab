@@ -94,22 +94,107 @@ MonoBehaviour:
     clip: {fileID: -7743572088338363976, guid: 08f0937f29cd03c459354895bd39fe4c, type: 3}
     loops: 1
     stride: 0.8684385
+    free: 0
   - name: Walking
     clip: {fileID: -1610863427237328480, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 1
     stride: 1.4463472
+    free: 0
   - name: Loom
     clip: {fileID: 8809381870753394791, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 0
     stride: 0
+    free: 1
   - name: Strike
     clip: {fileID: -8000929409577499573, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 0
     stride: 0
+    free: 1
   - name: Ambush
     clip: {fileID: 1699586253065958067, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 0
     stride: 0
+    free: 1
+  - name: Running
+    clip: {fileID: -9121621101649706817, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
+    stride: 2.0439506
+    free: 1
+  - name: Sleeping
+    clip: {fileID: -6840102452550702297, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
+    stride: 0
+    free: 1
+  - name: Idle
+    clip: {fileID: -3100369314251171874, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
+    stride: 0
+    free: 0
+  - name: Attack1
+    clip: {fileID: 7572344613039948371, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Attack2
+    clip: {fileID: 8114531597553069840, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Attack3
+    clip: {fileID: 5494613016829204386, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Stagger
+    clip: {fileID: -4784048632722871850, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: FlinchHead
+    clip: {fileID: 5305212145317106460, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: FlinchBody
+    clip: {fileID: -7684390445959812142, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: FlinchBack
+    clip: {fileID: -2750631568788112718, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Crumple
+    clip: {fileID: -8705644658299860481, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Scent
+    clip: {fileID: 6218913358966495562, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Listen
+    clip: {fileID: 4817435709709694512, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Call
+    clip: {fileID: -8016413944110134382, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Huddle
+    clip: {fileID: 2845265262214793251, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
+  - name: Pant
+    clip: {fileID: 3567737053942253729, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 0
   spit: {fileID: 2100000, guid: 698cc7ea753b53947836b15a659a6f91, type: 2}
   Pace: 0
   Haste: 0.9

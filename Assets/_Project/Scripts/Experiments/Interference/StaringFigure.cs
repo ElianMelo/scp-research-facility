@@ -26,6 +26,8 @@ public class StaringFigure
 
     public Animator Animator => animator;
     public SubjectRig Rig => rig;
+    /// <summary>939's own body, which moves itself (EndingBeast). Null for the others.</summary>
+    public EndingBeast Beast { get; private set; }
     /// <summary>Feet that hold the floor, once it has been given them.</summary>
     public SubjectLegs Legs { get; private set; }
 
@@ -65,6 +67,7 @@ public class StaringFigure
     {
         var motion = subject.GetComponent<SubjectMotion>();
         float height = motion != null ? motion.Height : 2f;
+        if (subject.GetComponent<EndingBeast>() != null) return Of(motion, height, parent, layer, renderingLayers);
         // Built under an inactive holder, so none of the subject's scripts wake up in the copy.
         var holder = new GameObject("FigureHolder");
         holder.SetActive(false);
@@ -99,15 +102,29 @@ public class StaringFigure
         return figure;
     }
 
+    /// <summary>Another of 939's bodies, made anew: one that is in the middle of something can't be copied.</summary>
+    static StaringFigure Of(SubjectMotion motion, float height, Transform parent, int layer, uint renderingLayers)
+    {
+        var beast = EndingBeast.Make(parent, renderingLayers);
+        foreach (var t in beast.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+        return new StaringFigure(beast.transform, motion, height)
+        {
+            Beast = beast, Exposure = 1.5f, FaceScale = 1.35f,
+        };
+    }
+
     /// <summary>
     /// For one that is seen walking on a real floor: its feet hold it (SubjectLegs), and 939's neck swings. still: its
     /// hips stay where the clip has them.
     /// </summary>
     public void Walks(bool still = false)
     {
+        if (Beast != null) { roams = true; return; }
         Legs = SubjectLegs.On(Root, animator, Style, still);
-        if (Style == SubjectMotion.Style.Prowler) SubjectNeck.On(Root);
     }
+
+    // 939 on its own feet, where it is seen on a real floor.
+    bool roams, reared;
 
     /// <summary>What its feet do in what it is doing now.</summary>
     void Tread(string state)
@@ -210,6 +227,14 @@ public class StaringFigure
             Root.gameObject.SetActive(value);
             jaw01 = 0f;
             lolling = Random.value < 0.5f ? -1f : 1f;
+            if (Beast != null)
+            {
+                reared = false;
+                if (!value) return;
+                if (roams) Beast.Roam(Root.position, Root.forward);
+                else Beast.Act(Stands939[Random.Range(0, Stands939.Length)], 0f, Random.value, 0.8f);
+                return;
+            }
             if (!value || animator == null || animator.runtimeAnimatorController == null) return;
             var stands = Style switch
             {
@@ -228,6 +253,7 @@ public class StaringFigure
 
     bool Play(string state, float at, float speed)
     {
+        if (Beast != null) { Beast.Act(state, 0f, at, speed); return true; }
         int hash = Animator.StringToHash(state);
         if (animator == null || !animator.HasState(0, hash)) return false;
         animator.speed = speed;
@@ -243,6 +269,12 @@ public class StaringFigure
     /// </summary>
     public bool Perform(string state, float speed, float fade = 0.25f)
     {
+        if (Beast != null)
+        {
+            if (!Beast.Shown) return false;
+            Beast.Act(state == "Walking" ? "Stalk" : state, fade, 0f, speed);
+            return true;
+        }
         int hash = Animator.StringToHash(state);
         if (animator == null || !Root.gameObject.activeInHierarchy || !animator.HasState(0, hash)) return false;
         animator.speed = speed;
@@ -264,9 +296,24 @@ public class StaringFigure
         }
     }
 
+    /// <summary>939 on its own feet, at a point and facing that way. Afterwards it is where it has gone to.</summary>
+    public void Land(Vector3 point, Vector3 facing)
+    {
+        reared = false;
+        Beast.Roam(point, facing);
+    }
+
+    /// <summary>939 is up on its hind legs.</summary>
+    public bool Reared => reared;
+
     /// <summary>Stands it on the floor at a point, or (hanging) upside down from the ceiling there.</summary>
     public void Place(Vector3 point, bool hang = false)
     {
+        if (roams)
+        {
+            if ((point - Beast.Spot).sqrMagnitude > 1e-4f) Land(point, Root.forward);
+            return;
+        }
         if (hanging != hang) { hanging = hang; Tread(doing); }
         Root.position = point;
     }
@@ -276,6 +323,7 @@ public class StaringFigure
     {
         var d = target - Root.position;
         d.y = 0f;
+        if (Beast != null) { Bear(d); return; }
         if (d.sqrMagnitude < 1e-4f) d = Root.rotation * Vector3.forward;
         if (away) d = -d;
         float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset;
@@ -283,6 +331,26 @@ public class StaringFigure
         var rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.AngleAxis(lean, leanAxis) * tilt;
         if (hanging) rotation = Quaternion.AngleAxis(180f, d.normalized) * rotation;
         Root.rotation = rotation;
+    }
+
+    /// <summary>939 turned to something, and up on its hind legs if it is to be reared (Rear).</summary>
+    void Bear(Vector3 way)
+    {
+        bool up = Rear > 20f;
+        if (roams)
+        {
+            // It steps round first, and gets up once it stands square to it.
+            float off = Beast.Going || reared ? 0f : Beast.Turn(way, 95f, Time.deltaTime);
+            if (Beast.Going) return;
+            if (up && !reared && off < 9f) { reared = true; Beast.Act("Loom", 0.4f); }
+            else if (!up && reared) { reared = false; Beast.Act("Idle", 0.6f); }
+            return;
+        }
+        if (way.sqrMagnitude > 1e-4f) Root.rotation = Quaternion.LookRotation(way);
+        if (up == reared) return;
+        reared = up;
+        // What is only ever seen reared is found so.
+        Beast.Act(up ? "Loom" : "Idle", Rear > 60f ? 0f : 0.5f, up && Rear > 60f ? 2.6f : 0f);
     }
 
     /// <summary>
@@ -294,6 +362,17 @@ public class StaringFigure
     {
         var eye = lens;
         if (facing.HasValue) lens = Root.position + facing.Value * 5f;
+        if (Beast != null)
+        {
+            Face(lens);
+            Beast.Heed = eye;
+            Beast.Heeding = 0.85f * weight;
+            Beast.Bristle = 1f;
+            Beast.Mouth.Open = Mathf.Lerp(0.16f, 0.62f, jaw);
+            Beast.Mouth.Snarl = 0.2f + 0.6f * jaw;
+            Beast.Mouth.Taste = 0.5f;
+            return;
+        }
         switch (Style)
         {
             case SubjectMotion.Style.Prowler:

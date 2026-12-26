@@ -32,14 +32,16 @@ public static class SubjectShadow
         var holder = new GameObject("ShadowHolder");
         holder.SetActive(false);
         holder.transform.SetParent(parent, false);
-        var copy = Object.Instantiate(subject.gameObject, subject.position, subject.rotation, holder.transform);
+        // 939's body can only be made as it was bound, and moves itself (EndingBeast).
+        var made = subject.GetComponent<EndingBeast>() != null ? Resources.Load<EndingBeast>("EndingBeast") : null;
+        var copy = Object.Instantiate(made != null ? made.gameObject : subject.gameObject, subject.position, subject.rotation, holder.transform);
         copy.name = NameFor(subject);
         copy.SetActive(true);
         // Scripts first (they may require the rest), then anything else that is not a mesh or the animator.
-        foreach (var c in copy.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(c);
+        foreach (var c in copy.GetComponentsInChildren<MonoBehaviour>(true)) if (!(c is EndingBeast)) Object.DestroyImmediate(c);
         foreach (var c in copy.GetComponentsInChildren<ParticleSystem>(true)) Object.DestroyImmediate(c);
         foreach (var c in copy.GetComponentsInChildren<Component>(true))
-            if (c != null && !Kept.Any(k => k.IsInstanceOfType(c))) Object.DestroyImmediate(c);
+            if (c != null && !(c is EndingBeast) && !Kept.Any(k => k.IsInstanceOfType(c))) Object.DestroyImmediate(c);
         foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
         {
             r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;

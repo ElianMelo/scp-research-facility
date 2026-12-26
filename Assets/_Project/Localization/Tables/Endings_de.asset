@@ -203,6 +203,126 @@ MonoBehaviour:
     m_Localized: Hallo?   Ist da jemand?
     m_Metadata:
       m_Items: []
+  - m_Id: 498591835983872
+    m_Localized: Bist du da?   Ich kann dich nicht sehen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313664
+    m_Localized: Es ist so kalt hier.   Mir ist so kalt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313665
+    m_Localized: Ist dir kalt?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313666
+    m_Localized: Es ist kalt.   Es ist sehr kalt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313667
+    m_Localized: "Meine Augen sind hei\xDF, und innen brenne ich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313668
+    m_Localized: "Es ist so hei\xDF.   Lass mich rein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313669
+    m_Localized: Du bist warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313670
+    m_Localized: Du bist ein klein wenig warm, findest du nicht?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313671
+    m_Localized: Ich habe Durst.   Ich habe Durst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313672
+    m_Localized: "Hallo?   Wie hei\xDFt du?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507968
+    m_Localized: Wie alt bist du?   Bitte hilf mir!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507969
+    m_Localized: Es ist so dunkel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507970
+    m_Localized: Bitte.   Wie das wehtut.   Mach das Licht aus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507971
+    m_Localized: Ich kann dich sehen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507972
+    m_Localized: "Was ist das f\xFCr ein Licht?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507973
+    m_Localized: "Mir ist so \xFCbel, so schwindlig, und ich sehe nichts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507974
+    m_Localized: "F\xFChrt mich jemand hinaus, wo ich atmen kann?   Ich ersticke
+      hier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507975
+    m_Localized: Atme nicht zu laut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507976
+    m_Localized: Was riecht hier nach Blumen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507977
+    m_Localized: "Vierzig Minuten sp\xE4ter war die Stimme des Bedieners zu h\xF6ren:
+      Es sei kalt dort drin. Es waren einundzwanzig Grad. Zwei aus dem Einsatzteam
+      gingen mit einer Decke hinein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507978
+    m_Localized: "Ein Biss, in den Hinterkopf. Die Spuren, die es hinterlie\xDF,
+      sind in den Boden gebrannt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507979
+    m_Localized: "Vierzig Minuten sp\xE4ter sagte dort drin jemand mit der Stimme
+      des Bedieners, dass er Durst habe. Zwei aus dem Einsatzteam brachten Wasser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507980
+    m_Localized: "Vierzig Minuten sp\xE4ter fragte die Stimme des Bedieners das Einsatzteam
+      nach einem Namen. Einer von ihnen nannte ihn. Seitdem ruft sie diesen Namen,
+      an jeder T\xFCr dieses Fl\xFCgels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507981
+    m_Localized: Ein Biss, in den Hinterkopf. Das Dosimeter am Kittel des Bedieners
+      zeigt die Dosis eines Jahres. Nichts davon kam aus der Quelle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507982
+    m_Localized: "Vierzig Minuten sp\xE4ter war die Stimme des Bedieners zu h\xF6ren,
+      die nach einem Licht fragte. Dort drin brannte keines. Zwei aus dem Einsatzteam
+      gingen mit ihren hinein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507983
+    m_Localized: Ein Biss, in den Hinterkopf. Der Bediener hatte den Atem angehalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507984
+    m_Localized: "Vierzig Minuten sp\xE4ter fragte die Stimme des Bedieners nach
+      einem Blumenduft. Nichts, was hier benutzt wird, riecht nach Blumen. Zwei aus
+      dem Einsatzteam nahmen die Masken ab, um es herauszufinden."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

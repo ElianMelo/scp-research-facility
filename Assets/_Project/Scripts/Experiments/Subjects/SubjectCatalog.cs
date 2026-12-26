@@ -373,7 +373,9 @@ public static class SubjectCatalog
             .Answers(Stimulus.Voice, "Listen", 1).Answers(Stimulus.Fear, "Call", 3, 1.1f).Answers(Stimulus.Plea, "Call", 2, 1.1f)
             .Answers(Stimulus.Contact, "Call", 3, 1.1f, 0.5f)
             .Endures(Stimulus.Irritant, 0.3f, "Attack3,Crumple,FlinchHead").Endures(Stimulus.Corrosive, 0.35f, "FlinchBody,Crumple,FlinchBack")
-            .Endures(Stimulus.Glare, 0.5f, "FlinchBack,Call").Endures(Stimulus.Heat, 0.5f, "Call,FlinchBack,Scent")
+            .Endures(Stimulus.Glare, 0.5f, "FlinchBack,Call").Endures(Stimulus.Heat, 0.5f, "Pant,Call,Pant,FlinchBack,Scent")
+            // Shivering, pulled together, with its nose in under itself.
+            .Endures(Stimulus.Cold, 0.5f, "Huddle,Listen,Huddle")
             .Endures(Stimulus.Vacuum, 0.65f, "Crumple,FlinchBody").Endures(Stimulus.Ionizing, 0.6f, "FlinchHead,Listen")
             .Hurries(Stimulus.Dark, 0.35f).Hurries(Stimulus.Heat, 0.25f).Hurries(Stimulus.Fluid, -0.5f).Hurries(Stimulus.Damp, -0.1f)
             .Drawn(Stimulus.Glare, -0.9f).Drawn(Stimulus.Flash, -1f).Drawn(Stimulus.Fear, 0.8f).Drawn(Stimulus.Plea, 0.4f).Drawn(Stimulus.Dark, 0.3f)

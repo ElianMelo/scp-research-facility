@@ -9,7 +9,8 @@ using FIMSpace.FSpine;
 #endif
 
 /// <summary>
-/// SCP-939 in its ending (Ending939). It walks along a line (Rail) and its whole body lies on that line, link by link,
+/// SCP-939: in its ending (Ending939), in the chamber (SubjectMotion) and in the halls (HallStalker), where it finds its
+/// own way (EndingBeast.Roams). It walks along a line (Rail) and its whole body lies on that line, link by link,
 /// so it bends round a door jamb instead of being pushed through it. Its walk is played by the way it has covered, never
 /// by time, so its feet keep to the floor at any speed. On top of its clips, in this order:
 ///
@@ -24,9 +25,9 @@ using FIMSpace.FSpine;
 /// where they are (FImpossibleSetup). Without them its neck is moved by SubjectRig; all the rest is the same.
 /// </summary>
 [DefaultExecutionOrder(-12)]
-public sealed class EndingBeast : MonoBehaviour
+public sealed partial class EndingBeast : MonoBehaviour
 {
-    /// <summary>One of its clips. stride: the metres that a walk covers in one round of it.</summary>
+    /// <summary>One of its clips. stride: the metres that a walk covers in one round of it. free: its feet are where the clip has them, not held to the floor.</summary>
     [Serializable]
     public struct Take
     {
@@ -34,11 +35,15 @@ public sealed class EndingBeast : MonoBehaviour
         public AnimationClip clip;
         public bool loops;
         public float stride;
+        public bool free;
     }
 
     [SerializeField] Take[] takes;
     [Tooltip("The spit between its teeth.")]
     [SerializeField] Material spit;
+
+    /// <summary>All that it can do.</summary>
+    public IReadOnlyList<Take> Takes => takes;
 
     public void Configure(Take[] clips, Material strands)
     {
@@ -59,6 +64,8 @@ public sealed class EndingBeast : MonoBehaviour
     public BeastMouth Mouth { get; private set; }
     /// <summary>How deep it breathes, in degrees of its ribs.</summary>
     public float Breath = 1.6f;
+    /// <summary>How much it shivers, in degrees.</summary>
+    public float Shiver;
     /// <summary>How far its neck is up from the clip's, in degrees: it walks with its head low, and lifts it to listen.</summary>
     public float Rear;
     /// <summary>What its head is turned to, and how much.</summary>
@@ -184,7 +191,7 @@ public sealed class EndingBeast : MonoBehaviour
         int i = Find(take);
         if (i < 0) return;
         gameObject.SetActive(true);
-        if (now != i) times[i] = from;
+        if (now != i || !takes[i].loops) times[i] = from;
         now = i;
         tempo = speed;
         fade = into;
@@ -216,10 +223,23 @@ public sealed class EndingBeast : MonoBehaviour
         Place(true);
     }
 
+    /// <summary>How fast the act it is in is played.</summary>
+    public float Tempo { get => tempo; set => tempo = value; }
+
     public bool Shown { get => gameObject.activeSelf; set => gameObject.SetActive(value); }
 
     /// <summary>The metres that one round of its walk covers.</summary>
-    public float Stride => Mathf.Max(0.1f, takes[Mathf.Max(0, Find("Stalk"))].stride);
+    public float Stride
+    {
+        get
+        {
+            float sum = 0f, metres = 0f;
+            if (Roams) for (int i = 0; i < weights.Length; i++) if (takes[i].stride > 0f) { sum += Ease(weights[i]); metres += Ease(weights[i]) * takes[i].stride; }
+            return Mathf.Max(0.1f, sum > 0.01f ? metres / sum : takes[Mathf.Max(0, Find("Stalk"))].stride);
+        }
+    }
+    /// <summary>The speed of its walk as it was made (m/s).</summary>
+    public float Gait { get { var walk = takes[Mathf.Max(0, Find("Stalk"))]; return walk.stride / walk.clip.length; } }
     /// <summary>How far ahead of its middle its nose is.</summary>
     public float Nose => ahead[7];
     /// <summary>How far its hips are behind the place on its line that it is at.</summary>
@@ -243,13 +263,18 @@ public sealed class EndingBeast : MonoBehaviour
             Along += step;
             round = Mathf.Repeat(round + step / Stride, 1f);
         }
+        // Where somebody else moves it (StaringFigure), it walks by time.
+        else if (Rail == null && !Roams && now >= 0 && takes[now].stride > 0f) round = Mathf.Repeat(round + dt * tempo / takes[now].clip.length, 1f);
         for (int i = 0; i < weights.Length; i++)
         {
             weights[i] = fade <= 0f ? (i == now ? 1f : 0f) : Mathf.MoveTowards(weights[i], i == now ? 1f : 0f, dt / fade);
             if (weights[i] > 0f && takes[i].stride <= 0f) times[i] += dt * (i == now ? tempo : 1f);
         }
+        // What it does ends in the way that it stands.
+        if (now >= 0 && !takes[now].loops && !takes[now].free && takes[now].stride <= 0f && times[now] > takes[now].clip.length - 0.25f) Act("Idle", 0.35f);
         Animate();
-        Lie();
+        if (Roams) Bear(dt);
+        else Lie();
         Weigh(dt);
         reared = Mathf.Lerp(reared, Rear, 1f - Mathf.Exp(-2.6f * dt));
         // Up out of the shoulders, and the head level again on top of it.
@@ -257,6 +282,7 @@ public sealed class EndingBeast : MonoBehaviour
         if (rig == null) return;
         wind += dt;
         rig.Breathe(Breath * Mathf.Sin(wind * 2.3f));
+        if (Shiver > 0.01f) rig.Tremble(Shiver, 15f, 3.7f);
         Heads(dt);
     }
 
@@ -316,15 +342,16 @@ public sealed class EndingBeast : MonoBehaviour
     /// </summary>
     void Weigh(float dt)
     {
-        if (Rail == null || dt <= 0f) { sunk = sinks = Vector3.zero; leant = 0f; went = Speed; headed = headings[1]; return; }
-        var pull = new Vector3(0f, 0f, -(Speed - went) / dt * 0.9f);
+        if (Rail == null && !Roams || dt <= 0f) { sunk = sinks = Vector3.zero; leant = 0f; went = Speed; headed = headings[1]; return; }
+        float goes = Rail == null ? coasts : Speed;
+        var pull = new Vector3(0f, 0f, -(goes - went) / dt * 0.9f);
         float turning = Mathf.DeltaAngle(headed, headings[1]) / dt;
-        went = Speed;
+        went = goes;
         headed = headings[1];
         sinks += (pull - sunk * 34f - sinks * 6.5f) * dt;
         sunk += sinks * dt;
         sunk = new Vector3(0f, Mathf.Clamp(sunk.y, -0.03f, 0.02f), Mathf.Clamp(sunk.z, -0.06f, 0.06f));
-        leant = Mathf.Lerp(leant, Mathf.Clamp(-turning * Speed * 0.09f, -5f, 5f), 1f - Mathf.Exp(-3f * dt));
+        leant = Mathf.Lerp(leant, Mathf.Clamp(-turning * goes * 0.09f, -5f, 5f), 1f - Mathf.Exp(-3f * dt));
         chain[0].position += transform.rotation * sunk;
         chain[0].rotation = Quaternion.AngleAxis(leant, transform.forward) * chain[0].rotation;
         // The shoulders and the head keep their level.
@@ -334,7 +361,8 @@ public sealed class EndingBeast : MonoBehaviour
     void Place(bool cut)
     {
         Animate();
-        Lie();
+        if (Roams) Bear(0f);
+        else Lie();
         if (!cut) return;
         foreach (var l in limbs) l.Lose();
         foreach (var q in quills) q.Lose();
@@ -364,11 +392,23 @@ public sealed class EndingBeast : MonoBehaviour
     void Finish(float dt)
     {
         bool walks = Rail != null && now >= 0 && takes[now].stride > 0f;
+        if (Roams)
+        {
+            // At a gallop, lying down or up on its hind legs its feet are the clip's.
+            bool free = now >= 0 && takes[now].free;
+            if (Rail == null && !free) Stance(dt);
+            else for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks && !free, dt, 0.3f);
+        }
         // Hung from a ceiling, all its limbs are where the clip has them.
-        if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks, dt);
+        else if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks, dt);
         bristled = Mathf.MoveTowards(bristled, Bristle, dt * 1.1f);
         foreach (var q in quills) q.Move(bristled, Bristle > 0.5f, wind, dt);
         foreach (var j in joints) j.Hold();
+        if (Roams) Feel(dt);
+        // What it does with its mouth in an act of its own is in the clip.
+        float acts = 0f;
+        for (int i = 0; i < weights.Length; i++) if (!takes[i].loops && !takes[i].free) acts += Ease(weights[i]);
+        Mouth.Clip = acts;
         Mouth.Move(dt);
         Seen();
     }
@@ -485,7 +525,7 @@ public sealed class EndingBeast : MonoBehaviour
     void Settle()
     {
         // Hung from the ceiling its neck is all the clip's.
-        neck.enabled = Rail != null;
+        neck.enabled = Rail != null || Roams;
     }
 
     // As it was bound, standing on the floor: that is what they measure it by.
@@ -524,7 +564,7 @@ public sealed class EndingBeast : MonoBehaviour
     {
         if (look == null) return;
         heeded.position = Heed;
-        look.LookAnimatorAmount = Mathf.MoveTowards(look.LookAnimatorAmount, Heeding, dt * 1.6f);
+        look.LookAnimatorAmount = Mathf.MoveTowards(look.LookAnimatorAmount, Heeding * Mathf.Clamp01(1f - Mathf.Abs(shy) / 45f), dt * 1.6f);
     }
 #else
     Vector3 heed, heedSpeed;
@@ -536,7 +576,7 @@ public sealed class EndingBeast : MonoBehaviour
     void Heads(float dt)
     {
         heed = Vector3.SmoothDamp(heed, Heed, ref heedSpeed, 0.25f);
-        heeds = Mathf.MoveTowards(heeds, Heeding, dt * 1.6f);
+        heeds = Mathf.MoveTowards(heeds, Heeding * Mathf.Clamp01(1f - Mathf.Abs(shy) / 45f), dt * 1.6f);
         rig.Swing(heed, heeds);
     }
 #endif

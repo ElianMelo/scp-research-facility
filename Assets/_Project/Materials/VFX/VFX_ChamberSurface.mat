@@ -43,7 +43,7 @@ Material:
     m_Floats:
     - _Ceiling: 1000
     - _Paint: 0.16
-    - _Reach: 7
+    - _Reach: 6
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

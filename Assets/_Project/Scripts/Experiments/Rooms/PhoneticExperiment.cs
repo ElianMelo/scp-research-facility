@@ -317,6 +317,13 @@ public class PhoneticExperiment : ExperimentController
         }
     }
 
+    /// <summary>What the operator sent last in this run, as it sounded, and its words: SCP-939 keeps every voice that it hears. Null if nothing was.</summary>
+    public AudioClip LastSaid(out string words)
+    {
+        words = Phrases[saidPhrase];
+        return made;
+    }
+
     protected override void OnDestroy()
     {
         base.OnDestroy();

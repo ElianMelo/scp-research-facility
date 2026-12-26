@@ -198,6 +198,127 @@ MonoBehaviour:
     m_Localized: "Ol\xE1?   Tem algu\xE9m a\xED?"
     m_Metadata:
       m_Items: []
+  - m_Id: 498591835983872
+    m_Localized: "Voc\xEA est\xE1 a\xED?   N\xE3o consigo te ver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313664
+    m_Localized: "Est\xE1 t\xE3o frio aqui.   Estou com tanto frio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313665
+    m_Localized: "Voc\xEA est\xE1 com frio?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313666
+    m_Localized: "Est\xE1 frio.   Est\xE1 muito frio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313667
+    m_Localized: Meus olhos ardem, e por dentro estou em chamas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313668
+    m_Localized: "Est\xE1 t\xE3o quente.   Me deixe entrar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313669
+    m_Localized: "Voc\xEA est\xE1 quente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313670
+    m_Localized: "Voc\xEA est\xE1 um pouquinho quente, n\xE3o acha?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313671
+    m_Localized: Estou com sede.   Estou com sede.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313672
+    m_Localized: "Ol\xE1?   Qual \xE9 o seu nome?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507968
+    m_Localized: "Quantos anos voc\xEA tem?   Por favor, ajuda!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507969
+    m_Localized: "Est\xE1 t\xE3o escuro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507970
+    m_Localized: "Por favor.   Como d\xF3i.   Apague a luz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507971
+    m_Localized: Eu consigo te ver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507972
+    m_Localized: "Que luz \xE9 aquela?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507973
+    m_Localized: "Estou passando t\xE3o mal, com tanta tontura, sem enxergar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507974
+    m_Localized: "Algu\xE9m me leva para fora, onde eu possa respirar?   Estou sufocando
+      aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507975
+    m_Localized: "N\xE3o respire alto demais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507976
+    m_Localized: "Que cheiro de flores \xE9 esse?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507977
+    m_Localized: "Quarenta minutos depois ouviu-se o operador dizer que fazia frio
+      l\xE1 dentro. Fazia vinte e um graus. Dois da equipe de resposta entraram com
+      um cobertor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507978
+    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio. As pegadas que deixou
+      est\xE3o queimadas no ch\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507979
+    m_Localized: "Quarenta minutos depois algu\xE9m l\xE1 dentro disse que estava
+      com sede, na voz do operador. Dois da equipe de resposta levaram \xE1gua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507980
+    m_Localized: "Quarenta minutos depois a voz do operador perguntou um nome \xE0
+      equipe de resposta. Algu\xE9m respondeu. Desde ent\xE3o ela chama por esse
+      nome, em cada porta desta ala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507981
+    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio. O dos\xEDmetro no
+      jaleco do operador marca a dose de um ano. Nada dela veio da fonte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507982
+    m_Localized: "Quarenta minutos depois ouviu-se o operador perguntar sobre uma
+      luz. N\xE3o havia nenhuma acesa l\xE1 dentro. Dois da equipe de resposta entraram
+      com as suas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507983
+    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio. O operador estava
+      prendendo a respira\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507984
+    m_Localized: "Quarenta minutos depois a voz do operador perguntou sobre um cheiro
+      de flores. Nada do que se usa aqui cheira a flores. Dois da equipe de resposta
+      tiraram as m\xE1scaras para conferir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

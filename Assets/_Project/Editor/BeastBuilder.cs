@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// SCP-939 as it is in its ending (EndingBeast): a rig of its own, with clean bones, spines and long teeth that move,
+/// SCP-939 as it is in its ending, in the chamber and in the halls (EndingBeast): a rig of its own, with clean bones, spines and long teeth that move,
 /// and clips made for that scene. Tools/Blender/bake_939_motion.py makes the model and its acts, and the walk, which is measured from a dog
 /// of the Asset Store and so lies in Assets/_Licensed. Without it the subject's own walk is used. Part of Build All, or
 /// on its own from the menu.
@@ -14,7 +14,7 @@ public static class BeastBuilder
 {
     const string Fbx = "Assets/_Project/Models/SCP 939/SCP_939_Rigged.fbx";
     const string StalkFbx = "Assets/_Licensed/Beast/SCP_939_Stalk.fbx";
-    const string PrefabPath = "Assets/_Project/Resources/EndingBeast.prefab";
+    public const string PrefabPath = "Assets/_Project/Resources/EndingBeast.prefab";
 
     [MenuItem("Tools/Experiments/Build Ending Beast")]
     public static void Build()
@@ -37,9 +37,9 @@ public static class BeastBuilder
 
             var clips = Clips(Fbx);
             var takes = new List<EndingBeast.Take>();
-            void Add(string name, AnimationClip clip, bool loops, float stride = 0f)
+            void Add(string name, AnimationClip clip, bool loops, float stride = 0f, bool free = false)
             {
-                if (clip != null) takes.Add(new EndingBeast.Take { name = name, clip = clip, loops = loops, stride = stride });
+                if (clip != null) takes.Add(new EndingBeast.Take { name = name, clip = clip, loops = loops, stride = stride, free = free });
                 else Debug.LogWarning($"The ending's SCP-939 has no {name}.");
             }
             var stalk = stalks ? Clips(StalkFbx).FirstOrDefault(c => c.name == "Stalk") : null;
@@ -47,8 +47,15 @@ public static class BeastBuilder
             // Its own, for where that one isn't.
             var walk = clips.FirstOrDefault(c => c.name == "Walking");
             Add("Walking", walk, true, walk != null ? Stride(walk) : 0f);
-            foreach (var (name, loops) in new[] { ("Loom", false), ("Strike", false), ("Ambush", false) })
-                Add(name, clips.FirstOrDefault(c => c.name == name), loops);
+            // Up on its hind legs, on a ceiling, lying down or at a gallop, its feet are where the clip has them.
+            foreach (var name in new[] { "Loom", "Strike", "Ambush" }) Add(name, clips.FirstOrDefault(c => c.name == name), false, 0f, true);
+            var run = clips.FirstOrDefault(c => c.name == "Running");
+            Add("Running", run, true, run != null ? Stride(run) : 0f, true);
+            Add("Sleeping", clips.FirstOrDefault(c => c.name == "Sleeping"), true, 0f, true);
+            Add("Idle", clips.FirstOrDefault(c => c.name == "Idle"), true);
+            // The subject's own takes, then the ones that bake_939_motion.py poses.
+            foreach (var name in new[] { "Attack1", "Attack2", "Attack3", "Stagger", "FlinchHead", "FlinchBody", "FlinchBack", "Crumple", "Scent", "Listen", "Call", "Huddle", "Pant" })
+                Add(name, clips.FirstOrDefault(c => c.name == name), false);
             go.AddComponent<EndingBeast>().Configure(takes.ToArray(), Made("Spit", "SCP/Ending/BeastSpit"));
             PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
         }
@@ -56,6 +63,26 @@ public static class BeastBuilder
     }
 
     static IEnumerable<AnimationClip> Clips(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview"));
+
+    /// <summary>Stands one that is placed in a scene as it stands in the chamber, for whoever takes its picture.</summary>
+    public static void Stand(Transform beast)
+    {
+        var clip = Clips(Fbx).FirstOrDefault(c => c.name == "Idle");
+        if (clip == null) return;
+        var (position, rotation) = (beast.position, beast.rotation);
+        clip.SampleAnimation(beast.gameObject, 0f);
+        beast.SetPositionAndRotation(position, rotation);
+    }
+
+    /// <summary>What SubjectMotion has to know of its takes.</summary>
+    public static SubjectMotion.ClipInfo[] Measure()
+    {
+        var beast = AssetDatabase.LoadAssetAtPath<EndingBeast>(PrefabPath);
+        return beast == null ? new SubjectMotion.ClipInfo[0] : beast.Takes.Where(t => t.clip != null).Select(t => new SubjectMotion.ClipInfo
+        {
+            State = t.name, Length = t.clip.length, Loops = t.loops, Stride = t.stride > 0f ? t.stride / t.clip.length : 0f,
+        }).ToArray();
+    }
 
     /// <summary>The metres that one round of a walk covers, by the feet that are on the ground.</summary>
     static float Stride(AnimationClip clip)

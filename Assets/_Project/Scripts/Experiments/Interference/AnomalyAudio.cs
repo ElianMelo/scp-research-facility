@@ -93,7 +93,7 @@ public static class AnomalyAudio
     public static AudioClip Snarl(int seed) => SoundBank.Take("Snarl", seed) ?? Voice(seed, VoiceStyle.Mimic);
 
     /// <summary>A phrase of murmured speech in a style: words you can almost make out.</summary>
-    public static AudioClip Voice(int seed, VoiceStyle style) => SoundBank.Take("Voice" + style, seed) ?? Cached($"voice{style}{seed}", () => MakeVoice(seed, style));
+    public static AudioClip Voice(int seed, VoiceStyle style) => (style == VoiceStyle.Mimic ? StolenVoices.Take(seed) : null) ?? SoundBank.Take("Voice" + style, seed) ?? Cached($"voice{style}{seed}", () => MakeVoice(seed, style));
 
     static AudioClip MakeVoice(int seed, VoiceStyle style)
     {

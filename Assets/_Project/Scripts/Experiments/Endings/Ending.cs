@@ -96,8 +96,11 @@ public abstract class Ending : MonoBehaviour
 
     Action<float, float> frame;
     float shotTime, shotBefore, shotLength;
-    bool telling, onFile, skipped, over;
-    float hintUntil;
+    bool telling, onFile, skipped, over, holding;
+    float hintUntil, held;
+    RectTransform heldBar, heldFill;
+    /// <summary>How long the key is held before the scene is left, in seconds.</summary>
+    const float HoldToSkip = 1f;
     Color skyLight, equatorLight, groundLight;
     float skyAmount, mirrored;
     string cause;
@@ -187,8 +190,11 @@ public abstract class Ending : MonoBehaviour
         caption = FacilityUi.Text(canvas, "Caption", 260, 880, 1400, 110, 40, TextAlignmentOptions.Center);
         caption.color = new Color(0.86f, 0.9f, 0.86f, 0.95f);
         caption.textWrappingMode = TextWrappingModes.Normal;
-        hint = FacilityUi.Text(canvas, "Hint", 1356, 1016, 500, 36, 26, TextAlignmentOptions.TopRight);
+        hint = FacilityUi.Text(canvas, "Hint", 1156, 1004, 700, 36, 26, TextAlignmentOptions.TopRight);
         hint.color = FacilityUi.Dim;
+        heldBar = FacilityUi.Panel(canvas, "Held", 1156, 1042, 700, 4, new Color(0.42f, 0.66f, 0.48f, 0.25f), false);
+        heldFill = FacilityUi.Panel(heldBar, "Fill", 0, 0, 0, 4, FacilityUi.Green, false);
+        heldBar.gameObject.SetActive(false);
 
         for (int i = 0; i < 12; i++)
         {
@@ -560,6 +566,35 @@ public abstract class Ending : MonoBehaviour
         return l;
     }
 
+    ParticleSystem air;
+    bool noAir;
+
+    /// <summary>A breath, some smoke, a drift of fog: a soft cloud that the scene's lamps light. way: how it goes, in metres a second.</summary>
+    protected void Puff(Vector3 at, Vector3 way, float size, float seconds, Color colour)
+    {
+        if (air == null)
+        {
+            var veils = RoomAfflictions.Current != null ? RoomAfflictions.Current.Veils : null;
+            if (noAir || veils == null) { noAir = true; return; }
+            air = Instantiate(veils, stage);
+            air.name = "Air";
+            air.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            air.gameObject.SetActive(true);
+            air.Clear();
+            var main = air.main;
+            main.maxParticles = 320;
+            main.gravityModifier = 0f;
+            var emission = air.emission;
+            emission.enabled = false;
+            foreach (var r in air.GetComponents<ParticleSystemRenderer>()) { r.enabled = true; r.renderingLayerMask = Everything; }
+            air.Play();
+        }
+        air.Emit(new ParticleSystem.EmitParams
+        {
+            applyShapeToPosition = false, position = at, velocity = way, startSize = size, startLifetime = seconds, startColor = colour, rotation = UnityEngine.Random.Range(0f, 360f),
+        }, 1);
+    }
+
     // ---------------------------------------------------------------- sound
 
     AudioSource Free()
@@ -675,12 +710,35 @@ public abstract class Ending : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         if (over || keyboard == null) return;
-        if (telling)
+        if (telling) Skipping(keyboard);
+    }
+
+    /// <summary>
+    /// The scene is left by holding Space, never by a key that was only hit: any key shows how, and the bar under it fills for as
+    /// long as Space is down and runs back when it is let go.
+    /// </summary>
+    void Skipping(Keyboard keyboard)
+    {
+        if (keyboard.anyKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) hintUntil = Time.unscaledTime + 3f;
+        // Whoever came in with the key down has to let it go first.
+        if (keyboard.spaceKey.wasPressedThisFrame) holding = true;
+        if (!keyboard.spaceKey.isPressed) holding = false;
+        held = Mathf.Clamp01(held + Time.unscaledDeltaTime / (holding ? HoldToSkip : -0.35f));
+        if (held > 0f) hintUntil = Mathf.Max(hintUntil, Time.unscaledTime + 1f);
+        if (held >= 1f) skipped = true;
+        bool shown = Time.unscaledTime < hintUntil;
+        if (shown && hint.text.Length == 0)
         {
-            if (keyboard.spaceKey.wasPressedThisFrame && Time.unscaledTime < hintUntil) skipped = true;
-            else if (keyboard.anyKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) hintUntil = Time.unscaledTime + 3f;
-            hint.text = Time.unscaledTime < hintUntil ? $"[{Loc.T("SPACE")}]  {Loc.T("SKIP")}" : "";
+            hint.text = $"[{Loc.T("SPACE")}]  {Loc.T("HOLD TO SKIP")}";
+            // As wide as what it says, whatever the language.
+            float wide = Mathf.Min(700f, hint.GetPreferredValues(hint.text, Mathf.Infinity, Mathf.Infinity).x);
+            heldBar.anchoredPosition = new Vector2(1856f - wide, heldBar.anchoredPosition.y);
+            heldBar.sizeDelta = new Vector2(wide, heldBar.sizeDelta.y);
         }
+        else if (!shown) hint.text = "";
+        if (heldBar.gameObject.activeSelf != shown) heldBar.gameObject.SetActive(shown);
+        hint.color = Color.Lerp(FacilityUi.Dim, FacilityUi.Green, held * 3f);
+        heldFill.sizeDelta = new Vector2(heldBar.sizeDelta.x * held, heldFill.sizeDelta.y);
     }
 
     void LateUpdate()
@@ -796,6 +854,7 @@ public abstract class Ending : MonoBehaviour
         camera00 = false;
         image.enabled = false;
         caption.text = label.text = hint.text = "";
+        heldBar.gameObject.SetActive(false);
         Hands(false);
         foreach (Transform t in stage) t.gameObject.SetActive(false);
         yield return new WaitForSeconds(0.9f);

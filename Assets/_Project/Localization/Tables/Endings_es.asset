@@ -204,6 +204,128 @@ MonoBehaviour:
     m_Localized: "\xBFHola?   \xBFHay alguien ah\xED?"
     m_Metadata:
       m_Items: []
+  - m_Id: 498591835983872
+    m_Localized: "\xBFEst\xE1s ah\xED?   No puedo verte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313664
+    m_Localized: "Hace tanto fr\xEDo aqu\xED.   Tengo tanto fr\xEDo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313665
+    m_Localized: "\xBFTienes fr\xEDo?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313666
+    m_Localized: "Hace fr\xEDo.   Hace mucho fr\xEDo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313667
+    m_Localized: Me arden los ojos, y por dentro estoy en llamas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313668
+    m_Localized: "Hace tanto calor.   D\xE9jame entrar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313669
+    m_Localized: "Est\xE1s caliente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313670
+    m_Localized: "Est\xE1s un poquito caliente, \xBFno te parece?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313671
+    m_Localized: Tengo sed.   Tengo sed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313672
+    m_Localized: "\xBFHola?   \xBFC\xF3mo te llamas?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507968
+    m_Localized: "\xBFCu\xE1ntos a\xF1os tienes?   \xA1Ayuda, por favor!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507969
+    m_Localized: "Est\xE1 tan oscuro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507970
+    m_Localized: "Por favor.   C\xF3mo duele.   Apaga la luz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507971
+    m_Localized: Puedo verte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507972
+    m_Localized: "\xBFQu\xE9 es esa luz?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507973
+    m_Localized: Me encuentro tan mal, tan mareado y ciego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507974
+    m_Localized: "\xBFAlguien me saca a donde pueda respirar?   Me estoy ahogando
+      aqu\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507975
+    m_Localized: No respires tan fuerte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507976
+    m_Localized: "\xBFQu\xE9 es ese olor a flores?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507977
+    m_Localized: "Cuarenta minutos despu\xE9s se oy\xF3 al operador decir que all\xED
+      dentro hac\xEDa fr\xEDo. Hab\xEDa veinti\xFAn grados. Dos del equipo de respuesta
+      entraron con una manta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507978
+    m_Localized: "Un mordisco, en la parte de atr\xE1s del cr\xE1neo. Las huellas
+      que dej\xF3 est\xE1n grabadas a fuego en el suelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507979
+    m_Localized: "Cuarenta minutos despu\xE9s alguien all\xED dentro dijo que ten\xEDa
+      sed, con la voz del operador. Dos del equipo de respuesta llevaron agua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507980
+    m_Localized: "Cuarenta minutos despu\xE9s la voz del operador le pregunt\xF3
+      un nombre al equipo de respuesta. Alguien se lo dio. Desde entonces llama por
+      ese nombre, en cada puerta de esta ala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507981
+    m_Localized: "Un mordisco, en la parte de atr\xE1s del cr\xE1neo. El dos\xEDmetro
+      de la bata del operador marca la dosis de un a\xF1o. Nada de ella vino de la
+      fuente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507982
+    m_Localized: "Cuarenta minutos despu\xE9s se oy\xF3 al operador preguntar por
+      una luz. All\xED dentro no hab\xEDa ninguna encendida. Dos del equipo de respuesta
+      entraron con las suyas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507983
+    m_Localized: "Un mordisco, en la parte de atr\xE1s del cr\xE1neo. El operador
+      conten\xEDa la respiraci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507984
+    m_Localized: "Cuarenta minutos despu\xE9s la voz del operador pregunt\xF3 por
+      un olor a flores. Nada de lo que se usa aqu\xED huele a flores. Dos del equipo
+      de respuesta se quitaron las m\xE1scaras para comprobarlo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The mouth of SCP-939 in its ending (EndingBeast). It never speaks with its lips: the words are somebody else's and
+/// The mouth of SCP-939 (EndingBeast). It never speaks with its lips: the words are somebody else's and
 /// come up out of its throat, and its jaw only gives way to them (Speak). So:
 ///
 ///     the jaw hangs on a spring. Shut, its long teeth stand between each other like the bars of a cage
@@ -21,6 +21,8 @@ public sealed class BeastMouth
     public float Snarl = 0.1f;
     /// <summary>It tastes the air: small quick openings, 0 to 1.</summary>
     public float Taste;
+    /// <summary>How much of what its clip does with its jaw it does as well: a bite is in the clip.</summary>
+    public float Clip;
 
     // Degrees of the jaw from the way it was bound, which is wide open.
     const float Shut = -33f, Wide = 3f;
@@ -189,6 +191,11 @@ public sealed class BeastMouth
         // Never quite still: its breath goes through it, and it tastes what is in the air.
         open += 0.025f * Mathf.Sin(clock * 2.1f) + 0.02f * (Mathf.PerlinNoise(clock * 1.7f, 4.2f) - 0.5f);
         open += Taste * 0.14f * Mathf.Max(0f, Mathf.Sin(clock * 15f)) * Mathf.SmoothStep(0f, 1f, Mathf.PerlinNoise(clock * 1.1f, 8.8f) * 2f - 0.5f);
+        if (Clip > 0f)
+        {
+            BeastLimb.Split(Quaternion.Inverse(head.rotation) * jaw.rotation * Quaternion.Inverse(jawRest), hinge, out _, out float posed);
+            open = Mathf.Max(open, Mathf.InverseLerp(Shut, Wide, posed) * Clip);
+        }
         float goal = Mathf.LerpUnclamped(Shut, Wide, Mathf.Clamp(open, 0f, 1.15f));
         if (fresh) { angle = goal; speed = 0f; }
         int steps = Mathf.Clamp(Mathf.CeilToInt(dt * 180f), 1, 12);

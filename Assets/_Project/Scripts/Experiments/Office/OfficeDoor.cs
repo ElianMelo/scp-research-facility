@@ -32,6 +32,16 @@ public class OfficeDoor : MonoBehaviour
     public string DoorName => doorName;
     public Vector3 Threshold => threshold;
     public PushButton Button => button;
+    /// <summary>The way through it into the room, and the place on the floor that the shutter comes down on.</summary>
+    public Vector3 Inward
+    {
+        get
+        {
+            var way = Vector3.ProjectOnPlane(shutter != null ? shutter.forward : -threshold, Vector3.up).normalized;
+            return Vector3.Dot(way, threshold) > 0f ? -way : way;
+        }
+    }
+    public Vector3 Sill => shutter != null ? new Vector3(shutter.position.x, threshold.y, shutter.position.z) : threshold;
     /// <summary>The shutter is all the way down: nothing gets through.</summary>
     public bool Shut => drop > 0.93f;
     public bool Closing => down;

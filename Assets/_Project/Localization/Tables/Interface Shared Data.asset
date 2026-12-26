@@ -336,10 +336,6 @@ MonoBehaviour:
     m_Key: CLICK
     m_Metadata:
       m_Items: []
-  - m_Id: 104878936080
-    m_Key: SKIP
-    m_Metadata:
-      m_Items: []
   - m_Id: 104878936081
     m_Key: RUN REPORT
     m_Metadata:
@@ -2164,6 +2160,10 @@ MonoBehaviour:
     m_Key: 'Broadcast phrases and mix the tone they are said in. Phrase and tone
       together, and silence too, bring out an emotion of the subject: some pay, others
       calm it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 494593879937024
+    m_Key: HOLD TO SKIP
     m_Metadata:
       m_Items: []
   m_Metadata:

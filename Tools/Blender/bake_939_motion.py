@@ -1,4 +1,4 @@
-"""Makes SCP-939's motion for its ending: a stalk retargeted from a dog's walk, and three acts posed here.
+"""Makes SCP-939's motion: a stalk retargeted from a dog's walk, three acts of its ending and five for the chamber and the halls, posed here.
 
     blender -b --factory-startup "<SCP_939.blend>" --python Tools/Blender/bake_939_motion.py -- <SCP_939_Rigged.fbx> [<dog walk .fbx> <SCP_939_Stalk.fbx>]
 
@@ -7,6 +7,11 @@ The first file has the rig and skin of bake_subjects.py ("939") with the subject
     Loom     from low behind a chair up on to its hind legs, its hands on the back of it, its head coming over
     Strike   the neck draws back and goes in, jaws open, then shut
     Ambush   flat against the ceiling, belly to it, its limbs spread; then it creeps on, one limb at a time, and lets its head down
+    Scent    its nose to the floor, from side to side, in short breaths
+    Listen   up, a hand off the floor, its head to one side and then to the other
+    Call     a voice that isn't its own pressed out of its neck
+    Huddle   drawn together in the cold, shaking in fits
+    Pant     wide and low in the heat, its mouth open and its ribs going
 
 Its file says what they are made of: 2.2 m and 250 kg, claws with three fingers and an opposable one that can take hold
 of things, limbs covered in setae that let it climb, no eyes but heat pits round the jaws, a single bite to the head or
@@ -408,6 +413,112 @@ def strike(beast, from_state):
     return played([(0.0, from_state), (0.16, back), (0.33, into), (0.42, shut), (0.7, {"Head.pitch": from_state["Head.pitch"] - 4})], 0.7)
 
 
+# ---------------------------------------------------------------- what it does in the chamber and in the halls
+
+def poised(beast):
+    """As it stands in its own idle (939_Idle), so that a foot hardly has to move to go over into one of these."""
+    s = beast.stand()
+    s.update({"Spine3.pitch": -3.0, "Neck1.pitch": -8.0, "Head.pitch": 4.0, "jaw": -26.0})
+    for side, hand, toe in (("L", (0.38, 0.22), (0.19, -0.72)), ("R", (0.30, 0.61), (0.20, -0.33))):
+        s[f"hand.{side}.x"], s[f"hand.{side}.y"] = SIDES[side] * hand[0], hand[1]
+        s[f"pad.{side}.x"] = SIDES[side] * toe[0]
+        s[f"pad.{side}.y"] += toe[1] - float(beast.p0["Toe2_1." + side][1])
+        s[f"hand.{side}.yaw"] = -SIDES[side] * 6
+    return s
+
+
+# What is nearer to the hips goes first.
+AFTER = {"Hips": 0.0, "z": 0.0, "Spine1": 0.03, "Spine2": 0.06, "Spine3": 0.09, "Neck1": 0.13, "Neck2": 0.18, "Head": 0.23, "jaw": 0.26, "curl": 0.06}
+
+
+def acted(poses, seconds):
+    return played(poses + [(seconds, poses[0][1])], seconds, lambda k: AFTER.get(k.split(".")[0], 0.0) if seconds > 1 else 0.0)
+
+
+def during(states, start, end, ease=0.35):
+    """(state, second, how much) for the part of an act between two moments."""
+    for f, s in enumerate(states):
+        t = f / FPS
+        yield s, t, smooth((t - start) / ease) * smooth((end - t) / ease)
+
+
+def scent(beast):
+    """Its nose to the floor, from side to side, in short breaths. What it finds it lifts its head to."""
+    s = poised(beast)
+    low = {"z": -0.10, "Hips.pitch": -5.0, "Spine1.pitch": -4.0, "Spine2.pitch": -4.0, "Spine3.pitch": -12.0, "Neck1.pitch": -40.0, "Neck2.pitch": -30.0, "Head.pitch": -10.0,
+           "Neck1.yaw": 12.0, "Neck2.yaw": 12.0, "Head.yaw": 10.0, "x": 0.02, "jaw": -29.0}
+    other = {"Neck1.yaw": -14.0, "Neck2.yaw": -14.0, "Head.yaw": -12.0, "Spine3.yaw": -5.0, "x": -0.03, "Neck1.pitch": -36.0}
+    back = {"Neck1.yaw": 4.0, "Neck2.yaw": 6.0, "Head.yaw": 4.0, "Spine3.yaw": 0.0, "x": 0.0, "Neck1.pitch": -41.0}
+    found = {"z": -0.02, "Hips.pitch": 0.0, "Spine1.pitch": 0.0, "Spine2.pitch": 0.0, "Spine3.pitch": -2.0, "Neck1.pitch": 10.0, "Neck2.pitch": 12.0, "Head.pitch": 8.0, "jaw": -14.0}
+    states = acted([(0.0, s), (0.85, low), (1.9, other), (2.7, back), (3.5, found), (3.9, {})], 4.7)
+    for now, t, much in during(states, 0.7, 2.9):
+        sniff = max(0.0, math.sin(2 * math.pi * 2.7 * t)) ** 2 * much
+        now["Head.pitch"] += 3.5 * sniff
+        now["Neck2.pitch"] -= 1.6 * sniff
+        now["jaw"] += 6.0 * sniff
+        now["Spine3.pitch"] += 1.0 * sniff
+    return breathing(states, 2.3, 0.6)
+
+
+def listen(beast):
+    """A hand comes off the floor and stays there while it works out where that was, one ear at a time."""
+    s = poised(beast)
+    up = {"z": 0.01, "Hips.pitch": 3.0, "Spine3.pitch": 5.0, "Neck1.pitch": 34.0, "Neck2.pitch": 24.0, "Head.pitch": 2.0, "Neck1.yaw": 10.0, "Neck2.yaw": 12.0, "Head.yaw": 8.0, "Head.roll": 6.0,
+          "jaw": -31.0, "hand.R.y": 0.50, "hand.R.z": s["hand.R.z"] + 0.17, "hand.R.pitch": -34.0, "curl.R": 26.0, "x": 0.03, "blade.R.z": 0.03}
+    round_ = {"Neck1.yaw": -9.0, "Neck2.yaw": -14.0, "Head.yaw": -13.0, "Head.roll": -11.0, "Neck1.pitch": 29.0}
+    down = {"hand.R.y": s["hand.R.y"], "hand.R.z": s["hand.R.z"], "hand.R.pitch": 0.0, "curl.R": 0.0, "x": 0.0, "blade.R.z": 0.0}
+    states = acted([(0.0, s), (0.65, up), (2.1, {}), (2.5, round_), (3.6, {}), (4.1, down)], 4.9)
+    return breathing(states, 2.6, 0.45)
+
+
+def call(beast):
+    """The voice is not its own: it is pressed out from far down, and the neck gives with it."""
+    s = poised(beast)
+    gather = {"z": -0.05, "y": -0.03, "Spine3.pitch": 2.0, "Neck1.pitch": 8.0, "Neck2.pitch": -8.0, "Head.pitch": -4.0, "jaw": -28.0, "blade.L.z": 0.03, "blade.R.z": 0.03}
+    out = {"z": -0.02, "y": 0.05, "Spine3.pitch": 4.0, "Neck1.pitch": 12.0, "Neck2.pitch": 24.0, "Head.pitch": 14.0, "jaw": -13.0, "Head.roll": 5.0}
+    states = acted([(0.0, s), (0.55, gather), (1.0, out), (2.9, {"Head.roll": -5.0})], 3.9)
+    for now, t, much in during(states, 0.9, 3.0, 0.2):
+        beat = math.sin(2 * math.pi * 2.9 * t) * (0.6 + 0.4 * math.sin(2 * math.pi * 0.77 * t))
+        now["Neck1.pitch"] += 2.0 * beat * much
+        now["Neck2.pitch"] -= 3.0 * beat * much
+        now["Head.pitch"] += 2.5 * beat * much
+        now["jaw"] += 9.0 * beat * much
+        now["Spine3.pitch"] += 0.8 * beat * much
+    return states
+
+
+def huddle(beast):
+    """Cold: it draws itself together over what is left of its warmth, and shakes."""
+    s = poised(beast)
+    small = {"z": -0.30, "y": -0.02, "Hips.pitch": 7.0, "Spine1.pitch": 4.0, "Spine2.pitch": -8.0, "Spine3.pitch": -18.0, "Neck1.pitch": -42.0, "Neck2.pitch": -30.0, "Head.pitch": -14.0,
+             "Neck1.yaw": 8.0, "Neck2.yaw": 14.0, "Head.yaw": 12.0, "jaw": -30.0, "hand.L.x": -0.24 if s["hand.L.x"] < 0 else 0.24, "hand.L.y": 0.20, "hand.R.x": 0.22 if s["hand.R.x"] > 0 else -0.22, "hand.R.y": 0.38,
+             "curl.L": 14.0, "curl.R": 14.0, "pad.L.y": s["pad.L.y"] + 0.22, "blade.L.z": 0.05, "blade.R.z": 0.05}
+    states = acted([(0.0, s), (1.0, small), (4.3, {"Neck2.yaw": 9.0})], 5.4)
+    for now, t, much in during(states, 0.5, 4.6, 0.6):
+        # It comes in fits.
+        fit = much * (0.45 + 0.55 * max(0.0, math.sin(2 * math.pi * 0.55 * t)))
+        for k, size, rate, late in (("Spine2.roll", 0.9, 9.2, 0.0), ("Spine3.roll", 1.5, 9.2, 0.7), ("Neck1.roll", 1.8, 10.1, 1.3), ("Head.roll", 2.6, 10.1, 2.0), ("Hips.roll", 0.6, 9.2, 0.4)):
+            now[k] += size * fit * math.sin(2 * math.pi * rate * t + late)
+    return breathing(states, 1.5, 0.7)
+
+
+def pant(beast):
+    """Heat: it stands wide and low, its mouth hangs open and its ribs go."""
+    s = poised(beast)
+    wide = {"z": -0.13, "Hips.pitch": -2.0, "Spine3.pitch": -8.0, "Neck1.pitch": -24.0, "Neck2.pitch": -18.0, "Head.pitch": -8.0, "jaw": -7.0,
+            "hand.L.x": s["hand.L.x"] * 1.16, "hand.R.x": s["hand.R.x"] * 1.24, "Neck1.yaw": 4.0, "Head.roll": 6.0}
+    states = acted([(0.0, s), (0.8, wide), (2.4, {"Head.roll": -6.0, "Neck1.yaw": -5.0, "Neck1.pitch": -28.0}), (4.0, {"Head.roll": 2.0, "Neck1.yaw": 0.0})], 5.0)
+    for now, t, much in during(states, 0.6, 4.3):
+        b = 2 * math.pi * 2.3 * t
+        now["Spine2.pitch"] += 1.5 * much * math.sin(b)
+        now["Spine3.pitch"] += 1.6 * much * math.sin(b - 0.4)
+        now["Neck1.pitch"] -= 2.6 * much * math.sin(b - 0.7)
+        now["Head.pitch"] += 2.2 * much * math.sin(b - 1.1)
+        now["jaw"] += 5.0 * much * math.sin(b - 1.0)
+        now["z"] += 0.006 * much * math.sin(b)
+    return states
+
+
 # The ceiling of a control room. Nothing else is taken for granted: the game looks for a piece of it that is free.
 CEILING = 2.60
 
@@ -464,7 +575,8 @@ def main():
     rig, skin, baked, ordered, parents, rest = bake.build("939")
     beast = Beast(ordered, parents, rest)
     seat = loom(beast)
-    for name, states in (("Loom", seat), ("Strike", strike(beast, seat[-1])), ("Ambush", ambush(beast))):
+    for name, states in (("Loom", seat), ("Strike", strike(beast, seat[-1])), ("Ambush", ambush(beast)),
+                         ("Scent", scent(beast)), ("Listen", listen(beast)), ("Call", call(beast)), ("Huddle", huddle(beast)), ("Pant", pant(beast))):
         baked.append((name, bake.write_take(rig, name, ordered, beast.keys(states), len(states)), len(states)))
         print(f"BAKE act {name}: {len(states)} frames")
     if len(args) > 2:

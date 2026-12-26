@@ -319,6 +319,8 @@ public class ControlRoomAnomalyFx : MonoBehaviour
                 foreach (var r in casterRenderers) b.Encapsulate(r.bounds);
                 casterHeight = Mathf.Max(0.2f, b.size.y);
                 casterCentre = shadowCaster.InverseTransformPoint(b.center);
+                // 939 is not on all fours yet, as it is bound.
+                if (shadowCaster.GetComponent<EndingBeast>() != null) { casterHeight = EndingBeast.Tall; casterCentre = new Vector3(0f, EndingBeast.Tall * 0.5f, 0.25f); }
             }
             foreach (var r in casterRenderers)
             {
@@ -1082,6 +1084,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
     /// </summary>
     void PoseShadow()
     {
+        if (shadowCaster.TryGetComponent<EndingBeast>(out var beast)) { beast.Act("Stalk", 0f, 0f, 0.8f); beast.Bristle = 1f; return; }
         if (casterAnimator == null) return;
         var style = subjectMotion != null ? subjectMotion.MotionStyle : SubjectMotion.Style.Walker;
         if (style == SubjectMotion.Style.Statue)

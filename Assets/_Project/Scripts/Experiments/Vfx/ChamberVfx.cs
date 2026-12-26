@@ -178,7 +178,7 @@ public static class SurfaceShell
         var shells = new List<Renderer>();
         foreach (var source in subject.GetComponentsInChildren<Renderer>(hidden))
         {
-            if (!source.enabled || source is ParticleSystemRenderer || source.name.EndsWith("_Shell")) continue;
+            if (!source.enabled || source is ParticleSystemRenderer || source is LineRenderer || source.name.EndsWith("_Shell")) continue;
             Mesh mesh = source is SkinnedMeshRenderer skinned ? skinned.sharedMesh
                 : source.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
             if (mesh == null) continue;

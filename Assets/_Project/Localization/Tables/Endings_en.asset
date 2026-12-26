@@ -201,6 +201,125 @@ MonoBehaviour:
     m_Localized: Hello?   Is there anybody there?
     m_Metadata:
       m_Items: []
+  - m_Id: 498591835983872
+    m_Localized: Are you there?   I can't see you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313664
+    m_Localized: It's so cold here.   I'm so cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313665
+    m_Localized: Are you cold?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313666
+    m_Localized: It is cold.   It is very cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313667
+    m_Localized: My eyes are hot, and inside I am on fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313668
+    m_Localized: It is so hot.   Let me in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313669
+    m_Localized: You are warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313670
+    m_Localized: You're a trifle warm, don't you think you are?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313671
+    m_Localized: I'm thirsty.   I'm thirsty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313672
+    m_Localized: Hello?   What is your name?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507968
+    m_Localized: How old are you?   Please help!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507969
+    m_Localized: It is so dark.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507970
+    m_Localized: Please.   How it hurts.   Put out the light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507971
+    m_Localized: I can see you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507972
+    m_Localized: What is that light?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507973
+    m_Localized: I am so sick now, so dizzy and blind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507974
+    m_Localized: Will somebody lead me out where I can breathe?   I am choking here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507975
+    m_Localized: Don't breathe too loud.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507976
+    m_Localized: What's the smell of flowers?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507977
+    m_Localized: Forty minutes later the operator was heard to say that it was cold
+      in there. It was twenty-one degrees. Two of the response team went in with
+      a blanket.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507978
+    m_Localized: One bite, to the back of the skull. The prints it left are burnt
+      into the floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507979
+    m_Localized: Forty minutes later somebody in there said that they were thirsty,
+      in the operator's voice. Two of the response team brought water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507980
+    m_Localized: Forty minutes later the operator's voice asked the response team
+      for a name. One of them gave it. It has been calling that name since, at every
+      door of this wing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507981
+    m_Localized: One bite, to the back of the skull. The badge on the operator's
+      coat shows a year's dose. None of it came from the source.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507982
+    m_Localized: Forty minutes later the operator was heard asking about a light.
+      There was none on in there. Two of the response team went in with theirs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507983
+    m_Localized: One bite, to the back of the skull. The operator had been holding
+      their breath.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507984
+    m_Localized: Forty minutes later the operator's voice asked about a smell of
+      flowers. Nothing that is used here smells of any. Two of the response team
+      took off their masks to find out.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

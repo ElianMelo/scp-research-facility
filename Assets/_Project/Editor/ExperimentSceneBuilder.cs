@@ -770,15 +770,7 @@ public static class ExperimentSceneBuilder
         switch (id)
         {
             case SubjectId.Scp939:
-                // Sized by its length standing square, then turned so its head points at the camera.
-                go = PlaceModel(SubjectAnimationBuilder.Scp939Fbx, "SCP-939", chamber, spot, 0f, 2.2f, true);
-                var head = go != null ? FindDeep(go.transform, "Head") : null;
-                var hips = go != null ? FindDeep(go.transform, "Hips") : null;
-                if (head != null && hips != null)
-                {
-                    var front = head.position - hips.position;
-                    go.transform.RotateAround(spot, Vector3.up, Mathf.DeltaAngle(Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg, toCamera));
-                }
+                go = PlaceBeast(chamber, spot, toCamera);
                 break;
             // The baked rigs stand their own height and face +Z.
             case SubjectId.Scp049:
@@ -793,6 +785,19 @@ public static class ExperimentSceneBuilder
         }
         if (go == null) Debug.LogWarning($"Could not place {SubjectCatalog.Of(id).Designation} in {chamber.name}.");
         return go != null ? go.transform : null;
+    }
+
+    /// <summary>SCP-939 as its own body (EndingBeast), which comes at the size that it is.</summary>
+    internal static GameObject PlaceBeast(Transform parent, Vector3 spot, float yaw)
+    {
+        if (!File.Exists(BeastBuilder.PrefabPath)) BeastBuilder.Build();
+        var made = AssetDatabase.LoadAssetAtPath<GameObject>(BeastBuilder.PrefabPath);
+        if (made == null) return null;
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(made, parent);
+        go.name = "SCP-939";
+        go.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, yaw, 0f));
+        BeastBuilder.Stand(go.transform);
+        return go;
     }
 
     /// <summary>
@@ -812,6 +817,12 @@ public static class ExperimentSceneBuilder
 
         // Which way the model faces: every rig faces its own +Z, give or take how it was imported.
         float faceOffset = 0f;
+        if (subject.GetComponent<EndingBeast>() != null)
+        {
+            BeastBuilder.Stand(subject);
+            subject.gameObject.AddComponent<SubjectMotion>().Configure(style, room.Controller, room.Feed.transform, area, radius, 0f, b.size.y, null, BeastBuilder.Measure());
+            return;
+        }
         var animator = SubjectAnimationBuilder.Animate(subject, profile.Id);
         if (animator == null) Debug.LogWarning($"{profile.Designation} has no animations.");
         else SubjectAnimationBuilder.Stand(subject, profile.Id);

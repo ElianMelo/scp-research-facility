@@ -14,7 +14,6 @@ using static TripoMockupKit;
 /// </summary>
 public static class TripoThermalMockup
 {
-    const string Scp939Path = "Assets/_Project/Models/SCP 939/SCP_939.fbx";
     static readonly Vector3 ChamberOrigin = new Vector3(0, 0, 40);
 
     [MenuItem("Tools/Tripo/Build Thermal Mockup Scene")]
@@ -252,22 +251,7 @@ public static class TripoThermalMockup
         WallMount(Spawn("VacuumPump", root, Vector3.zero), o + new Vector3(hx, 0, 2.6f), 90f);
 
         // SCP-939 on the floor in front of the tube.
-        var scp = AssetDatabase.LoadAssetAtPath<GameObject>(Scp939Path);
-        if (scp != null)
-        {
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(scp, root);
-            go.name = "SCP-939";
-            // The FBX carries Blender point lights of intensity 100 to 10000; they blow out the room.
-            foreach (var light in go.GetComponentsInChildren<Light>()) light.enabled = false;
-            go.transform.rotation = Quaternion.Euler(0, 200f, 0);
-            go.transform.position = o + new Vector3(0.9f, 0, -1.6f);
-            var b = RendererBounds(go);
-            float longest = Mathf.Max(b.size.x, b.size.z);
-            if (longest > 0) go.transform.localScale *= 2.2f / longest;
-            b = RendererBounds(go);
-            go.transform.position += Vector3.up * (o.y - b.min.y);
-        }
-        else log.Add("SCP-939 model not found at " + Scp939Path);
+        if (ExperimentSceneBuilder.PlaceBeast(root, o + new Vector3(0.9f, 0f, -1.6f), 200f) == null) log.Add("SCP-939 is missing: Tools -> Experiments -> Build Ending Beast.");
 
         // Machinery in front of the back wall panels, pipes and door on the sides.
         WallMount(Spawn("MachineA", root, Vector3.zero), o + new Vector3(-2.3f, 0, hz - 0.15f), 0f);

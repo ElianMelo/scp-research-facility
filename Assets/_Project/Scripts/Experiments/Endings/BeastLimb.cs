@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// One arm or leg of SCP-939 in its ending (EndingBeast). Its clip says how the limb swings; this says where it stands:
-/// a hand or a foot that has come down stays on that spot of the floor until it is lifted, whatever the body does over
-/// it, and one that is in the air goes from its last place to its next.
+/// One arm or leg of SCP-939 (EndingBeast). Its clip says how the limb swings; this says where it stands: a hand or a
+/// foot that has come down stays on that spot of the floor until it is lifted, whatever the body does over it, and one
+/// that is in the air goes from its last place to its next. In a walk (Move) the stride says when each is lifted. When
+/// it stands, turns on the spot or does something (Stand), one that the body has left behind takes a step of its own.
 ///
 /// The elbow and the knee are hinges. The limb is bent about the axis that it is bent about already and then swung to
 /// where it is wanted, so there is nothing in it that could turn over. What is left free, the way the elbow points, is
@@ -31,7 +32,9 @@ public sealed class BeastLimb
     public event Action<Vector3> Landed;
 
     bool fresh = true, down;
-    float phase, stoodAt, loose = 1f, swivel, swivelSpeed;
+    float phase, stoodAt, loose = 1f, swivel, swivelSpeed, sought;
+    /// <summary>In how many frames it feels once for what is in its elbow's way.</summary>
+    public int Every = 1;
     Vector3 plant, carry;
     Quaternion carryTurn = Quaternion.identity;
 
@@ -65,7 +68,8 @@ public sealed class BeastLimb
     public void Lose()
     {
         fresh = true;
-        swivel = swivelSpeed = 0f;
+        stands = hurries = false;
+        swivel = swivelSpeed = sought = 0f;
         carry = Vector3.zero;
         carryTurn = Quaternion.identity;
     }
@@ -77,12 +81,13 @@ public sealed class BeastLimb
     /// heading: which way the part that the limb hangs from goes, in degrees; walks: whether this is a walk at all, or
     /// one of its acts.
     /// </summary>
-    public void Move(float round, float heading, float floor, bool walks, float dt)
+    public void Move(float round, float heading, float floor, bool walks, float dt, float letsGo = 0.6f)
     {
         float was = phase;
         phase = Mathf.Repeat(round - beat, 1f);
         var clip = touch.position;
         var turned = end.rotation;
+        if (stands) Leave(clip, turned);
         // Put somewhere, or out of an act and into the walk: it stands where it is.
         if (fresh || walks && loose >= 1f)
         {
@@ -92,10 +97,18 @@ public sealed class BeastLimb
             plant = clip;
             stoodAt = heading;
         }
-        loose = Mathf.MoveTowards(loose, walks ? 0f : 1f, dt / 0.6f);
-        if (walks && !down && phase < was - 0.5f)
+        loose = Mathf.MoveTowards(loose, walks ? 0f : 1f, dt / letsGo);
+        // It was in the air when the walk began, at no matter what part of the stride: it catches up with its clip first.
+        if (hurries)
+        {
+            carry *= Mathf.Exp(-14f * dt);
+            carryTurn = Quaternion.Slerp(Quaternion.identity, carryTurn, Mathf.Exp(-14f * dt));
+        }
+        bool late = hurries && carry.sqrMagnitude >= 4e-4f;
+        if (walks && !down && !late && (hurries ? phase < Duty : phase < was - 0.5f))
         {
             down = true;
+            hurries = false;
             plant = clip;
             stoodAt = heading;
             Landed?.Invoke(plant);
@@ -107,7 +120,7 @@ public sealed class BeastLimb
         if (Mathf.Abs(turn) > 32f) { stoodAt = heading + Mathf.Sign(turn) * 32f; turn = Mathf.Sign(turn) * 32f; }
         var at = new Vector3(plant.x, floor + touchHeight, plant.z);
         var rot = Quaternion.AngleAxis(turn, Vector3.up) * turned;
-        if (down && walks && phase >= Duty && phase - was < 0.5f)
+        if (down && walks && phase >= Duty && was < Duty)
         {
             down = false;
             carry = at - clip;
@@ -116,7 +129,7 @@ public sealed class BeastLimb
         float flat = 1f;
         if (!down)
         {
-            float u = Mathf.InverseLerp(Duty, 1f, phase), left = 1f - Ease(u / 0.94f);
+            float u = Mathf.InverseLerp(Duty, 1f, phase), left = hurries ? 1f : 1f - Ease(u / 0.94f);
             at = clip + carry * left;
             rot = Quaternion.Slerp(Quaternion.identity, carryTurn, left) * turned;
             // One that is held up is never quite still.
@@ -129,12 +142,154 @@ public sealed class BeastLimb
         at = Vector3.Lerp(at, clip, free);
         rot = Quaternion.Slerp(rot, turned, free);
 
-        // The whole hand goes there as it is, the arm after it.
+        Put(at, rot, clip, turned, flat, free, dt);
+    }
+
+    /// <summary>The whole hand goes there as it is, the arm after it.</summary>
+    void Put(Vector3 at, Quaternion rot, Vector3 clip, Quaternion turned, float flat, float free, float dt)
+    {
+        last = at;
+        lastTurn = rot;
         Reach(at - rot * (Quaternion.Inverse(turned) * (clip - end.position)));
         Lie(free, dt);
         if (arm) Pronate(rot);
         end.rotation = rot;
         Close(flat * (1f - free));
+    }
+
+    // ---------------------------------------------------------------- standing
+
+    enum Foot { Down, Steps, Clip }
+    Foot foot;
+    bool stands, hurries;
+    float stepped, takes, lift, slack = 0.1f;
+    Vector3 last, stepsFrom;
+    Quaternion lastTurn = Quaternion.identity, stepsTurn = Quaternion.identity;
+
+    /// <summary>It is on its way to another place on the floor, and bears nothing.</summary>
+    public bool Airborne => stands ? foot != Foot.Down : !down;
+    /// <summary>How far it stands from where the body would have it (m, and what it is turned by counts as well).</summary>
+    public float Astray { get; private set; }
+
+    /// <summary>
+    /// Puts it where it belongs while the body stands, turns on the spot or does something. A foot that the clip has on
+    /// the floor is held there; one that the clip lifts goes with the clip. When the body has turned away from over it
+    /// it takes a step, if it may: not while another one is in the air. turning: degrees a second that the body turns
+    /// by, about pivot.
+    /// </summary>
+    public void Stand(float heading, float floor, float turning, Vector3 pivot, bool may, float dt)
+    {
+        var clip = touch.position;
+        var turned = end.rotation;
+        float ground = floor + touchHeight;
+        bool low = clip.y < ground + 0.05f;
+        if (fresh || !stands)
+        {
+            if (fresh || loose >= 1f)
+            {
+                last = clip;
+                lastTurn = turned;
+                plant = clip;
+                stoodAt = heading;
+                foot = low ? Foot.Down : Foot.Clip;
+                carry = Vector3.zero;
+                carryTurn = Quaternion.identity;
+            }
+            else if (down && loose < 0.05f) foot = Foot.Down;
+            else Step(0.28f);
+            hurries = false;
+            fresh = false;
+            stands = true;
+        }
+        loose = 0f;
+        var home = new Vector3(clip.x, ground, clip.z);
+        float turn = Mathf.DeltaAngle(heading, stoodAt), flat = 1f;
+        Vector3 at;
+        Quaternion rot;
+        if (foot == Foot.Down)
+        {
+            at = new Vector3(plant.x, ground, plant.z);
+            rot = Quaternion.AngleAxis(Mathf.Clamp(turn, -32f, 32f), Vector3.up) * turned;
+            Astray = Vector3.Distance(home, at) + Mathf.Abs(turn) * 0.0035f;
+            if (!low)
+            {
+                foot = Foot.Clip;
+                carry = at - clip;
+                carryTurn = rot * Quaternion.Inverse(turned);
+            }
+            else if (may && Astray > slack) Step(Mathf.Lerp(0.36f, 0.2f, Mathf.InverseLerp(0.1f, 0.45f, Astray)));
+        }
+        else if (foot == Foot.Steps)
+        {
+            stepped += dt / takes;
+            float u = Mathf.Clamp01(stepped), on = Ease(u);
+            // To where it will be wanted: the body goes on turning under way, and for a while after that.
+            float ahead = Mathf.Clamp(turning * (takes * (1f - u) + 0.14f), -28f, 28f);
+            var goal = Quaternion.AngleAxis(ahead, Vector3.up) * (home - pivot) + pivot;
+            goal.y = ground;
+            at = Vector3.Lerp(stepsFrom, goal, on);
+            at.y = Mathf.Lerp(stepsFrom.y, ground, on) + lift * Mathf.Sin(u * Mathf.PI);
+            rot = Quaternion.Slerp(stepsTurn, Quaternion.AngleAxis(ahead * 0.5f, Vector3.up) * turned, on);
+            flat = Mathf.Max(1f - Ease(u / 0.35f), Ease((u - 0.8f) / 0.2f));
+            Astray = 0f;
+            if (!low)
+            {
+                foot = Foot.Clip;
+                carry = at - clip;
+                carryTurn = rot * Quaternion.Inverse(turned);
+            }
+            else if (u >= 1f)
+            {
+                foot = Foot.Down;
+                plant = goal;
+                stoodAt = heading + ahead * 0.5f;
+                Landed?.Invoke(plant);
+            }
+        }
+        else
+        {
+            // Up with its clip, and what it stood away from it by is lost on the way.
+            float keeps = Mathf.Exp(-8f * dt);
+            carry *= keeps;
+            carryTurn = Quaternion.Slerp(Quaternion.identity, carryTurn, keeps);
+            at = clip + carry;
+            at.y = Mathf.Max(at.y, ground);
+            rot = carryTurn * turned;
+            flat = 1f - Mathf.InverseLerp(ground + 0.01f, ground + 0.09f, at.y);
+            Astray = 0f;
+            if (low && carry.sqrMagnitude < 1.6e-3f)
+            {
+                foot = Foot.Down;
+                plant = at;
+                stoodAt = heading;
+                Landed?.Invoke(plant);
+            }
+            else if (low) { last = at; lastTurn = rot; Step(0.2f); }
+        }
+        Put(at, rot, clip, turned, flat, 0f, dt);
+    }
+
+    void Step(float seconds)
+    {
+        foot = Foot.Steps;
+        stepped = 0f;
+        takes = seconds;
+        stepsFrom = last;
+        stepsTurn = lastTurn;
+        lift = arm ? 0.085f : 0.06f;
+        // It is never drawn away by quite as much before it steps.
+        slack = UnityEngine.Random.Range(0.085f, 0.125f);
+    }
+
+    /// <summary>Out of a stand and into a stride: what is on the floor stays there until its turn comes.</summary>
+    void Leave(Vector3 clip, Quaternion turned)
+    {
+        stands = false;
+        down = foot == Foot.Down;
+        hurries = !down;
+        if (down) return;
+        carry = last - clip;
+        carryTurn = lastTurn * Quaternion.Inverse(turned);
     }
 
     /// <summary>Two bones to a point: bent about their own hinge until they are as long as the way there, then swung to it.</summary>
@@ -165,7 +320,10 @@ public sealed class BeastLimb
         var axis = (c - a).normalized;
         var ahead = Vector3.ProjectOnPlane(trunk[trunk.Length - 1].position - trunk[0].position, Vector3.up).normalized * 0.10f;
         float best = 0f, least = float.MaxValue, widest = arm ? 96f : 48f;
-        for (int i = -10; i <= 10 && free < 1f; i++)
+        // It is felt for now and then only: the elbow takes a sixth of a second to get anywhere.
+        bool feels = Every <= 1 || (Time.frameCount + (int)(beat * 100f)) % Every == 0;
+        if (!feels) best = sought;
+        for (int i = -10; i <= 10 && free < 1f && feels; i++)
         {
             float by = widest * i / 10f;
             var way = Quaternion.AngleAxis(by, axis);
@@ -182,6 +340,7 @@ public sealed class BeastLimb
             if (arm) foreach (var p in new[] { elbow, half, Vector3.Lerp(half, c, 0.6f) }) cost += Sq(Mathf.Max(0f, 0.27f - ToTrunk(p)) / 0.06f);
             if (cost < least) { least = cost; best = by; }
         }
+        sought = best;
         swivel = Mathf.SmoothDamp(swivel, best * (1f - free), ref swivelSpeed, 0.16f, 260f, Mathf.Max(dt, 1e-4f));
         upper.rotation = Quaternion.AngleAxis(swivel, axis) * upper.rotation;
     }

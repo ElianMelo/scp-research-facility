@@ -65,6 +65,8 @@ public class RoomAfflictions : MonoBehaviour
     OperatorFlashlight torch;
     Spread[] spreads = new Spread[0];
     ParticleSystem veils, embers;
+    /// <summary>What hangs in the air of the room: for whoever else wants some.</summary>
+    public ParticleSystem Veils => veils;
     readonly Light[] fires = new Light[2], chills = new Light[2];
     float surge, fogCharge, smokeCharge, emberCharge, nextBreath, joinAt;
     int joinStage;

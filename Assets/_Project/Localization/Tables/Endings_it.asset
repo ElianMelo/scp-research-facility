@@ -203,6 +203,126 @@ MonoBehaviour:
     m_Localized: "Pronto?   C'\xE8 qualcuno?"
     m_Metadata:
       m_Items: []
+  - m_Id: 498591835983872
+    m_Localized: Ci sei?   Non riesco a vederti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313664
+    m_Localized: "Fa cos\xEC freddo qui.   Ho cos\xEC freddo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313665
+    m_Localized: Hai freddo?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313666
+    m_Localized: Fa freddo.   Fa molto freddo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313667
+    m_Localized: Mi bruciano gli occhi, e dentro sono in fiamme.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313668
+    m_Localized: "Fa cos\xEC caldo.   Fammi entrare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313669
+    m_Localized: Sei caldo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313670
+    m_Localized: Sei un tantino caldo, non ti pare?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313671
+    m_Localized: Ho sete.   Ho sete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592771313672
+    m_Localized: "C'\xE8 qualcuno?   Come ti chiami?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507968
+    m_Localized: Quanti anni hai?   Aiuto, ti prego!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507969
+    m_Localized: "\xC8 cos\xEC buio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507970
+    m_Localized: Ti prego.   Che male che fa.   Spegni la luce.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507971
+    m_Localized: Riesco a vederti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507972
+    m_Localized: "Che cos'\xE8 quella luce?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507973
+    m_Localized: "Sto cos\xEC male, mi gira la testa e non ci vedo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507974
+    m_Localized: Qualcuno mi porta fuori, dove possa respirare?   Qui soffoco.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507975
+    m_Localized: Non respirare troppo forte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507976
+    m_Localized: "Cos'\xE8 questo odore di fiori?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507977
+    m_Localized: "Quaranta minuti dopo si \xE8 sentita la voce dell'operatore dire
+      che l\xE0 dentro faceva freddo. C'erano ventuno gradi. Due della squadra d'intervento
+      sono entrati con una coperta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507978
+    m_Localized: Un morso, alla base del cranio. Le impronte che ha lasciato sono
+      impresse a fuoco nel pavimento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507979
+    m_Localized: "Quaranta minuti dopo qualcuno l\xE0 dentro ha detto di avere sete,
+      con la voce dell'operatore. Due della squadra d'intervento hanno portato dell'acqua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507980
+    m_Localized: Quaranta minuti dopo la voce dell'operatore ha chiesto un nome alla
+      squadra d'intervento. Uno di loro l'ha detto. Da allora chiama quel nome, a
+      ogni porta di quest'ala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507981
+    m_Localized: Un morso, alla base del cranio. Il dosimetro sul camice dell'operatore
+      segna la dose di un anno. Niente di questo viene dalla sorgente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507982
+    m_Localized: "Quaranta minuti dopo si \xE8 sentita la voce dell'operatore chiedere
+      di una luce. L\xE0 dentro non ce n'era nessuna accesa. Due della squadra d'intervento
+      sono entrati con le loro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507983
+    m_Localized: Un morso, alla base del cranio. L'operatore stava trattenendo il
+      respiro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498592775507984
+    m_Localized: "Quaranta minuti dopo la voce dell'operatore ha chiesto di un odore
+      di fiori. Niente di ci\xF2 che si usa qui ne ha. Due della squadra d'intervento
+      si sono tolti la maschera per scoprirlo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -168,14 +168,16 @@ public class WallFigure : MonoBehaviour
         close = act != Act.Beyond && Vector3.Distance(eye.transform.position, at) < 1.8f;
         // On all fours along the floor, or up against the wall when that is all that can be seen of it.
         bool up = figure.Style == SubjectMotion.Style.Prowler && (act == Act.Body || close);
-        tall = figure.Style switch { SubjectMotion.Style.Prowler => up ? 1.5f : 0.95f, SubjectMotion.Style.Walker => 1.95f, _ => 1.75f } * (close ? Mathf.Min(size, 1f) * 0.78f : size);
+        tall = figure.Style switch { SubjectMotion.Style.Prowler => up ? 1.5f : figure.Beast != null ? 1.2f : 0.95f, SubjectMotion.Style.Walker => 1.95f, _ => 1.75f } * (close ? Mathf.Min(size, 1f) * 0.78f : size);
         figure.Rear = up ? 62f : 0f;
         head = Vector2.positiveInfinity;
-        walking = (act == Act.Shadow || act == Act.Beyond) && figure.Moves;
+        // 939 can't walk along a wall that it is up against.
+        walking = (act == Act.Shadow || act == Act.Beyond) && figure.Moves && !(up && figure.Beast != null);
         offset = walking ? act == Act.Beyond ? 1.7f : close ? 0.6f : 1.15f : 0f;
         depth = figure.Moves ? 1.7f : 0.75f;
         figure.Visible = true;
-        if (walking) figure.Perform(hang ? "Creep" : "Walking", hang ? 0.7f : 0.75f, 0f);
+        // At the pace at which it goes along the wall, or its feet would slide.
+        if (walking) figure.Perform(hang ? "Creep" : "Walking", hang ? 0.7f : figure.Beast != null ? 0.5f * figure.Height / tall / figure.Beast.Gait : 0.75f, 0f);
         else if (act == Act.Body && figure.Moves) figure.Perform(figure.Style == SubjectMotion.Style.Phaser ? "StandGrasp" : figure.Style == SubjectMotion.Style.Walker ? "Beckon" : "Idle", 0.35f, 0f);
         paint.enabled = act != Act.Beyond;
         cam.enabled = true;
@@ -299,9 +301,10 @@ public class WallFigure : MonoBehaviour
         // The world, seen from the stage: the same way round, scaled to the copy.
         var centre = Stage + Vector3.up * (figure.Height * 0.5f);
         var m = Matrix4x4.TRS(centre, Quaternion.identity, Vector3.one / scale) * Matrix4x4.Translate(-body);
-        figure.Place(Stage + (hang ? Vector3.up * figure.Height : Vector3.zero), hang);
         // From the side, so that it can be told what it is: a beak, a jaw, a hand.
         var facing = along * side;
+        // 939's hips are its middle, and its neck is half of it.
+        figure.Place(Stage + (hang ? Vector3.up * figure.Height : figure.Beast != null ? facing * -0.35f : Vector3.zero), hang);
         if (figure.Moves)
         {
             float leant = walking ? 0.25f : 0.8f;
@@ -345,7 +348,7 @@ public class WallFigure : MonoBehaviour
         {
             // On all fours what stands along the wall would hide it: it gets up to look in, as it does at the windows.
             figure.Rear = Mathf.MoveTowards(figure.Rear, 62f, dt * 38f);
-            tall = Mathf.Lerp(0.95f, 1.3f, Mathf.SmoothStep(0f, 1f, figure.Rear / 62f));
+            tall = Mathf.Lerp(figure.Beast != null ? 1.2f : 0.95f, 1.3f, Mathf.SmoothStep(0f, 1f, figure.Rear / 62f));
         }
         var middle = new Vector3(at.x, tall * 0.5f - 0.03f, at.z) - inward * depth - along * (side * offset);
         float scale = tall / figure.Height;
@@ -373,12 +376,12 @@ public class WallFigure : MonoBehaviour
         var centre = Stage + Vector3.up * (figure.Height * 0.5f);
         var m = Matrix4x4.TRS(centre, Quaternion.identity, Vector3.one / scale) * Matrix4x4.Translate(-middle);
         figure.Place(Stage);
-        // Square on, its face to the room, turning after the operator.
+        // Square on, its face to the room, turning after the operator; 939 from the side, or its neck and its head are lost before its chest.
         var sees = m.MultiplyPoint3x4(eye.transform.position);
-        if (figure.Moves) figure.Stare(sees, 0.8f, 0.8f, inward);
+        if (figure.Moves) figure.Stare(sees, 0.8f, 0.8f, figure.Beast != null ? inward * 0.5f + along * side : inward);
         else figure.Face(figure.Root.position + inward * 5f);
         Head(centre);
-        float reach = figure.Height * (figure.Style == SubjectMotion.Style.Prowler ? 0.95f : 0.62f);
+        float reach = figure.Height * (figure.Style == SubjectMotion.Style.Prowler ? figure.Beast != null ? 1.3f : 0.95f : 0.62f);
         cam.orthographic = true;
         cam.orthographicSize = reach;
         cam.transform.SetPositionAndRotation(centre + inward * 6f, Quaternion.LookRotation(-inward, Vector3.up));

@@ -14,6 +14,8 @@ using UnityEngine;
 /// round when it turns on the spot. On top of the clips it breathes, shivers, shakes when it is
 /// agitated and follows the camera with its head (SubjectRig).
 /// Free spots and clear paths come from the chamber's colliders, so it never walks through equipment.
+/// SCP-939 has a body of its own (EndingBeast): here it is only told what to do and where to go, and it finds
+/// its way there in curves, on feet that stay where they are put.
 /// </summary>
 public class SubjectMotion : MonoBehaviour
 {
@@ -63,6 +65,7 @@ public class SubjectMotion : MonoBehaviour
     SubjectProfile profile;
     SubjectRig rig;
     SubjectLegs legs;
+    EndingBeast beast;
     readonly Dictionary<string, ClipInfo> states = new Dictionary<string, ClipInfo>();
     float groundY;
     Vector3 basePosition;
@@ -149,7 +152,15 @@ public class SubjectMotion : MonoBehaviour
         tilt = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * transform.rotation;
         target = basePosition;
         seed = Random.value * 50f;
+        beast = GetComponent<EndingBeast>();
+        // As it stands on all fours; it is measured as it was bound.
+        if (beast != null) height = EndingBeast.Tall;
         rig = SubjectRig.Of(transform, Facing);
+        if (beast != null)
+        {
+            basePosition = target = Berth(basePosition);
+            beast.Roam(basePosition, Facing);
+        }
         gazeAt = wander = transform.position + Facing * 3f + Vector3.up * height * 0.8f;
         if (animator != null) animator.applyRootMotion = false;
         if (experiment != null) experiment.Jolted += OnJolt;
@@ -157,8 +168,7 @@ public class SubjectMotion : MonoBehaviour
         if (style == Style.Statue) Freeze(stand);
         else Play(stand, 0f);
         if (style == Style.Statue) wait = Manner.HabitEvery * 0.6f;
-        legs = SubjectLegs.On(transform, animator, style);
-        if (style == Style.Prowler) SubjectNeck.On(transform);
+        if (beast == null) legs = SubjectLegs.On(transform, animator, style);
         started = true;
     }
 
@@ -337,6 +347,7 @@ public class SubjectMotion : MonoBehaviour
             acting = null;
             actPriority = 0;
             nextHabit = stirred && held != null ? Random.Range(0.1f, 0.5f) : HabitWait();
+            if (beast != null) Play(stand, 0.45f);
             stirred = false;
             // Driven off or drawn in, it goes at once.
             if (Mathf.Abs(pull) > 0.4f) wait = 0f;
@@ -356,6 +367,22 @@ public class SubjectMotion : MonoBehaviour
         {
             var state = Another(Habits(), lastHabit);
             nextHabit = HabitWait();
+            // 939 goes for the camera from where there is room for it to.
+            if (beast != null && state != null && state.StartsWith("Attack") && !Fits(beast.Spot + beast.Forward * (beast.Nose + 0.3f)))
+            {
+                wait = 0f;
+                nextHabit = 0.6f;
+                state = null;
+            }
+            // And with its face to it.
+            else if (beast != null && state != null && state.StartsWith("Attack") && observer != null && Time.time > squareAgain
+                && Vector3.Angle(beast.Forward, Vector3.ProjectOnPlane(observer.position - beast.Spot, Vector3.up)) > 45f)
+            {
+                nextHabit = 0.15f;
+                squaring = true;
+                wait = Mathf.Max(wait, 1.5f);
+                state = null;
+            }
             if (state != null && (Experiment() || Random.value < 0.6f))
             {
                 lastHabit = state;
@@ -378,6 +405,7 @@ public class SubjectMotion : MonoBehaviour
             if (style == Style.Phaser && level > 0 && Random.value < 0.6f) { Sink("FloorDespawn", mood); return; }
             if (TryPick(mood, out target)) { moving = true; idleTime = 0f; }
             else wait = 0.5f;
+            if (moving && beast != null) return;
         }
         Halt(dt);
         // Alert and above, it turns to the camera while it stands; calm, it looks where it likes.
@@ -389,24 +417,20 @@ public class SubjectMotion : MonoBehaviour
         Rate(Mathf.Lerp(0.9f, 1.35f, mood) * Mathf.Clamp(pace, 0.5f, 1.3f) * Stutter());
     }
 
-    void Halt(float dt) => speed = Mathf.MoveTowards(speed, 0f, dt * 3f);
+    void Halt(float dt)
+    {
+        speed = Mathf.MoveTowards(speed, 0f, dt * 3f);
+        if (beast != null) beast.Halt();
+    }
 
     /// <summary>One step of its walk: it turns as it goes, gathers speed and slows before it stops.</summary>
     void Walk(Manner manner, float dt)
     {
+        if (beast != null) { Prowl(manner, dt); return; }
         var to = target - basePosition;
         to.y = 0f;
         float distance = to.magnitude;
-        if (distance < 0.05f)
-        {
-            moving = false;
-            stand = Pick(manner.Stands);
-            wait = Wait();
-            idleTime = 0f;
-            // Hostile and at the camera: it goes for it.
-            if (level == 3 && observer != null && Near(observer.position, 3f)) nextHabit = 0f;
-            return;
-        }
+        if (distance < 0.05f) { Arrive(manner); return; }
         float off = Face(target, manner.Turn, dt);
         // It steps off once it is nearly round: a body doesn't slide sideways.
         float want = manner.Speed * pace * Mathf.InverseLerp(65f, 20f, off);
@@ -418,6 +442,84 @@ public class SubjectMotion : MonoBehaviour
         Stride(manner.Walks, stutter);
     }
 
+    void Arrive(Manner manner)
+    {
+        moving = false;
+        stand = Pick(manner.Stands);
+        wait = Wait();
+        idleTime = 0f;
+        // Hostile and at the camera: it goes for it.
+        if (level == 3 && observer != null && Near(observer.position, 3f)) nextHabit = 0f;
+    }
+
+    float turnsSince, squareAgain;
+
+    /// <summary>939's way of going: round in a curve, or, where there is no room for one, a turn on the spot first. It gallops when it is hostile and has the room.</summary>
+    void Prowl(Manner manner, float dt)
+    {
+        if (!beast.Going)
+        {
+            // Turning to where it is going, until there is a way from there.
+            turnsSince += dt;
+            var to = target - beast.Spot;
+            float off = beast.Turn(to, TurnRate(manner), dt);
+            Play(stand, 0.35f);
+            if (off < 45f && beast.Go(target, Fits)) return;
+            if (off > 4f && turnsSince < 5f) return;
+            moving = false;
+            wait = 0.4f;
+            return;
+        }
+        float want = manner.Speed * pace;
+        bool runs = manner.Walks == "Running" && want > 1.4f && beast.Left > (playing == "Running" ? 0.7f : 1.4f);
+        if (!runs) want = Mathf.Min(want, 1.5f);
+        beast.Haste = runs ? 3.4f : 0.9f + 1.1f * manner.Speed;
+        beast.Pace = Mathf.Min(want, Mathf.Sqrt(1.7f * beast.Haste * beast.Left) + 0.06f);
+        Play(runs ? "Running" : "Walking", 0.45f);
+        speed = beast.Speed;
+        if (beast.Left > 0.03f) return;
+        beast.Halt();
+        Arrive(manner);
+        Play(stand, 0.5f);
+    }
+
+    /// <summary>Four feet have to be put down for every turn: no quicker than they can.</summary>
+    float TurnRate(Manner manner) => Mathf.Min(135f, manner.Turn * Mathf.Clamp(pace, 0.6f, 1.2f));
+
+    /// <summary>Whether its head can go round on the spot until it looks that way, without going through anything on its way.</summary>
+    bool Sweeps(Vector3 way)
+    {
+        float turn = Vector3.SignedAngle(beast.Forward, Vector3.ProjectOnPlane(way, Vector3.up), Vector3.up);
+        for (float a = 20f; a < Mathf.Abs(turn); a += 20f)
+            if (!Fits(beast.Spot + Quaternion.AngleAxis(Mathf.Sign(turn) * a, Vector3.up) * beast.Forward * beast.Nose)) return false;
+        return true;
+    }
+
+    /// <summary>Whether 939's body could be over that point of the floor: clear of what stands there, and inside the walls.</summary>
+    bool Fits(Vector3 p)
+    {
+        if (Mathf.Abs(p.x - areaCentre.x) > areaHalfSize.x + 0.35f || Mathf.Abs(p.z - areaCentre.z) > areaHalfSize.y + 0.35f) return false;
+        int n = Physics.OverlapCapsuleNonAlloc(new Vector3(p.x, groundY + 0.55f, p.z), new Vector3(p.x, groundY + 0.95f, p.z), 0.28f, touching, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++) if (!Own(touching[i])) return false;
+        return true;
+    }
+
+    /// <summary>The nearest place to that one where it can stand as it is turned, with no part of it in what is there already.</summary>
+    Vector3 Berth(Vector3 from)
+    {
+        for (float away = 0f; away < 1.8f; away += 0.15f)
+            for (int i = 0; i < (away > 0f ? 12 : 1); i++)
+            {
+                var p = from + Quaternion.Euler(0f, yaw + i * 30f, 0f) * Vector3.forward * away;
+                bool free = true;
+                foreach (float z in new[] { -0.6f, -0.2f, 0.3f, 0.8f, 1.2f }) free &= Fits(p + Facing * z);
+                if (free) return p;
+            }
+        return from;
+    }
+
+    static readonly Collider[] touching = new Collider[16];
+
     /// <summary>
     /// Turns on the spot to face the camera, stepping round, once it is slack degrees off. Returns
     /// whether it is turning.
@@ -425,6 +527,22 @@ public class SubjectMotion : MonoBehaviour
     bool Square(Manner manner, float dt, float slack)
     {
         if (observer == null) return false;
+        if (beast != null)
+        {
+            var way = observer.position - beast.Spot;
+            float left = Vector3.Angle(Vector3.ProjectOnPlane(way, Vector3.up), beast.Forward);
+            if (Time.time < squareAgain) return false;
+            if (left > slack) squaring = true;
+            if (!squaring) return false;
+            // Its neck is a metre long: it doesn't turn it into what stands beside it.
+            float side = Mathf.Sign(Vector3.SignedAngle(beast.Forward, way, Vector3.up));
+            bool blocked = !Fits(beast.Spot + Quaternion.AngleAxis(side * Mathf.Min(left, 24f), Vector3.up) * beast.Forward * beast.Nose) && Fits(beast.Spot + beast.Forward * beast.Nose);
+            if (blocked) squareAgain = Time.time + 5f;
+            else left = beast.Turn(way, TurnRate(manner), dt);
+            if (blocked || left < 5f) { squaring = false; return false; }
+            Play(stand, 0.35f);
+            return true;
+        }
         var d = observer.position - basePosition;
         float want = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset;
         float off = Mathf.Abs(Mathf.DeltaAngle(yaw, want));
@@ -527,7 +645,12 @@ public class SubjectMotion : MonoBehaviour
         float length = stretch ? Random.Range(4f, 6.5f) : clip.Loops ? Random.Range(1.5f, 2.6f) : clip.Length / rate - Fade;
         actUntil = Time.time + Mathf.Clamp(length, 0.3f, LongestAct);
         playing = state;
-        if (animator != null)
+        if (beast != null)
+        {
+            beast.Halt();
+            beast.Act(state, clip.Loops ? 0.5f : 0.24f, 0f, rate);
+        }
+        else if (animator != null)
         {
             animator.CrossFadeInFixedTime(state, stretch ? 0.5f : Fade, 0, stretch ? Random.value * clip.Length : 0f);
             Rate(rate);
@@ -546,6 +669,13 @@ public class SubjectMotion : MonoBehaviour
 
     void Play(string state, float fade)
     {
+        if (beast != null)
+        {
+            if (state == null || playing == state || !states.ContainsKey(state)) return;
+            playing = state;
+            beast.Act(state == "Walking" ? "Stalk" : state, fade, state == stand ? Random.value * states[state].Length : 0f);
+            return;
+        }
         if (animator == null || state == null || playing == state || !states.ContainsKey(state)) return;
         playing = state;
         if (fade <= 0f) animator.Play(state, 0, 0f);
@@ -553,7 +683,11 @@ public class SubjectMotion : MonoBehaviour
         else animator.CrossFadeInFixedTime(state, fade, 0, state == stand ? Random.value * states[state].Length : 0f);
     }
 
-    void Rate(float rate) { if (animator != null) animator.speed = rate; }
+    void Rate(float rate)
+    {
+        if (beast != null) beast.Tempo = rate;
+        else if (animator != null) animator.speed = rate;
+    }
 
     /// <summary>SCP-106 moves in fits and starts once it is stirred: it hangs, then is a step further on.</summary>
     float Stutter()
@@ -564,7 +698,12 @@ public class SubjectMotion : MonoBehaviour
     }
 
     /// <summary>Puts the transform where it stands, facing its heading.</summary>
-    void Stay() => transform.SetPositionAndRotation(new Vector3(basePosition.x, groundY, basePosition.z), Quaternion.Euler(0f, yaw, 0f) * tilt);
+    void Stay()
+    {
+        // 939 puts itself there.
+        if (beast != null) { basePosition = beast.Spot; yaw = beast.Heading; return; }
+        transform.SetPositionAndRotation(new Vector3(basePosition.x, groundY, basePosition.z), Quaternion.Euler(0f, yaw, 0f) * tilt);
+    }
 
     // ---------------------------------------------------------------- on top of the clips
 
@@ -598,6 +737,7 @@ public class SubjectMotion : MonoBehaviour
         float roll = 0f;
         if (style == Style.Walker && attentive) roll = (pending != null ? 15f : 8f) * Mathf.Sin(Time.time * 0.35f + seed);
         if (style == Style.Phaser && attentive) roll = 22f * (Mathf.PerlinNoise(Time.time * 0.6f, seed) - 0.5f);
+        if (beast != null) { Mind(mood, attentive); return; }
         rig.Look(gazeAt, Mathf.SmoothStep(0f, 1f, gaze), limit, roll);
 
         // Its breath, faster the more it is stirred.
@@ -613,6 +753,22 @@ public class SubjectMotion : MonoBehaviour
         float open = playing == "Call" ? 9f + 20f * Mathf.Abs(Mathf.Sin(Time.time * 7.3f)) * Mathf.PerlinNoise(Time.time * 3.1f, seed) : 0f;
         jaw = Mathf.MoveTowards(jaw, open, dt * 160f);
         rig.Open(jaw);
+    }
+
+    /// <summary>What 939 does with its head, its breath, its mouth and its spines besides.</summary>
+    void Mind(float mood, bool attentive)
+    {
+        beast.Heed = gazeAt;
+        beast.Heeding = Mathf.SmoothStep(0f, 1f, gaze) * (acting != null ? 0.35f : 0.8f);
+        beast.Breath = Mathf.Lerp(0.9f, 2.4f, mood);
+        // It feels the air with its spines when it attends to something, and they stand when it is angry.
+        beast.Bristle = playing == "Sleeping" ? 0f : attentive || playing == "Scent" || playing == "Listen" || playing == "Call" ? 1f : 0.3f;
+        beast.Mouth.Open = playing == "Sleeping" ? 0.05f : Mathf.Lerp(0.14f, 0.42f, mood);
+        beast.Mouth.Snarl = Mathf.Clamp01(mood * 1.2f - 0.2f);
+        beast.Mouth.Taste = playing == "Scent" ? 1f : attentive ? 0.3f : 0.15f;
+        float rage = Mathf.Max(0f, mood - 0.6f) * 2.2f;
+        tremble = Mathf.MoveTowards(tremble, Mathf.Max(cold * 3f, rage), Time.deltaTime * 6f);
+        rig.Tremble(tremble, cold * 3f > rage ? 15f : 8f, seed);
     }
 
     // ---------------------------------------------------------------- SCP-650
@@ -773,7 +929,9 @@ public class SubjectMotion : MonoBehaviour
             if (!InView(p) || !Free(p)) continue;
             // Behind equipment is not where the operator can watch it, unless there is nowhere else.
             if (i < 32 && (Hidden(p) || TooFar(p))) continue;
-            if (needPath && !Clear(from, p)) continue;
+            // 939 goes round to it, or has to turn on the spot first.
+            if (needPath && !(beast != null ? beast.Go(p, Fits) || i > 10 && Clear(from, p) && (i > 20 || Sweeps(p - from)) : Clear(from, p))) continue;
+            turnsSince = 0f;
             spot = p;
             return true;
         }

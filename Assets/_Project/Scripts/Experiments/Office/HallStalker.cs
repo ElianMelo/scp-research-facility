@@ -19,7 +19,7 @@ using UnityEngine.Rendering.Universal;
 /// If it gets in, the lights go, one frame of it fills the screen, and the subject is that much
 /// nearer to an interference. While an interference lasts, it stands where that interference puts it.
 /// </summary>
-public class HallStalker : MonoBehaviour
+public partial class HallStalker : MonoBehaviour
 {
     [Tooltip("Seconds of being stared at that 650 can be held for.")]
     [SerializeField] float stareLimit = 16f;
@@ -113,8 +113,9 @@ public class HallStalker : MonoBehaviour
         figure = StaringFigure.Copy(experiment.Subject, transform, 0, 3u | FaceLayer);
         figure.Glints = true;
         figure.Walks();
+        if (figure.Beast != null) figure.Beast.Stepped += (at, hand) => Tread(at, hand ? 0.5f : 0.24f, hand);
         RoomMelt.Spare(figure.Root);
-        undone = BeamBurn.Of(figure.Root.gameObject, figure.Height);
+        undone = BeamBurn.Of(figure.Root.gameObject, figure.Beast != null ? 2.3f : figure.Height);
         faceLight = new GameObject("FaceLight").AddComponent<Light>();
         faceLight.transform.SetParent(transform, false);
         faceLight.type = LightType.Spot;
@@ -430,12 +431,13 @@ public class HallStalker : MonoBehaviour
         figure.Visible = true;
         figure.Rear = Style == SubjectMotion.Style.Prowler ? (s.place == Office.Place.Glass ? 58f : s.place == Office.Place.Behind ? 34f : 0f) : 0f;
         lift = Lift;
-        figure.Place(position + Vector3.up * lift, hanging);
         if (eye != null) facing = Flat(eye.transform.position - position);
+        if (figure.Beast != null) Land(s);
+        else figure.Place(position + Vector3.up * lift, hanging);
     }
 
     /// <summary>939 comes up the wall under the window: its claws on the ledge, its face against the glass.</summary>
-    float Lift => Style == SubjectMotion.Style.Prowler && !walking && spot != null && spot.place == Office.Place.Glass ? 0.44f : 0f;
+    float Lift => figure.Beast == null && Style == SubjectMotion.Style.Prowler && !walking && spot != null && spot.place == Office.Place.Glass ? 0.44f : 0f;
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-5f ? v.normalized : Vector3.forward; }
 
@@ -485,6 +487,14 @@ public class HallStalker : MonoBehaviour
         goal = to.point;
         if (hanging) { hanging = false; position = new Vector3(position.x, to.point.y, position.z); }
         figure.Rear = 0f;
+        if (figure.Beast != null)
+        {
+            // It turns to it first, and then finds its own way there (Prowl).
+            goal = Berth(to, out _);
+            walking = true;
+            turnsFor = 0f;
+            return;
+        }
         walkState = Style switch
         {
             SubjectMotion.Style.Prowler => "Walking",
@@ -500,8 +510,19 @@ public class HallStalker : MonoBehaviour
         if (!walking) { position = goal; Stand(); }
     }
 
+    /// <summary>A foot comes down: it is heard, and a lamp right over it feels it.</summary>
+    void Tread(Vector3 point, float loud, bool shakes)
+    {
+        if (!Out) return;
+        OfficeAmbience.At(point, OfficeAudio.Step(StepKind, stepSeed++ % 4), loud, Random.Range(0.92f, 1.05f), 15f);
+        if (!shakes) return;
+        foreach (var lamp in office.Lamps)
+            if (Vector3.ProjectOnPlane(lamp.Point - point, Vector3.up).sqrMagnitude < 1.2f) { lamp.Flicker(0.45f, 0.55f); lamp.Push(16f); }
+    }
+
     void Walk(float dt)
     {
+        if (figure.Beast != null) { Prowl(dt); return; }
         var to = goal - position;
         to.y = 0f;
         float distance = to.magnitude, step = walkSpeed * dt;
@@ -518,9 +539,7 @@ public class HallStalker : MonoBehaviour
         if (stepLeft <= 0f)
         {
             stepLeft = Style == SubjectMotion.Style.Prowler ? 0.42f : 0.66f;
-            OfficeAmbience.At(position, OfficeAudio.Step(StepKind, stepSeed++ % 4), 0.5f, Random.Range(0.92f, 1.05f), 15f);
-            foreach (var lamp in office.Lamps)
-                if (Vector3.ProjectOnPlane(lamp.Point - position, Vector3.up).sqrMagnitude < 1.2f) { lamp.Flicker(0.45f, 0.55f); lamp.Push(16f); }
+            Tread(position, 0.5f, true);
         }
     }
 
@@ -796,8 +815,15 @@ public class HallStalker : MonoBehaviour
     void LateUpdate()
     {
         if (!Out || eye == null) return;
-        lift = Mathf.MoveTowards(lift, Lift, Time.deltaTime * 0.9f);
-        figure.Place(position + Vector3.up * lift, hanging);
+        if (figure.Beast != null)
+        {
+            Bearing(Time.deltaTime);
+        }
+        else
+        {
+            lift = Mathf.MoveTowards(lift, Lift, Time.deltaTime * 0.9f);
+            figure.Place(position + Vector3.up * lift, hanging);
+        }
         var lens = eye.transform.position;
         if (walking)
         {
@@ -806,6 +832,6 @@ public class HallStalker : MonoBehaviour
             figure.Stare(lens, watch, 0f, facing);
         }
         Underlight();
-        if (!walking) figure.Stare(lens, 1f, spot != null && spot.place >= Office.Place.Glass ? 0.6f + 0.4f * Mathf.Sin(Time.time * 1.7f) : 0f);
+        if (!walking) figure.Stare(lens, 1f, spot != null && spot.place >= Office.Place.Glass ? 0.6f + 0.4f * Mathf.Sin(Time.time * 1.7f) : 0f, figure.Beast != null ? front : (Vector3?)null);
     }
 }

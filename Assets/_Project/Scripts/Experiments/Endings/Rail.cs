@@ -31,7 +31,22 @@ public sealed class Rail
             }
         }
         fine.Add(knots[knots.Length - 1]);
-        // Then the same line, with its points all as far apart.
+        Lay(fine);
+    }
+
+    Rail() { }
+
+    /// <summary>The line through points that lie as close together as it bends.</summary>
+    public static Rail Along(List<Vector3> path)
+    {
+        var rail = new Rail();
+        rail.Lay(path);
+        return rail;
+    }
+
+    /// <summary>The same line, with its points all as far apart.</summary>
+    void Lay(List<Vector3> fine)
+    {
         points.Add(fine[0]);
         float left = Grain;
         for (int i = 1; i < fine.Count; i++)

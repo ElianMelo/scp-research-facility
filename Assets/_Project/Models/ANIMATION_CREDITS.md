@@ -9,7 +9,7 @@ Where the motion of the four subjects comes from, who made it and what its licen
 | "Human Animations", Kevin Iglesias | SCP-049's conversation and some of its reactions | Unity Asset Store EULA |
 | "Idle MoCap", Morro Motion | Motion capture: SCP-049 looks about, greets, nods, feels the cold and coughs | Unity Asset Store EULA |
 | "Zombie Monster Animations FREE", Kevin Iglesias | SCP-049-2's blow and flinch | Unity Asset Store EULA |
-| "German Shepherd 3D Model", RetroStyle Games | A dog's walk, measured for SCP-939's stalk in its ending | Unity Asset Store EULA |
+| "German Shepherd 3D Model", RetroStyle Games | A dog's walk, measured for SCP-939's stalk | Unity Asset Store EULA |
 | Not confirmed (see below) | Model, rig and 14 poses of SCP-650 | Not confirmed |
 
 ## The 100STYLE Dataset
@@ -27,7 +27,7 @@ Credits as given in the pack's own `README_SCP_Unity_Assets_LICENSE.txt`:
 - **SCP-049:** Aruspice (model, textures), Shakles (rig, animation), PixelPuffin (concept art)
 - **SCP-106:** the pack lists three versions and our files don't say which one this is, so credit all of them: Aruspice (model, textures), Apocryphos (model, rig, animation), Shadowscale (textures), Shakles (rig, animation), PixelPuffin (concept art)
 
-`SCP_049_Rigged.fbx`, `SCP_106_Rigged.fbx` and `SCP_939_Rigged.fbx` are adapted from the pack's `.blend` files (`Tools/Blender/bake_subjects.py`; for SCP-939 also `bake_939_motion.py`, which poses Loom, Strike and Ambush). They stay under CC BY-SA 3.0, and so does anything else made from these models.
+`SCP_049_Rigged.fbx`, `SCP_106_Rigged.fbx` and `SCP_939_Rigged.fbx` are adapted from the pack's `.blend` files (`Tools/Blender/bake_subjects.py`; for SCP-939 also `bake_939_motion.py`, which poses Loom, Strike, Ambush, Scent, Listen, Call, Huddle and Pant). They stay under CC BY-SA 3.0, and so does anything else made from these models.
 
 ## Human Animations
 
@@ -53,7 +53,7 @@ By RetroStyle Games, Unity Asset Store. Only the walk (`A_Walk`) is used: `Tools
 
 ## FImpossible Creations
 
-Not clips, but what moves the subjects on top of them: Spine Animator and Look Animator (SCP-939's neck and head in its ending, and its neck in the chamber and the halls) and Legs Animator (the feet of SCP-049, SCP-106 and SCP-049-2), Unity Asset Store EULA (paid; the project's owner has a seat). Kept in `Assets/_Licensed/FImpossible/`, which git ignores. Without them the neck in the ending is moved by simpler code, and the feet by their clips alone. Its limbs, its spines and the line that it walks on are the project's own (`BeastLimb`, `EndingBeast`, `Rail`).
+Not clips, but what moves the subjects on top of them: Spine Animator and Look Animator (SCP-939's neck and head) and Legs Animator (the feet of SCP-049, SCP-106 and SCP-049-2), Unity Asset Store EULA (paid; the project's owner has a seat). Kept in `Assets/_Licensed/FImpossible/`, which git ignores. Without them the neck in the ending is moved by simpler code, and the feet by their clips alone. Its limbs, its spines and the line that it walks on are the project's own (`BeastLimb`, `EndingBeast`, `Rail`).
 
 ## SCP-650: to confirm
 
