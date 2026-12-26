@@ -52,7 +52,6 @@ public class SubjectEmotions : MonoBehaviour
         PercentAtStart = ScpArchive.Percent(profile.Id);
         room.SessionStarted += Begin;
         room.SessionStopped += End;
-        room.Breached += End;
     }
 
     void OnDestroy()
@@ -61,7 +60,6 @@ public class SubjectEmotions : MonoBehaviour
         if (experiment == null) return;
         experiment.SessionStarted -= Begin;
         experiment.SessionStopped -= End;
-        experiment.Breached -= End;
     }
 
     void Begin()

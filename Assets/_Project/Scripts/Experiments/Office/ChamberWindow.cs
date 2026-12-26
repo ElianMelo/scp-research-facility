@@ -101,7 +101,7 @@ public class ChamberWindow : MonoBehaviour
         if (beacon != null)
         {
             beacon.transform.rotation = Quaternion.Euler(12f, t * 200f, 0f);
-            bool lit = running || (experiment != null && (experiment.InBreach || experiment.ContainmentLost));
+            bool lit = running || (experiment != null && experiment.ContainmentLost);
             beacon.enabled = lit;
             if (beaconLens != null)
             {

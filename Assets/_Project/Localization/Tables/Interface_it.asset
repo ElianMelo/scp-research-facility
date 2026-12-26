@@ -419,8 +419,8 @@ MonoBehaviour:
     m_Localized: SESSIONI SVOLTE
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Localized: VIOLAZIONI
+  - m_Id: 718477254299648
+    m_Localized: CONTENIMENTO
     m_Metadata:
       m_Items: []
   - m_Id: 104883130378
@@ -1628,7 +1628,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64050721820679
-    m_Localized: SCHEDA DEL PROTOCOLLO
+    m_Localized: SCHEDA PROTOCOLLO
     m_Metadata:
       m_Items: []
   - m_Id: 64050721820680
@@ -2004,9 +2004,9 @@ MonoBehaviour:
     m_Localized: "RESTA SULLA MIRA FINCH\xC9 L'AGITAZIONE \xC8 BASSA"
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Localized: TROPPO OLTRE. In un turno vero il contenimento cederebbe fra un
-      attimo, e tutto questo andrebbe perso. FREDDO, sulla sua mira, lo calma.
+  - m_Id: 718477279465472
+    m_Localized: "TROPPO OLTRE. In un turno vero il contenimento cede al 100%, e
+      tutto questo \xE8 perso all'istante. FREDDO, sulla sua mira, lo calma."
     m_Metadata:
       m_Items: []
   - m_Id: 264470484324366
@@ -2192,6 +2192,14 @@ MonoBehaviour:
     m_Localized: 'Trasmetti frasi e mescola il tono in cui sono dette. Frase e tono
       insieme, e anche il silenzio, suscitano un''emozione del soggetto: alcune rendono,
       altre lo calmano.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Localized: TENUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Localized: PERSO
     m_Metadata:
       m_Items: []
   references:

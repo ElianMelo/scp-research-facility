@@ -72,7 +72,7 @@ public abstract class ChamberVfx : MonoBehaviour
     protected virtual void Update()
     {
         if (experiment == null) return;
-        if (experiment.InBreach && breachSparks != null && Time.time >= nextSpark)
+        if (experiment.ContainmentLost && breachSparks != null && Time.time >= nextSpark)
         {
             // Irregular bursts: a shorting box spits, pauses, spits again.
             nextSpark = Time.time + Random.Range(0.2f, 1.2f);

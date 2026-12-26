@@ -193,7 +193,6 @@ public class ChemicalExperiment : ExperimentController
 
     void ToggleInjection()
     {
-        if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Dispensers locked.", TerminalScreen.Red); return; }
         if (!Running) StartSession();
         if (!Running) return;
         if (purgeLeft > 0f) { screen.Log("Purge in progress.", TerminalScreen.Amber); return; }

@@ -27,10 +27,12 @@ public enum UpgradeStat
     PowerSeconds,
     KnowledgeBonus,
     DataRate,
-    BreachTolerance,
+    /// <summary>How much slower agitation rises once it is red.</summary>
+    BrinkReduction,
     AgitationReduction,
     RunStipend,
-    LockdownReduction,
+    /// <summary>How much sooner a subject comes down in an emotion that calms it.</summary>
+    CalmingBonus,
     ThermalData,
     ThermalBand,
     ThermalDrift,
@@ -67,8 +69,8 @@ public class UpgradeNode
     /// <summary>How the effect reads, with {0} the value at a level ("+{0} s POWER"). Percent stats are shown ×100.</summary>
     public string EffectFormat = "";
 
-    public bool Percent => Stat != UpgradeStat.None && Stat != UpgradeStat.PowerSeconds && Stat != UpgradeStat.BreachTolerance
-                           && Stat != UpgradeStat.RunStipend && Stat != UpgradeStat.LockdownReduction && Stat != UpgradeStat.PassiveGain;
+    public bool Percent => Stat != UpgradeStat.None && Stat != UpgradeStat.PowerSeconds
+                           && Stat != UpgradeStat.RunStipend && Stat != UpgradeStat.PassiveGain;
 
     public int Cost(int level) => Mathf.RoundToInt(BaseCost * Mathf.Pow(CostGrowth, level));
 
@@ -124,8 +126,8 @@ public static class UpgradeCatalog
         // ---------------------------------------------------------------- facility: power and safety (top row)
         Stat("f_cells", "CEL", "AUXILIARY CELLS", NodeBranch.Facility, 1, 2, 140, 1.5f, 5, UpgradeStat.PowerSeconds, 15f, "+{0} s POWER PER RUN",
             "Extra cells on the desk bus. Power only drains while a session runs; when it is flat, the run is over.", Root);
-        Stat("f_seals", "SEL", "REINFORCED SEALS", NodeBranch.Facility, 2, 2, 150, 1.8f, 3, UpgradeStat.BreachTolerance, 2f, "+{0} s BEFORE A BREACH",
-            "Thicker door seals buy time at full agitation before containment fails.", "f_cells");
+        Stat("f_seals", "SEL", "REINFORCED SEALS", NodeBranch.Facility, 2, 2, 150, 1.8f, 3, UpgradeStat.BrinkReduction, 0.15f, "-{0}% AGITATION GAIN ABOVE 80%",
+            "Thicker door seals hold it back at the brink: above 80% its agitation climbs more slowly, and there is more time to calm it.", "f_cells");
         Stat("f_sedate", "SED", "SEDATIVE AEROSOL", NodeBranch.Facility, 3, 2, 230, 1.9f, 3, UpgradeStat.AgitationReduction, 0.12f, "-{0}% AGITATION GAIN",
             "A trickle of sedative in the chamber's air supply. Every subject agitates more slowly.", "f_seals");
         Add("f_reactor", "RCT", "REACTOR TAP", NodeKind.Tool, NodeBranch.Facility, 4, 2, 490,
@@ -133,8 +135,8 @@ public static class UpgradeCatalog
             .WithStat(UpgradeStat.PowerSeconds, 60f, "+{0} s POWER PER RUN");
         Stat("f_backup", "GEN", "BACKUP GENERATOR", NodeBranch.Facility, 7, 2, 4200, 1.9f, 3, UpgradeStat.PowerSeconds, 25f, "+{0} s POWER PER RUN",
             "Diesel backup for the phonetic wing, wired to every desk.", "f_reactor", "k_049");
-        Stat("f_lockdown", "LCK", "RAPID LOCKDOWN", NodeBranch.Facility, 9, 2, 6300, 2f, 2, UpgradeStat.LockdownReduction, 3f, "-{0} s LOCKDOWN, +{0} s BEFORE A BREACH",
-            "Drilled response teams. Lockdowns end sooner, and there is more time at full agitation before containment fails and takes the run's knowledge with it.", "f_backup");
+        Stat("f_lockdown", "RSP", "RAPID RESPONSE", NodeBranch.Facility, 9, 2, 6300, 2f, 2, UpgradeStat.CalmingBonus, 0.25f, "+{0}% CALMING",
+            "A drilled team in the next room backs up whatever calms the subject. Its agitation comes down faster.", "f_backup");
         Add("f_fusion", "FUS", "COLD FUSION CORE", NodeKind.Tool, NodeBranch.Facility, 12, 2, 66500,
             "An anomalous power source on loan from Site-81. The longest runs the desk can take.", "f_lockdown", "k_650")
             .WithStat(UpgradeStat.PowerSeconds, 90f, "+{0} s POWER PER RUN");

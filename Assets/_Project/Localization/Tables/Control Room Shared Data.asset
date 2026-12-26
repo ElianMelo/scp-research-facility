@@ -635,10 +635,6 @@ MonoBehaviour:
     m_Key: FAULT
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Key: BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Key: UNDER TEST
     m_Metadata:
@@ -827,10 +823,6 @@ MonoBehaviour:
     m_Key: Choose an agent and mode, press START, then INJECT.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Key: LOCKDOWN. Controls refused until {0} is recontained.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Key: HIT IT until it lights
     m_Metadata:
@@ -875,10 +867,6 @@ MonoBehaviour:
     m_Key: 'New controls fitted to the desk: {0}.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123246
-    m_Key: LOCKDOWN ACTIVE. Controls refused.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123247
     m_Key: INTERFERENCE IN THE CONTROL ROOM. Clear it at the countermeasure station
       first.
@@ -920,16 +908,8 @@ MonoBehaviour:
     m_Key: EMERGENCY PROTOCOL ENGAGED.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Key: CONTAINMENT BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Key: '{0} CONTAINMENT BREACH.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Key: Lockdown lifted. {0} recontained.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123264
@@ -1032,10 +1012,6 @@ MonoBehaviour:
     m_Key: '{0} turns towards the speaker.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Key: LOCKDOWN ACTIVE. Audio link cut.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123297
     m_Key: Playback in progress.
     m_Metadata:
@@ -1114,10 +1090,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123316
     m_Key: Ventilation off.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123317
-    m_Key: LOCKDOWN ACTIVE. Dispensers locked.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2332,10 +2304,6 @@ MonoBehaviour:
     m_Key: No run of {0} in {1} on file. All that this one gathers counts double.
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Key: 'Lockdown engaged. All that this run gathered is lost: {0} KNOWLEDGE.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 52959111385088
     m_Key: 'Session cut off. All that this run gathered is lost: {0} KNOWLEDGE.'
     m_Metadata:
@@ -2668,6 +2636,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 282921726742528
     m_Key: HOSTILE VOICE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383618015232
+    m_Key: CRITICAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707385643864064
+    m_Key: AGITATION AT 100%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707385643864065
+    m_Key: Containment breaks at 100% agitation. Calm it now.
     m_Metadata:
       m_Items: []
   m_Metadata:

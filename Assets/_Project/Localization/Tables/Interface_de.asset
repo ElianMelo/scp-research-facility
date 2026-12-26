@@ -420,8 +420,8 @@ MonoBehaviour:
     m_Localized: SITZUNGEN
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Localized: "AUSBR\xDCCHE"
+  - m_Id: 718477254299648
+    m_Localized: "EIND\xC4MMUNG"
     m_Metadata:
       m_Items: []
   - m_Id: 104883130378
@@ -2003,9 +2003,9 @@ MonoBehaviour:
     m_Localized: AUF DEM ZIEL BLEIBEN, BIS DIE ERREGUNG NIEDRIG IST
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Localized: "ZU WEIT. In einem echten Durchgang br\xE4che gleich die Eind\xE4mmung,
-      und all das w\xE4re verloren. KALT, auf seinem Ziel, beruhigt es."
+  - m_Id: 718477279465472
+    m_Localized: "ZU WEIT. In einem echten Durchgang bricht bei 100\_% die Eind\xE4mmung,
+      und all das ist sofort verloren. KALT, auf seinem Ziel, beruhigt es."
     m_Metadata:
       m_Items: []
   - m_Id: 264470484324366
@@ -2194,6 +2194,14 @@ MonoBehaviour:
     m_Localized: "Senden Sie S\xE4tze und mischen Sie den Ton, in dem sie gesagt
       werden. Satz und Ton zusammen, und auch die Stille, wecken ein Gef\xFChl: Manche
       bringen viel ein, andere beruhigen das Objekt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Localized: GEHALTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Localized: VERLOREN
     m_Metadata:
       m_Items: []
   references:

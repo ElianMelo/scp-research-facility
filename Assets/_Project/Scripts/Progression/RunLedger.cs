@@ -33,7 +33,7 @@ public class RunLedger
     public float Gathered { get; private set; }
     /// <summary>Knowledge a second now; nothing while no experiment runs, or it isn't recorded.</summary>
     public float Rate { get; private set; }
-    /// <summary>The best rate of the run, what breaches took, and what was filed at the end of it.</summary>
+    /// <summary>The best rate of the run, what a breach took, and what was filed at the end of it.</summary>
     public float Best { get; private set; }
     public float Lost { get; private set; }
     public int Filed { get; private set; }

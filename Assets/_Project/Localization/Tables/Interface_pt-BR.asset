@@ -419,8 +419,8 @@ MonoBehaviour:
     m_Localized: "SESS\xD5ES FEITAS"
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Localized: "VIOLA\xC7\xD5ES"
+  - m_Id: 718477254299648
+    m_Localized: "CONTEN\xC7\xC3O"
     m_Metadata:
       m_Items: []
   - m_Id: 104883130378
@@ -1998,9 +1998,9 @@ MonoBehaviour:
     m_Localized: "FIQUE NO ALVO AT\xC9 A AGITA\xC7\xC3O BAIXAR"
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Localized: "LONGE DEMAIS. Num turno de verdade a conten\xE7\xE3o se romperia
-      num instante, e tudo isto se perderia. FRIO, no alvo, acalma."
+  - m_Id: 718477279465472
+    m_Localized: "LONGE DEMAIS. Num turno de verdade a conten\xE7\xE3o se rompe em
+      100%, e tudo isto se perde na hora. FRIO, no alvo, acalma."
     m_Metadata:
       m_Items: []
   - m_Id: 264470484324366
@@ -2184,6 +2184,14 @@ MonoBehaviour:
     m_Localized: "Transmita frases e misture o tom em que s\xE3o ditas. Frase e tom
       juntos, e tamb\xE9m o sil\xEAncio, despertam uma emo\xE7\xE3o da entidade:
       umas rendem, outras a acalmam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Localized: MANTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Localized: PERDIDA
     m_Metadata:
       m_Items: []
   references:

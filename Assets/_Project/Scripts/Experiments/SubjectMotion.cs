@@ -66,6 +66,7 @@ public class SubjectMotion : MonoBehaviour
     SubjectRig rig;
     SubjectLegs legs;
     SubjectCloak cloak;
+    SubjectArms arms;
     EndingBeast beast;
     readonly Dictionary<string, ClipInfo> states = new Dictionary<string, ClipInfo>();
     float groundY;
@@ -173,7 +174,7 @@ public class SubjectMotion : MonoBehaviour
         if (style == Style.Statue) wait = Manner.HabitEvery * 0.6f;
         if (beast == null) legs = SubjectLegs.On(transform, animator, style);
         cloak = SubjectCloak.On(transform);
-        SubjectArms.On(cloak);
+        arms = SubjectArms.On(cloak);
         started = true;
     }
 
@@ -419,7 +420,7 @@ public class SubjectMotion : MonoBehaviour
         // Left alone for a while, 939 lies down to sleep.
         bool asleep = style == Style.Prowler && level == 0 && held == null && idleTime > 6f && states.ContainsKey("Sleeping");
         if (asleep && playing != "Sleeping") { wait = Random.Range(12f, 25f); nextHabit = wait; }
-        Play(asleep ? "Sleeping" : stand, asleep || playing == "Sleeping" ? 1.1f : 0.35f);
+        Play(asleep ? "Sleeping" : stand, asleep || playing == "Sleeping" ? 1.1f : Back);
         Rate(Mathf.Lerp(0.9f, 1.35f, mood) * Mathf.Clamp(pace, 0.5f, 1.3f) * Stutter());
     }
 
@@ -565,11 +566,11 @@ public class SubjectMotion : MonoBehaviour
         if (legs != null && speed < 0.05f)
         {
             // It stands, and its own feet step round.
-            Play(stand, 0.3f);
+            Play(stand, Steps);
             Rate(Mathf.Clamp(pace, 0.6f, 1.2f));
             return;
         }
-        Play(state, 0.3f);
+        Play(state, Steps);
         float reach = style == Style.Prowler ? 0.5f : 0.22f;
         float ground = Mathf.Max(speed, Mathf.Abs(turning) * Mathf.Deg2Rad * reach);
         float stride = states.TryGetValue(state, out var c) && c.Stride > 0.05f ? c.Stride : 0.6f;
@@ -644,13 +645,25 @@ public class SubjectMotion : MonoBehaviour
         actPriority = priority;
         actLevel = level;
         float rate = Mathf.Lerp(1f, 1.3f, Mood) * Mathf.Clamp(pace, 0.6f, 1.2f);
-        const float Fade = 0.22f;
+        // Its hands come from wherever they were, and that takes an arm its time: only a fright is quicker.
+        var (from, tempo, fade) = style == Style.Walker && Joined.TryGetValue(state, out var own) ? own : (0f, 1f, style == Style.Walker ? 0.5f : 0.28f);
+        rate *= tempo;
         // A still pose is held for a moment; a short loop goes round a few times.
         // A long captured one is a stretch of somebody waiting: joined anywhere, and stayed with for a while.
         bool stretch = clip.Loops && clip.Length > 6f;
-        float length = stretch ? Random.Range(4f, 6.5f) : clip.Loops ? Random.Range(1.5f, 2.6f) : clip.Length / rate - Fade;
+        float length = stretch ? Random.Range(4f, 6.5f) : clip.Loops ? Random.Range(1.5f, 2.6f) : (clip.Length - from) / rate - Back;
+        if (state == Beak && Strokes) length = StrokeLasts;
         actUntil = Time.time + Mathf.Clamp(length, 0.3f, LongestAct);
+        bool folded = playing == Folded;
         playing = state;
+        if (state == Beak && Strokes)
+        {
+            // It stands with its hands folded, and one of them goes up.
+            if (!folded) animator.CrossFadeInFixedTime(Folded, 0.6f, 0, Random.value * states[Folded].Length);
+            Rate(1f);
+            strokesFrom = Time.time;
+            return;
+        }
         if (beast != null)
         {
             beast.Halt();
@@ -658,10 +671,69 @@ public class SubjectMotion : MonoBehaviour
         }
         else if (animator != null)
         {
-            animator.CrossFadeInFixedTime(state, stretch ? 0.5f : Fade, 0, stretch ? Random.value * clip.Length : 0f);
+            animator.CrossFadeInFixedTime(state, stretch ? 0.6f : fade, 0, stretch ? Random.value * clip.Length : from);
             Rate(rate);
         }
     }
+
+    /// <summary>Seconds from an act back to how it stands.</summary>
+    float Back => style == Style.Walker ? 0.55f : 0.35f;
+    /// <summary>And between standing and walking.</summary>
+    float Steps => style == Style.Walker ? 0.45f : 0.3f;
+
+    /// <summary>SCP-049's acts that aren't played as they were taken: where they are joined (in seconds: Rebuke begins with both arms thrown up), how fast they go, and how long it takes to get into them.</summary>
+    static readonly Dictionary<string, (float from, float tempo, float fade)> Joined = new Dictionary<string, (float, float, float)>
+    {
+        ["Recoil"] = (0f, 0.9f, 0.24f), ["Rebuke"] = (0.75f, 0.8f, 0.5f), ["Offended"] = (0f, 0.62f, 0.5f), ["Bow"] = (0f, 0.8f, 0.5f), ["Ail"] = (0f, 0.9f, 0.45f),
+    };
+
+    // ---------------------------------------------------------------- SCP-049's hands
+
+    const string Beak = "TouchBeak", Folded = "StandFolded";
+    const float StrokeLasts = 5.2f;
+    float strokesFrom = -99f, stroke, offer;
+
+    /// <summary>Whether it can really stroke its beak (it takes the arms that come with its cloth); without them it plays a clip that never touches it.</summary>
+    bool Strokes => arms != null && arms.HasBeak && states.ContainsKey(Folded);
+
+    /// <summary>
+    /// What no clip has: a hand that really strokes its beak, twice, down to the tip; and the hand that it holds out as it
+    /// comes, once it is past talking to. Its touch is what kills, and it means it well: one open hand, not two hands that grope.
+    /// </summary>
+    void Gesture(float dt)
+    {
+        if (arms == null) return;
+        float t = Time.time - strokesFrom;
+        bool strokes = acting == Beak && Strokes && t < StrokeLasts - 0.7f;
+        stroke = Mathf.MoveTowards(stroke, strokes ? 1f : 0f, dt / (strokes ? 1.05f : 0.95f));
+        // Only to somebody: not to a wall that it happens to walk to.
+        bool before = observer != null && Vector3.Angle(Facing, Vector3.ProjectOnPlane(observer.position - transform.position, Vector3.up)) < (offer > 0.5f ? 95f : 75f);
+        bool offers = level == 3 && before && acting == null && pending == null && passage == Passage.Here && stroke <= 0f && (moving || offer > 0.6f && wait < 0.4f);
+        offer = Mathf.MoveTowards(offer, offers ? 1f : 0f, dt / (offers ? 1.1f : 0.8f));
+        if (stroke > 0f)
+        {
+            // Down along it, off the tip, and once more.
+            const float once = 1.75f;
+            float at = Mathf.Repeat(Mathf.Max(0f, t - 0.7f), once) / once;
+            float along = at < 0.7f ? Mathf.SmoothStep(0.34f, 1f, at / 0.7f) : Mathf.SmoothStep(1f, 0.34f, (at - 0.7f) / 0.3f);
+            arms.Stroke(true, along, Eased(stroke));
+        }
+        else if (offer > 0f)
+        {
+            Vector3 ahead = Facing, up = Vector3.up, right = Vector3.Cross(up, ahead);
+            // To whoever it is coming for, as far round as an arm goes.
+            if (observer != null)
+            {
+                var to = Vector3.ProjectOnPlane(observer.position - transform.position, up).normalized;
+                ahead = Vector3.Slerp(ahead, to, Mathf.InverseLerp(95f, 25f, Vector3.Angle(ahead, to)) * 0.7f);
+            }
+            float sway = Mathf.Sin(Time.time * 1.7f + seed);
+            var point = transform.position + up * (height * (0.655f + 0.006f * sway)) + ahead * height * 0.265f + right * height * 0.085f;
+            arms.Reach(true, point, (ahead * 0.9f + up * (0.24f + 0.03f * sway) - right * 0.16f).normalized, (up * 0.72f - right * 0.66f - ahead * 0.1f).normalized, HandPose.Open, Eased(offer), 0.3f);
+        }
+    }
+
+    static float Eased(float t) => t * t * t * (t * (t * 6f - 15f) + 10f);
 
     string Pick(string[] list) => list == null || list.Length == 0 ? null : list[Random.Range(0, list.Length)];
 
@@ -715,7 +787,7 @@ public class SubjectMotion : MonoBehaviour
 
     static readonly HashSet<string> HeadBusy = new HashSet<string>
     {
-        "Examine", "Bow", "Nod", "Greet", "Cough", "Chill1", "Chill2", "LookAbout", "Recoil", "Ail", "LookLeft", "LookRight", "LookUp", "LookDown", "Crumple", "Stagger", "Spit", "SpitLong", "Sleeping", "Operate",
+        "Bow", "Nod", "Greet", "Cough", "Chill1", "Chill2", "LookAbout", "Recoil", "Ail", "LookLeft", "LookRight", "LookUp", "LookDown", "Crumple", "Stagger", "Spit", "SpitLong", "Sleeping", "Operate",
     };
 
     void LateUpdate()
@@ -749,6 +821,7 @@ public class SubjectMotion : MonoBehaviour
         if (style == Style.Phaser && attentive) roll = 22f * (Mathf.PerlinNoise(Time.time * 0.6f, seed) - 0.5f);
         if (beast != null) { Mind(mood, attentive); return; }
         Bear(dt, here);
+        Gesture(dt);
         rig.Look(gazeAt, Mathf.SmoothStep(0f, 1f, gaze), limit, roll);
 
         // Its breath, faster the more it is stirred.

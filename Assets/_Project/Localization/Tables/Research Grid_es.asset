@@ -233,8 +233,9 @@ MonoBehaviour:
     m_Localized: "+{0} s DE ENERG\xCDA POR TURNO"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: +{0} s ANTES DE UNA BRECHA
+  - m_Id: 707383408300035
+    m_Localized: "Un equipo entrenado en la sala de al lado refuerza lo que calma
+      al sujeto. Su agitaci\xF3n baja m\xE1s deprisa."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -329,9 +330,8 @@ MonoBehaviour:
     m_Localized: SELLOS REFORZADOS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: "Sellos m\xE1s gruesos dan tiempo con la agitaci\xF3n al m\xE1ximo
-      antes de que falle la contenci\xF3n."
+  - m_Id: 707383408300034
+    m_Localized: +{0}% DE CALMA
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -360,8 +360,8 @@ MonoBehaviour:
     m_Localized: "Reserva di\xE9sel del ala fon\xE9tica, conectada a todas las mesas."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: "CIERRE R\xC1PIDO"
+  - m_Id: 707383408300033
+    m_Localized: "RESPUESTA R\xC1PIDA"
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -514,8 +514,9 @@ MonoBehaviour:
     m_Localized: "PERFIL CRIOG\xC9NICO"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: -{0} s DE CIERRE, +{0} s HASTA LA BRECHA
+  - m_Id: 707383408300032
+    m_Localized: "Sellos m\xE1s gruesos lo frenan en el l\xEDmite: por encima del
+      80% su agitaci\xF3n sube m\xE1s despacio, y queda m\xE1s tiempo para calmarlo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -527,10 +528,8 @@ MonoBehaviour:
     m_Localized: "PERFIL DE INCINERACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: "Equipos de respuesta entrenados. Los cierres acaban antes, y hay
-      m\xE1s tiempo con la agitaci\xF3n al m\xE1ximo antes de que ceda la contenci\xF3n
-      y se lleve el conocimiento del turno."
+  - m_Id: 707383387328512
+    m_Localized: "-{0}% DE AUMENTO DE AGITACI\xD3N SOBRE EL 80%"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

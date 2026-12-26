@@ -233,8 +233,9 @@ MonoBehaviour:
     m_Localized: +{0} s DI ENERGIA PER TURNO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: +{0} s PRIMA DI UNA VIOLAZIONE
+  - m_Id: 707383408300035
+    m_Localized: "Una squadra addestrata nella stanza accanto rafforza ci\xF2 che
+      calma il soggetto. La sua agitazione scende pi\xF9 in fretta."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -328,9 +329,8 @@ MonoBehaviour:
     m_Localized: GUARNIZIONI RINFORZATE
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: "Guarnizioni pi\xF9 spesse danno tempo, ad agitazione massima, prima
-      che il contenimento ceda."
+  - m_Id: 707383408300034
+    m_Localized: +{0}% DI CALMA
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -359,8 +359,8 @@ MonoBehaviour:
     m_Localized: Riserva diesel dell'ala fonetica, collegata a tutti i banchi.
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: ISOLAMENTO RAPIDO
+  - m_Id: 707383408300033
+    m_Localized: RISPOSTA RAPIDA
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -514,8 +514,9 @@ MonoBehaviour:
     m_Localized: PROFILO CRIOGENICO
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: -{0} s DI ISOLAMENTO, +{0} s PRIMA DELLA VIOLAZIONE
+  - m_Id: 707383408300032
+    m_Localized: "Guarnizioni pi\xF9 spesse lo trattengono al limite: oltre l'80%
+      la sua agitazione sale pi\xF9 lentamente, e resta pi\xF9 tempo per calmarlo."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -527,10 +528,8 @@ MonoBehaviour:
     m_Localized: PROFILO INCENERIMENTO
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: "Squadre d'intervento addestrate. Gli isolamenti finiscono prima,
-      e ad agitazione massima resta pi\xF9 tempo prima che il contenimento ceda e
-      si porti via la conoscenza del turno."
+  - m_Id: 707383387328512
+    m_Localized: -{0}% DI AUMENTO DELL'AGITAZIONE OLTRE L'80%
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

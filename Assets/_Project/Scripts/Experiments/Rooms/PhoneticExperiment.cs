@@ -231,7 +231,6 @@ public class PhoneticExperiment : ExperimentController
 
     void Transmit()
     {
-        if (phase == Phase.Breach) { screen.Log("LOCKDOWN ACTIVE. Audio link cut.", TerminalScreen.Red); return; }
         if (transmitLeft > 0f) { screen.Log("Playback in progress.", TerminalScreen.Amber); return; }
         if (VoiceMap.Loudness(Faders) < 0.05f) { screen.Log("Every fader is down. Nothing goes out.", TerminalScreen.Amber); return; }
         if (!Running) StartSession();

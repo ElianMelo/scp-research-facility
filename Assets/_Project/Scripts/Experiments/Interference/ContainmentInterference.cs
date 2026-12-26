@@ -315,8 +315,27 @@ public class ContainmentInterference : MonoBehaviour
         if (lost) return;
         lost = true;
         if (station != null) station.Disarm();
-        var anomaly = active;
-        string cause = $"CONTAINMENT LOST: {AnomalyInfo.Of(anomaly).Title}";
+        Lose(active, $"CONTAINMENT LOST: {AnomalyInfo.Of(active).Title}");
+    }
+
+    /// <summary>What a run was lost to when no interference took it: its subject was left to go all the way up.</summary>
+    public const string OutOfHand = "CONTAINMENT LOST: AGITATION AT 100%";
+
+    /// <summary>
+    /// The subject's agitation is at 100 % (ExperimentController): it breaks out there and then, whatever else it was up to in
+    /// the control room. A run that is already ending is left to end.
+    /// </summary>
+    public void Overrun()
+    {
+        if (lost || RunOver) return;
+        lost = true;
+        if (station != null) station.Disarm();
+        Screen.Log(Loc.F("{0} CONTAINMENT BREACH.", experiment.SubjectId), TerminalScreen.Red);
+        Lose(active, OutOfHand);
+    }
+
+    void Lose(Anomaly anomaly, string cause)
+    {
         experiment.LoseContainment(cause);
         TookOver?.Invoke(anomaly);
         // The ending says when it is over; without one the report comes by itself.

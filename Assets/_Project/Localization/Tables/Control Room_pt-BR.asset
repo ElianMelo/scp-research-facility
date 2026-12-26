@@ -647,10 +647,6 @@ MonoBehaviour:
     m_Localized: FALHA
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: "VIOLA\xC7\xC3O"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: EM TESTE
     m_Metadata:
@@ -859,10 +855,6 @@ MonoBehaviour:
     m_Localized: Escolha agente e modo, aperte INICIAR e depois INJETAR.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: "BLOQUEIO. Controles recusados at\xE9 {0} ser contido de novo."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: "BATA at\xE9 acender"
     m_Metadata:
@@ -910,10 +902,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: 'Novos controles instalados na mesa: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: BLOQUEIO ATIVO. Controles recusados.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -965,16 +953,8 @@ MonoBehaviour:
     m_Localized: "PROTOCOLO DE EMERG\xCANCIA ACIONADO."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: "VIOLA\xC7\xC3O DE CONTEN\xC7\xC3O: {0}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: Bloqueio suspenso. {0} contido de novo.
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1108,8 +1088,9 @@ MonoBehaviour:
     m_Localized: '{0} se vira para o alto-falante.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: "BLOQUEIO ATIVO. Canal de \xE1udio cortado."
+  - m_Id: 707385643864065
+    m_Localized: "Com 100% de agita\xE7\xE3o a conten\xE7\xE3o se rompe. Acalme a
+      entidade agora."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1192,8 +1173,8 @@ MonoBehaviour:
     m_Localized: "Ventila\xE7\xE3o desligada."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: BLOQUEIO ATIVO. Dosadores travados.
+  - m_Id: 707385643864064
+    m_Localized: "AGITA\xC7\xC3O EM 100%"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2425,9 +2406,8 @@ MonoBehaviour:
       em dobro."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: 'Bloqueio acionado. Tudo o que este turno reuniu se perdeu: {0}
-      DE CONHECIMENTO.'
+  - m_Id: 707383618015232
+    m_Localized: "CR\xCDTICO"
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

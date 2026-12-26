@@ -649,10 +649,6 @@ MonoBehaviour:
     m_Localized: GUASTO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: VIOLAZIONE
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: IN PROVA
     m_Metadata:
@@ -861,10 +857,6 @@ MonoBehaviour:
     m_Localized: Scegli agente e modo, premi AVVIO, poi INIETTA.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: "ISOLAMENTO. Comandi rifiutati finch\xE9 {0} non \xE8 di nuovo contenuto."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: "COLPISCILO finch\xE9 si accende"
     m_Metadata:
@@ -912,10 +904,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: 'Nuovi comandi montati sul banco: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: ISOLAMENTO ATTIVO. Comandi rifiutati.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -967,16 +955,8 @@ MonoBehaviour:
     m_Localized: PROTOCOLLO D'EMERGENZA ATTIVATO.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: VIOLAZIONE DEL CONTENIMENTO
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: 'VIOLAZIONE DEL CONTENIMENTO: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: Isolamento revocato. {0} di nuovo contenuto.
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1109,8 +1089,8 @@ MonoBehaviour:
     m_Localized: '{0} si volta verso l''altoparlante.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: ISOLAMENTO ATTIVO. Collegamento audio interrotto.
+  - m_Id: 707385643864065
+    m_Localized: Al 100% di agitazione il contenimento cede. Calmalo ora.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1193,8 +1173,8 @@ MonoBehaviour:
     m_Localized: Ventilazione spenta.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: ISOLAMENTO ATTIVO. Erogatori bloccati.
+  - m_Id: 707385643864064
+    m_Localized: AGITAZIONE AL 100%
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2419,9 +2399,8 @@ MonoBehaviour:
     m_Localized: 'NUOVO ABBINAMENTO AGLI ATTI: {0} / {1}. La conoscenza vale doppio.'
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: "Isolamento attivato. Tutto ci\xF2 che il turno ha raccolto \xE8
-      perso: {0} DI CONOSCENZA."
+  - m_Id: 707383618015232
+    m_Localized: CRITICO
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

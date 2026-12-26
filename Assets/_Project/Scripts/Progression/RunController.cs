@@ -24,7 +24,7 @@ public class RunController : MonoBehaviour
     string cause;
 
     // This run's figures.
-    int sessions, breaches, credited, stipend;
+    int sessions, credited, stipend;
 
     RectTransform canvas, pausePanel, reportPanel;
     RawImage scanlines;
@@ -47,10 +47,7 @@ public class RunController : MonoBehaviour
     {
         experiment = FindFirstObjectByType<ExperimentController>();
         if (experiment != null)
-        {
             experiment.SessionStarted += OnSessionStarted;
-            experiment.Breached += OnBreached;
-        }
         stop = FindFirstObjectByType<EndRunButton>();
         if (stop != null) stop.Ended += OnEndedByHand;
         GameManager.OnGameStateChanged += OnGameStateChanged;
@@ -63,10 +60,7 @@ public class RunController : MonoBehaviour
     void OnDestroy()
     {
         if (experiment != null)
-        {
             experiment.SessionStarted -= OnSessionStarted;
-            experiment.Breached -= OnBreached;
-        }
         if (stop != null) stop.Ended -= OnEndedByHand;
         Loc.Changed -= Reword;
         settings?.Drop();
@@ -107,7 +101,6 @@ public class RunController : MonoBehaviour
     }
 
     void OnSessionStarted() => sessions++;
-    void OnBreached() => breaches++;
 
     /// <summary>The research phase ends when the battery is flat: that is the end of the run.</summary>
     void OnGameStateChanged(GameState state)
@@ -330,8 +323,7 @@ public class RunController : MonoBehaviour
         Set(reportCause, $"<color={(bad ? FacilityUi.RedHex : FacilityUi.AmberHex)}>{why}</color>");
         var interference = experiment != null ? experiment.Interference : null;
         string interferences = interference == null || interference.Started == 0 ? "0"
-            : $"{interference.Started}  <color={FacilityUi.DimHex}>{Loc.T("CLEARED")}</color> {interference.Cleared}" +
-              (interference.Lost ? $"  <color={FacilityUi.RedHex}>{Loc.T("CONTAINMENT LOST")}</color>" : "");
+            : $"{interference.Started}  <color={FacilityUi.DimHex}>{Loc.T("CLEARED")}</color> {interference.Cleared}";
         reportText = new[]
         {
             Name("CHAMBER", 20) + where,
@@ -339,7 +331,7 @@ public class RunController : MonoBehaviour
                 // On a line of its own: beside the protocol's name it runs off the report in most languages.
                 (experiment != null && experiment.NewPairing && credited > 0 ? $"\n{new string(' ', 20)}<color={FacilityUi.AmberHex}>{Loc.T("NEW PAIRING, KNOWLEDGE DOUBLED")}</color>" : ""),
             Name("SESSIONS RUN", 20) + sessions,
-            Name("BREACHES", 20) + $"{(breaches > 0 ? $"<color={FacilityUi.RedHex}>{breaches}</color>" : "0")}" +
+            Name("CONTAINMENT", 20) + (lost ? $"<color={FacilityUi.RedHex}>{Loc.T("LOST")}</color>" : $"<color={FacilityUi.GreenHex}>{Loc.T("HELD")}</color>") +
                 (ledger.Lost >= 1f ? $"  <color={FacilityUi.RedHex}>{Loc.F("{0} KNOWLEDGE LOST", FacilityUi.Num(ledger.Lost))}</color>" : ""),
             Name("INTERFERENCES", 20) + interferences,
             Name("EMOTIONS REACHED", 20) + EmotionsReached(),

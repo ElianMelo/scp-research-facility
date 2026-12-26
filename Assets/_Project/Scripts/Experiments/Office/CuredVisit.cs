@@ -217,7 +217,8 @@ public class CuredVisit : MonoBehaviour
 
         if (torch != null && !one.leaving)
         {
-            bool lit = torch.Lights(one.body.Mouth) && HallStalker.Clear(eye.transform.position, one.body.Mouth);
+            torch.Meets(one.body.Mouth);
+            bool lit = torch.Lights(one.body.Mouth, HallStalker.HeadSize);
             one.lit = lit ? one.lit + dt * torch.Level : Mathf.Max(0f, one.lit - dt * 0.6f);
             if (one.undone == null) one.undone = BeamBurn.Of(one.body.gameObject, 1.8f);
             one.undone.Set(one.lit / BurnFor, one.body.Mouth, torch.Beam.transform.forward);

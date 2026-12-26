@@ -308,7 +308,8 @@ MonoBehaviour:
       kommt jede Sekunde herein; anhalten muss man daf\xFCr nicht.\nDer Hebel TEMPERATUR
       zeigt, wohin er die Kammer bringt: links k\xE4lter, rechts hei\xDFer. TEMP
       auf dem ZIEL halten.\nJedes Profil weckt ein anderes Gef\xFChl. Manche lohnen
-      sich und reizen das Objekt, andere beruhigen es: rechtzeitig wechseln."
+      sich und reizen das Objekt, andere beruhigen es: rechtzeitig wechseln. Bei
+      100 % ERREGUNG bricht die Eind\xE4mmung."
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025600
@@ -341,8 +342,9 @@ MonoBehaviour:
       dr\xFCcken. Der erste \xF6ffnet die Sitzung, und von da an kommt jede Sekunde
       Wissen.\nSolange er nachklingt, wecken Satz und Ton zusammen ein Gef\xFChl,
       und die Stille auch. Manche bringen viel und regen das Objekt auf, andere beruhigen
-      es: rechtzeitig wechseln.\nTREFFER sagt, wie nah Satz, Betonung und Tr\xE4ger
-      an dem sind, worauf das Objekt wartet. Ein guter bringt mehr, bis er vergeht."
+      es: rechtzeitig wechseln. Bei 100 % ERREGUNG bricht die Eind\xE4mmung.\nTREFFER
+      sagt, wie nah Satz, Betonung und Tr\xE4ger an dem sind, worauf das Objekt wartet.
+      Ein guter bringt mehr, bis er vergeht."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -376,7 +378,7 @@ MonoBehaviour:
       drehen, bis die ABSORPTION ihre Spitze hat, und dort bleiben. Nach einer Weile
       wandert sie. Auf die DOSIS achten.\nJede Emission weckt ein anderes Gef\xFChl.
       Manche bringen viel und regen das Objekt auf, andere beruhigen es: eine ruhige
-      finden, ehe man sie braucht."
+      finden, ehe man sie braucht. Bei 100 % ERREGUNG bricht die Eind\xE4mmung."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219907
@@ -410,7 +412,7 @@ MonoBehaviour:
       halten: INJIZIEREN verdichtet ihn, von selbst wird er d\xFCnner.\nJeder Stoff
       weckt ein anderes Gef\xFChl. Manche bringen viel und regen das Objekt auf,
       andere beruhigen es: rechtzeitig wechseln. \xDCber 70 % TOXIZIT\xC4T geben
-      die Dichtungen nach."
+      die Dichtungen nach. Bei 100 % ERREGUNG bricht die Eind\xE4mmung."
     m_Metadata:
       m_Items: []
   - m_Id: 64047928414208

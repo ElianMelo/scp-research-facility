@@ -233,8 +233,9 @@ MonoBehaviour:
     m_Localized: +{0} s DE ENERGIA POR TURNO
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: "+{0} s ANTES DE UMA VIOLA\xC7\xC3O"
+  - m_Id: 707383408300035
+    m_Localized: "Uma equipe treinada na sala ao lado refor\xE7a o que acalma a entidade.
+      A agita\xE7\xE3o dela baixa mais depressa."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -329,9 +330,8 @@ MonoBehaviour:
     m_Localized: "VEDA\xC7\xD5ES REFOR\xC7ADAS"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: "Veda\xE7\xF5es mais grossas ganham tempo com a agita\xE7\xE3o no
-      m\xE1ximo antes que a conten\xE7\xE3o falhe."
+  - m_Id: 707383408300034
+    m_Localized: +{0}% DE CALMA
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -360,8 +360,8 @@ MonoBehaviour:
     m_Localized: "Reserva a diesel da ala fon\xE9tica, ligada a todas as mesas."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: "BLOQUEIO R\xC1PIDO"
+  - m_Id: 707383408300033
+    m_Localized: "RESPOSTA R\xC1PIDA"
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -514,8 +514,9 @@ MonoBehaviour:
     m_Localized: "PERFIL CRIOG\xCANICO"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: "-{0} s DE BLOQUEIO, +{0} s AT\xC9 A VIOLA\xC7\xC3O"
+  - m_Id: 707383408300032
+    m_Localized: "Veda\xE7\xF5es mais grossas a seguram no limite: acima de 80% a
+      agita\xE7\xE3o sobe mais devagar, e sobra mais tempo para acalm\xE1-la."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -527,10 +528,8 @@ MonoBehaviour:
     m_Localized: "PERFIL DE INCINERA\xC7\xC3O"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: "Equipes de resposta treinadas. Os bloqueios acabam antes, e h\xE1
-      mais tempo em agita\xE7\xE3o m\xE1xima at\xE9 a conten\xE7\xE3o falhar e levar
-      junto o conhecimento do turno."
+  - m_Id: 707383387328512
+    m_Localized: "-{0}% DE GANHO DE AGITA\xC7\xC3O ACIMA DE 80%"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

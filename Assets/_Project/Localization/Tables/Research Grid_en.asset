@@ -233,8 +233,9 @@ MonoBehaviour:
     m_Localized: +{0} s POWER PER RUN
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: +{0} s BEFORE A BREACH
+  - m_Id: 707383408300035
+    m_Localized: A drilled team in the next room backs up whatever calms the subject.
+      Its agitation comes down faster.
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -328,9 +329,8 @@ MonoBehaviour:
     m_Localized: REINFORCED SEALS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: Thicker door seals buy time at full agitation before containment
-      fails.
+  - m_Id: 707383408300034
+    m_Localized: +{0}% CALMING
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -359,8 +359,8 @@ MonoBehaviour:
     m_Localized: Diesel backup for the phonetic wing, wired to every desk.
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: RAPID LOCKDOWN
+  - m_Id: 707383408300033
+    m_Localized: RAPID RESPONSE
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -511,8 +511,9 @@ MonoBehaviour:
     m_Localized: CRYOGENIC PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: -{0} s LOCKDOWN, +{0} s BEFORE A BREACH
+  - m_Id: 707383408300032
+    m_Localized: 'Thicker door seals hold it back at the brink: above 80% its agitation
+      climbs more slowly, and there is more time to calm it.'
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -524,10 +525,8 @@ MonoBehaviour:
     m_Localized: INCINERATION PROFILE
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: Drilled response teams. Lockdowns end sooner, and there is more
-      time at full agitation before containment fails and takes the run's knowledge
-      with it.
+  - m_Id: 707383387328512
+    m_Localized: -{0}% AGITATION GAIN ABOVE 80%
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

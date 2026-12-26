@@ -66,9 +66,14 @@ public sealed class ClothPattern : IDisposable
     int[] outside, inside;
 
     public Limb[] Limbs { get; private set; }
+    /// <summary>Along the middle of its beak, from where it leaves the mask to its tip, as the model was bound.</summary>
+    public float3[] Beak { get; private set; }
     public string[] BoneNames { get; private set; }
     public Matrix4x4[] BindPoses { get; private set; }
     public Mesh Source { get; private set; }
+    /// <summary>The body as it was modelled, and as it is under this cloth: drawn in a little where the shawl lies close on it, or it comes through between two threads.</summary>
+    public Mesh Body { get; private set; }
+    public Mesh Tucked { get; private set; }
 
     static readonly Dictionary<Mesh, ClothPattern> cut = new Dictionary<Mesh, ClothPattern>();
 
@@ -102,6 +107,7 @@ public sealed class ClothPattern : IDisposable
     public void Dispose()
     {
         if (!Rest.IsCreated) return;
+        if (Tucked != null) UnityEngine.Object.DestroyImmediate(Tucked);
         Rest.Dispose(); RestNormal.Dispose(); Bones.Dispose(); Weights.Dispose(); Reach.Dispose(); Memory.Dispose(); Parts.Dispose(); Between.Dispose();
         Under.Dispose(); Threads.Dispose(); Folds.Dispose(); Tethers.Dispose(); Coarse.Dispose(); Fine.Dispose();
         CornerPoint.Dispose(); CornerBeside.Dispose(); CornerTangent.Dispose();
@@ -198,6 +204,7 @@ public sealed class ClothPattern : IDisposable
 
         Sew(at, pieces, simulated);
         Measure(cloth, skin, at, pieces);
+        Tuck(skin, at, normals, pieces);
         Draw(weave, place, at, normals, fine);
     }
 
@@ -456,6 +463,18 @@ public sealed class ClothPattern : IDisposable
         float3 skull = Joint("Head");
         var bald = points.Where(p => !p.robe && p.bone == "Head" && p.at.z < skull.z + 0.07f && p.at.y > skull.y).ToArray();
         float crown = bald.Max(p => p.at.y), nape = bald.Min(p => p.at.z), broad = bald.Max(p => math.abs(p.at.x));
+        var beak = points.Where(p => !p.robe && p.bone == "Head" && p.at.z >= skull.z + 0.07f && math.abs(p.at.x) < 0.045f).Select(p => p.at).ToArray();
+        if (beak.Length > 8)
+        {
+            float tip = beak.Max(p => p.z), root = math.lerp(skull.z + 0.07f, tip, 0.3f);
+            Beak = new float3[6];
+            for (int k = 0; k < Beak.Length; k++)
+            {
+                float z = math.lerp(root, tip, k / (Beak.Length - 1f));
+                var ring = beak.OrderBy(p => math.abs(p.z - z)).Take(8).ToArray();
+                Beak[k] = new float3(0f, (ring.Max(p => p.y) + ring.Min(p => p.y)) * 0.5f, z);
+            }
+        }
         limbs.Add(new Limb { name = "Skull", boneA = Array.IndexOf(BoneNames, "Head"), boneB = Array.IndexOf(BoneNames, "Head"), a = new float3(0f, skull.y + 0.03f, nape + broad), b = new float3(0f, crown - broad, nape + broad),
             side = new float3(1f, 0f, 0f), ra = broad, rb = broad, flat = 1f, grip = 0.3f, meets = Part.Hood });
         // None is so thick that the cloth, as it was modelled, would lie in it.
@@ -482,6 +501,50 @@ public sealed class ClothPattern : IDisposable
             limbs[k] = l;
         }
         Limbs = limbs.ToArray();
+    }
+
+    void Tuck(SkinnedMeshRenderer skin, float3[] at, float3[] normals, int[] pieces)
+    {
+        const float room = 0.022f, most = 0.012f, near = 0.035f;
+        Body = skin.sharedMesh;
+        Tucked = UnityEngine.Object.Instantiate(Body);
+        Tucked.name = Body.name + " (tucked)";
+        Tucked.hideFlags = HideFlags.DontSave;
+        var shawl = Enumerable.Range(0, Simulated).Where(i => pieces[i] == 1).ToArray();
+        float low = shawl.Min(i => at[i].y), high = shawl.Max(i => at[i].y);
+        var stands = Stands(skin);
+        var back = stands.inverse;
+        var vertices = Body.vertices;
+        for (int k = 0; k < vertices.Length; k++)
+        {
+            float3 v = stands.MultiplyPoint3x4(vertices[k]);
+            if (v.y < low || v.y > high) continue;
+            float best = near * near;
+            int over = -1;
+            foreach (int i in shawl)
+            {
+                float d = math.distancesq(at[i], v);
+                if (d < best) { best = d; over = i; }
+            }
+            if (over < 0) continue;
+            // Every corner of one place goes the same way, or the skin would come open at its seams.
+            float clear = math.dot(at[over] - v, normals[over]);
+            if (clear > room) continue;
+            vertices[k] = back.MultiplyPoint3x4(v - normals[over] * math.min(most, room - clear));
+        }
+        Tucked.vertices = vertices;
+
+        // Some of the tunic's shoulder was hung on the shawl's own bones. They go where that was once meant to be, and it with them.
+        var names = skin.bones.Select(b => b.name).ToArray();
+        var instead = names.Select((n, i) => n.StartsWith("Shawl") ? Array.IndexOf(names, "Shoulder" + n.Substring(n.Length - 2)) : i).Select((to, i) => to < 0 ? i : to).ToArray();
+        var hung = Body.boneWeights;
+        for (int i = 0; i < hung.Length; i++)
+        {
+            var w = hung[i];
+            (w.boneIndex0, w.boneIndex1, w.boneIndex2, w.boneIndex3) = (instead[w.boneIndex0], instead[w.boneIndex1], instead[w.boneIndex2], instead[w.boneIndex3]);
+            hung[i] = w;
+        }
+        Tucked.boneWeights = hung;
     }
 
     // ---------------------------------------------------------------- how it is drawn

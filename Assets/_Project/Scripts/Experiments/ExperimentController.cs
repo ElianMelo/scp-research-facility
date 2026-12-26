@@ -17,7 +17,7 @@ using UnityEngine;
 public abstract class ExperimentController : MonoBehaviour
 {
     /// <summary>Lost: an interference took the control room (ContainmentInterference); nothing runs again this run.</summary>
-    protected enum Phase { Standby, Running, Breach, Lost }
+    protected enum Phase { Standby, Running, Lost }
 
     [Header("Protocol")]
     [SerializeField] protected Protocol protocol;
@@ -41,19 +41,12 @@ public abstract class ExperimentController : MonoBehaviour
     [SerializeField] protected Transform subjectModel;
     [SerializeField] protected CctvFeedCamera feedCamera;
 
-    [Header("Containment")]
-    [Tooltip("Seconds at full agitation before containment breaks.")]
-    [SerializeField] float breachAfter = 5f;
-    [SerializeField] float breachLockdown = 8f;
-
     protected Phase phase = Phase.Standby;
     protected float elapsed;
     protected float agitation;
     protected bool recording = true;
     protected string session;
 
-    float breachTimer;
-    float lockdownLeft;
     float refreshAt;
     Vector3 subjectRestPosition;
     Quaternion subjectRestRotation;
@@ -70,15 +63,16 @@ public abstract class ExperimentController : MonoBehaviour
 
     protected bool Running => phase == Phase.Running;
     /// <summary>
-    /// How stirred up the subject is, 0 to 1: its agitation, or 1 in a breach. While its interference
+    /// How stirred up the subject is, 0 to 1: its agitation, or 1 once containment is lost. While its interference
     /// lasts it is at least alert, watching the camera. SubjectMotion moves it by this.
     /// </summary>
-    public float Mood => phase == Phase.Breach || phase == Phase.Lost ? 1f : Mathf.Max(agitation, interference != null ? interference.MoodFloor : 0f);
+    public float Mood => phase == Phase.Lost ? 1f : Mathf.Max(agitation, interference != null ? interference.MoodFloor : 0f);
     public float Agitation => agitation;
     public bool IsRunning => phase == Phase.Running;
     /// <summary>Whether the recorders are on: what isn't recorded is worth nothing.</summary>
     public bool IsRecording => recording;
-    public bool InBreach => phase == Phase.Breach;
+    /// <summary>How close it is to breaking out while the experiment runs, 0 to 1: nothing until its agitation is red (BrinkAlarm).</summary>
+    public float Brink => phase == Phase.Running ? Mathf.InverseLerp(RedFrom, Full, agitation) : 0f;
     public bool ContainmentLost => phase == Phase.Lost;
     public Transform Subject => subjectModel;
     public TerminalScreen Screen => screen;
@@ -113,7 +107,7 @@ public abstract class ExperimentController : MonoBehaviour
     public ProtocolStudy Study { get; private set; }
 
     /// <summary>Session events, for the chamber effects (ChamberVfx).</summary>
-    public event System.Action SessionStarted, SessionStopped, Breached, LockdownLifted;
+    public event System.Action SessionStarted, SessionStopped;
     /// <summary>Something was just done to the subject, and how much of it: SubjectMotion answers with its body.</summary>
     public event System.Action<Stimulus, float> Jolted;
 
@@ -125,6 +119,14 @@ public abstract class ExperimentController : MonoBehaviour
     float passive = PassiveRate;
     float knowledgeScale = 1f;
     float agitationScale = 1f;
+    float brinkScale = 1f;
+    float calmingScale = 1f;
+
+    /// <summary>
+    /// Agitation at which containment breaks, there and then (asked for): what the monitor calls 100 %. From RedFrom on
+    /// its bar is red, and the reinforced seals hold it back.
+    /// </summary>
+    const float Full = 0.995f, RedFrom = 0.8f;
 
     /// <summary>The room's protocol and every subject's model in its chamber (by SubjectId).</summary>
     public void ConfigureProtocol(Protocol p, Transform[] models)
@@ -146,6 +148,7 @@ public abstract class ExperimentController : MonoBehaviour
         interference = GetComponent<ContainmentInterference>();
         faults = gameObject.AddComponent<ControlFaults>();
         faults.Configure(this);
+        gameObject.AddComponent<BrinkAlarm>().Configure(this);
         PlaceSubject(Loadout.For(protocol));
         gameObject.AddComponent<PrintedLetters>();
         emotions = gameObject.AddComponent<SubjectEmotions>();
@@ -222,6 +225,8 @@ public abstract class ExperimentController : MonoBehaviour
         passive = PassiveRate + ResearchProgress.Stat(UpgradeStat.PassiveGain);
         knowledgeScale = 1f + ResearchProgress.Stat(UpgradeStat.KnowledgeBonus);
         agitationScale = Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.AgitationReduction));
+        brinkScale = Mathf.Max(0.3f, 1f - ResearchProgress.Stat(UpgradeStat.BrinkReduction));
+        calmingScale = 1f + ResearchProgress.Stat(UpgradeStat.CalmingBonus);
         fittedNow = 0;
         ApplyResearch();
         if (fittedNow > 0) screen.Log(Loc.F("New controls fitted to the desk: {0}.", fittedNow), TerminalScreen.Green);
@@ -281,25 +286,18 @@ public abstract class ExperimentController : MonoBehaviour
                 // Sedatives slow every rise in agitation; what it feels makes it quicker or slower to rise, and stirs or calms it by itself.
                 if (agitation > calm) agitation = calm + (agitation - calm) * agitationScale * emotions.Scale(EmotionMetric.Aggression);
                 float mood = emotions.Stirring;
-                agitation += (emotions.Felt == null ? -Settling : mood > 0f ? mood * agitationScale : mood) * dt;
+                agitation += (emotions.Felt == null ? -Settling : mood > 0f ? mood * agitationScale : mood * calmingScale) * dt;
+                // The seals only count at the brink.
+                float over = Mathf.Max(calm, RedFrom);
+                if (agitation > over) agitation = over + (agitation - over) * brinkScale;
                 Remark(calm);
-                // In training it stays at the brink, where the guide says what would come next.
-                if (agitation >= 0.999f && !TrainingRun.On)
-                {
-                    breachTimer += dt;
-                    if (breachTimer >= breachAfter + ResearchProgress.Stat(UpgradeStat.BreachTolerance) + ResearchProgress.Stat(UpgradeStat.LockdownReduction)) Breach();
-                }
-                else breachTimer = Mathf.Max(0f, breachTimer - dt);
+                // No second chance at the top. Only in training does it stay there, where the guide says what would come next.
+                if (agitation >= Full && !TrainingRun.On) Breach();
                 break;
             case Phase.Standby:
                 pendingAgitation = 0f;
                 // It stays as stirred as it was left: only the experiment can calm it, by what it does to it.
                 Idle(dt);
-                break;
-            case Phase.Breach:
-                Idle(dt);
-                lockdownLeft -= dt;
-                if (lockdownLeft <= 0f) EndLockdown();
                 break;
             case Phase.Lost:
                 Idle(dt);
@@ -308,7 +306,7 @@ public abstract class ExperimentController : MonoBehaviour
         agitation = Mathf.Clamp01(agitation);
         AnimateSubject();
         screen.Recording = recording && phase == Phase.Running;
-        float shake = phase == Phase.Breach ? 0.9f : Mathf.Pow(agitation, 2.5f) * 0.6f;
+        float shake = Mathf.Pow(agitation, 2.5f) * 0.6f;
         if (interference != null) shake = Mathf.Max(shake, interference.Glitch);
         screen.SetGlitch(shake);
 
@@ -325,7 +323,6 @@ public abstract class ExperimentController : MonoBehaviour
     {
         if (phase != Phase.Standby)
         {
-            if (phase == Phase.Breach) screen.Log("LOCKDOWN ACTIVE. Controls refused.", TerminalScreen.Red);
             if (phase != Phase.Running) OnStartRefused();
             return;
         }
@@ -380,25 +377,20 @@ public abstract class ExperimentController : MonoBehaviour
         agitation *= 0.4f;
     }
 
+    /// <summary>
+    /// Its agitation is at 100 %: it breaks out at that moment, the run is lost and its ending begins. Nobody can start
+    /// again after a while, as they could once: an agitation that nobody looks after is what a run is lost by.
+    /// </summary>
     void Breach()
     {
-        phase = Phase.Breach;
-        PowerOff();
-        float drills = ResearchProgress.Stat(UpgradeStat.LockdownReduction);
-        lockdownLeft = Mathf.Max(2f, breachLockdown - drills);
-        breachTimer = 0f;
-        int gone = Ledger.Forfeit();
-        screen.Alert("CONTAINMENT BREACH");
-        screen.Log(Loc.F("{0} CONTAINMENT BREACH.", subjectId), TerminalScreen.Red);
-        screen.Log(Loc.F("Lockdown engaged. All that this run gathered is lost: {0} KNOWLEDGE.", FacilityUi.Num(gone)), TerminalScreen.Red);
-        ResetEnvironment();
-        OnSessionStopped();
-        Breached?.Invoke();
+        agitation = 1f;
+        if (interference != null) interference.Overrun();
+        else LoseContainment(ContainmentInterference.OutOfHand);
     }
 
     /// <summary>
-    /// An interference took the control room (ContainmentInterference): the session is cut off, all that
-    /// the run gathered is lost, the power goes, and nothing runs again this run.
+    /// Containment is gone, to an interference that took the control room or to an agitation of 100 % (ContainmentInterference):
+    /// the session is cut off, all that the run gathered is lost, the power goes, and nothing runs again this run.
     /// </summary>
     public void LoseContainment(string cause)
     {
@@ -431,15 +423,6 @@ public abstract class ExperimentController : MonoBehaviour
 
     /// <summary>Calms the subject (a countermeasure that worked).</summary>
     public void Soothe(float amount) => agitation = Mathf.Max(0f, agitation - amount);
-
-    void EndLockdown()
-    {
-        phase = Phase.Standby;
-        agitation = 0.35f;
-        screen.Alert(null);
-        screen.Log(Loc.F("Lockdown lifted. {0} recontained.", subjectId), TerminalScreen.Amber);
-        LockdownLifted?.Invoke();
-    }
 
     // ---------------------------------------------------------------- power
 
@@ -600,25 +583,26 @@ public abstract class ExperimentController : MonoBehaviour
         screen.SetFooter($"{subjectId}  {BehaviourWord()}");
 
         const string dim = TerminalScreen.Dim;
-        string lockdown = phase == Phase.Breach ? $"  <color={TerminalScreen.Red}>{Mathf.CeilToInt(lockdownLeft)}s</color>" : "";
         var sb = new StringBuilder();
         sb.AppendLine($"<color={ClassColor()}>{subjectId} // {Loc.T(objectClass)}</color>");
-        sb.AppendLine($"<color={dim}>{Loc.T("STATUS")}</color><pos=44%>{StatusWord()}{lockdown}");
+        sb.AppendLine($"<color={dim}>{Loc.T("STATUS")}</color><pos=44%>{StatusWord()}");
         sb.AppendLine($"<color={dim}>{Loc.T("ELAPSED")}</color><pos=44%>{FormatTime(elapsed)}");
         sb.AppendLine($"<color={dim}>{Loc.T("EMOTION")}</color><pos=44%>{emotions.StatusWord()}");
         sb.AppendLine($"<color={dim}>{Loc.T("FILE")}</color><pos=44%>{emotions.FileWord()}");
         sb.Append($"<color={dim}>{Loc.T("PROTOCOL")}</color><pos=44%>{Study.Word()}");
         screen.SetStatus(sb.ToString());
 
-        string objective = (interference != null ? interference.Objective() : null) ?? (phase == Phase.Breach || phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
+        string objective = (interference != null ? interference.Objective() : null) ?? AtTheBrink() ?? (phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
         {
-            Phase.Breach => $"<color={TerminalScreen.Red}>{Loc.F("LOCKDOWN. Controls refused until {0} is recontained.", subjectId)}</color>",
             Phase.Lost => $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>",
             Phase.Running => $"<color={TerminalScreen.Green}>> {Loc.T(RunningHint)}</color>",
             _ => $"<color={TerminalScreen.Amber}>> {Loc.T(StandbyHint)}</color>",
         };
         screen.SetReadout(Loc.T(ReadoutTitle), Readout(), objective);
     }
+
+    /// <summary>What there is to do comes down to one thing once its agitation is red and still going up; null before that.</summary>
+    string AtTheBrink() => phase == Phase.Running && agitation > RedFrom && NeedsCalm ? $"<color={TerminalScreen.Red}>> {Loc.T("Containment breaks at 100% agitation. Calm it now.")}</color>" : null;
 
     string ClassColor() => objectClass switch
     {
@@ -629,8 +613,8 @@ public abstract class ExperimentController : MonoBehaviour
 
     string StatusWord() => (interference != null ? interference.StatusWord() : null) ?? phase switch
     {
-        Phase.Breach => $"<color={TerminalScreen.Red}>{Loc.T("BREACH")}</color>",
         Phase.Lost => $"<color={TerminalScreen.Red}>{Loc.Desk("CONTAINMENT LOST")}</color>",
+        Phase.Running when Brink > 0.25f => $"<color={TerminalScreen.Red}>{Loc.T("CRITICAL")}</color>",
         Phase.Running => $"<color={TerminalScreen.Green}>{Loc.T("UNDER TEST")}</color>",
         _ => $"<color={TerminalScreen.Green}>{Loc.T("CONTAINED")}</color>",
     };
@@ -638,16 +622,16 @@ public abstract class ExperimentController : MonoBehaviour
     protected string BehaviourWord()
     {
         if (Ending.Relief) return $"<color={TerminalScreen.Green}>{Loc.T("DOCILE")}</color>";
-        if (phase == Phase.Breach || phase == Phase.Lost) return $"<color={TerminalScreen.Red}>{Loc.T("HOSTILE")}</color>";
+        if (phase == Phase.Lost) return $"<color={TerminalScreen.Red}>{Loc.T("HOSTILE")}</color>";
         if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>{Loc.T("WATCHING")}</color>";
-        if (agitation > 0.8f) return $"<color={TerminalScreen.Red}>{Loc.T("AGGRESSIVE")}</color>";
+        if (agitation > RedFrom) return $"<color={TerminalScreen.Red}>{Loc.T("AGGRESSIVE")}</color>";
         if (agitation > 0.5f) return $"<color={TerminalScreen.Amber}>{Loc.T("AGITATED")}</color>";
         if (agitation > 0.2f) return Loc.T("ALERT");
         return Loc.T("DORMANT");
     }
 
     protected string AgitationLine() =>
-        $"{Loc.T("AGITATION")} {TerminalScreen.Meter(agitation, 16, agitation > 0.8f ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
+        $"{Loc.T("AGITATION")} {TerminalScreen.Meter(agitation, 16, agitation > RedFrom ? TerminalScreen.Red : agitation > 0.5f ? TerminalScreen.Amber : TerminalScreen.Green)} {agitation * 100f:0}%";
 
     protected static string FormatTime(float seconds)
     {
@@ -659,7 +643,7 @@ public abstract class ExperimentController : MonoBehaviour
     void AnimateSubject()
     {
         if (subjectModel == null || subjectMotion) return;
-        float a = phase == Phase.Breach ? 1f : agitation;
+        float a = Mood;
         float t = Time.time;
         float yaw = (Mathf.PerlinNoise(t * (0.4f + a * 2f), 1.3f) - 0.5f) * 50f * a;
         float jitter = a > 0.6f ? (Mathf.PerlinNoise(t * 18f, 7.7f) - 0.5f) * 0.05f * a : 0f;
@@ -703,7 +687,7 @@ public abstract class ExperimentController : MonoBehaviour
     protected virtual void ResetEnvironment() { }
     protected virtual void OnSessionStarted() { }
     protected virtual void OnSessionStopped() { }
-    /// <summary>A start was refused (lockdown, or an interference in the control room): put the start control back.</summary>
+    /// <summary>A start was refused (containment is lost, or an interference is in the control room): put the start control back.</summary>
     protected virtual void OnStartRefused() { }
 
     // ---------------------------------------------------------------- the subject's reactions

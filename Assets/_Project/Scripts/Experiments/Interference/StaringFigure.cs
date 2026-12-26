@@ -423,6 +423,14 @@ public class StaringFigure
         }
     }
 
+    /// <summary>The middle of its trunk, which is often to be seen where its face isn't.</summary>
+    public Vector3 ChestPoint()
+    {
+        if (Beast != null) return Beast.Chest;
+        var bone = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Chest) ?? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
+        return bone != null ? bone.position : Vector3.Lerp(HeadPoint(), Root.position, 0.3f);
+    }
+
     /// <summary>Where its face is, for a camera to aim at.</summary>
     public Vector3 HeadPoint()
     {

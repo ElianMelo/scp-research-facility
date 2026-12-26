@@ -229,10 +229,6 @@ MonoBehaviour:
     m_Key: +{0} s POWER PER RUN
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Key: +{0} s BEFORE A BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338255925
     m_Key: -{0}% AGITATION GAIN
     m_Metadata:
@@ -286,10 +282,6 @@ MonoBehaviour:
     m_Key: REINFORCED SEALS
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Key: Thicker door seals buy time at full agitation before containment fails.
-    m_Metadata:
-      m_Items: []
   - m_Id: 56338255947
     m_Key: SEDATIVE AEROSOL
     m_Metadata:
@@ -314,10 +306,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56338255952
     m_Key: Diesel backup for the phonetic wing, wired to every desk.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56338255953
-    m_Key: RAPID LOCKDOWN
     m_Metadata:
       m_Items: []
   - m_Id: 56338255955
@@ -657,16 +645,6 @@ MonoBehaviour:
     m_Key: 'Fits the last phrase cartridge: What do you want?'
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Key: Drilled response teams. Lockdowns end sooner, and there is more time at
-      full agitation before containment fails and takes the run's knowledge with
-      it.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52956863238144
-    m_Key: -{0} s LOCKDOWN, +{0} s BEFORE A BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 52956863238145
     m_Key: What the sensors send is packed tighter. All that a run gathers counts
       for more.
@@ -832,6 +810,28 @@ MonoBehaviour:
   - m_Id: 282919369543680
     m_Key: What is said in anger or despair brings in up to half as much again, for
       as long as it is heard. It provokes as before.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383387328512
+    m_Key: -{0}% AGITATION GAIN ABOVE 80%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383408300032
+    m_Key: 'Thicker door seals hold it back at the brink: above 80% its agitation
+      climbs more slowly, and there is more time to calm it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383408300033
+    m_Key: RAPID RESPONSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383408300034
+    m_Key: +{0}% CALMING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 707383408300035
+    m_Key: A drilled team in the next room backs up whatever calms the subject. Its
+      agitation comes down faster.
     m_Metadata:
       m_Items: []
   m_Metadata:

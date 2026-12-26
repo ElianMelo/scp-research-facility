@@ -290,7 +290,7 @@ public class TrainingGuide : MonoBehaviour
     Order Danger(Order o)
     {
         if (room.Agitation < 0.85f) return o;
-        o.Why = Loc.T("TOO FAR. In a real run containment would break in a moment, and all of this would be lost. COLD, on its target, calms it.");
+        o.Why = Loc.T("TOO FAR. In a real run containment breaks at 100%, and all of this is lost at once. COLD, on its target, calms it.");
         o.Tone = TrainingCard.Tone.Danger;
         return o;
     }

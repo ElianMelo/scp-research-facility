@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using float4 = Unity.Mathematics.float4;
 
 /// <summary>
 /// SCP-049, "The Plague Doctor". It is courteous, it believes it is curing people, and it is gentle about it. So: a knock
@@ -140,7 +141,7 @@ public sealed class Ending049 : Ending
         {
             var to = Vector3.ProjectOnPlane(doctor.Head - eye, Vector3.up).normalized;
             var aside = Vector3.Cross(Vector3.up, to);          // the operator's right, which is its left
-            float show = Smooth(0.5f, 1.9f, t), go = Smooth(2.5f, touch, t);
+            float show = Goes(0.45f, 1.9f, t), go = Goes(2.45f, touch, t);
             // Their eyes go with it, and come back to the mask.
             Look(Vector3.Lerp(doctor.Head + Vector3.down * 0.03f, doctor.Arms != null ? doctor.Arms.At(true) : doctor.Hand(true), 0.42f * Smooth(0.7f, 1.8f, t) * (1f - Smooth(2.7f, 3.7f, t))), 0.7f);
             Zoom(BaseFov - 9f, 2.5f);
@@ -150,15 +151,16 @@ public sealed class Ending049 : Ending
             doctor.Watch(eye, 1f, 0.6f, 21f - 6f * go);
             if (At(0.55f)) Say(afraid, "Do not be afraid.", 0.85f, doctor.Head, 0.97f);
 
-            var held = eye + to * 0.46f - aside * 0.085f + Vector3.down * 0.115f;
+            var held = eye + to * 0.45f - aside * 0.13f + Vector3.down * 0.135f;
             var turn = eye + to * 0.27f - aside * 0.15f + Vector3.down * 0.17f;
             var neck = eye + to * 0.075f - aside * 0.075f + Vector3.down * 0.175f;
             // One curve through the three, and never quite steady: it is held up by somebody.
             var hand = Vector3.Lerp(Vector3.Lerp(held, turn, go), Vector3.Lerp(turn, neck, go), go);
             hand += (Vector3.up * Mathf.Sin(t * 1.9f) + aside * Mathf.Sin(t * 1.3f + 1f)) * 0.004f * (1f - go);
-            var openTo = Vector3.Slerp((Vector3.up * 0.9f - to * 0.42f - aside * 0.12f).normalized, (-to * 0.93f + Vector3.up * 0.33f + aside * 0.12f).normalized, go);
-            var palm = Vector3.Slerp((-to + aside * 0.35f + Vector3.up * 0.1f).normalized, (aside + Vector3.up * 0.18f).normalized, Smooth(2.4f, 3.7f, t));
-            var shape = SubjectArms.Shape.Lerp(SubjectArms.Shape.Lerp(SubjectArms.Shape.Loose, SubjectArms.Shape.Open, Smooth(1.0f, 1.9f, t)), SubjectArms.Shape.Feels, Smooth(2.6f, 3.8f, t));
+            var openTo = Vector3.Slerp((Vector3.up * 0.93f - to * 0.24f - aside * 0.07f).normalized, (-to * 0.93f + Vector3.up * 0.33f + aside * 0.12f).normalized, go);
+            var palm = Vector3.Slerp((aside * 0.70f - to * 0.62f - Vector3.up * 0.06f).normalized, (aside + Vector3.up * 0.18f).normalized, Smooth(2.4f, 3.7f, t));
+            // It opens on its way, and is open before it is there; and it is two fingers before it touches them.
+            var shape = HandPose.Lerp(HandPose.Lerp(HandPose.Loose, HandPose.Open, Goes(0.75f, 1.75f, t)), HandPose.Feels, Goes(2.6f, 3.7f, t));
             if (doctor.Arms != null) doctor.Arms.Reach(true, hand, openTo, palm, shape, show, 0.45f);
             else doctor.Reach(true, hand, show, openTo);
 
@@ -279,7 +281,7 @@ public sealed class Ending049 : Ending
     /// <summary>It stands and breathes, and from t = 0 on it bows, a hand on its heart: down in a second, held, and up again.</summary>
     static void Bow(EndingActor doctor, float t, float degrees)
     {
-        float down = Smooth(0.35f, 1.5f, t) * (1f - Smooth(1.95f, 3.2f, t)), hand = Smooth(0f, 0.95f, t) * (1f - Smooth(2.2f, 3.4f, t));
+        float down = Smooth(0.35f, 1.5f, t) * (1f - Smooth(1.95f, 3.2f, t)), hand = Goes(0f, 1.05f, t) * (1f - Goes(2.2f, 3.4f, t));
         doctor.Live(1f - down);
         doctor.Stoop(degrees * down);
         if (doctor.Arms == null || hand <= 0f || doctor.Rig == null) return;
@@ -288,8 +290,18 @@ public sealed class Ending049 : Ending
         var chest = doctor.Chest;
         var (up, ahead) = (chest.up, chest.ahead);
         doctor.Arms.Reach(true, chest.at + ahead * 0.17f - side * 0.035f + up * 0.02f, (-side * 0.86f + up * 0.45f + ahead * 0.12f).normalized, (-ahead - side * 0.1f).normalized,
-            new SubjectArms.Shape(0.1f, 0.1f, 0.12f, 0.16f, 0.2f, 0.25f), hand, 0.75f);
+            HandPose.Flat, hand, 0.75f);
     }
+
+    /// <summary>The way a hand goes from one place to another (0 to 1): off quickly and to rest slowly, fastest a little before the middle (Flash and Hogan's smoothest way, leaning forward as a reach does).</summary>
+    static float Goes(float from, float to, float t)
+    {
+        float u = 1f - Mathf.Pow(1f - Mathf.Clamp01((t - from) / (to - from)), 1.25f);
+        return u * u * u * (u * (6f * u - 15f) + 10f);
+    }
+
+    /// <summary>Laid on them without a thought.</summary>
+    static readonly HandPose Rests = new HandPose(new float4(16, 22, 13, -9), new float4(18, 26, 15, 0), new float4(21, 30, 18, 16), new float4(22, 32, 19, 26), new float4(-12, 34, 40, 14), 10, 0.7f);
 
     /// <summary>
     /// A moment on the table: the lids come half up, it is at work over them, and they go down again. found: it has what it
@@ -310,7 +322,8 @@ public sealed class Ending049 : Ending
             var face = doctor.Head;
             Look(Vector3.Lerp(face, table - cut * 0.4f + Vector3.up * 0.3f, 0.3f), 1.5f);
             roll = -24f;
-            float open = Smooth(0f, 1.3f, t) * (1f - Smooth(seconds - 1.2f, seconds - 0.1f, t));
+            // The first time it is its hand that shuts them.
+            float open = Smooth(0f, 1.3f, t) * (1f - (found ? Smooth(seconds - 1.2f, seconds - 0.1f, t) : Smooth(4.7f, 5.5f, t)));
             lids = 1f - open * (0.80f - shut + 0.07f * Mathf.Sin(t * 5.3f) * Mathf.Sin(t * 1.9f));
             blur = soft * (1f - 0.35f * Smooth(1f, 2.6f, t)) + 0.35f * (1f - open);
             twice = 0.5f * soft + 0.25f * (1f - open);
@@ -318,20 +331,44 @@ public sealed class Ending049 : Ending
             tunnel = 0.22f;
 
             var chest = table - cut * 0.33f + Vector3.up * 0.13f;
-            var raised = table - cut * 0.20f - side * 0.15f + Vector3.up * 0.40f;
-            // The left holds them down; when it speaks, it goes to their brow and stays there.
-            float brow = found ? 0f : Smooth(0.9f, 2.3f, t) * (1f - Smooth(4.3f, 5.6f, t));
-            var press = chest + side * 0.10f + Vector3.up * 0.01f * pull;
-            var calm = table + side * 0.10f + cut * 0.10f + Vector3.up * 0.10f;
-            var left = Vector3.Lerp(press, calm, brow) + Vector3.up * 0.09f * Mathf.Sin(brow * Mathf.PI);
-            // The right works: in, and up with a pull. Or it has found something.
-            var right = Vector3.Lerp(chest - side * 0.07f + Vector3.up * (0.02f + 0.075f * pull) - side * 0.03f * pull, raised + Vector3.up * 0.004f * Mathf.Sin(t * 3f), 1f - work);
+            // Up in their picture is over their head.
+            var sight = (face - eye).normalized;
+            var above = Vector3.ProjectOnPlane(cut, sight).normalized;
+            // The right works: a stitch goes in, and the thread is drawn up and out to its side; it waits while it speaks.
+            float busy = found ? work : 1f - Goes(1.1f, 1.6f, t);
+            float stitch = Mathf.Repeat(t + 0.45f, 2.3f), drawn = Goes(0.35f, 1.35f, stitch) * (1f - Goes(1.55f, 2.25f, stitch)) * busy;
+            var right = chest - side * (0.06f + 0.10f * drawn) + Vector3.up * (0.02f + 0.17f * drawn) - cut * 0.02f * drawn;
+            var rightAlong = Vector3.Slerp((cut * 0.55f - Vector3.up * 0.8f + side * 0.25f).normalized, (cut * 0.75f + Vector3.up * 0.05f + side * 0.6f).normalized, drawn);
+            var rightFaces = Vector3.Slerp((side * 0.8f - Vector3.up * 0.3f - cut * 0.4f).normalized, (side * 0.45f - Vector3.up * 0.85f - cut * 0.2f).normalized, drawn);
+            // The left holds them down. When it speaks to them it comes up from there and is laid on their forehead, as one does
+            // with a child in a fever, strokes it once, and then slides down and shuts their eyes, as one does for the dead.
+            // It goes there with its palm down and its fingers across all the way: a hand that is held up open waves.
+            float comes = found ? 0f : Goes(0.7f, 2.6f, t), over = found ? 0f : Goes(3.9f, 5.5f, t);
+            var press = chest + side * 0.05f + Vector3.up * (0.005f + 0.008f * pull * busy) - cut * 0.05f;
+            float strokes = Smooth(2.5f, 3.2f, t) - Smooth(3.2f, 3.9f, t);
+            var brow = eye + sight * 0.145f + side * (0.05f + 0.022f * strokes) + above * (0.085f + 0.012f * strokes);
+            var shuts = eye + sight * 0.10f + side * 0.03f - above * 0.02f;
+            // Out to its side and round, not through the mask's place in the light.
+            var round = (eye + sight * 0.28f + side * 0.14f - above * 0.02f) * 2f - (press + brow) * 0.5f;
+            var left = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(press, round, comes), Vector3.Lerp(round, brow, comes), comes), shuts, over);
+            var leftAlong = Vector3.Slerp(Vector3.Slerp((cut * 0.35f - Vector3.up * 0.25f - side * 0.85f).normalized, (above * 0.30f - side * 0.94f - sight * 0.10f).normalized, comes), (above * 0.22f - side * 0.97f).normalized, over);
+            var leftFaces = Vector3.Slerp(Vector3.Slerp((Vector3.down + cut * -0.1f).normalized, (-sight * 0.98f - above * 0.12f).normalized, comes), (-sight - above * 0.08f).normalized, over);
+            var leftShape = HandPose.Lerp(Rests, HandPose.Flat, comes);
+            if (found)
+            {
+                // It has something: up into the light before its mask, turned this way and that between finger and thumb. The
+                // two point at the mask, so that they are seen from their side and it can be told what they do.
+                float up = Goes(1.0f, 2.35f, t), turns = Mathf.Sin((t - 2.3f) * 1.55f) * Smooth(2.3f, 3.1f, t);
+                var held = eye + sight * 0.44f - side * 0.148f + above * (0.05f + 0.004f * Mathf.Sin(t * 2.3f));
+                right = Vector3.Lerp(right, held, up);
+                var points = (above * 0.60f + side * 0.70f + sight * 0.25f).normalized;
+                rightAlong = Vector3.Slerp(rightAlong, points, up);
+                rightFaces = Vector3.Slerp(rightFaces, Quaternion.AngleAxis(16f * turns, points) * (side - above - sight).normalized, up);
+            }
             if (doctor.Arms != null)
             {
-                doctor.Arms.Reach(false, left, Vector3.Slerp((cut * 0.75f - Vector3.up * 0.5f - side * 0.35f).normalized, (cut * 0.95f - Vector3.up * 0.1f - side * 0.15f).normalized, brow), (Vector3.down + cut * -0.1f).normalized,
-                    SubjectArms.Shape.Lerp(new SubjectArms.Shape(0.1f, 0.18f, 0.2f, 0.24f, 0.28f, 0.6f), SubjectArms.Shape.Loose, brow), 1f, 0.6f);
-                doctor.Arms.Reach(true, right, Vector3.Slerp((cut * 0.55f - Vector3.up * 0.8f + side * 0.2f).normalized, (Vector3.up * 0.72f + cut * 0.5f + side * 0.25f).normalized, 1f - work),
-                    Vector3.Slerp((side * 0.8f - Vector3.up * 0.3f - cut * 0.4f).normalized, (cut * -0.4f + side * 0.85f).normalized, 1f - work), SubjectArms.Shape.Holds, 1f, 0.55f);
+                doctor.Arms.Reach(false, left, leftAlong, leftFaces, leftShape, 1f, 0.6f);
+                doctor.Arms.Reach(true, right, rightAlong, rightFaces, HandPose.Holds, 1f, 0.55f);
             }
             // It looks at what it is doing, and at them when it speaks to them.
             var watched = found ? Vector3.Lerp(chest, doctor.Arms != null ? doctor.Arms.At(true) + Vector3.up * 0.06f : chest, 1f - work) : t > 1.0f && t < 4.4f ? eye : chest;

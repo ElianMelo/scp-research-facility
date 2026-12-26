@@ -128,7 +128,7 @@ public static class EmotionCatalog
             .Worth(EmotionMetric.Knowledge, 1.45f, 1.8f)
             .By(T, Stimulus.Heated).By(P, Stimulus.SaidHello).By(R, Stimulus.Visible).By(C, Stimulus.Glycerol)
             .Said(Stimulus.SaidHelp, VoiceMap.Joy, 0.75f, 0.59f),
-        On(Emotion.Sadness, "{0} sits with its hands open and names its patients.", "TouchBeak,LookAbout")
+        On(Emotion.Sadness, "{0} sits with its hands open and names its patients.", "TouchBeak,Refuse")
             .By(T, Stimulus.Chilled).By(P, Stimulus.Silence).By(R, Stimulus.Microwave).By(C, Stimulus.Caustic)
             .Said(Stimulus.SaidWant, VoiceMap.Sadness, -0.95f, -0.56f).Said(Stimulus.SaidHello, VoiceMap.Sadness, -0.33f, -0.79f),
         On(Emotion.Fear, "{0} backs away from the grille. \"It is in the air, doctor.\"", "Recoil")
@@ -138,7 +138,7 @@ public static class EmotionCatalog
             .Worth(EmotionMetric.Knowledge, 1.8f, 2.3f)
             .By(T, Stimulus.Incinerated).By(P, Stimulus.SaidName).By(R, Stimulus.Gamma).By(C, Stimulus.Acid)
             .Said(Stimulus.SaidWant, VoiceMap.Anger, -0.93f, 0.38f),
-        On(Emotion.Surprise, "{0} drops an instrument and does not pick it up.", "Examine,LookAbout")
+        On(Emotion.Surprise, "{0} drops an instrument and does not pick it up.", "LookAbout")
             .By(T, Stimulus.Cryogenic).By(P, Stimulus.SaidAge).By(R, Stimulus.XRay).By(C, Stimulus.Oil)
             .Said(Stimulus.SaidHello, VoiceMap.Joy, 0.93f, 0.20f).Said(Stimulus.SaidHello, VoiceMap.Despair, 0.38f, 0.94f),
         On(Emotion.Disgust, "{0} holds a cloth to its mask. \"The stench of it.\"", "Refuse,Cough")

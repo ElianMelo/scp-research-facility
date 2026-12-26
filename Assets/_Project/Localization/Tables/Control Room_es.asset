@@ -643,10 +643,6 @@ MonoBehaviour:
     m_Localized: FALLO
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: BRECHA
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: EN PRUEBA
     m_Metadata:
@@ -855,10 +851,6 @@ MonoBehaviour:
     m_Localized: Elige agente y modo, pulsa INICIAR y luego INYECTAR.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: CIERRE. Controles bloqueados hasta contener de nuevo a {0}.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: "GOLP\xC9ALO hasta que se encienda"
     m_Metadata:
@@ -906,10 +898,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: 'Controles nuevos instalados en la mesa: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: CIERRE ACTIVO. Controles bloqueados.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -961,16 +949,8 @@ MonoBehaviour:
     m_Localized: PROTOCOLO DE EMERGENCIA ACTIVADO.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: "BRECHA DE CONTENCI\xD3N"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: "BRECHA DE CONTENCI\xD3N: {0}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: Cierre levantado. {0} contenido de nuevo.
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1103,8 +1083,9 @@ MonoBehaviour:
     m_Localized: '{0} se vuelve hacia el altavoz.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: CIERRE ACTIVO. Enlace de audio cortado.
+  - m_Id: 707385643864065
+    m_Localized: "Al 100\_% de agitaci\xF3n la contenci\xF3n se rompe. C\xE1lmalo
+      ya."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1187,8 +1168,8 @@ MonoBehaviour:
     m_Localized: "Ventilaci\xF3n apagada."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: CIERRE ACTIVO. Dosificadores bloqueados.
+  - m_Id: 707385643864064
+    m_Localized: "AGITACI\xD3N AL 100\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2424,9 +2405,8 @@ MonoBehaviour:
       doble."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: "Cierre activado. Se pierde todo lo que reuni\xF3 este turno: {0}
-      DE CONOCIMIENTO."
+  - m_Id: 707383618015232
+    m_Localized: "CR\xCDTICO"
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

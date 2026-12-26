@@ -321,7 +321,8 @@ MonoBehaviour:
       ogni secondo; non serve fermarsi per riceverla.\nLa leva TEMPERATURA indica
       dove porta la camera: a sinistra pi\xF9 freddo, a destra pi\xF9 caldo. Tieni
       TEMP sulla MIRA.\nOgni profilo suscita un'altra emozione. Alcune rendono e
-      agitano il soggetto, altre lo calmano: cambia in tempo."
+      agitano il soggetto, altre lo calmano: cambia in tempo. Al 100 % di AGITAZIONE
+      il contenimento cede."
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025600
@@ -353,8 +354,9 @@ MonoBehaviour:
       La prima apre la sessione, e da l\xEC in poi la conoscenza arriva ogni secondo.\nFinch\xE9
       si sente ancora, la frase e il suo tono insieme suscitano un'emozione, e cos\xEC
       il silenzio. Alcune rendono e agitano il soggetto, altre lo calmano: cambia
-      in tempo.\nSINTONIA dice quanto frase, intonazione e portante sono vicine a
-      ci\xF2 che il soggetto aspetta. Una buona rende di pi\xF9 finch\xE9 dura."
+      in tempo. Al 100 % di AGITAZIONE il contenimento cede.\nSINTONIA dice quanto
+      frase, intonazione e portante sono vicine a ci\xF2 che il soggetto aspetta.
+      Una buona rende di pi\xF9 finch\xE9 dura."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -390,7 +392,8 @@ MonoBehaviour:
       la DOSE.
 
       Ogni emissione suscita un''altra emozione. Alcune rendono e
-      agitano il soggetto, altre lo calmano: trovane una calma prima che ti serva.'
+      agitano il soggetto, altre lo calmano: trovane una calma prima che ti serva.
+      Al 100 % di AGITAZIONE il contenimento cede.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219907
@@ -422,7 +425,8 @@ MonoBehaviour:
       ogni secondo, e pi\xF9 in fretta quanto pi\xF9 denso \xE8 il vapore.\nTieni
       il vapore sulla MIRA: INIETTA lo addensa, e da solo si dirada.\nOgni agente
       suscita un'altra emozione. Alcune rendono e agitano il soggetto, altre lo calmano:
-      cambia in tempo. Oltre il 70 % di TOSSICIT\xC0 le guarnizioni cedono."
+      cambia in tempo. Oltre il 70 % di TOSSICIT\xC0 le guarnizioni cedono. Al 100
+      % di AGITAZIONE il contenimento cede."
     m_Metadata:
       m_Items: []
   - m_Id: 64047928414208

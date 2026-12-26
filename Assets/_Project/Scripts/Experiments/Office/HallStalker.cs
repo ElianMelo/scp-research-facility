@@ -214,16 +214,33 @@ public partial class HallStalker : MonoBehaviour
     {
         seen = false;
         bool inBeam = false;
-        if (Out && eye != null)
+        // It stands right in the shutter's place while it beats on it: there is steel between.
+        bool behind = Out && spot != null && spot.place == Office.Place.Door && spot.door >= 0 && spot.door < office.Doors.Length && office.Doors[spot.door].Shut && Style != SubjectMotion.Style.Phaser;
+        if (Out && !behind && eye != null)
         {
-            var head = figure.HeadPoint();
-            var p = eye.WorldToViewportPoint(head);
-            // Its head or either shoulder: a mullion in front of its face doesn't hide it.
-            var side = eye.transform.right * 0.2f;
-            var from = eye.transform.position;
-            if (p.z > 0f && p.x > -0.02f && p.x < 1.02f && p.y > -0.05f && p.y < 1.05f && (Clear(from, head) || Clear(from, head + side) || Clear(from, head - side) || Clear(from, head + Vector3.up * 0.12f)))
+            // Its head, either shoulder or its chest: neither a mullion in front of its face nor the monitor hides all of it.
+            Vector3 head = figure.HeadPoint(), chest = figure.ChestPoint(), side = eye.transform.right * 0.2f, from = eye.transform.position;
+            parts[0] = head;
+            parts[1] = head + side;
+            parts[2] = head - side;
+            parts[3] = head + Vector3.up * 0.12f;
+            parts[4] = chest;
+            bool inSight = false;
+            foreach (var part in parts)
             {
-                inBeam = flashlight != null && flashlight.Lights(head);
+                var p = eye.WorldToViewportPoint(part);
+                if (p.z <= 0f || p.x < -0.02f || p.x > 1.02f || p.y < -0.05f || p.y > 1.05f || !Clear(from, part)) continue;
+                inSight = true;
+                if (flashlight == null) break;
+                flashlight.Meets(part);
+                if (!flashlight.Lights(part, HeadSize)) continue;
+                inBeam = true;
+                // It burns from where the light first fell on it.
+                if (lit <= 0f) burnsAt = part - head;
+                break;
+            }
+            if (inSight)
+            {
                 bool light = inBeam || spot == null || spot.place == Office.Place.Behind || spot.lamp < 0 || office.Lamps[spot.lamp].Level > 0.12f;
                 seen = light;
             }
@@ -236,7 +253,7 @@ public partial class HallStalker : MonoBehaviour
         unseenFor = seen ? 0f : unseenFor + dt;
         // Held on it, the light takes it apart; taken off too soon, it closes up again.
         lit = inBeam ? lit + dt * flashlight.Level : Mathf.Max(0f, lit - dt * 0.6f);
-        if (Out) undone.Set(lit / BurnFor, figure.HeadPoint(), flashlight != null ? flashlight.Beam.transform.forward : Vector3.forward);
+        if (Out) undone.Set(lit / BurnFor, figure.HeadPoint() + burnsAt, flashlight != null ? flashlight.Beam.transform.forward : Vector3.forward);
         // The first time it is seen close to, the operator's heart is heard. Nothing louder: a run has no jumpscares.
         if (seen && !stung && spot != null && spot.place >= Office.Place.Hall)
         {
@@ -246,6 +263,10 @@ public partial class HallStalker : MonoBehaviour
         }
     }
 
+    /// <summary>From the middle of a head to its rim, for the flashlight (metres).</summary>
+    internal const float HeadSize = 0.13f;
+    readonly Vector3[] parts = new Vector3[5];
+    Vector3 burnsAt;
     static readonly RaycastHit[] between5 = new RaycastHit[24];
 
     internal static bool Clear(Vector3 from, Vector3 to)

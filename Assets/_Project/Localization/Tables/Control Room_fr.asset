@@ -643,10 +643,6 @@ MonoBehaviour:
     m_Localized: PANNE
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: "BR\xC8CHE"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: EN TEST
     m_Metadata:
@@ -856,10 +852,6 @@ MonoBehaviour:
     m_Localized: Choisissez agent et mode, pressez MARCHE, puis INJECTER.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: "CONFINEMENT. Commandes refus\xE9es tant que {0} n'est pas repris."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: "FRAPPEZ jusqu'\xE0 ce qu'il s'allume"
     m_Metadata:
@@ -907,10 +899,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: "Nouvelles commandes mont\xE9es sur le pupitre\_: {0}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: "CONFINEMENT ACTIF. Commandes refus\xE9es."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -962,16 +950,8 @@ MonoBehaviour:
     m_Localized: "PROTOCOLE D'URGENCE ENCLENCH\xC9."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: "BR\xC8CHE DE CONFINEMENT"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: "BR\xC8CHE DE CONFINEMENT\_: {0}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: "Confinement lev\xE9. {0} repris."
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1106,8 +1086,8 @@ MonoBehaviour:
     m_Localized: '{0} se tourne vers le haut-parleur.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: "CONFINEMENT ACTIF. Liaison audio coup\xE9e."
+  - m_Id: 707385643864065
+    m_Localized: "\xC0 100\_% d'agitation, le confinement c\xE8de. Calmez-le maintenant."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1190,8 +1170,8 @@ MonoBehaviour:
     m_Localized: "Ventilation coup\xE9e."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: "CONFINEMENT ACTIF. Doseurs verrouill\xE9s."
+  - m_Id: 707385643864064
+    m_Localized: "AGITATION \xC0 100\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2431,9 +2411,8 @@ MonoBehaviour:
     m_Localized: "NOUVELLE COMBINAISON AU DOSSIER : {0} / {1}. Savoir compt\xE9 double."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: "Confinement enclench\xE9. Tout ce que la session a recueilli est
-      perdu : {0} DE SAVOIR."
+  - m_Id: 707383618015232
+    m_Localized: CRITIQUE
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

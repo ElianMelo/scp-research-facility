@@ -396,10 +396,6 @@ MonoBehaviour:
     m_Key: SESSIONS RUN
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Key: BREACHES
-    m_Metadata:
-      m_Items: []
   - m_Id: 104883130378
     m_Key: INTERFERENCES
     m_Metadata:
@@ -1975,11 +1971,6 @@ MonoBehaviour:
     m_Key: STAY ON THE TARGET UNTIL AGITATION IS LOW
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Key: TOO FAR. In a real run containment would break in a moment, and all of
-      this would be lost. COLD, on its target, calms it.
-    m_Metadata:
-      m_Items: []
   - m_Id: 264470484324366
     m_Key: 'Knowledge comes in every second: what this run has, how fast, and what
       multiplies it. The first time that a choice brings out an emotion there is
@@ -2164,6 +2155,23 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 494593879937024
     m_Key: HOLD TO SKIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477254299648
+    m_Key: CONTAINMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Key: HELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Key: LOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477279465472
+    m_Key: TOO FAR. In a real run containment breaks at 100%, and all of this is
+      lost at once. COLD, on its target, calms it.
     m_Metadata:
       m_Items: []
   m_Metadata:

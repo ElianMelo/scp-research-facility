@@ -419,8 +419,8 @@ MonoBehaviour:
     m_Localized: SESSIONS RUN
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Localized: BREACHES
+  - m_Id: 718477254299648
+    m_Localized: CONTAINMENT
     m_Metadata:
       m_Items: []
   - m_Id: 104883130378
@@ -2000,9 +2000,9 @@ MonoBehaviour:
     m_Localized: STAY ON THE TARGET UNTIL AGITATION IS LOW
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Localized: TOO FAR. In a real run containment would break in a moment, and
-      all of this would be lost. COLD, on its target, calms it.
+  - m_Id: 718477279465472
+    m_Localized: TOO FAR. In a real run containment breaks at 100%, and all of this
+      is lost at once. COLD, on its target, calms it.
     m_Metadata:
       m_Items: []
   - m_Id: 264470484324366
@@ -2186,6 +2186,14 @@ MonoBehaviour:
     m_Localized: 'Broadcast phrases and mix the tone they are said in. Phrase and
       tone together, and silence too, bring out an emotion of the subject: some pay,
       others calm it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Localized: HELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Localized: LOST
     m_Metadata:
       m_Items: []
   references:

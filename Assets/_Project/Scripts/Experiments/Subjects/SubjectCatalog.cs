@@ -461,11 +461,11 @@ public static class SubjectCatalog
             .Provokes(Anomaly.TheCured, Stimulus.Irritant, 0.03f).Provokes(Anomaly.TheCured, Stimulus.Flash, 0.15f)
             .Provokes(Anomaly.TheCured, Stimulus.Purge, 0.1f)
             // A doctor on his rounds: hands folded, unhurried, courteous; hands behind his back once something
-            // interests him; stiff when he is crossed; and in the end coming with his hands out to cure you.
-            .Carries(0, "StandFolded,Idle", "Stroll", 0.5f, 45f, "TouchBeak,Examine,LookAbout", 9f)
+            // interests him; stiff when he is crossed; and in the end coming with one hand held out, to cure you (SubjectMotion).
+            .Carries(0, "StandFolded,Idle", "Stroll", 0.5f, 45f, "TouchBeak,Nod,LookAbout", 9f)
             .Carries(1, "StandBehind,StandFolded", "Pace", 0.8f, 60f, "Talk2,Ask1,TouchBeak,LookAbout", 7f)
             .Carries(2, "StandStiff,StandBehind", "Stalk", 0.85f, 90f, "Talk3,Refuse,Ask2,Offended", 4f)
-            .Carries(3, "StandStiff", "Reach", 0.7f, 130f, "Rebuke,Offended,Beckon", 1.6f)
+            .Carries(3, "StandStiff", "Stalk", 0.7f, 130f, "Rebuke,Offended,Beckon", 1.6f)
             // It hears a phrase out, then answers it.
             .Answers(Stimulus.Voice, "Talk1,Talk2,Talk3,Nod", 1, 1f).Answers(Stimulus.Question, "Ask1,Ask2", 2, 1f)
             .Answers(Stimulus.Plea, "Beckon", 3, 0.9f).Answers(Stimulus.Fear, "Beckon", 2, 0.9f)
@@ -473,13 +473,13 @@ public static class SubjectCatalog
             .Answers(Stimulus.Shrill, "Recoil", 6).Answers(Stimulus.Flash, "Recoil", 7).Answers(Stimulus.Purge, "Recoil", 6)
             // It covers its mask against foul air, returns an examination, and asks after a fever.
             .Endures(Stimulus.Corrosive, 0.3f, "Recoil,Refuse,Cough").Endures(Stimulus.Irritant, 0.3f, "Recoil,Cough")
-            .Endures(Stimulus.Toxic, 0.75f, "Ail,Refuse,Cough").Endures(Stimulus.Cold, 0.45f, "Chill1,Chill2").Endures(Stimulus.Glare, 0.35f, "Examine,TouchBeak")
-            .Endures(Stimulus.Fluid, 0.3f, "Examine,Talk2").Endures(Stimulus.Dose, 0.5f, "Beckon,Talk3")
+            .Endures(Stimulus.Toxic, 0.75f, "Ail,Refuse,Cough").Endures(Stimulus.Cold, 0.45f, "Chill1,Chill2").Endures(Stimulus.Glare, 0.35f, "Ask2,TouchBeak")
+            .Endures(Stimulus.Fluid, 0.3f, "TouchBeak,Talk2").Endures(Stimulus.Dose, 0.5f, "Beckon,Talk3")
             .Endures(Stimulus.Heat, 0.45f, "Ask1,TouchBeak,Talk1").Endures(Stimulus.Silence, 0.4f, "Ask2,TouchBeak")
             .Hurries(Stimulus.Cold, -0.3f).Hurries(Stimulus.Hostile, 0.3f)
             .Drawn(Stimulus.Corrosive, -0.9f).Drawn(Stimulus.Irritant, -0.9f).Drawn(Stimulus.Flash, -0.6f).Drawn(Stimulus.Purge, -0.5f)
             .Drawn(Stimulus.Contact, 0.9f).Drawn(Stimulus.Plea, 0.6f).Drawn(Stimulus.Voice, 0.25f)
-            .During(Anomaly.Diagnosis, "Ask1,Talk1,Ask2,Talk3").During(Anomaly.Examination, "Examine,TouchBeak").During(Anomaly.TheCured, "Beckon");
+            .During(Anomaly.Diagnosis, "Ask1,Talk1,Ask2,Talk3").During(Anomaly.Examination, "TouchBeak,Ask2,Nod").During(Anomaly.TheCured, "Beckon");
     }
 
     // ---------------------------------------------------------------- SCP-650

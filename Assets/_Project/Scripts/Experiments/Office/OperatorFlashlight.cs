@@ -16,7 +16,16 @@ public class OperatorFlashlight : MonoBehaviour
 
     float charge = 1f, full, level;
     float failUntil, failLevel;
+    float far = Furthest;
+    Vector3? met;
     bool on, spent, lit;
+
+    /// <summary>Where the lamp is, from the eyes: in the right hand.</summary>
+    static readonly Vector3 InHand = new Vector3(0.17f, -0.2f, 0.12f);
+    /// <summary>It is pointed at what the eyes are on, from as near as this to as far (metres).</summary>
+    const float Nearest = 0.45f, Furthest = 9f;
+    /// <summary>From nearer than that it doesn't get any brighter (metres).</summary>
+    const float Used = 2f;
     Quaternion aim;
 
     public bool On => on && level > 0.15f;
@@ -43,12 +52,41 @@ public class OperatorFlashlight : MonoBehaviour
     /// <summary>It drops out for a moment.</summary>
     public void Falter(float seconds) { failUntil = Time.time + seconds; failLevel = 0f; }
 
-    /// <summary>Whether the beam falls on a point (within its bright middle).</summary>
-    public bool Lights(Vector3 point)
+    /// <summary>
+    /// Whether the bright middle of the beam falls on something that is there, as large as size (metres, from its middle to
+    /// its rim), with nothing between: neither before the lamp nor before the eyes. A pane lets it through; a wall, a shutter,
+    /// a door and what stands in the room don't.
+    /// </summary>
+    public bool Lights(Vector3 point, float size = 0f)
     {
         if (!On) return false;
-        var to = point - beam.transform.position;
-        return to.magnitude < beam.range * 0.95f && Vector3.Angle(beam.transform.forward, to) < beam.spotAngle * 0.42f;
+        var lamp = beam.transform.position;
+        var to = point - lamp;
+        float away = to.magnitude;
+        if (away > beam.range * 0.95f) return false;
+        // From close by even a head is wide.
+        float wide = beam.spotAngle * 0.42f + Mathf.Atan2(size, away) * Mathf.Rad2Deg;
+        return Vector3.Angle(beam.transform.forward, to) < wide && HallStalker.Clear(transform.position, point) && HallStalker.Clear(lamp, point);
+    }
+
+    /// <summary>Somebody stands there, in this frame. No ray meets them, so the lamp has to be told, or it is pointed at the wall behind them.</summary>
+    public void Meets(Vector3 head)
+    {
+        if (met == null || (head - transform.position).sqrMagnitude < (met.Value - transform.position).sqrMagnitude) met = head;
+    }
+
+    /// <summary>How far off it is what the eyes are on.</summary>
+    float Ahead()
+    {
+        Vector3 from = transform.position, way = transform.forward;
+        float ahead = Physics.Raycast(from, way, out var hit, Furthest, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : Furthest;
+        if (met != null)
+        {
+            var to = met.Value - from;
+            if (Vector3.Angle(way, to) < 32f) ahead = Mathf.Min(ahead, Vector3.Dot(to, way));
+            met = null;
+        }
+        return Mathf.Clamp(ahead, Nearest, Furthest);
     }
 
     void LateUpdate()
@@ -78,12 +116,16 @@ public class OperatorFlashlight : MonoBehaviour
         float goal = on ? Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(0f, 0.35f, charge)) * (t < failUntil ? failLevel : 1f) : 0f;
         level = Mathf.MoveTowards(level, goal, dt * (goal > level ? 14f : 22f));
         beam.enabled = level > 0.005f;
-        beam.intensity = full * level;
 
-        // In the right hand, a moment behind the eyes.
-        var head = transform.rotation * Quaternion.Euler(0.6f, -1.2f, 0f);
+        // In the right hand, a moment behind the eyes, and turned to what they are on: somebody who stands right before them is
+        // lit in the face, and not past the shoulder.
+        far = Mathf.Lerp(far, Ahead(), 1f - Mathf.Exp(-9f * dt));
+        var head = transform.rotation * Quaternion.LookRotation(Vector3.forward * far - InHand);
         aim = Quaternion.Slerp(aim, head, 1f - Mathf.Exp(-11f * dt));
         beam.transform.rotation = aim * Quaternion.Euler(Mathf.Sin(t * 1.9f) * 0.35f, Mathf.Sin(t * 1.3f + 1f) * 0.45f, 0f);
-        beam.transform.position = transform.position + transform.rotation * new Vector3(0.17f, -0.2f, 0.12f);
+        beam.transform.position = transform.position + transform.rotation * InHand;
+        // The eyes get used to what is close: a face right before them is lit as brightly as one across the room, and not burnt out.
+        float close = Mathf.Min(1f, far / Used);
+        beam.intensity = full * level * close * close;
     }
 }

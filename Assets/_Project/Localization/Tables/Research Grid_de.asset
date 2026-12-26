@@ -233,8 +233,9 @@ MonoBehaviour:
     m_Localized: +{0} s ENERGIE PRO DURCHGANG
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: +{0} s BIS ZUM AUSBRUCH
+  - m_Id: 707383408300035
+    m_Localized: "Ein ge\xFCbtes Team im Nebenraum unterst\xFCtzt alles, was das
+      Objekt beruhigt. Seine Erregung sinkt schneller."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -328,9 +329,8 @@ MonoBehaviour:
     m_Localized: "VERST\xC4RKTE DICHTUNGEN"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: "Dickere T\xFCrdichtungen verschaffen bei voller Erregung Zeit,
-      ehe die Eind\xE4mmung bricht."
+  - m_Id: 707383408300034
+    m_Localized: "+{0}\_% BERUHIGUNG"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -359,8 +359,8 @@ MonoBehaviour:
     m_Localized: Dieselreserve des phonetischen Trakts, mit jedem Pult verbunden.
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: SCHNELLE ABRIEGELUNG
+  - m_Id: 707383408300033
+    m_Localized: SCHNELLER EINSATZ
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -512,8 +512,9 @@ MonoBehaviour:
     m_Localized: KRYOPROFIL
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: -{0} s ABRIEGELUNG, +{0} s BIS ZUM AUSBRUCH
+  - m_Id: 707383408300032
+    m_Localized: "Dickere T\xFCrdichtungen halten es an der Grenze zur\xFCck: \xDCber
+      80\_% steigt seine Erregung langsamer, und es bleibt mehr Zeit, es zu beruhigen."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -525,10 +526,8 @@ MonoBehaviour:
     m_Localized: VERBRENNUNGSPROFIL
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: "Ge\xFCbte Einsatzteams. Abriegelungen enden fr\xFCher, und bei
-      voller Erregung bleibt mehr Zeit, ehe die Eind\xE4mmung bricht und das Wissen
-      des Durchgangs mitnimmt."
+  - m_Id: 707383387328512
+    m_Localized: "-{0}\_% ERREGUNGSZUNAHME \xDCBER 80\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

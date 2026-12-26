@@ -236,7 +236,9 @@ public class WallFigure : MonoBehaviour
 
         // Looked straight at, it goes, but not before the flashlight can be put on it; a print is only paint and stays.
         var to = at + Vector3.up * (tall * 0.55f - at.y) - eye.transform.position;
-        bool lit = torch != null && (torch.Lights(eye.transform.position + to) || torch.Lights(at));
+        // Any part of it that isn't behind a cabinet.
+        var up = Vector3.up * (tall * 0.3f);
+        bool lit = torch != null && (torch.Lights(eye.transform.position + to, 0.12f) || torch.Lights(eye.transform.position + to + up, 0.12f) || torch.Lights(at, 0.12f));
         looked = !lit && Vector3.Dot(to.normalized, eye.transform.forward) > 0.985f ? looked + dt : 0f;
         if (level > 0.25f) burnt = lit ? burnt + dt * torch.Level : Mathf.Max(0f, burnt - dt * 0.6f);
         if (burnt >= BurnFor)

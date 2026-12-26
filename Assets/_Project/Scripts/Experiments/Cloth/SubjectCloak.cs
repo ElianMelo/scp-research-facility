@@ -52,6 +52,7 @@ public sealed class SubjectCloak : MonoBehaviour
     NativeArray<float3> size;
     NativeArray<int> lies, near;
     NativeArray<float3> air;
+    NativeArray<int2> pairs;
     Vector3[] ends;
     static readonly Unity.Profiling.ProfilerMarker drape = new Unity.Profiling.ProfilerMarker(Unity.Profiling.ProfilerCategory.Scripts, "SubjectCloak.Drape");
 
@@ -129,7 +130,11 @@ public sealed class SubjectCloak : MonoBehaviour
         root = transform;
         bones = BonesOf(root, cut);
         mesh = cut.Make();
-        foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh == cut.Source && r != cloth) laidOver.Add(r);
+        foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (r.sharedMesh == cut.Source && r != cloth) laidOver.Add(r);
+            if (r.sharedMesh == cut.Body) r.sharedMesh = cut.Tucked;
+        }
         laidOver.Add(cloth);
         foreach (var r in laidOver)
         {
@@ -151,6 +156,7 @@ public sealed class SubjectCloak : MonoBehaviour
         corners = Room<Corner>(cut.Corners * 2);
         size = Room<float3>(2);
         (lies, near, air) = (Room<int>(cut.Simulated), Room<int>(cut.Simulated), Room<float3>(cut.Simulated));
+        pairs = Room<int2>(Drape.MostPairs);
         ends = new Vector3[cut.Limbs.Length * 2];
         chest = Mathf.Max(0, System.Array.IndexOf(cut.BoneNames, "Spine2"));
         chestRest = cut.BindPoses[chest].inverse.GetColumn(3);
@@ -175,7 +181,7 @@ public sealed class SubjectCloak : MonoBehaviour
         if (mesh != null) { ClothPattern.Forget(mesh); Destroy(mesh); }
         if (!now.IsCreated) return;
         now.Dispose(); before.Dispose(); speed.Dispose(); normal.Dispose(); sewnFrom.Dispose(); sewnTo.Dispose();
-        carry.Dispose(); shapeFrom.Dispose(); shapeTo.Dispose(); corners.Dispose(); size.Dispose(); lies.Dispose(); near.Dispose(); air.Dispose();
+        carry.Dispose(); shapeFrom.Dispose(); shapeTo.Dispose(); corners.Dispose(); size.Dispose(); lies.Dispose(); near.Dispose(); air.Dispose(); pairs.Dispose();
     }
 
     void OnEnable() => fresh = true;
@@ -378,14 +384,17 @@ public sealed class SubjectCloak : MonoBehaviour
         {
             rest = pattern.Rest, bones = pattern.Bones, weights = pattern.Weights, reach = pattern.Reach, memory = pattern.Memory, parts = pattern.Parts, between = pattern.Between,
             threads = pattern.Threads, folds = pattern.Folds, tethers = pattern.Tethers, coarse = pattern.Coarse, fine = pattern.Fine,
-            cornerPoint = pattern.CornerPoint, cornerBeside = pattern.CornerBeside, under = pattern.Under, lies = lies, near = near, air = air, turn = Time.frameCount & 3, cornerTangent = pattern.CornerTangent,
+            cornerPoint = pattern.CornerPoint, cornerBeside = pattern.CornerBeside, under = pattern.Under, lies = lies, near = near, air = air, pairs = pairs, turn = Time.frameCount & 3, cornerTangent = pattern.CornerTangent,
             carry = carry, now = now, before = before, speed = speed, normal = normal, sewnFrom = sewnFrom, sewnTo = sewnTo, shapeFrom = shapeFrom, shapeTo = shapeTo,
             corners = corners, size = size, home = (float4x4)worn.transform.worldToLocalMatrix,
             simulated = pattern.Simulated, points = pattern.Points, cornerCount = pattern.Corners,
+            upperRight = Limb("UpArm.R"), lowerRight = Limb("DownArm.R"), upperLeft = Limb("UpArm.L"), lowerLeft = Limb("DownArm.L"),
             steps = steps, step = step, floor = floor, scale = scale, settling = settling, rounds = Close || settling ? 2 : 1, wind = Wind, gusts = Gusts, time = Time.time,
         }.Schedule();
         JobHandle.ScheduleBatchedJobs();
     }
+
+    int Limb(string name) => System.Array.FindIndex(pattern.Limbs, l => l.name == name);
 
     // ---------------------------------------------------------------- the work
 
@@ -414,8 +423,11 @@ public sealed class SubjectCloak : MonoBehaviour
         /// <summary>For this frame: the shapes of the body that each point can meet (a bit for each), and the air that it is in.</summary>
         public NativeArray<int> near;
         public NativeArray<float3> air;
+        /// <summary>The points of the shawl that may meet.</summary>
+        public NativeArray<int2> pairs;
         public float4x4 home;
         public int simulated, points, cornerCount, steps, turn, rounds;
+        public int upperRight, lowerRight, upperLeft, lowerLeft;
         public float step, floor, scale, gusts, time;
         public float3 wind;
         public bool settling;
@@ -433,6 +445,16 @@ public sealed class SubjectCloak : MonoBehaviour
         const float Down = 14f;
         /// <summary>No faster than that (metres a second).</summary>
         const float Fastest = 7f;
+        /// <summary>
+        /// How far two folds of the shawl stay from each other (metres), and how far from each other they are in the cloth
+        /// itself for that to be two folds: what is nearer is held by its threads.
+        /// </summary>
+        const float Apart = 0.018f, Folds = 0.05f;
+        public const int MostPairs = 12000;
+
+        // How many may meet in this frame, and how far each arm is up (0 hangs, 1 is out or higher).
+        int paired;
+        float right, left;
 
         public void Execute()
         {
@@ -446,11 +468,13 @@ public sealed class SubjectCloak : MonoBehaviour
             // Dressed anew: from where it was bound.
             if (settling) for (int i = 0; i < simulated; i++) sewnFrom[i] = now[i];
 
+            right = Up(upperRight, lowerRight);
+            left = Up(upperLeft, lowerLeft);
             Begin();
-            if (!settling) Lie(turn, 4);
+            if (!settling) { Lie(turn, 4); Meet(); }
             for (int s = 0; s < steps; s++)
             {
-                if (settling && s % 15 == 0) { Normals(coarse, simulated); Lie(0, 1); }
+                if (settling && s % 15 == 0) { Normals(coarse, simulated); Lie(0, 1); Meet(); }
                 Step((s + 1f) / steps, s / (float)steps);
             }
             Finish();
@@ -479,6 +503,67 @@ public sealed class SubjectCloak : MonoBehaviour
             var axis = s.b - s.a;
             float along = math.saturate(math.dot(p - s.a, axis) / math.max(1e-8f, math.lengthsq(axis)));
             return math.length(p - s.a - axis * along) - math.max(s.ra, s.rb) / math.max(0.3f, s.flat);
+        }
+
+        /// <summary>How far an arm is lifted: the upper arm away from the side, or the hand well over the elbow.</summary>
+        float Up(int upper, int lower)
+        {
+            if (upper < 0 || lower < 0) return 0f;
+            float Climbs(Shape s) => math.normalizesafe(s.b - s.a).y;
+            return math.max(math.smoothstep(-0.86f, -0.5f, Climbs(shapeTo[upper])), 0.8f * math.smoothstep(0.1f, 0.5f, Climbs(shapeTo[lower])));
+        }
+
+        /// <summary>Which points of the shawl are near each other without being so in the cloth: folds that lie on each other.</summary>
+        void Meet()
+        {
+            paired = 0;
+            const int Cells = 4096;
+            float near = (Apart + 0.022f) * scale, cell = 1f / near;
+            var starts = new NativeArray<int>(Cells + 1, Allocator.Temp);
+            var inside = new NativeArray<int>(simulated, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            static int Of(int3 c) => (int)(((uint)c.x * 73856093u ^ (uint)c.y * 19349663u ^ (uint)c.z * 83492791u) & (Cells - 1));
+            for (int i = 0; i < simulated; i++) if (parts[i] == (int)ClothPattern.Part.Shawl) starts[Of((int3)math.floor(now[i] * cell))]++;
+            for (int c = 1; c <= Cells; c++) starts[c] += starts[c - 1];
+            for (int i = 0; i < simulated; i++) if (parts[i] == (int)ClothPattern.Part.Shawl) { int c = Of((int3)math.floor(now[i] * cell)); inside[--starts[c]] = i; }
+            for (int i = 0; i < simulated && paired < MostPairs; i++)
+            {
+                if (parts[i] != (int)ClothPattern.Part.Shawl) continue;
+                var at = (int3)math.floor(now[i] * cell);
+                for (int k = 0; k < 27; k++)
+                {
+                    int c = Of(at + new int3(k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1));
+                    for (int e = starts[c]; e < starts[c + 1]; e++)
+                    {
+                        int j = inside[e];
+                        if (j <= i || math.distancesq(now[i], now[j]) > near * near || math.distancesq(rest[i], rest[j]) < Folds * Folds) continue;
+                        if (paired < MostPairs) pairs[paired++] = new int2(i, j);
+                    }
+                }
+            }
+            starts.Dispose();
+            inside.Dispose();
+        }
+
+        /// <summary>Folds that meet push each other off, and drag on each other a little.</summary>
+        void Part()
+        {
+            float apart = Apart * scale;
+            for (int k = 0; k < paired; k++)
+            {
+                var (a, b) = (pairs[k].x, pairs[k].y);
+                var d = now[b] - now[a];
+                float l = math.lengthsq(d);
+                if (l >= apart * apart || l < 1e-10f) continue;
+                l = math.sqrt(l);
+                d /= l;
+                float wa = reach[a] > 0f ? 1f : 0f, wb = reach[b] > 0f ? 1f : 0f;
+                if (wa + wb == 0f) continue;
+                var off = d * ((apart - l) * 0.7f / (wa + wb));
+                var slid = (now[a] - before[a]) - (now[b] - before[b]);
+                slid = (slid - d * math.dot(slid, d)) * 0.12f;
+                now[a] -= (off + slid) * wa;
+                now[b] += (off + slid) * wb;
+            }
         }
 
         /// <summary>Finds what the shawl lies on, some of its points at a time.</summary>
@@ -519,6 +604,7 @@ public sealed class SubjectCloak : MonoBehaviour
                 for (int i = 0; i < threads.Length; i++) Pull(threads[i], 0f, 1f);
                 if (round == 0) for (int i = 0; i < folds.Length; i++) Pull(folds[i], Bends / (step * step), 1f);
             }
+            Part();
             for (int i = 0; i < tethers.Length; i++)
             {
                 var t = tethers[i];
@@ -542,9 +628,10 @@ public sealed class SubjectCloak : MonoBehaviour
                 else if (parts[i] == (int)ClothPattern.Part.Shawl)
                 {
                     // It is heavy, and may be thrown up but not stay round the neck: the higher it is over where it belongs, the
-                    // more it wants down.
+                    // more it wants down. But not where an arm is up under it: it lies on that arm, and would be pulled through it.
+                    float side = math.smoothstep(-0.08f, 0.08f, rest[i].x), lifted = math.max(right * side, left * (1f - side));
                     var hangs = math.lerp(sewnFrom[i], sewnTo[i], u);
-                    float up = math.smoothstep(0.06f * scale, 0.3f * scale, p.y - hangs.y);
+                    float up = math.smoothstep(0.06f * scale, 0.3f * scale, p.y - hangs.y) * (1f - lifted);
                     if (up > 0f) p = math.lerp(p, hangs, 1f - math.exp(-Down * up * step));
                 }
                 now[i] = Clear(i, p, u, was);

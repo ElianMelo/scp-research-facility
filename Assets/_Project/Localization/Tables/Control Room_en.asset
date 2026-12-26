@@ -650,10 +650,6 @@ MonoBehaviour:
     m_Localized: FAULT
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: UNDER TEST
     m_Metadata:
@@ -862,10 +858,6 @@ MonoBehaviour:
     m_Localized: Choose an agent and mode, press START, then INJECT.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: LOCKDOWN. Controls refused until {0} is recontained.
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: HIT IT until it lights
     m_Metadata:
@@ -912,10 +904,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: 'New controls fitted to the desk: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: LOCKDOWN ACTIVE. Controls refused.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -967,16 +955,8 @@ MonoBehaviour:
     m_Localized: EMERGENCY PROTOCOL ENGAGED.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: CONTAINMENT BREACH
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: '{0} CONTAINMENT BREACH.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: Lockdown lifted. {0} recontained.
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1109,8 +1089,8 @@ MonoBehaviour:
     m_Localized: '{0} turns towards the speaker.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: LOCKDOWN ACTIVE. Audio link cut.
+  - m_Id: 707385643864065
+    m_Localized: Containment breaks at 100% agitation. Calm it now.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1193,8 +1173,8 @@ MonoBehaviour:
     m_Localized: Ventilation off.
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: LOCKDOWN ACTIVE. Dispensers locked.
+  - m_Id: 707385643864064
+    m_Localized: AGITATION AT 100%
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2408,8 +2388,8 @@ MonoBehaviour:
     m_Localized: 'NEW PAIRING ON FILE: {0} / {1}. Knowledge counted double.'
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: 'Lockdown engaged. All that this run gathered is lost: {0} KNOWLEDGE.'
+  - m_Id: 707383618015232
+    m_Localized: CRITICAL
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

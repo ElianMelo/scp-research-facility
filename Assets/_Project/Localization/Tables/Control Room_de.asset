@@ -651,10 +651,6 @@ MonoBehaviour:
     m_Localized: DEFEKT
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123175
-    m_Localized: AUSBRUCH
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123176
     m_Localized: IM TEST
     m_Metadata:
@@ -864,10 +860,6 @@ MonoBehaviour:
     m_Localized: "Stoff und Modus w\xE4hlen, START dr\xFCcken, dann INJIZIEREN."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123233
-    m_Localized: "ABRIEGELUNG. Regler gesperrt, bis {0} wieder einged\xE4mmt ist."
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123234
     m_Localized: DRAUFSCHLAGEN, bis er leuchtet
     m_Metadata:
@@ -914,10 +906,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58645123245
     m_Localized: 'Neue Regler am Pult eingebaut: {0}.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123246
-    m_Localized: ABRIEGELUNG AKTIV. Regler gesperrt.
     m_Metadata:
       m_Items: []
   - m_Id: 58645123247
@@ -969,16 +957,8 @@ MonoBehaviour:
     m_Localized: "NOTFALLPROTOKOLL AUSGEL\xD6ST."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123259
-    m_Localized: "EIND\xC4MMUNGSBRUCH"
-    m_Metadata:
-      m_Items: []
   - m_Id: 58645123260
     m_Localized: "EIND\xC4MMUNGSBRUCH: {0}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 58645123262
-    m_Localized: "Abriegelung aufgehoben. {0} wieder einged\xE4mmt."
     m_Metadata:
       m_Items: []
   - m_Id: 99038938894337
@@ -1112,8 +1092,8 @@ MonoBehaviour:
     m_Localized: '{0} wendet sich dem Lautsprecher zu.'
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123296
-    m_Localized: ABRIEGELUNG AKTIV. Audioverbindung getrennt.
+  - m_Id: 707385643864065
+    m_Localized: "Bei 100\_% Erregung bricht die Eind\xE4mmung. Jetzt beruhigen."
     m_Metadata:
       m_Items: []
   - m_Id: 58645123297
@@ -1196,8 +1176,8 @@ MonoBehaviour:
     m_Localized: "L\xFCftung aus."
     m_Metadata:
       m_Items: []
-  - m_Id: 58645123317
-    m_Localized: ABRIEGELUNG AKTIV. Dosierer gesperrt.
+  - m_Id: 707385643864064
+    m_Localized: "ERREGUNG BEI 100\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 58645123318
@@ -2433,9 +2413,8 @@ MonoBehaviour:
     m_Localized: "NEUE PAARUNG IN DER AKTE: {0} / {1}. Wissen z\xE4hlt doppelt."
     m_Metadata:
       m_Items: []
-  - m_Id: 52959107190784
-    m_Localized: "Abriegelung ausgel\xF6st. Alles aus diesem Durchgang ist verloren:
-      {0} WISSEN."
+  - m_Id: 707383618015232
+    m_Localized: KRITISCH
     m_Metadata:
       m_Items: []
   - m_Id: 52959111385088

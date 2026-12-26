@@ -304,7 +304,8 @@ MonoBehaviour:
       segundo; no hace falta parar para recibirlo.\nLa palanca TEMPERATURA indica
       ad\xF3nde lleva la c\xE1mara: a la izquierda, m\xE1s fr\xEDo; a la derecha,
       m\xE1s calor. Mant\xE9n TEMP en la META.\nCada perfil despierta otra emoci\xF3n.
-      Unas rinden y agitan al sujeto, otras lo calman: cambia a tiempo."
+      Unas rinden y agitan al sujeto, otras lo calman: cambia a tiempo. Al 100 %
+      de AGITACI\xD3N la contenci\xF3n se rompe."
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025600
@@ -335,9 +336,10 @@ MonoBehaviour:
     m_Localized: "Elige una frase, mezcla su tono en los controles y pulsa TRANSMITIR.
       La primera abre la sesi\xF3n, y desde entonces el conocimiento llega cada segundo.\nMientras
       a\xFAn se oye, la frase y su tono juntos despiertan una emoci\xF3n, y el silencio
-      tambi\xE9n. Unas rinden y agitan al sujeto, otras lo calman: cambia a tiempo.\nSINTON\xCDA
-      dice cu\xE1nto se acercan frase, entonaci\xF3n y portadora a lo que espera
-      el sujeto. Una buena rinde m\xE1s hasta apagarse."
+      tambi\xE9n. Unas rinden y agitan al sujeto, otras lo calman: cambia a tiempo.
+      Al 100 % de AGITACI\xD3N la contenci\xF3n se rompe.\nSINTON\xCDA dice cu\xE1nto
+      se acercan frase, entonaci\xF3n y portadora a lo que espera el sujeto. Una
+      buena rinde m\xE1s hasta apagarse."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -368,7 +370,8 @@ MonoBehaviour:
       segundo con los emisores armados.\nGira SINTON\xCDA despacio hasta el pico
       de ABSORCI\xD3N y qu\xE9date ah\xED. Al cabo de un rato el pico se mueve. Vigila
       la DOSIS.\nCada emisi\xF3n despierta otra emoci\xF3n. Unas rinden y agitan
-      al sujeto, otras lo calman: encuentra una tranquila antes de necesitarla."
+      al sujeto, otras lo calman: encuentra una tranquila antes de necesitarla. Al
+      100 % de AGITACI\xD3N la contenci\xF3n se rompe."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219907
@@ -400,7 +403,8 @@ MonoBehaviour:
       llega cada segundo, y m\xE1s deprisa cuanto m\xE1s denso el vapor.\nMant\xE9n
       el vapor en la META: INYECTAR lo espesa, y solo se disipa.\nCada agente despierta
       otra emoci\xF3n. Unas rinden y agitan al sujeto, otras lo calman: cambia a
-      tiempo. Por encima del 70 % de TOXICIDAD ceden los sellos."
+      tiempo. Por encima del 70 % de TOXICIDAD ceden los sellos. Al 100 % de AGITACI\xD3N
+      la contenci\xF3n se rompe."
     m_Metadata:
       m_Items: []
   - m_Id: 64047928414208

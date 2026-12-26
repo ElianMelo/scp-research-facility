@@ -234,8 +234,9 @@ MonoBehaviour:
     m_Localized: "+{0} s D'\xC9NERGIE PAR SESSION"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255924
-    m_Localized: "+{0} s AVANT UNE BR\xC8CHE"
+  - m_Id: 707383408300035
+    m_Localized: "Une \xE9quipe rod\xE9e dans la pi\xE8ce voisine appuie tout ce
+      qui apaise le sujet. Son agitation retombe plus vite."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255925
@@ -329,9 +330,8 @@ MonoBehaviour:
     m_Localized: "JOINTS RENFORC\xC9S"
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255946
-    m_Localized: "Des joints plus \xE9pais font gagner du temps, agitation au maximum,
-      avant que le confinement c\xE8de."
+  - m_Id: 707383408300034
+    m_Localized: "+{0}\_% D'APAISEMENT"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255947
@@ -361,8 +361,8 @@ MonoBehaviour:
       pupitres."
     m_Metadata:
       m_Items: []
-  - m_Id: 56338255953
-    m_Localized: CONFINEMENT RAPIDE
+  - m_Id: 707383408300033
+    m_Localized: INTERVENTION RAPIDE
     m_Metadata:
       m_Items: []
   - m_Id: 52956867432453
@@ -516,8 +516,10 @@ MonoBehaviour:
     m_Localized: "PROFIL CRYOG\xC9NIQUE"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956863238144
-    m_Localized: "-{0} s DE CONFINEMENT, +{0} s AVANT LA BR\xC8CHE"
+  - m_Id: 707383408300032
+    m_Localized: "Des joints plus \xE9pais le retiennent \xE0 la limite : au-del\xE0
+      de 80\_%, son agitation monte plus lentement, et il reste plus de temps pour
+      le calmer."
     m_Metadata:
       m_Items: []
   - m_Id: 56338255989
@@ -529,10 +531,8 @@ MonoBehaviour:
     m_Localized: "PROFIL D'INCIN\xC9RATION"
     m_Metadata:
       m_Items: []
-  - m_Id: 52956859043840
-    m_Localized: "Des \xE9quipes d'intervention rod\xE9es. Les confinements durent
-      moins, et il reste plus de temps \xE0 pleine agitation avant que tout c\xE8de
-      et emporte le savoir de la session."
+  - m_Id: 707383387328512
+    m_Localized: "-{0}\_% DE HAUSSE D'AGITATION AU-DEL\xC0 DE 80\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 56338255992

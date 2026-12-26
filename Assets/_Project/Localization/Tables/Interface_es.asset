@@ -419,8 +419,8 @@ MonoBehaviour:
     m_Localized: SESIONES HECHAS
     m_Metadata:
       m_Items: []
-  - m_Id: 104883130377
-    m_Localized: BRECHAS
+  - m_Id: 718477254299648
+    m_Localized: "CONTENCI\xD3N"
     m_Metadata:
       m_Items: []
   - m_Id: 104883130378
@@ -1998,9 +1998,9 @@ MonoBehaviour:
     m_Localized: "SIGUE EN LA META HASTA QUE BAJE LA AGITACI\xD3N"
     m_Metadata:
       m_Items: []
-  - m_Id: 264470484324365
-    m_Localized: "DEMASIADO LEJOS. En un turno de verdad la contenci\xF3n se romper\xEDa
-      en un momento, y todo esto se perder\xEDa. FR\xCDO, en su meta, lo calma."
+  - m_Id: 718477279465472
+    m_Localized: "DEMASIADO LEJOS. En un turno de verdad la contenci\xF3n se rompe
+      al 100\_%, y todo esto se pierde al instante. FR\xCDO, en su meta, lo calma."
     m_Metadata:
       m_Items: []
   - m_Id: 264470484324366
@@ -2186,6 +2186,14 @@ MonoBehaviour:
     m_Localized: "Emite frases y mezcla el tono en que se dicen. Frase y tono juntos,
       y tambi\xE9n el silencio, despiertan una emoci\xF3n del sujeto: unas rinden,
       otras lo calman."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076864
+    m_Localized: MANTENIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718477271076865
+    m_Localized: PERDIDA
     m_Metadata:
       m_Items: []
   references:

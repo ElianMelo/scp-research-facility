@@ -315,7 +315,7 @@ MonoBehaviour:
       indique o\xF9 il m\xE8ne la chambre : \xE0 gauche plus froid, \xE0 droite plus
       chaud. Gardez TEMP sur la CIBLE.\nChaque profil \xE9veille une autre \xE9motion.
       Certaines rapportent et agitent le sujet, d'autres l'apaisent : changez \xE0
-      temps."
+      temps. \xC0 100 % d'AGITATION, le confinement c\xE8de."
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025600
@@ -348,9 +348,9 @@ MonoBehaviour:
       sur \xC9METTRE. La premi\xE8re ouvre la session, et d\xE8s lors le savoir arrive
       \xE0 chaque seconde.\nTant qu'elle s'entend encore, la phrase et son ton \xE9veillent
       ensemble une \xE9motion, et le silence aussi. Certaines rapportent et agitent
-      le sujet, d'autres l'apaisent : changez \xE0 temps.\nACCORD dit \xE0 quel point
-      phrase, intonation et porteuse approchent de ce que le sujet attend. Un bon
-      rapporte plus tant qu'il dure."
+      le sujet, d'autres l'apaisent : changez \xE0 temps. \xC0 100 % d'AGITATION,
+      le confinement c\xE8de.\nACCORD dit \xE0 quel point phrase, intonation et porteuse
+      approchent de ce que le sujet attend. Un bon rapporte plus tant qu'il dure."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -383,7 +383,8 @@ MonoBehaviour:
       lentement jusqu'au pic d'ABSORPTION et restez-y. Au bout d'un moment, le pic
       se d\xE9place. Surveillez la DOSE.\nChaque \xE9mission \xE9veille une autre
       \xE9motion. Certaines rapportent et agitent le sujet, d'autres l'apaisent :
-      trouvez-en une calme avant d'en avoir besoin."
+      trouvez-en une calme avant d'en avoir besoin. \xC0 100 % d'AGITATION, le confinement
+      c\xE8de."
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219907
@@ -417,7 +418,7 @@ MonoBehaviour:
       sur la CIBLE : INJECTER l'\xE9paissit, et d'elle-m\xEAme elle se dissipe.\nChaque
       agent \xE9veille une autre \xE9motion. Certaines rapportent et agitent le sujet,
       d'autres l'apaisent : changez \xE0 temps. Au-del\xE0 de 70 % de TOXICIT\xC9,
-      les joints l\xE2chent."
+      les joints l\xE2chent. \xC0 100 % d'AGITATION, le confinement c\xE8de."
     m_Metadata:
       m_Items: []
   - m_Id: 64047928414208

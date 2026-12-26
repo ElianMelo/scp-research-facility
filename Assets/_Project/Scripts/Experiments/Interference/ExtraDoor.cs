@@ -169,7 +169,7 @@ public class ExtraDoor : MonoBehaviour
         // Somebody comes up to it, or it is over.
         float near = Vector3.ProjectOnPlane(foot - view.Feet, Vector3.up).magnitude;
         if (!shutting && (!Holding || near < (hatch ? 0.5f : 1.05f))) { shutting = true; goal = 0f; OfficeAmbience.At(Middle, OfficeAudio.Scrape(1), 0.25f, 0.6f, 9f); }
-        bool lit = !shutting && looked && torch != null && torch.Lights(Middle);
+        bool lit = !shutting && looked && torch != null && torch.Lights(Middle, 0.2f);
         burnt = lit ? burnt + dt * torch.Level : shutting ? burnt : Mathf.Max(0f, burnt - dt * 0.6f);
         if (lit && burnt >= 1.1f)
         {

@@ -314,7 +314,8 @@ MonoBehaviour:
       on the TARGET.
 
       Every profile brings out another emotion. Some pay and
-      stir the subject up, others calm it: change over in time.'
+      stir the subject up, others calm it: change over in time. At 100 % AGITATION
+      containment breaks.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047920025600
@@ -362,11 +363,11 @@ MonoBehaviour:
 
       For as long as it is still heard, the phrase and its tone bring
       out an emotion together, and so does silence. Some pay and stir the subject
-      up, others calm it: change over in time.
+      up, others calm it: change over in time. At 100 % AGITATION containment breaks.
 
-      MATCH says how near phrase,
-      inflection and carrier are to what the subject waits for. A good one pays more
-      until it fades.'
+      MATCH
+      says how near phrase, inflection and carrier are to what the subject waits
+      for. A good one pays more until it fades.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219904
@@ -416,7 +417,8 @@ MonoBehaviour:
 
       Each
       emission brings out another emotion. Some pay and stir the subject up, others
-      calm it: find a calm one before you need it.'
+      calm it: find a calm one before you need it. At 100 % AGITATION containment
+      breaks.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047924219907
@@ -466,7 +468,7 @@ MonoBehaviour:
 
       Each agent brings out another
       emotion. Some pay and stir the subject up, others calm it: change over in time.
-      Past 70 % TOXICITY the seals give way.'
+      Past 70 % TOXICITY the seals give way. At 100 % AGITATION containment breaks.'
     m_Metadata:
       m_Items: []
   - m_Id: 64047928414208
