@@ -28,6 +28,10 @@ public class StaringFigure
     public SubjectRig Rig => rig;
     /// <summary>939's own body, which moves itself (EndingBeast). Null for the others.</summary>
     public EndingBeast Beast { get; private set; }
+    /// <summary>Its clothes, where they are cloth (SCP-049). Null for the others.</summary>
+    public SubjectCloak Cloak { get; private set; }
+    /// <summary>The arms of whoever wears such clothes: they stay out of its body, and go where a scene puts them.</summary>
+    public SubjectArms Arms { get; private set; }
     /// <summary>Feet that hold the floor, once it has been given them.</summary>
     public SubjectLegs Legs { get; private set; }
 
@@ -75,6 +79,8 @@ public class StaringFigure
         var clone = Object.Instantiate(subject.gameObject, subject.position, subject.rotation, holder.transform);
         clone.name = subject.name + "_Stare";
         Strip(clone);
+        // It is copied in the clothes of the one that wears them, and gets its own.
+        SubjectCloak.Undress(clone.transform);
         foreach (var t in clone.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
         foreach (var r in clone.GetComponentsInChildren<Renderer>(true))
         {
@@ -99,6 +105,8 @@ public class StaringFigure
         clone.SetActive(false);
         clone.transform.SetParent(parent, true);
         Object.Destroy(holder);
+        figure.Cloak = SubjectCloak.On(clone.transform);
+        figure.Arms = SubjectArms.On(figure.Cloak);
         return figure;
     }
 
@@ -216,6 +224,22 @@ public class StaringFigure
     public bool Glints
     {
         set { foreach (var g in glints) if (g != null) g.enabled = value; }
+    }
+
+    /// <summary>How large those points are, against what is seen from across a room. Small, they are a lamp's glint, high on the eye.</summary>
+    public float GlintSize
+    {
+        set
+        {
+            foreach (var g in glints)
+            {
+                if (g == null) continue;
+                var t = g.transform;
+                float whole = 0.0065f / Mathf.Max(1e-4f, Mathf.Abs(t.parent.lossyScale.x));
+                t.localScale = Vector3.one * whole * value;
+                t.position = t.parent.position + rig.Gaze * EyeDepth + Vector3.up * (0.0045f * (1f - Mathf.Clamp01(value)));
+            }
+        }
     }
 
     public bool Visible

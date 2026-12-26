@@ -87,6 +87,7 @@ public abstract class Ending : MonoBehaviour
     readonly List<Renderer> handLook = new List<Renderer>();
     readonly List<AudioSource> voices = new List<AudioSource>();
     AudioSource bed;
+    float bedded;
     AudioLowPassFilter muffler;
     float world = 1f, worldGoal = 1f, worldRate = 1f, muffled, muffledGoal, bedGoal;
     protected float heartRate, heartVolume = 0.6f, breathRate, breathVolume = 0.35f;
@@ -205,15 +206,13 @@ public abstract class Ending : MonoBehaviour
             a.rolloffMode = AudioRolloffMode.Linear;
             a.minDistance = 0.4f;
             // The world can be hushed without hushing the scene.
-            a.ignoreListenerVolume = true;
-            voices.Add(a);
+            voices.Add(AudioBuses.Apart(a));
         }
-        bed = AudioBuses.Route(new GameObject("Bed").AddComponent<AudioSource>(), AudioBus.Ambience);
+        bed = AudioBuses.Apart(new GameObject("Bed").AddComponent<AudioSource>());
         bed.transform.SetParent(transform, false);
         bed.loop = true;
         bed.playOnAwake = false;
         bed.volume = 0f;
-        bed.ignoreListenerVolume = true;
         var ears = FindFirstObjectByType<AudioListener>();
         if (ears != null)
         {
@@ -607,31 +606,30 @@ public abstract class Ending : MonoBehaviour
     }
 
     /// <summary>In the operator's own head.</summary>
-    protected AudioSource Sound(AudioClip clip, float volume, float speed = 1f, float pan = 0f)
+    protected AudioSource Sound(AudioClip clip, float volume, float speed = 1f, float pan = 0f, AudioBus bus = AudioBus.Effects)
     {
         var v = Free();
         v.spatialBlend = 0f;
         v.panStereo = pan;
-        return Fire(v, clip, volume, speed);
+        return Fire(v, clip, volume, speed, bus);
     }
 
     /// <summary>Somewhere in the room.</summary>
-    protected AudioSource Sound(Vector3 at, AudioClip clip, float volume, float speed = 1f, float reach = 14f)
+    protected AudioSource Sound(Vector3 at, AudioClip clip, float volume, float speed = 1f, float reach = 14f, AudioBus bus = AudioBus.Effects)
     {
         var v = Free();
         v.transform.position = at;
         v.spatialBlend = 0.92f;
         v.panStereo = 0f;
         v.maxDistance = reach;
-        return Fire(v, clip, volume, speed);
+        return Fire(v, clip, volume, speed, bus);
     }
 
-    static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed)
+    static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed, AudioBus bus)
     {
         v.Stop();
-        AudioBuses.Route(v, AudioBus.Effects);
         v.clip = clip;
-        v.volume = volume;
+        v.volume = volume * AudioBuses.Level(bus);
         v.pitch = speed;
         if (clip != null) v.Play();
         return v;
@@ -641,7 +639,7 @@ public abstract class Ending : MonoBehaviour
     protected AudioSource Say(AudioClip clip, string words, float volume, Vector3? at = null, float speed = 1f, float linger = 0.7f)
     {
         Write(words, (clip != null ? clip.length / Mathf.Max(0.1f, speed) : 1.5f) + linger);
-        return AudioBuses.Route(at.HasValue ? Sound(at.Value, clip, volume, speed, 16f) : Sound(clip, volume, speed), AudioBus.Voices);
+        return at.HasValue ? Sound(at.Value, clip, volume, speed, 16f, AudioBus.Voices) : Sound(clip, volume, speed, 0f, AudioBus.Voices);
     }
 
     protected void Write(string words, float seconds)
@@ -667,7 +665,7 @@ public abstract class Ending : MonoBehaviour
     {
         foreach (var v in voices) v.Stop();
         heartRate = breathRate = 0f;
-        bed.volume = bedGoal = 0f;
+        bed.volume = bedded = bedGoal = 0f;
     }
 
     void Hear(float dt)
@@ -676,7 +674,8 @@ public abstract class Ending : MonoBehaviour
         GameSettings.Hush = world;
         muffled = Mathf.MoveTowards(muffled, muffledGoal, dt * 3f);
         if (muffler != null) muffler.cutoffFrequency = Mathf.Lerp(22000f, 420f, Mathf.Sqrt(muffled));
-        bed.volume = Mathf.MoveTowards(bed.volume, bedGoal, dt * 0.8f);
+        bedded = Mathf.MoveTowards(bedded, bedGoal, dt * 0.8f);
+        bed.volume = bedded * AudioBuses.Level(AudioBus.Ambience);
         if (heartRate > 0f)
         {
             heartAt -= dt;

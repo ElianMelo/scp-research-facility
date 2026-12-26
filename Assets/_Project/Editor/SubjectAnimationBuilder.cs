@@ -307,7 +307,10 @@ public static class SubjectAnimationBuilder
             });
         }
 
-        bool same = importer.animationType == wanted && importer.userData == Recipe
+        // What is simulated as cloth is read by the game (ClothPattern).
+        bool cloth = fbx == Scp049Fbx;
+        string recipe = cloth ? Recipe + ", cloth" : Recipe;
+        bool same = importer.animationType == wanted && importer.userData == recipe
             && importer.clipAnimations.Select(Signature).SequenceEqual(clips.Select(Signature))
             && (!human || importer.humanDescription.human.Length > 0);
         var remaps = importer.GetExternalObjectMap();
@@ -333,6 +336,7 @@ public static class SubjectAnimationBuilder
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         }
+        importer.isReadable = cloth;
         importer.importLights = false;
         importer.importCameras = false;
         importer.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
@@ -350,7 +354,7 @@ public static class SubjectAnimationBuilder
             Object.DestroyImmediate(mask);
         }
         importer.clipAnimations = clips.ToArray();
-        importer.userData = Recipe;
+        importer.userData = recipe;
         importer.SaveAndReimport();
     }
 
@@ -488,9 +492,13 @@ public static class SubjectAnimationBuilder
         switch (id)
         {
             case SubjectId.Scp049:
+                // Its robe is one sheet of cloth: where it isn't simulated (SubjectCloak gives it a lining) it is seen from both sides.
+                var clothes = Surface(id, "SCP049_Clothes", "049_Textures/SCP049_low_SCP049_clothes", new Color(1f, 1f, 1f), 0.55f);
+                clothes.SetFloat("_Cull", 0f);
+                clothes.doubleSidedGI = true;
                 return new[]
                 {
-                    ("SCP049_clothes", Surface(id, "SCP049_Clothes", "049_Textures/SCP049_low_SCP049_clothes", new Color(1f, 1f, 1f), 0.55f)),
+                    ("SCP049_clothes", clothes),
                     ("SCP049_headTex", Surface(id, "SCP049_Head", "049_Textures/SCP049_low_SCP049_headTex", Color.white, 0.7f)),
                 };
             case SubjectId.Scp106:

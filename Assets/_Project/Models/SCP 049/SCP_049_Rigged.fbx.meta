@@ -70,6 +70,8 @@ ModelImporter:
         weight: 0
       - path: Body
         weight: 0
+      - path: Cloak
+        weight: 0
       - path: Rig
         weight: 0
       - path: Rig/Hips
@@ -240,6 +242,8 @@ ModelImporter:
       - path: 
         weight: 0
       - path: Body
+        weight: 0
+      - path: Cloak
         weight: 0
       - path: Rig
         weight: 0
@@ -412,6 +416,8 @@ ModelImporter:
         weight: 0
       - path: Body
         weight: 0
+      - path: Cloak
+        weight: 0
       - path: Rig
         weight: 0
       - path: Rig/Hips
@@ -582,6 +588,8 @@ ModelImporter:
       - path: 
         weight: 0
       - path: Body
+        weight: 0
+      - path: Cloak
         weight: 0
       - path: Rig
         weight: 0
@@ -754,6 +762,8 @@ ModelImporter:
         weight: 0
       - path: Body
         weight: 0
+      - path: Cloak
+        weight: 0
       - path: Rig
         weight: 0
       - path: Rig/Hips
@@ -924,6 +934,8 @@ ModelImporter:
       - path: 
         weight: 0
       - path: Body
+        weight: 0
+      - path: Cloak
         weight: 0
       - path: Rig
         weight: 0
@@ -1096,6 +1108,8 @@ ModelImporter:
         weight: 0
       - path: Body
         weight: 0
+      - path: Cloak
+        weight: 0
       - path: Rig
         weight: 0
       - path: Rig/Hips
@@ -1237,7 +1251,7 @@ ModelImporter:
       maskType: 0
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
@@ -1709,6 +1723,11 @@ ModelImporter:
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
       scale: {x: 1, y: 1, z: 1}
+    - name: Cloak
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
     - name: Rig
       parentName: 
       position: {x: 0, y: 0, z: 0}
@@ -2075,6 +2094,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: SubjectAnimationBuilder 6
+  userData: SubjectAnimationBuilder 6, cloth
   assetBundleName: 
   assetBundleVariant: 

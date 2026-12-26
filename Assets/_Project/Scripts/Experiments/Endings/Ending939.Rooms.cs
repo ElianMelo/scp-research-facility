@@ -174,13 +174,13 @@ public sealed partial class Ending939
             case StolenVoices.Hot:
                 if (skin == null)
                 {
-                    skin = AudioBuses.Route(new GameObject("Skin").AddComponent<AudioSource>(), AudioBus.Effects);
+                    skin = AudioBuses.Apart(new GameObject("Skin").AddComponent<AudioSource>());
                     skin.transform.SetParent(stage, false);
-                    (skin.clip, skin.loop, skin.spatialBlend, skin.rolloffMode, skin.minDistance, skin.maxDistance, skin.volume, skin.ignoreListenerVolume) = (AnomalyAudio.Sizzle(), true, 0.92f, AudioRolloffMode.Linear, 0.4f, 6f, 0f, true);
+                    (skin.clip, skin.loop, skin.spatialBlend, skin.rolloffMode, skin.minDistance, skin.maxDistance, skin.volume) = (AnomalyAudio.Sizzle(), true, 0.92f, AudioRolloffMode.Linear, 0.4f, 6f, 0f);
                     skin.Play();
                 }
                 skin.transform.position = one.Chest;
-                skin.volume = Mathf.MoveTowards(skin.volume, one.Shown ? 0.26f * here : 0f, Time.deltaTime);
+                skin.volume = Mathf.MoveTowards(skin.volume, one.Shown ? 0.26f * here * AudioBuses.Level(AudioBus.Effects) : 0f, Time.deltaTime);
                 break;
             case StolenVoices.Rays:
                 // The counter on the desk says how near it is, whichever of them.

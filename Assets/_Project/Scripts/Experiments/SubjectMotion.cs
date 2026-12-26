@@ -65,6 +65,7 @@ public class SubjectMotion : MonoBehaviour
     SubjectProfile profile;
     SubjectRig rig;
     SubjectLegs legs;
+    SubjectCloak cloak;
     EndingBeast beast;
     readonly Dictionary<string, ClipInfo> states = new Dictionary<string, ClipInfo>();
     float groundY;
@@ -108,6 +109,8 @@ public class SubjectMotion : MonoBehaviour
     float gaze, tremble, breath, jaw, seed;
     Vector3 gazeAt, wander;
     float nextWander;
+    float lead, bend, sideways;       // its shoulders in a turn, its lean into a walk, the leg its weight is on
+    Vector3 blast;                    // what is left of a blow of air on its clothes
 
     public Style MotionStyle => style;
     public float YawOffset => yawOffset;
@@ -169,6 +172,8 @@ public class SubjectMotion : MonoBehaviour
         else Play(stand, 0f);
         if (style == Style.Statue) wait = Manner.HabitEvery * 0.6f;
         if (beast == null) legs = SubjectLegs.On(transform, animator, style);
+        cloak = SubjectCloak.On(transform);
+        SubjectArms.On(cloak);
         started = true;
     }
 
@@ -284,6 +289,7 @@ public class SubjectMotion : MonoBehaviour
     void OnJolt(Stimulus stimulus, float amount)
     {
         if (!started || profile == null) return;
+        Blow(stimulus, amount);
         pull = Mathf.Clamp(pull + profile.Draw[(int)stimulus] * amount, -1f, 1f);
         if (stimulus == Stimulus.Voice || stimulus == Stimulus.Shrill || stimulus == Stimulus.Hostile) heardAt = Time.time;
         foreach (var r in profile.Reactions)
@@ -730,14 +736,19 @@ public class SubjectMotion : MonoBehaviour
         if (HeadBusy.Contains(playing)) want *= 0.1f;
         else if (acting != null) want *= 0.75f;
         if (style == Style.Prowler) want *= 0.7f;
+        // Walking off, it looks where it is going first, and its body comes round after its head.
+        bool going = moving && beast == null && !attentive;
+        if (going) want = 0.7f;
+        var towards = attentive && observer != null ? observer.position : going ? new Vector3(target.x, groundY + height * 0.72f, target.z) : wander;
         gaze = Mathf.MoveTowards(gaze, want, dt * 2.2f);
-        gazeAt = Vector3.Lerp(gazeAt, attentive && observer != null ? observer.position : wander, 1f - Mathf.Exp(-dt * (3f + 6f * mood)));
+        gazeAt = Vector3.Lerp(gazeAt, towards, 1f - Mathf.Exp(-dt * (3f + 6f * mood)));
         float limit = style == Style.Prowler ? 65f : style == Style.Phaser ? 80f : 62f;
         // 049 puts its head on one side to listen, and to look a patient over.
         float roll = 0f;
         if (style == Style.Walker && attentive) roll = (pending != null ? 15f : 8f) * Mathf.Sin(Time.time * 0.35f + seed);
         if (style == Style.Phaser && attentive) roll = 22f * (Mathf.PerlinNoise(Time.time * 0.6f, seed) - 0.5f);
         if (beast != null) { Mind(mood, attentive); return; }
+        Bear(dt, here);
         rig.Look(gazeAt, Mathf.SmoothStep(0f, 1f, gaze), limit, roll);
 
         // Its breath, faster the more it is stirred.
@@ -753,6 +764,66 @@ public class SubjectMotion : MonoBehaviour
         float open = playing == "Call" ? 9f + 20f * Mathf.Abs(Mathf.Sin(Time.time * 7.3f)) * Mathf.PerlinNoise(Time.time * 3.1f, seed) : 0f;
         jaw = Mathf.MoveTowards(jaw, open, dt * 160f);
         rig.Open(jaw);
+        Weather(dt);
+    }
+
+    /// <summary>
+    /// Somebody of flesh on two legs: the shoulders go into a turn before the hips do, the back leans into a walk and out
+    /// of a stop, and standing, the weight goes over from one leg to the other now and then.
+    /// </summary>
+    void Bear(float dt, bool here)
+    {
+        // An act has its back where it wants it.
+        float free = here && acting == null ? 1f : 0f;
+        float round = Mathf.Abs(turning) < 1f || !moving && !squaring ? 0f : Mathf.Clamp(Mathf.DeltaAngle(yaw, Heading()) * 0.3f, -13f, 13f);
+        lead = Mathf.Lerp(lead, round * free, 1f - Mathf.Exp(-dt * 4f));
+        float gathers = dt > 1e-5f ? Mathf.Clamp((speed - lastSpeed) / dt, -1.5f, 1.5f) : 0f;
+        lastSpeed = speed;
+        bend = Mathf.Lerp(bend, (speed * 3.2f + gathers * 2.2f) * free, 1f - Mathf.Exp(-dt * 3.5f));
+        float leg = speed > 0.05f ? 0f : Mathf.Clamp((Mathf.PerlinNoise(Time.time * 0.13f, seed + 21f) - 0.5f) * 5f, -1f, 1f) * 2.4f;
+        sideways = Mathf.Lerp(sideways, leg * free, 1f - Mathf.Exp(-dt * 1.3f));
+        rig.Bear(bend, sideways, -lead);
+    }
+
+    float lastSpeed;
+
+    /// <summary>The yaw at which it would face what it is turning to.</summary>
+    float Heading()
+    {
+        var d = (moving || observer == null ? target : observer.position) - basePosition;
+        return d.x * d.x + d.z * d.z < 1e-4f ? yaw : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + yawOffset;
+    }
+
+    /// <summary>The air on its clothes: only what the experiment does to it, and nothing while there is none in the chamber.</summary>
+    void Weather(float dt)
+    {
+        if (cloak == null) return;
+        blast = Vector3.Lerp(blast, Vector3.zero, 1f - Mathf.Exp(-dt * 1.7f));
+        float draught = 0f, heat = 0f, thin = 0f;
+        if (experiment != null)
+        {
+            draught = Mathf.Clamp01(experiment.LevelOf(Stimulus.Airflow));
+            heat = Mathf.Clamp01(experiment.LevelOf(Stimulus.Heat));
+            thin = Mathf.Clamp01(experiment.LevelOf(Stimulus.Vacuum));
+        }
+        // The extraction pulls across the picture and up to the hood; hot air only rises.
+        var across = observer != null ? observer.right : Vector3.right;
+        var air = (across * 2.2f + Vector3.up * 1.1f) * draught + Vector3.up * 0.7f * heat + blast;
+        breeze = Vector3.Lerp(breeze, air * (1f - 0.9f * thin), 1f - Mathf.Exp(-dt * 5f));
+        cloak.Wind = breeze;
+        cloak.Gusts = (0.15f + 1.5f * draught + 0.45f * heat + 0.35f * blast.magnitude) * (1f - 0.9f * thin);
+    }
+
+    Vector3 breeze;
+
+    /// <summary>What a sudden event does to the air: a purge pulls at everything, a burst and a voice push from the emitters' side.</summary>
+    void Blow(Stimulus stimulus, float amount)
+    {
+        if (cloak == null || observer == null) return;
+        var away = Vector3.ProjectOnPlane(transform.position - observer.position, Vector3.up).normalized;
+        if (stimulus == Stimulus.Purge) blast += (observer.right * 3.6f + Vector3.up * 2.4f) * amount;
+        else if (stimulus == Stimulus.Surge) blast += (away * 3f + Vector3.up * 0.5f) * amount;
+        else if (stimulus == Stimulus.Shrill || stimulus == Stimulus.Voice) blast += away * 0.9f * amount;
     }
 
     /// <summary>What 939 does with its head, its breath, its mouth and its spines besides.</summary>

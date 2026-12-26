@@ -12,6 +12,8 @@ SCP-939's rig is for its ending (BeastBuilder in the Unity project): its hands a
 they can be planted by inverse kinematics, and each of the spines on its back has a bone of its own (Spine_01 at the
 head to the last at the hips), so that they can lie flat and rise, and so has each of its long teeth (Fang_U1.L ...). bake_939_motion.py makes new motion on the same rig.
 
+SCP-049's robe and shawl are a mesh of their own, Cloak, because they are simulated as cloth in the game (SubjectCloak).
+
 The import settings (humanoid avatar, loops, clip masks) are set by SubjectAnimationBuilder in the Unity project.
 """
 
@@ -27,6 +29,8 @@ SUBJECTS = {
         "armature": "Armature",
         "mesh": "SCP049_pants",
         "height": 1.95,
+        # What hangs on these bones is cloth.
+        "cloth": ("Shawl", "Robe"),
         "clips": {
             "TPose": ("049_TPose",),
             "Idle": ("049_Idle2",),
@@ -372,6 +376,51 @@ def build(subject):
     return rig, skin, baked, ordered, parents, rest
 
 
+def tailor(skin, prefixes):
+    """Takes the loose pieces that hang on the cloth's own bones out of the skin, into a mesh called Cloak."""
+    mesh = skin.data
+    names = {g.index: g.name for g in skin.vertex_groups}
+    leader = list(range(len(mesh.vertices)))
+
+    def lead(i):
+        while leader[i] != i:
+            leader[i] = leader[leader[i]]
+            i = leader[i]
+        return i
+
+    for edge in mesh.edges:
+        leader[lead(edge.vertices[0])] = lead(edge.vertices[1])
+    hung = {}
+    for v in mesh.vertices:
+        if any(names[g.group].startswith(prefixes) and g.weight > 0.4 for g in v.groups):
+            hung[lead(v.index)] = hung.get(lead(v.index), 0) + 1
+    pieces = {piece for piece, count in hung.items() if count > 20}
+    # The tunic has a few such points too, but it is a body's: its sleeves end in hands.
+    for v in mesh.vertices:
+        if any(names[g.group].startswith("Index3") and g.weight > 0.4 for g in v.groups):
+            pieces.discard(lead(v.index))
+    chosen = {v.index for v in mesh.vertices if lead(v.index) in pieces}
+    print(f"BAKE cloak: {len(pieces)} pieces, {len(chosen)} points")
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    skin.select_set(True)
+    bpy.context.view_layer.objects.active = skin
+    for part, there in ((mesh.polygons, lambda p: p.vertices[0] in chosen), (mesh.edges, lambda e: e.vertices[0] in chosen), (mesh.vertices, lambda v: v.index in chosen)):
+        for one in part:
+            one.select = there(one)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    cloak = next(o for o in bpy.context.selected_objects if o is not skin)
+    cloak.name = cloak.data.name = "Cloak"
+    for o in (skin, cloak):
+        used = {p.material_index for p in o.data.polygons}
+        for i in reversed(range(len(o.data.materials))):
+            if i not in used:
+                o.data.materials.pop(index=i)
+    return cloak
+
+
 def write_take(rig, clip, ordered, keys, count):
     """An action of the rig: for each bone its locations, rotations and sizes, a key a frame."""
     out_action = bpy.data.actions.new(clip)
@@ -410,8 +459,9 @@ def export(rig, skin, baked, out):
     for o in list(bpy.data.objects):
         o.select_set(False) if o.name in bpy.context.view_layer.objects else None
     rig.select_set(True)
-    if skin:
-        skin.select_set(True)
+    for o in (skin, bpy.data.objects.get("Cloak")):
+        if o:
+            o.select_set(True)
     bpy.context.view_layer.objects.active = rig
     scene.frame_set(0)
     for track in rig.animation_data.nla_tracks:
@@ -429,4 +479,6 @@ def export(rig, skin, baked, out):
 if __name__ == "__main__":
     which, target = sys.argv[sys.argv.index("--") + 1:][:2]
     made_rig, made_skin, takes, *_ = build(which)
+    if "cloth" in SUBJECTS[which]:
+        tailor(made_skin, SUBJECTS[which]["cloth"])
     export(made_rig, made_skin, takes, target)

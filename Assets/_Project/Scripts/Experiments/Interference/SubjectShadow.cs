@@ -42,6 +42,8 @@ public static class SubjectShadow
         foreach (var c in copy.GetComponentsInChildren<ParticleSystem>(true)) Object.DestroyImmediate(c);
         foreach (var c in copy.GetComponentsInChildren<Component>(true))
             if (c != null && !(c is EndingBeast) && !Kept.Any(k => k.IsInstanceOfType(c))) Object.DestroyImmediate(c);
+        // A shadow does with clothes that only go with the bones.
+        if (Application.isPlaying) SubjectCloak.Undress(copy.transform);
         foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
         {
             r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;

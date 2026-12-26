@@ -44,6 +44,26 @@ public static class AudioBuses
         return source;
     }
 
+    /// <summary>
+    /// For a source that has to be heard while the world is hushed (GameSettings.Hush). Hush turns down the listener, and what goes through
+    /// a mixer can't get round the listener, whatever its ignoreListenerVolume says: such a source stays out of the mixer, and
+    /// whoever plays it multiplies its volume by Level.
+    /// </summary>
+    public static AudioSource Apart(AudioSource source)
+    {
+        if (source == null) return null;
+        source.outputAudioMixerGroup = null;
+        source.ignoreListenerVolume = true;
+        return source;
+    }
+
+    /// <summary>What the player has set for one kind of sound, the master included, as a volume from 0 to 1.</summary>
+    public static float Level(AudioBus bus)
+    {
+        var own = bus switch { AudioBus.Ambience => GameSettings.Ambience, AudioBus.Voices => GameSettings.Voices, AudioBus.Interface => GameSettings.Interface, _ => GameSettings.Effects };
+        return Mathf.Pow(10f, (Decibels(GameSettings.Volume) + Decibels(own.Value)) / 20f);
+    }
+
     internal static void Begin()
     {
         if (keeper == null)

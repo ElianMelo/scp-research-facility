@@ -12,7 +12,7 @@ public sealed class EndingActor
     readonly SubjectMotion motion;
     readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
     Vector3 forward = Vector3.forward, at, headAim, aimSpeed;
-    float lean, headWeight;
+    float lean, headWeight, pace;
     bool hanging, frozen, aimed;
     string playing;
 
@@ -23,6 +23,7 @@ public sealed class EndingActor
         figure.Glints = false;
         // The scene puts its hands and its head where they have to be: its hips are not moved again after that.
         figure.Walks(true);
+        if (figure.Cloak != null) figure.Cloak.Close = true;
         foreach (var t in figure.Root.GetComponentsInChildren<Transform>(true))
         {
             string name = t.name;
@@ -35,6 +36,8 @@ public sealed class EndingActor
     public StaringFigure Figure => figure;
     public Transform Root => figure.Root;
     public SubjectRig Rig => figure.Rig;
+    /// <summary>The arms of SCP-049, which has real ones (SubjectArms). Null for the others: Reach does for them.</summary>
+    public SubjectArms Arms => figure.Arms;
     public Vector3 Head => figure.HeadPoint();
     public Vector3 At => at;
     public Vector3 Forward => forward;
@@ -55,6 +58,8 @@ public sealed class EndingActor
 
     /// <summary>The points of light in the eyes of those that have eyes.</summary>
     public bool Eyes { set => figure.Glints = value; }
+    /// <summary>How large those points are: 1 across a room, a glint in a real eye from close by.</summary>
+    public float EyeLight { set => figure.GlintSize = value; }
 
     /// <summary>Plays one of its clips from a point in it (0 to 1). fade 0 cuts to it.</summary>
     public void Act(string state, float from = 0f, float speed = 1f, float fade = 0.3f)
@@ -66,7 +71,13 @@ public sealed class EndingActor
         int hash = Animator.StringToHash(state);
         if (!animator.HasState(0, hash)) return;
         animator.speed = frozen ? 0f : speed;
-        if (fade <= 0f || playing == null || frozen) { animator.Play(hash, 0, from); animator.Update(0f); }
+        if (fade <= 0f || playing == null || frozen)
+        {
+            animator.Play(hash, 0, from);
+            animator.Update(0f);
+            // Its clothes with it, before it is seen.
+            if (figure.Cloak != null) figure.Cloak.Settle();
+        }
         else if (playing != state) animator.CrossFadeInFixedTime(hash, fade);
         playing = state;
         if (figure.Legs != null) figure.Legs.Doing = hanging ? SubjectLegs.Stance.Off : SubjectLegs.In(state);
@@ -106,14 +117,21 @@ public sealed class EndingActor
     /// One step of a walk to a place, turning into it, in a clip whose feet hold the floor at that speed. True once it
     /// is there. It goes on facing where it went.
     /// </summary>
-    public bool Walk(Vector3 to, string gait, float speed, float turnRate = 150f)
+    public bool Walk(Vector3 to, string gait, float speed, float turnRate = 150f, bool eased = false)
     {
         var d = to - at;
         d.y = 0f;
-        if (d.magnitude < 0.06f) return true;
+        if (d.magnitude < (eased ? 0.025f : 0.06f)) { pace = 0f; return true; }
+        if (eased)
+        {
+            // Nobody is at full stride at once, or stops dead.
+            pace = Mathf.Min(Mathf.MoveTowards(pace, speed, Time.deltaTime * 0.8f), Mathf.Sqrt(2f * 0.45f * d.magnitude) + 0.03f);
+            speed = pace;
+        }
         float stride = motion != null ? motion.StrideOf(gait) : 0f;
-        if (playing != gait) Act(gait, 0f, stride > 0.05f ? speed / stride : 1f, 0.35f);
-        else if (figure.Animator != null) figure.Animator.speed = stride > 0.05f ? speed / stride : 1f;
+        float rate = stride > 0.05f ? Mathf.Max(eased ? 0.3f : 0f, speed / stride) : 1f;
+        if (playing != gait) Act(gait, 0f, rate, eased ? 0.5f : 0.35f);
+        else if (figure.Animator != null) figure.Animator.speed = rate;
         forward = Vector3.RotateTowards(forward, d.normalized, turnRate * Mathf.Deg2Rad * Time.deltaTime, 0f);
         // It walks where it faces: it swings round into its way instead of sliding along it.
         float along = Mathf.Clamp01(Vector3.Dot(forward, d.normalized));
@@ -153,6 +171,52 @@ public sealed class EndingActor
         if (Rig == null) return;
         if (figure.Style == SubjectMotion.Style.Prowler) Rig.Swing(headAim, headWeight);
         else Rig.Look(headAim, headWeight, limit, roll);
+    }
+
+    /// <summary>
+    /// Bends it forward from the hips, the back following and the legs staying where they stand. Before anything else that
+    /// is put on top of a clip in the frame.
+    /// </summary>
+    public void Stoop(float degrees, float sideways = 0f)
+    {
+        if (Mathf.Abs(degrees) < 0.01f && Mathf.Abs(sideways) < 0.01f) return;
+        Rewrite();
+        var axis = Vector3.Cross(Vector3.up, forward);
+        Transform left = Bone("Thigh.L"), right = Bone("Thigh.R");
+        var (l, r) = (left != null ? left.rotation : default, right != null ? right.rotation : default);
+        void Bend(string bone, float share)
+        {
+            if (Bone(bone) is Transform t) t.rotation = Quaternion.AngleAxis(degrees * share, axis) * Quaternion.AngleAxis(-sideways * share, forward) * t.rotation;
+        }
+        Bend("Hips", 0.5f);
+        if (left != null) left.rotation = l;
+        if (right != null) right.rotation = r;
+        Bend("Spine1", 0.24f);
+        Bend("Spine2", 0.16f);
+        Bend("Neck", 0.1f);
+    }
+
+    /// <summary>The middle of its chest, and the way up through it and out of it, as its back is bent now.</summary>
+    public (Vector3 at, Vector3 up, Vector3 ahead) Chest
+    {
+        get
+        {
+            Transform low = Bone("Spine2"), high = Bone("Neck");
+            if (low == null || high == null) return (at + Vector3.up * Height * 0.72f, Vector3.up, forward);
+            var up = (high.position - low.position).normalized;
+            return (Vector3.Lerp(low.position, high.position, 0.45f), up, Vector3.ProjectOnPlane(forward, up).normalized);
+        }
+    }
+
+    /// <summary>
+    /// It is alive: the breath in its back, and its weight going slowly from one foot to the other. much: 1 for one who
+    /// stands and waits.
+    /// </summary>
+    public void Live(float much = 1f)
+    {
+        float t = Time.time;
+        Stoop(0.7f * much * Mathf.Sin(t * 0.9f), 1.3f * much * Mathf.Sin(t * 0.47f + 1f));
+        Rig?.Breathe(1.5f * much * Mathf.Sin(t * 1.35f));
     }
 
     public void Jaw(float degrees) => Rig?.Open(degrees);

@@ -151,6 +151,19 @@ public sealed class SubjectRig
         }
     }
 
+    /// <summary>
+    /// How it carries itself, on top of the clip and before it looks at anything: bent forward, over to its left, and
+    /// turned to its left at the shoulders, each in degrees. The hips and the feet stay where they are.
+    /// </summary>
+    public void Bear(float bent, float over, float round)
+    {
+        if (spine.Length == 0) return;
+        Vector3 fore = Forward, upward = Up, side = Vector3.Cross(upward, fore);
+        var part = Quaternion.Slerp(Quaternion.identity,
+            Quaternion.AngleAxis(-round, upward) * Quaternion.AngleAxis(over, fore) * Quaternion.AngleAxis(bent, side), 1f / spine.Length);
+        foreach (var bone in spine) bone.rotation = part * bone.rotation;
+    }
+
     /// <summary>The chest rising and falling: degrees the back opens by (negative as it breathes out).</summary>
     public void Breathe(float degrees)
     {
