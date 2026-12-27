@@ -37,8 +37,9 @@ public class CuredBody : MonoBehaviour
     Transform head, neck, left, right;
     SubjectLegs legs;
     Gait gait;
-    float watching, watch, gape, gapeTo, seed, tilt;
-    Vector3 lens, glass, inward;
+    float watching, watch, gape, gapeTo, seed, tilt, stoop, rising = -1f, rises;
+    Transform spine, chest;
+    Vector3 lens, glass, inward, toFeet;
 
     public float Reach => gait.reach;
     public float Stride => gait.stride;
@@ -61,14 +62,16 @@ public class CuredBody : MonoBehaviour
     }
 
     /// <summary>Which of them this is: the first is the doctor whose badge was read, the others were patients.</summary>
-    public void Become(int who)
+    public void Become(int who, int walks = -1)
     {
-        gait = gaits[who % gaits.Length];
+        gait = gaits[(walks < 0 ? who : walks) % gaits.Length];
         seed = who * 17.3f + 3f;
         tilt = who % 2 == 0 ? 11f : -16f;
         foreach (var part in uniform) if (part != null) part.SetActive(who == 0);
         head = animator.GetBoneTransform(HumanBodyBones.Head);
         neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+        spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+        chest = animator.GetBoneTransform(HumanBodyBones.Chest);
         left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
         right = animator.GetBoneTransform(HumanBodyBones.RightHand);
         // He walks on dead feet, and drags them.
@@ -102,6 +105,61 @@ public class CuredBody : MonoBehaviour
     public void Twitch() => Play("Twitch", 0.9f, 0.3f);
     public void Flinch() => Strike("Flinch", 0.06f);
     public void Swing(float pace) { animator.speed = pace; Strike("Beat", 0.12f); }
+
+    /// <summary>He lies where he fell.</summary>
+    public void Lie() => Lying(1f);
+
+    /// <summary>
+    /// He sits up from where he lies, in so many seconds: from the hips, as if somebody had him by the collar, with his
+    /// head hanging back until the last of it. His legs stay on the floor. There is no clip for it; none is needed.
+    /// </summary>
+    public void Rise(float seconds) { rising = 0f; rises = Mathf.Max(0.1f, seconds); }
+
+    void SitsUp(float dt)
+    {
+        Transform Bone(HumanBodyBones b) => animator.GetBoneTransform(b);
+        Transform hips = Bone(HumanBodyBones.Hips), thigh = Bone(HumanBodyBones.LeftUpperLeg), other = Bone(HumanBodyBones.RightUpperLeg), foot = Bone(HumanBodyBones.LeftFoot), otherFoot = Bone(HumanBodyBones.RightFoot);
+        if (hips == null || thigh == null || other == null || foot == null || otherFoot == null) return;
+        rising = Mathf.Min(1f, rising + dt / rises);
+        float far = Mathf.SmoothStep(0f, 1f, rising);
+        toFeet = Vector3.ProjectOnPlane((foot.position + otherFoot.position) * 0.5f - hips.position, Vector3.up).normalized;
+        var axis = Vector3.Cross(-toFeet, Vector3.up);
+        var (a, b) = (thigh.rotation, other.rotation);
+        void Bends(Transform bone, float degrees) { if (bone != null) bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation; }
+        Bends(hips, 50f * far);
+        thigh.rotation = a;
+        other.rotation = b;
+        Bends(spine, 22f * far);
+        Bends(chest, 16f * far);
+        // His arms come along like wet sleeves, and end up in his lap.
+        void Hangs(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, Vector3 out_)
+        {
+            Transform u = Bone(upper), l = Bone(lower), h = Bone(hand);
+            if (u == null || l == null || h == null) return;
+            u.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(l.position - u.position, Vector3.down * 0.9f + toFeet * 0.35f + out_ * 0.12f), far) * u.rotation;
+            l.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(h.position - l.position, Vector3.down * 0.42f + toFeet * 0.85f - out_ * 0.15f), far) * l.rotation;
+        }
+        var side = Vector3.Cross(Vector3.up, toFeet);
+        Hangs(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -side);
+        Hangs(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, side);
+        float back = Mathf.Sin(Mathf.Clamp01(rising * 1.05f) * Mathf.PI);
+        Bends(neck, -20f * back);
+        Bends(head, -22f * back);
+    }
+
+    void Lying(float far)
+    {
+        int hash = Animator.StringToHash("Fall");
+        if (animator == null || !isActiveAndEnabled || !animator.HasState(0, hash)) return;
+        if (legs != null) legs.enabled = false;
+        rising = -1f;
+        // Not quite stopped: an animator that is writes nothing, and what is turned on top of it would add up.
+        animator.speed = 0.0001f;
+        animator.Play(hash, 0, Mathf.Clamp(far, 0f, 0.999f));
+    }
+
+    /// <summary>He bends over something, from the hips (degrees).</summary>
+    public void Stoop(float degrees) => stoop = degrees;
 
     void Play(string state, float speed, float fade)
     {
@@ -147,10 +205,16 @@ public class CuredBody : MonoBehaviour
         }
         // Turned on top of the clip: with none playing it would add up.
         if (animator.runtimeAnimatorController == null) return;
+        if (Mathf.Abs(stoop) > 0.01f)
+        {
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(stoop * 0.6f, transform.right) * spine.rotation;
+            if (chest != null) chest.rotation = Quaternion.AngleAxis(stoop * 0.4f, transform.right) * chest.rotation;
+        }
+        if (rising >= 0f) SitsUp(dt);
         watch = Mathf.MoveTowards(watch, watching, dt * 0.9f);
         if (watch > 0f)
         {
-            var body = transform.forward;
+            var body = rising >= 0f ? toFeet : transform.forward;
             var want = (lens - head.position).normalized;
             float off = Vector3.Angle(body, want);
             if (off > 62f) want = Vector3.Slerp(body, want, 62f / off);

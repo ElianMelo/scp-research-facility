@@ -185,15 +185,18 @@ def sum_beds(*beds):
 
 # ---------------------------------------------------------------- voices: words out of readings
 
-def say(name, a, b, speed=1.0, low=70):
-    """Words out of a reading: from the quietest moment near a to the quietest near b, and as loud as those of any other."""
+def say(name, a, b, speed=1.0, low=70, exact=False):
+    """
+    Words out of a reading: from the quietest moment near a to the quietest near b, and as loud as those of any other.
+    exact: just there, where one word runs into the next and there is no quiet moment between them.
+    """
     d = load(f"readings/{name}.mp3")
     e = loudness_of(d, 0.015)
 
     def quiet(t, before, after):
         i = max(0, int((t - before) * SR))
         return i + int(e[i:int((t + after) * SR)].argmin())
-    d = band(d[quiet(a, 0.07, 0.03):quiet(b, 0.03, 0.12)], low, 0)
+    d = band(d[int(a * SR):int(b * SR)] if exact else d[quiet(a, 0.07, 0.03):quiet(b, 0.03, 0.12)], low, 0)
     d[:300] *= np.linspace(0, 1, 300)
     d[-900:] *= np.linspace(1, 0, 900)
     e = loudness_of(d, 0.03)
@@ -575,6 +578,9 @@ PRO_RECIPES.update({
         L("voice_male_b_breathing_08_sequence_short_02", start=0.37, length=0.29, speed=0.55, hp=120, fade=0.05, tail=0.08),
         L("voice_male_c_breath_gasp_02", speed=0.8, hp=120, lp=8000, tail=0.08),
     ], 0.8, 0.22),
+    # Somebody who breathes what they shouldn't, and the door of a chamber.
+    "Choke": (lambda: [trim(f"voice_male_b_breath_wheeze_{n:02d}", speed=1.04, tail=0.2) for n in (1, 2, 3, 4)] + [trim(f"voice_male_c_breath_gasp_{n:02d}", tail=0.2) for n in (1, 2)], 0.7, 0.24),
+    "Hatch": (lambda: [hall(mix(trim("metal_door_hatch_close_slam_02", speed=0.8), trim("impact_deep_thud_bounce_05", speed=0.7, gain=0.5)), 1.6, 0.4, 2600), hall(trim("door_hatch_squeak_open_01", speed=0.78)[1], 1.6, 0.4, 2600)], 0.85, 0.24),
     "BreathOut": (lambda: [
         L("voice_male_b_breath_sigh_06", hp=120, tail=0.25), L("voice_male_c_breath_single_01", speed=0.7, hp=120, tail=0.15), L("voice_male_b_breath_wheeze_02", length=0.62, speed=0.8, hp=120, tail=0.2),
     ], 0.8, 0.2),
@@ -626,6 +632,15 @@ def intercom(d, speed=1.0):
     return wire(under(faster(d, speed), 0.14, 0.009))
 
 
+def speaker(d, speed=0.92):
+    """SCP-049 at the desk's microphone, out of the loudspeaker in the test chamber."""
+    return hall(wire(mask(faster(d, speed)), 1.5), 1.3, 0.3, 2600)
+
+
+TROUBLE = lambda: say("D_fever", 11.065, 13.86)
+FEEL = lambda: say("D_feel", 1.54, 2.62)
+
+
 def heard(name, a, b, seed):
     """Somebody who speaks no language anybody knows, whispering."""
     return whisper(L(LICH + name + ".wav", start=a, length=b - a, fade=0.05, tail=0.12)[1], seed)
@@ -646,6 +661,49 @@ RECIPES.update({
     "LineStill": (lambda: [doctor(line(say("D_still2", 1.52, 2.25), 0.7, say("D_still2", 9.84, 10.8)), 0.18)], 0.9, 0.32),
     "LineThereItIs": (lambda: [doctor(line(say("D_ah", 10.66, 11.05), 0.55, say("D_there", 6.5, 6.97)), 0.18)], 0.9, 0.32),
     "LineCured": (lambda: [doctor(line(say("D_youarec", 18.58, 18.82), say("D_cured", 14.1, 14.74)), 0.1)], 0.9, 0.32),
+    # What it says goes with the experiment that it came out of (Ending049.Cure, Interview, Ward and Trial) and with how containment was lost.
+    "Line049LookIll": (lambda: [doctor(say("D_ill2", 13.26, 13.95), 0.15, 0.88)], 0.9, 0.32),
+    "Line049ShutEyes": (lambda: [doctor(say("D_still", 10.84, 12.3), 0.18, 0.88)], 0.9, 0.32),
+    "Line049Sit": (lambda: [doctor(say("D_sit", 11.28, 11.98), 0.06, 0.9)], 0.9, 0.32),
+    "Line049Trouble": (lambda: [doctor(TROUBLE(), 0.12)], 0.9, 0.32),
+    "Line049Feel": (lambda: [doctor(FEEL(), 0.12)], 0.9, 0.32),
+    "Line049FeelRadio": (lambda: [speaker(FEEL())], 0.9, 0.32),
+    "Line049Shudder": (lambda: [doctor(line(say("D_cold", 5.715, 6.47, exact=True), 0.35, say("D_cold", 6.52, 7.1)), 0.15)], 0.9, 0.32),
+    "Line049Hand": (lambda: [doctor(say("D_hand", 11.55, 12.36), 0.12)], 0.9, 0.32),
+    "Line049Comfort": (lambda: [doctor(say("D_comfort", 13.2, 16.2), 0.18)], 0.9, 0.32),
+    "Line049Fever": (lambda: [doctor(say("D_feverend", 9.04, 9.45), 0.15, 0.88)], 0.9, 0.32),
+    "Line049There": (lambda: [doctor(say("D_there2", 0.62, 1.16, exact=True), 0.08, 0.85)], 0.9, 0.32),
+    "Line049NoMore": (lambda: [doctor(say("D_nomore", 2.92, 3.84), 0.08)], 0.9, 0.32),
+    "Line049NoMatter": (lambda: [doctor(say("D_matter", 15.12, 16.1), 0.12)], 0.9, 0.32),
+    "Line049LookEyes": (lambda: [doctor(line(say("D_lookeyes", 15.5, 16.1), 0.6, say("D_lookeyes", 17.44, 18.32)), 0.1)], 0.9, 0.32),
+    "Line049Close": (lambda: [doctor(say("D_close", 9.42, 11.25), 0.08)], 0.9, 0.32),
+    "Line049Until": (lambda: [doctor(say("D_close", 11.78, 13.3), 0.18)], 0.9, 0.32),
+    "Line049LookMe": (lambda: [doctor(say("D_lookeyes", 11.62, 12.08), 0.12)], 0.9, 0.32),
+    "Line049Smell": (lambda: [doctor(say("D_smell", 0.45, 1.42), 0.15)], 0.9, 0.32),
+    "Line049Spare": (lambda: [doctor(say("D_breath", 4.36, 6.12), 0.1)], 0.9, 0.32),
+    "Line049Air": (lambda: [doctor(say("D_air", 1.56, 4.4), 0.18)], 0.9, 0.32),
+    "Line049OverRadio": (lambda: [speaker(say("D_over2", 12.72, 14.15))], 0.9, 0.32),
+    "Line049MyTurn": (lambda: [doctor(say("D_turn", 1.62, 5.35), 0.22)], 0.9, 0.32),
+    "Line049NoIllWill": (lambda: [doctor(say("D_illwill", 8.18, 11.42), 0.1)], 0.9, 0.32),
+    "Line049Mirror": (lambda: [doctor(say("D_mirror", 11.02, 14.36), 0.1)], 0.9, 0.32),
+    "Line049Know": (lambda: [doctor(say("D_know", 13.03, 14.87), 0.22)], 0.9, 0.32),
+    "Line049Much": (lambda: [doctor(say("D_much", 0.78, 2.2), 0.12)], 0.9, 0.32),
+    "Line049CloseDoor": (lambda: [doctor(say("D_closedoor", 8.24, 9.78), 0.2)], 0.9, 0.32),
+    "Line049Better": (lambda: [doctor(say("D_better", 3.14, 3.98), 0.12)], 0.9, 0.32),
+    # "Radio" is over the loudspeaker: from the chamber to the desk (the interview), and from the desk to the chamber (the trial).
+    "Line049EveningRadio": (lambda: [speaker(say("D_evening", 11.5, 12.45))], 0.9, 0.32),
+    "Line049UnwellRadio": (lambda: [speaker(say("D_dontlook", 9.1, 10.28), 0.82)], 0.9, 0.32),
+    "Line049EyesRadio": (lambda: [speaker(line(say("D_hush", 10.55, 10.98), 0.75, faster(say("D_yousee", 14.52, 15.95), 0.93)))], 0.9, 0.32),
+    "Line049HereRadio": (lambda: [speaker(say("D_here", 0.42, 1.31))], 0.9, 0.32),
+    "Line049OlderRadio": (lambda: [speaker(say("D_older", 3.73, 6.95))], 0.9, 0.32),
+    "Line049HelpRadio": (lambda: [speaker(say("D_help", 10.985, 12.095, exact=True))], 0.9, 0.32),
+    "Line049DoctorRadio": (lambda: [speaker(say("D_doctor", 18.925, 19.88, exact=True))], 0.9, 0.32),
+    "Line049WantRadio": (lambda: [speaker(say("D_want", 5.68, 7.15))], 0.9, 0.32),
+    "Line049WordsRadio": (lambda: [speaker(say("D_words", 12.412, 18.0, exact=True))], 0.9, 0.32),
+    "Line049MyTurnRadio": (lambda: [speaker(say("D_turn", 1.62, 5.35))], 0.9, 0.32),
+    "Line049KnowRadio": (lambda: [speaker(say("D_know", 13.03, 14.87))], 0.9, 0.32),
+    "Line049CalmRadio": (lambda: [speaker(line(say("D_still2", 8.78, 9.4), 0.55, say("D_still2", 9.84, 10.8)))], 0.9, 0.32),
+    "Line049BreathRadio": (lambda: [speaker(line(say("D_breath", 0.86, 1.97), 0.12, say("D_doctor", 19.28, 19.85)))], 0.9, 0.32),
     "VoiceDoctor": (lambda: [wire(mask(faster(d, 0.92)), 1.5) for d in (
         say("D_feel", 1.6, 2.74), line(say("D_still2", 8.8, 9.4), 0.45, say("D_still2", 9.84, 10.8)), say("D_ill3", 9.9, 10.56), say("D_willcure", 5.1, 6.2), say("D_sit", 11.3, 11.95), say("D_morning", 1.45, 2.5), say("D_fear", 2.2, 2.85))], 0.7, 0.2),
 

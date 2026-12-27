@@ -154,7 +154,7 @@ Shader "SCP/CrtScreen"
                 if (_Mirror > 0.001)
                 {
                     // Drawn larger than life, about where the operator's own face is.
-                    float3 on = _MirrorHead.xyz + (input.positionWS - _MirrorHead.xyz) / max(_MirrorHead.w, 1.0);
+                    float3 on = _MirrorHead.xyz + (input.positionWS - _MirrorHead.xyz) / max(abs(_MirrorHead.w), 1.0);
                     float4 at = mul(_MirrorView, float4(on, 1));
                     float2 m = at.xy / at.w * 0.5 + 0.5;
                     // The faceplate is thick: a second, fainter image beside the first.
@@ -162,7 +162,8 @@ Shader "SCP/CrtScreen"
                     // Glass gives back little of it, and greener: the lit parts, out of a black that swallows the rest.
                     room = room * lerp(1.0, saturate(dot(room, half3(0.3, 0.5, 0.2)) * 5.0), 0.7) * half3(0.8, 1.0, 0.9) * _MirrorGain;
                     room /= 1.0 + max(room.r, max(room.g, room.b)) * 0.8;
-                    room *= 1.0 - 0.96 * Self(on);
+                    // Below zero: somebody else stands for them in the glass.
+                    room *= 1.0 - 0.96 * Self(on) * step(0.0, _MirrorHead.w);
                     // Only the dark parts of a bright picture let it be seen.
                     half bright = max(col.r, max(col.g, col.b));
                     col += room * _Mirror * lerp(1.0, saturate(1.0 - bright * 1.6) * 0.2, _Power) * smoothstep(1.0, 0.94, max(abs(c.x), abs(c.y)));

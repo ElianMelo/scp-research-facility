@@ -38,6 +38,9 @@ public class MonitorReflection : MonoBehaviour
         glass = screen; eye = operatorEye;
     }
 
+    /// <summary>The layer of whoever stands for the operator in the glass, or -1: then there is only their own dark head and shoulders in it (Ending).</summary>
+    public int Stood { get; set; } = -1;
+
     /// <summary>The picture goes for a moment, and the glass is dark.</summary>
     public void Blackout(float seconds) => blackUntil = Mathf.Max(blackUntil, Time.time + seconds);
 
@@ -102,11 +105,12 @@ public class MonitorReflection : MonoBehaviour
                 var centre = Quaternion.Inverse(mirror.transform.rotation) * (on - image);
                 float near = away + 0.012f, k = near / away;
                 mirror.nearClipPlane = near;
+                if (Stood >= 0) mirror.cullingMask |= 1 << Stood;
                 mirror.projectionMatrix = Matrix4x4.Frustum((centre.x - half.x) * k, (centre.x + half.x) * k, (centre.y - half.y) * k, (centre.y + half.y) * k, near, mirror.farClipPlane);
                 Shader.SetGlobalMatrix(ViewId, mirror.projectionMatrix * mirror.worldToCameraMatrix);
                 mirror.enabled = true;
             }
-            Dress(amount, seen, new Vector4(foot.x, foot.y, foot.z, Larger));
+            Dress(amount, seen, new Vector4(foot.x, foot.y, foot.z, Stood >= 0 ? -Larger : Larger));
         }
         else Dress(0f, seen, Vector4.zero);
         dressed = true;

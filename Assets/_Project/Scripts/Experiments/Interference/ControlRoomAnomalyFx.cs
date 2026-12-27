@@ -1381,7 +1381,11 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         if (hands == null && shaking > 0f) hands = FindFirstObjectByType<OperatorHands>();
         if (hands != null) hands.Tremble = shaking;
         // With the power gone the monitor is dark glass.
-        if (Ending.Current != null && Ending.Current.ScreenOut && mirror != null) mirror.Blackout(0.1f);
+        if (Ending.Current != null && mirror != null)
+        {
+            mirror.Stood = Ending.Current.Stood;
+            if (Ending.Current.ScreenOut) mirror.Blackout(0.1f);
+        }
     }
 
     /// <summary>The lights have gone with the statue in front of them: the flash has left it on the wall, somewhere it isn't, larger each time.</summary>

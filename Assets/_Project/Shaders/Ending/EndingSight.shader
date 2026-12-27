@@ -7,6 +7,7 @@
 //   _Rise     black fluid coming up over the lens (0 at the bottom of the view, 1 at the top).
 //   _Rot      corrosion eating in from _RotAt.        _Veil   everything warm and sick (049-2's eyes).
 //   _Cctv     an infrared security camera instead of an eye.  _Break  its picture tearing.
+//   _Heat     that camera shows how warm things are, not how bright: black and blue is cold, white is a living body.
 Shader "SCP/Ending/Sight"
 {
     Properties
@@ -25,6 +26,7 @@ Shader "SCP/Ending/Sight"
         _Veil ("Sick Veil", Range(0, 1)) = 0
         _Cctv ("Security Camera", Range(0, 1)) = 0
         _Break ("Break-up", Range(0, 1)) = 0
+        _Heat ("Thermal Picture", Range(0, 1)) = 0
     }
 
     SubShader
@@ -45,7 +47,7 @@ Shader "SCP/Ending/Sight"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             float4 _MainTex_TexelSize;
             float4 _RotAt;
-            float _Level, _Lids, _Dry, _Tunnel, _Fade, _Blur, _Double, _Rise, _Rot, _Veil, _Cctv, _Break;
+            float _Level, _Lids, _Dry, _Tunnel, _Fade, _Blur, _Double, _Rise, _Rot, _Veil, _Cctv, _Break, _Heat;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -98,6 +100,16 @@ Shader "SCP/Ending/Sight"
                 return sum / 13.0;
             }
 
+            // The colours that a thermal camera gives to heat.
+            half3 Warm(half h)
+            {
+                half3 c = lerp(half3(0.004, 0.005, 0.022), half3(0.022, 0.012, 0.13), smoothstep(0.0, 0.22, h));
+                c = lerp(c, half3(0.26, 0.012, 0.24), smoothstep(0.18, 0.45, h));
+                c = lerp(c, half3(0.90, 0.13, 0.02), smoothstep(0.42, 0.68, h));
+                c = lerp(c, half3(1.0, 0.62, 0.07), smoothstep(0.66, 0.86, h));
+                return lerp(c, half3(1.0, 0.96, 0.78), smoothstep(0.85, 1.0, h));
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float2 uv = i.uv;
@@ -120,6 +132,15 @@ Shader "SCP/Ending/Sight"
                     l = pow(saturate(l * 1.7), 0.8);
                     // Infrared: it sees by its own lamp, brightest in the middle.
                     half3 col = l * half3(0.78, 0.92, 0.84);
+                    if (_Heat > 0.5)
+                    {
+                        // Coarser still, and soft: heat has no edges.
+                        float2 cell = float2(200.0 * aspect, 200.0);
+                        float2 at = (floor(uv * cell) + 0.5) / cell;
+                        half h = 0.0;
+                        for (int k = 0; k < 12; k++) { half3 q = Look(at + Disc[k] * 0.006 * float2(1.0 / aspect, 1.0)); h += dot(q, half3(0.3, 0.4, 0.3)); }
+                        col = Warm(saturate(pow(saturate(h / 12.0 * _Level * 1.5), 0.62) + 0.03 * (Fbm(uv * 14.0) - 0.5)));
+                    }
                     col += (Hash(floor(uv * grid) + tick * 7.0) - 0.5) * ((0.012 + 0.07 * l) + 0.4 * _Break) * saturate(_Level * 4.0);
                     col *= 0.93 + 0.07 * sin(i.uv.y * grid.y * 3.14159);
                     col *= 0.93 + 0.07 * smoothstep(0.0, 0.06, abs(frac(i.uv.y - t * 0.07) - 0.5));

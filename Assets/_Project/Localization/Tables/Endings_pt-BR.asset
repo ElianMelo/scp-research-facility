@@ -103,9 +103,8 @@ MonoBehaviour:
     m_Localized: "REDESIGNA\xC7\xC3O: SCP-049-2"
     m_Metadata:
       m_Items: []
-  - m_Id: 55759441922
-    m_Localized: "Encontrado na mesa tr\xEAs horas depois. Sentado ereto. Respirando.
-      Sem pulso."
+  - m_Id: 727562469085184
+    m_Localized: "Voc\xEA est\xE1 com frio.   Est\xE1 tremendo."
     m_Metadata:
       m_Items: []
   - m_Id: 55759441923
@@ -317,6 +316,352 @@ MonoBehaviour:
     m_Localized: "Quarenta minutos depois a voz do operador perguntou sobre um cheiro
       de flores. Nada do que se usa aqui cheira a flores. Dois da equipe de resposta
       tiraram as m\xE1scaras para conferir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069504
+    m_Localized: "D\xEA-me a sua m\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069505
+    m_Localized: "N\xE3o fale agora.   Vamos deixar voc\xEA confort\xE1vel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069506
+    m_Localized: "N\xE3o se sente melhor?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069507
+    m_Localized: "Voc\xEA parece doente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069508
+    m_Localized: Febre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069509
+    m_Localized: Calma, calma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069510
+    m_Localized: Feche os olhos e fique quieto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263808
+    m_Localized: "A febre n\xE3o vai mais incomodar voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263809
+    m_Localized: Bem, aqui estou.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263810
+    m_Localized: "Garanto que sou bem mais velho do que pare\xE7o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263811
+    m_Localized: "Eu vim ajudar voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458112
+    m_Localized: "Eu sou m\xE9dico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458113
+    m_Localized: "Quero ajudar voc\xEA, se eu puder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458114
+    m_Localized: "N\xE3o gosto das suas palavras, pois me mostram que o seu cora\xE7\xE3o
+      \xE9 feroz e mau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458115
+    m_Localized: "N\xE3o precisa dizer mais nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458116
+    m_Localized: "Acalme-se.   Est\xE1 tudo bem com voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458117
+    m_Localized: "N\xE3o importa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458118
+    m_Localized: Olhe para mim.   Olhe nos meus olhos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458119
+    m_Localized: Feche os olhos.   Feche-os bem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458120
+    m_Localized: "N\xE3o olhe at\xE9 eu mandar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458121
+    m_Localized: Olhe para mim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458122
+    m_Localized: "Que cheiro \xE9 este?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458123
+    m_Localized: "\xC9 melhor poupar o f\xF4lego, doutor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458124
+    m_Localized: "Agora n\xE3o lhe sobra nenhum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458125
+    m_Localized: "Voc\xEA precisa de ar fresco, eu acho.   Pode ter certeza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458126
+    m_Localized: Mas agora isso tudo acabou.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458127
+    m_Localized: Como se sente hoje?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458128
+    m_Localized: "Voc\xEA j\xE1 foi senhor e carcereiro por tempo demais.   Agora
+      \xE9 a minha vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458129
+    m_Localized: "Garanto que n\xE3o lhe quero mal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458130
+    m_Localized: Fique quieto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458131
+    m_Localized: "Olhe.   Olhe bem naquele espelho.   O que v\xEA ali?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458132
+    m_Localized: "Ent\xE3o conhece este homem?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458133
+    m_Localized: "H\xE1 tanto a fazer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458134
+    m_Localized: Feche a porta ao sair, por favor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851120415412224
+    m_Localized: 'CAM 02   CORREDOR DOS FUNDOS
+
+      INFRAVERMELHO
+
+      FONTES
+      DE CALOR:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458136
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +03:04:11
+
+      NA MESA:  SCP-049'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857284
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +01:40:00
+
+      FONTES DE CALOR: 
+      1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857283
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +00:50:00
+
+      FONTES DE CALOR: 
+      1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857282
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +00:04:00
+
+      FONTES DE CALOR: 
+      1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652418
+    m_Localized: "Encontrado \xE0 mesa tr\xEAs horas depois, de frente para o monitor.
+      O monitor estava desligado. Sem pulso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652419
+    m_Localized: "SCP-049 ainda estava l\xE1, tomando notas. Diz que raramente teve
+      um paciente t\xE3o paciente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652420
+    m_Localized: "N\xE3o encontrado na mesa. Visto tr\xEAs horas depois no corredor,
+      andando, com outros dois."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652421
+    m_Localized: "A porta da sala de controle tinha sido fechada depois deles. SCP-049
+      voltou para a cela quando pediram e lavou as m\xE3os."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652422
+    m_Localized: "O corpo est\xE1 a quatro graus e n\xE3o esquenta mais do que isso.
+      Tinha sido coberto com um cobertor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652423
+    m_Localized: "Quase n\xE3o restava sangue nele. O resto estava numa bacia debaixo
+      da cadeira, coberta com um pano limpo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857281
+    m_Localized: "CAM 00   SALA DE CONTROLE\nLUZ VIS\xCDVEL\nFONTES DE CALOR:  0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652425
+    m_Localized: "Os dois olhos tinham sido retirados, limpos e recolocados. Ele
+      vira a cabe\xE7a atr\xE1s de qualquer luz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857280
+    m_Localized: "CAM 02   CORREDOR DOS FUNDOS\nLUZ VIS\xCDVEL\nFONTES DE CALOR: 
+      0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857285
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +03:00:00
+
+      FONTES DE CALOR: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857286
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +02:59:58
+
+      ENTREVISTA EM
+      ANDAMENTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857287
+    m_Localized: 'CAM 00   SALA DE CONTROLE
+
+      +03:00:00
+
+      ENTREVISTA EM
+      ANDAMENTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857288
+    m_Localized: "CAM 01   C\xC2MARA DE TESTES\n+00:21:00\nENSAIO 1:  CONCLU\xCDDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857289
+    m_Localized: "CAM 01   C\xC2MARA DE TESTES\n+03:04:20\nENSAIO 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857290
+    m_Localized: "Encontrado na mesa tr\xEAs horas depois, com a entrevista ainda
+      em aberto. Sem pulso e sem ferimentos. Ningu\xE9m tinha perguntado por ele."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857291
+    m_Localized: "O corpo n\xE3o tinha sido operado. SCP-049 diz que n\xE3o valia
+      o trabalho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857292
+    m_Localized: "O corpo n\xE3o tinha sido operado. SCP-049 diz que n\xE3o havia
+      nada a encontrar, e que tinha procurado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857293
+    m_Localized: "O corpo n\xE3o tinha sido operado. SCP-049 diz que j\xE1 tem pacientes
+      suficientes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857294
+    m_Localized: "O corpo n\xE3o tinha sido operado. SCP-049 diz que n\xE3o era preciso:
+      o paciente j\xE1 estava bem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857295
+    m_Localized: "SCP-049 estava na sua c\xE2mara, de m\xE3os cruzadas. Perguntou
+      quem viria terminar a entrevista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857296
+    m_Localized: "As c\xE2meras infravermelhas indicavam uma pessoa na sala de controle
+      e, tr\xEAs horas depois, ningu\xE9m. Havia oito em p\xE9 l\xE1 dentro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857297
+    m_Localized: "SCP-049 n\xE3o tocou no operador. O di\xE1rio dele diz quem tocou,
+      pelo nome, e se fez um bom trabalho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857298
+    m_Localized: "SCP-049 n\xE3o tocou no operador. Ele diz que estava na sala o
+      tempo todo e que ningu\xE9m perguntou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857299
+    m_Localized: "SCP-049 n\xE3o tocou no operador. Ele diz que um m\xE9dico deve
+      deixar os assistentes aprenderem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857300
+    m_Localized: "SCP-049 n\xE3o tocou no operador. Estava escrevendo no di\xE1rio
+      e pediu um pouco de luz para terminar a p\xE1gina."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857301
+    m_Localized: "Encontrado na c\xE2mara de testes, no ch\xE3o, sob a c\xE2mera.
+      A escotilha tinha sido trancada pela mesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857302
+    m_Localized: 'SCP-049 tinha feito um registro do ensaio, em letra caprichada:
+      seis agentes, quanto de cada um e o que o sujeito disse.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857303
+    m_Localized: "O t\xEDtulo \xE9 ENSAIO 1. SCP-049 diz que teve muita paci\xEAncia
+      enquanto era o contr\xE1rio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051584
+    m_Localized: "O t\xEDtulo \xE9 ENSAIO 1. SCP-049 diz que se aprende muito mais
+      por dentro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051585
+    m_Localized: "O t\xEDtulo \xE9 ENSAIO 1. O anterior n\xE3o tem n\xFAmero: SCP-049
+      o chama de treino."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051586
+    m_Localized: "O t\xEDtulo \xE9 ENSAIO 1, de trinta. SCP-049 pediu mais vinte
+      e nove, com boa sa\xFAde, se poss\xEDvel."
     m_Metadata:
       m_Items: []
   references:

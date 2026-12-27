@@ -104,10 +104,6 @@ MonoBehaviour:
     m_Key: REDESIGNATED SCP-049-2
     m_Metadata:
       m_Items: []
-  - m_Id: 55759441922
-    m_Key: Found at the desk three hours later. Upright. Breathing. No pulse.
-    m_Metadata:
-      m_Items: []
   - m_Id: 55759441923
     m_Key: It did not answer to its name. The incisions had been closed with great
       care.
@@ -309,6 +305,362 @@ MonoBehaviour:
     m_Key: Forty minutes later the operator's voice asked about a smell of flowers.
       Nothing that is used here smells of any. Two of the response team took off
       their masks to find out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727562469085184
+    m_Key: You are cold.   You shudder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069504
+    m_Key: Give me your hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069505
+    m_Key: Don't talk now.   We're going to make you comfortable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069506
+    m_Key: Don't you feel better?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069507
+    m_Key: You look ill.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069508
+    m_Key: Fever.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069509
+    m_Key: There, there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565426069510
+    m_Key: Shut your eyes, and lie still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263808
+    m_Key: The fever shall trouble you no more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263809
+    m_Key: Well, here I am.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263810
+    m_Key: I assure you that I'm a good deal older than I look.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565430263811
+    m_Key: I've come to help you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458112
+    m_Key: I am a doctor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458113
+    m_Key: I want to help you, if I can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458114
+    m_Key: I do not like your words, for they show me that your heart is fierce and
+      evil.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458115
+    m_Key: You need say no more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458116
+    m_Key: Be calm.   You are all right.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458117
+    m_Key: It does not matter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458118
+    m_Key: Look at me.   Look in my eyes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458119
+    m_Key: Close your eyes.   Close them fast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458120
+    m_Key: You will not look until I say.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458121
+    m_Key: Look at me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458122
+    m_Key: What do I smell?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458123
+    m_Key: You'd better save your breath, doctor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458124
+    m_Key: You haven't got any to spare now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458125
+    m_Key: You need fresh air, I think.   Depend upon it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458126
+    m_Key: But that is all over now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458127
+    m_Key: How do you feel today?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458128
+    m_Key: You've been master and jailer long enough.   It's my turn now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458129
+    m_Key: I assure you, I bear you no ill will.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458130
+    m_Key: Sit still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458131
+    m_Key: Look.   Gaze into that mirror.   What do you see there?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458132
+    m_Key: You know this man, then?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458133
+    m_Key: There's so much to be done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458134
+    m_Key: Close the door after you, if you please.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565434458136
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +03:04:11
+
+      AT THE DESK:  SCP-049'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652418
+    m_Key: Found at the desk three hours later, facing the monitor. The monitor was
+      off. No pulse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652419
+    m_Key: SCP-049 was still there, making notes. It says that it has seldom had
+      so patient a patient.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652420
+    m_Key: Not found at the desk. Seen three hours later in the hall, walking, with
+      two others.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652421
+    m_Key: The door of the control room had been closed after them. SCP-049 went
+      back to its cell when asked and washed its hands.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652422
+    m_Key: The body is at four degrees, and does not get any warmer. It had been
+      covered with a blanket.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652423
+    m_Key: There was hardly any blood left in it. The rest was in a basin under the
+      chair, with a clean cloth over it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 727565438652425
+    m_Key: Both eyes had been taken out, cleaned, and put back. It turns its head
+      after any light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851120415412224
+    m_Key: 'CAM 02   REAR CORRIDOR
+
+      INFRARED
+
+      HEAT SOURCES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857280
+    m_Key: 'CAM 02   REAR CORRIDOR
+
+      VISIBLE LIGHT
+
+      HEAT SOURCES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857281
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      VISIBLE LIGHT
+
+      HEAT SOURCES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857282
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +00:04:00
+
+      HEAT SOURCES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857283
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +00:50:00
+
+      HEAT SOURCES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857284
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +01:40:00
+
+      HEAT SOURCES:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857285
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +03:00:00
+
+      HEAT SOURCES:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857286
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +02:59:58
+
+      INTERVIEW IN PROGRESS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857287
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +03:00:00
+
+      INTERVIEW IN PROGRESS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857288
+    m_Key: 'CAM 01   TEST CHAMBER
+
+      +00:21:00
+
+      TRIAL 1:  CONCLUDED'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857289
+    m_Key: 'CAM 01   TEST CHAMBER
+
+      +03:04:20
+
+      TRIAL 2'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857290
+    m_Key: Found at the desk three hours later, with the interview still open. No
+      pulse, and no injury. Nobody had asked where they were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857291
+    m_Key: The body had not been operated on. SCP-049 says that it was not worth
+      the trouble.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857292
+    m_Key: The body had not been operated on. SCP-049 says that there was nothing
+      to be found, and that it had looked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857293
+    m_Key: The body had not been operated on. SCP-049 says that it has patients enough.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857294
+    m_Key: 'The body had not been operated on. SCP-049 says that there was no need:
+      the patient was well again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857295
+    m_Key: SCP-049 was in its chamber, with its hands folded. It asked who would
+      be coming to finish the interview.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857296
+    m_Key: The infrared cameras reported one person in the control room, and three
+      hours later nobody. Eight were standing in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857297
+    m_Key: SCP-049 did not touch the operator. Its journal says who did, by name,
+      and how well they did it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857298
+    m_Key: SCP-049 did not touch the operator. It says that it had been in the room
+      all along, and that nobody had asked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857299
+    m_Key: SCP-049 did not touch the operator. It says that a doctor should let his
+      assistants learn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857300
+    m_Key: SCP-049 did not touch the operator. It had been writing in its journal,
+      and asked for some light to finish the page.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857301
+    m_Key: Found in the test chamber, on the floor under the camera. The hatch had
+      been locked from the desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857302
+    m_Key: 'SCP-049 had kept a record of the trial, in a neat hand: six agents, how
+      much of each, and what the subject said.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122885857303
+    m_Key: It is headed TRIAL 1. SCP-049 says that it had been very patient while
+      it was the other way about.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051584
+    m_Key: It is headed TRIAL 1. SCP-049 says that one learns so much more from the
+      inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051585
+    m_Key: 'It is headed TRIAL 1. The one before it has no number: SCP-049 calls
+      it a rehearsal.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 851122890051586
+    m_Key: It is headed TRIAL 1, of thirty. SCP-049 has asked for twenty-nine more,
+      in good health if possible.
     m_Metadata:
       m_Items: []
   m_Metadata:

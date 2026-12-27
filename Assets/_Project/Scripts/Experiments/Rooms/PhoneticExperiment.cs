@@ -323,6 +323,12 @@ public class PhoneticExperiment : ExperimentController
         return made;
     }
 
+    /// <summary>The phrase of the last transmission (0 to 4), or -1 if there was none, and whether it was said in anger or despair.</summary>
+    public (int phrase, bool harsh) LastWords => made == null ? (-1, false) : (saidPhrase, Harsh(said) >= 0.45f);
+
+    /// <summary>Where a finger goes on TRANSMIT.</summary>
+    public Vector3 TransmitAt => transmitButton != null ? transmitButton.HandPoint : transform.position;
+
     protected override void OnDestroy()
     {
         base.OnDestroy();

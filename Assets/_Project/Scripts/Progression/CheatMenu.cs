@@ -22,7 +22,7 @@ public class CheatMenu : MonoBehaviour
     TextMeshProUGUI status, log;
     RawImage scanlines;
     FacilityUi.Row[] rows, endingRows, emotionRows;
-    FacilityUi.Row refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, authorizeRow, wipeRow, closeRow;
+    FacilityUi.Row refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, lostRow, authorizeRow, wipeRow, closeRow;
     float wipeArmedUntil;
     float logAge = 99f;
 
@@ -163,9 +163,14 @@ public class CheatMenu : MonoBehaviour
         else if (row == toldRow)
         {
             // Which experiment SCP-939's ending goes with, whatever the room.
-            int at = System.Array.IndexOf(Tellings, Ending939.Forced);
-            Ending939.Forced = Tellings[(at + 1) % Tellings.Length];
+            int at = System.Array.IndexOf(Tellings, Ending.OutOf);
+            Ending.OutOf = Tellings[(at + 1) % Tellings.Length];
             toldRow.Text = ToldLabel;
+        }
+        else if (row == lostRow)
+        {
+            Ending049.LostTo = Ending049.LostTo == null ? Ending049.Manner.Called : Ending049.LostTo == Ending049.Manner.Rounds ? (Ending049.Manner?)null : Ending049.LostTo + 1;
+            lostRow.Text = LostLabel;
             UiSounds.Tick();
         }
         else if (row == authorizeRow)
@@ -211,6 +216,9 @@ public class CheatMenu : MonoBehaviour
         TrainingRun.End();
         var partner = SubjectCatalog.Of(who).Partner;
         string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
+        // SCP-049's is another in every chamber, and is played where it belongs.
+        if (who == SubjectId.Scp049 && Ending.OutOf is string told)
+            scene = SubjectCatalog.Of(told == StolenVoices.Phonetic ? Protocol.Phonetic : told == StolenVoices.Rays ? Protocol.Radiological : told == StolenVoices.Gas ? Protocol.Chemical : Protocol.Thermal).Scene;
         Loadout.Chosen = who;
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -232,8 +240,12 @@ public class CheatMenu : MonoBehaviour
         Affliction.Stitch => "STITCHED WALLS", Affliction.Breath => "BREATHING WALLS", Affliction.Record => "A RECORDING", Affliction.Flood => "FLOODED FLOOR", Affliction.Rise => "FALLING UPWARD", _ => "RANDOM",
     } + "</color>";
 
-    static readonly string[] Tellings = { null, StolenVoices.Cold, StolenVoices.Hot, StolenVoices.Phonetic, StolenVoices.Rays, StolenVoices.Gas, Ending939.Plain };
-    static string ToldLabel => $"939 COMES OUT OF: <color={FacilityUi.AmberHex}>" + (Ending939.Forced == null ? "THIS ROOM" : Ending939.Forced == Ending939.Plain ? "ANY ROOM" : Ending939.Forced.ToUpperInvariant()) + "</color>";
+    static readonly string[] Tellings = { null, StolenVoices.Cold, StolenVoices.Hot, StolenVoices.Phonetic, StolenVoices.Rays, StolenVoices.Gas, Ending.Plain };
+    static string LostLabel => $"049 LOST TO: <color={FacilityUi.AmberHex}>" + (Ending049.LostTo switch
+    {
+        Ending049.Manner.Called => "THE DIAGNOSIS", Ending049.Manner.Patience => "AGITATION", Ending049.Manner.Examined => "THE EXAMINATION", Ending049.Manner.Rounds => "THE CURED", _ => "ANY OF IT",
+    }) + "</color>";
+    static string ToldLabel => $"939, 049 COME OUT OF: <color={FacilityUi.AmberHex}>" + (Ending.OutOf == null ? "THIS ROOM" : Ending.OutOf == Ending.Plain ? "ANY ROOM" : Ending.OutOf.ToUpperInvariant()) + "</color>";
 
     static string OddLabel => $"BESIDE YOU: <color={FacilityUi.AmberHex}>" + ControlRoomAnomalyFx.ForcedOdd switch
     {
@@ -250,8 +262,8 @@ public class CheatMenu : MonoBehaviour
     void Build()
     {
         canvas = FacilityUi.Canvas("O5OverrideCanvas", 1000, transform);
-        const float w = 560f, rowH = 44f, gap = 7f;
-        float h = 150f + 14 * (rowH + gap) + 3 * 34f + 50f;
+        const float w = 560f, rowH = 41f, gap = 6f;
+        float h = 150f + 15 * (rowH + gap) + 3 * 34f + 50f;
         panel = FacilityUi.Panel(canvas, "Panel", 40, 40, w, h, new Color(0.012f, 0.028f, 0.02f, 0.97f), true);
         var title = FacilityUi.Text(panel, "Title", 24, 16, w - 48, 44, 40, TextAlignmentOptions.TopLeft);
         title.text = $"<color={FacilityUi.AmberHex}>O5 OVERRIDE</color>  <size=70%><color={FacilityUi.DimHex}>// DEBUG</color></size>";
@@ -294,10 +306,11 @@ public class CheatMenu : MonoBehaviour
         list.AddRange(endingRows);
         y += rowH + gap;
         toldRow = FacilityUi.MakeRow(panel, "Row_Told", 24, y, w - 48, rowH, 30, ToldLabel); y += rowH + gap;
+        lostRow = FacilityUi.MakeRow(panel, "Row_Lost", 24, y, w - 48, rowH, 30, LostLabel); y += rowH + gap;
         authorizeRow = FacilityUi.MakeRow(panel, "Row_Authorize", 24, y, w - 48, rowH, 30, "AUTHORIZE ALL NODES"); y += rowH + gap;
         wipeRow = FacilityUi.MakeRow(panel, "Row_Wipe", 24, y, w - 48, rowH, 30, "WIPE PROGRESS"); y += rowH + gap;
         closeRow = FacilityUi.MakeRow(panel, "Row_Close", 24, y, w - 48, rowH, 30, "[F1]  CLOSE"); y += rowH + gap;
-        list.AddRange(new[] { refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, authorizeRow, wipeRow, closeRow });
+        list.AddRange(new[] { refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, lostRow, authorizeRow, wipeRow, closeRow });
         rows = list.ToArray();
         log = FacilityUi.Text(panel, "Log", 24, y + 4, w - 48, 34, 26, TextAlignmentOptions.TopLeft);
         scanlines = FacilityUi.ScanlineOverlay(panel, 0.35f);

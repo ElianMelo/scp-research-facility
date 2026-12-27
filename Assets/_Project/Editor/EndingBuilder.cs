@@ -15,9 +15,20 @@ public static class EndingBuilder
         Make("EndingSight", "SCP/Ending/Sight");
         Make("EndingStain", "SCP/Ending/Stain");
         Make("EndingHall", "SCP/Ending/Hall");
+        // Round a lamp that shines into one's eye (EndingProps): only a halo, quite still.
+        Make("EndingHalo", "SCP/VFX/Glow", m =>
+        {
+            m.SetFloat("_CoreSize", 0.16f);
+            m.SetFloat("_HaloPower", 2.6f);
+            m.SetFloat("_HaloStrength", 0.5f);
+            m.SetFloat("_Flicker", 0f);
+            m.SetFloat("_ErodeOverLife", 0f);
+            m.SetFloat("_SoftDistance", 0.01f);
+            m.SetFloat("_NearFade", 0.02f);
+        });
     }
 
-    static void Make(string name, string shaderName)
+    static void Make(string name, string shaderName, System.Action<Material> setup = null)
     {
         var shader = Shader.Find(shaderName);
         if (shader == null) { Debug.LogError($"{shaderName} is missing: the endings can't be shown without it."); return; }
@@ -25,6 +36,8 @@ public static class EndingBuilder
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null) AssetDatabase.CreateAsset(new Material(shader), path);
         else if (material.shader != shader) { material.shader = shader; EditorUtility.SetDirty(material); }
-        AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<Material>(path));
+        material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (setup != null) { setup(material); EditorUtility.SetDirty(material); }
+        AssetDatabase.SaveAssetIfDirty(material);
     }
 }

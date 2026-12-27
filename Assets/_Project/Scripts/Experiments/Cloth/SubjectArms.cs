@@ -163,6 +163,8 @@ public sealed class SubjectArms : MonoBehaviour
         a.faces = Vector3.ProjectOnPlane(To(strokeFaces), a.along).normalized;
     }
 
+    /// <summary>The tip of its beak, in the room.</summary>
+    public Vector3 BeakTip => HasBeak ? Carried(Array.IndexOf(pattern.BoneNames, "Head"), pattern.Beak[pattern.Beak.Length - 1]) : transform.position + Vector3.up * 1.6f;
     /// <summary>Where the middle of a hand is.</summary>
     public Vector3 At(bool right) => arms[right ? 0 : 1].at;
     /// <summary>How far a hand is from where it was sent, when it is out of its reach.</summary>

@@ -113,7 +113,7 @@ public static class CuredBuilder
         {
             ("Stand", SubjectAnimationBuilder.Captured("ZombieStand")), ("Shamble", SubjectAnimationBuilder.Captured("Zombie")),
             ("Lean", SubjectAnimationBuilder.Captured("LimpLeftStand")), ("Limp", SubjectAnimationBuilder.Captured("LimpLeft")),
-            ("Twitch", Pack("Idle01_Action01")),
+            ("Twitch", Pack("Idle01_Action01")), ("Fall", Pack("Death01_A")),
         })
         {
             if (clip == null) { Debug.LogWarning("SCP-049-2 has no clip for " + name); continue; }

@@ -73,7 +73,7 @@ What is spoken in the game was read by volunteers of [LibriVox](https://librivox
 
 | Who speaks | Clips | Reader |
 |---|---|---|
-| SCP-049 | `LineEvening` … `LineCured`, `VoiceDoctor` | [Richard Kilmer](https://librivox.org/reader/4078) |
+| SCP-049 | `LineEvening` … `LineCured`, `Line049…`, `VoiceDoctor` | [Richard Kilmer](https://librivox.org/reader/4078) |
 | The voice SCP-939 took, in its ending | `LineHello`, `LinePlease`, `LineThere` | [Lynne T](https://librivox.org/reader/7756) |
 | … after the thermal protocol | `LineHelloCold`, `LinePleaseCold`, `LineThereCold`; `LineHelloHot`, `LinePleaseHot`, `LineThereHot` | [Elizabeth Klett](https://librivox.org/reader/1259), [Lynne T](https://librivox.org/reader/7756); [Tom Weiss](https://librivox.org/reader/3488), [Patti Cunningham](https://librivox.org/reader/4145), [Kenneth Sergeant Gaghan](https://librivox.org/reader/5183) |
 | … after the phonetic one | `LineHelloPhonetic`, `LinePleasePhonetic`, `LineTherePhonetic` | [Daryl Wor](https://librivox.org/reader/6415), as on the cartridges |

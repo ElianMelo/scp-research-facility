@@ -127,6 +127,13 @@ public class OperatorHands : MonoBehaviour
 
     /// <summary>They are held up for as long as this is set, whatever else is going on (Ending).</summary>
     public bool Shown { get; set; }
+    /// <summary>
+    /// With Shown: only the right one is held out, palm up, to somebody who has asked for it (Ending049): where its wrist is in the room,
+    /// and which way its fingers go. Null: both, before the face.
+    /// </summary>
+    public (Vector3 wrist, Vector3 fingers, Vector3 back)? Given { get; set; }
+    /// <summary>And the left one, if that is out as well.</summary>
+    public (Vector3 wrist, Vector3 fingers, Vector3 back)? GivenLeft { get; set; }
 
     /// <summary>The operator holds up both hands and looks at them, unless there is something for them to do.</summary>
     public void LookAtThem(float seconds) => lookUntil = Mathf.Max(lookUntil, Time.time + seconds);
@@ -437,9 +444,10 @@ public class OperatorHands : MonoBehaviour
         foreach (var arm in new[] { left, right })
         {
             bool reaching = control != null && arm == active;
+            bool lookedUpon = look && (Given == null && GivenLeft == null || (arm == right ? Given : GivenLeft) != null);
             // Quick to a control; slow when they are only held up to be looked at.
-            float takes = reaching ? comes.x : look ? 0.67f : lookedAt > 0f ? 0.42f : comes.y;
-            arm.up = Mathf.MoveTowards(arm.up, reaching || look ? 1f : 0f, dt / takes);
+            float takes = reaching ? comes.x : lookedUpon ? 0.67f : lookedAt > 0f ? 0.42f : comes.y;
+            arm.up = Mathf.MoveTowards(arm.up, reaching || lookedUpon ? 1f : 0f, dt / takes);
             Fold(arm, arm.up <= 0f && !bodied);
             Tuck(arm, head, body, dt);
             if (arm.up > 0f) { Solve(arm, reaching, holding && reaching, control, grip, head, body, dt, ref miss, ref depth); continue; }
@@ -556,6 +564,12 @@ public class OperatorHands : MonoBehaviour
                 goal = operatorView.transform.position + view * new Vector3(arm.side * 0.135f, -0.15f + 0.012f * Mathf.Sin(Time.time * 1.3f + arm.side), 0.43f);
                 fingers = view * new Vector3(-arm.side * 0.3f, 0.75f, 0.6f);
                 back = view * Quaternion.AngleAxis(over * arm.side, Vector3.up) * new Vector3(arm.side * 0.25f, 0.5f, -0.85f);
+                if ((arm == right ? Given : GivenLeft) is var (held, way, up))
+                {
+                    goal = held;
+                    fingers = way;
+                    back = up;
+                }
                 arm.swingTo = 0f;
             }
             arm.swing = Mathf.SmoothDamp(arm.swing, arm.swingTo, ref arm.swingVelocity, 0.09f, 900f, dt);

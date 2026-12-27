@@ -31,17 +31,20 @@ public struct HandPose
     /// A hand that does nothing, as it would be without gravity. The angles are about what Neff and Seidel measured on a
     /// relaxed hand ("Modeling Relaxed Hand Shape for Character Animation", 2006); what its weight does is worked out (HandPlay).
     /// </summary>
-    public static readonly HandPose Loose = new HandPose(new float4(38, 44, 28, -8), new float4(41, 48, 31, 0), new float4(43, 50, 32, 15), new float4(35, 46, 30, 25), new float4(-13, 37, 42, 18), 14, 0f);
+    public static readonly HandPose Loose = new HandPose(new float4(32, 42, 27, -3), new float4(41, 48, 31, 0), new float4(43, 50, 32, 15), new float4(35, 47, 30, 25), new float4(-8, 40, 41, 23), 14, 0f);
     /// <summary>Held out to somebody, to be seen to be empty.</summary>
     public static readonly HandPose Open = new HandPose(new float4(11, 15, 9, -8), new float4(15, 21, 12, 0), new float4(21, 29, 17, 14), new float4(24, 34, 21, 24), new float4(-5, 24, 31, 11), 9, 0.75f);
     /// <summary>Laid flat on something.</summary>
     public static readonly HandPose Flat = new HandPose(new float4(8, 9, 5, -7), new float4(8, 10, 5, 0), new float4(9, 11, 6, 14), new float4(11, 15, 9, 23), new float4(-4, 24, 30, 10), 8, 0.85f);
     /// <summary>Two fingers that feel for a pulse, the others folded under the thumb.</summary>
     public static readonly HandPose Feels = new HandPose(new float4(11, 15, 9, -8), new float4(15, 18, 10, -1), new float4(50, 64, 42, 14), new float4(54, 68, 44, 22), new float4(-22, 48, 45, 28), 32, 0.9f);
-    /// <summary>Something thin between the tips of finger and thumb, both nearly straight (a ring of the two would be another sign), the others folded behind.</summary>
-    public static readonly HandPose Holds = new HandPose(new float4(55, 22, 8, -6), new float4(51, 45, 27, 0), new float4(56, 55, 35, 14), new float4(54, 59, 37, 22), new float4(-8, 45, 55, 11), 6, 0.95f);
+    /// <summary>
+    /// Something thin between the pads of finger and thumb, the others folded behind (spread, it would be another sign). Worked
+    /// out on its real skin, as the fist is: the two touch and don't sink into each other (AgentScripts/ending/FingerFit.cs).
+    /// </summary>
+    public static readonly HandPose Holds = new HandPose(new float4(23, 46, 31, -11), new float4(56, 50, 31, 0), new float4(62, 60, 37, 14), new float4(60, 63, 39, 22), new float4(-9, 36, 56, 14), -4, 0.95f);
     /// <summary>A hand that is shut.</summary>
-    public static readonly HandPose Fist = new HandPose(new float4(78, 95, 62, -8), new float4(82, 98, 64, 0), new float4(84, 98, 64, 14), new float4(80, 96, 62, 23), new float4(-24, 52, 55, 38), 42, 1f);
+    public static readonly HandPose Fist = new HandPose(new float4(72, 83, 55, -3), new float4(82, 98, 63, 0), new float4(84, 98, 64, 15), new float4(80, 96, 62, 23), new float4(-30, 24, 52, 17), 42, 1f);
 }
 
 /// <summary>

@@ -9,10 +9,6 @@ using UnityEngine;
 /// </summary>
 public sealed partial class Ending939
 {
-    /// <summary>For the O5 Override: which of them comes next. Null: as the room has it.</summary>
-    public static string Forced;
-    public const string Plain = "";
-
     struct Telling
     {
         // What stands under the picture is exactly what is said.
@@ -88,9 +84,9 @@ public sealed partial class Ending939
     void Recall()
     {
         if (about != null) return;
-        about = Forced ?? StolenVoices.About(experiment);
+        about = OutOf ?? StolenVoices.About(experiment);
         // A chamber that was neither hot nor cold: any of the three.
-        if (Forced == null && about == "" && experiment is ThermalExperiment) about = Random.value < 0.42f ? StolenVoices.Cold : Random.value < 0.7f ? StolenVoices.Hot : Plain;
+        if (OutOf == null && about == "" && experiment is ThermalExperiment) about = Random.value < 0.42f ? StolenVoices.Cold : Random.value < 0.7f ? StolenVoices.Hot : Plain;
         if (SoundBank.Take("LinePlease" + about) == null) about = Plain;
         told = Told(about);
     }

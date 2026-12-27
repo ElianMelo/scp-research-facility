@@ -26,6 +26,13 @@ public abstract class Ending : MonoBehaviour
     /// <summary>The ending on the screen now, or null.</summary>
     public static Ending Current { get; private set; }
 
+    /// <summary>
+    /// For the O5 Override: the experiment that whoever comes next comes out of (StolenVoices.Cold and the others, or Plain for
+    /// none of them), whatever the room. Null: as the room has it. For those whose ending goes with it (939 and 049).
+    /// </summary>
+    public static string OutOf;
+    public const string Plain = "";
+
     /// <summary>Under the report and the pause menu, over everything else.</summary>
     const int SortingOrder = 90;
     /// <summary>The rendering layer ("Light Layer 7") of the lamps that light only whoever is in the scene.</summary>
@@ -45,6 +52,8 @@ public abstract class Ending : MonoBehaviour
     /// <summary>The terminal says that all is well again (Ending106, which knows better).</summary>
     public static bool Relief => Current != null && Current.relieved;
     protected bool relieved;
+    /// <summary>The layer of whoever stands for the operator in the monitor's glass, or -1: then there is only their own dark shape in it.</summary>
+    public int Stood { get; protected set; } = -1;
     /// <summary>Black veins on the operator's own hands.</summary>
     public float Veins { get; protected set; }
     /// <summary>The hands are shaking.</summary>
@@ -58,6 +67,8 @@ public abstract class Ending : MonoBehaviour
     protected float level = 1f, lids, dry, tunnel, fade, blur, twice, rise = -0.3f, rot, veil, tear;
     protected Vector2 rotAt = new Vector2(0.5f, 0.5f);
     protected bool camera00;
+    /// <summary>The security camera shows heat instead of light: what is as cold as the room is hardly there.</summary>
+    protected bool warmth;
     /// <summary>How much a living head moves: 1 sitting still, more when they are frightened, 0 dead or a camera.</summary>
     protected float unsteady = 1f;
     float yawSpeed, pitchSpeed, rollSpeed, fovSpeed;
@@ -104,7 +115,8 @@ public abstract class Ending : MonoBehaviour
     const float HoldToSkip = 1f;
     Color skyLight, equatorLight, groundLight;
     float skyAmount, mirrored;
-    string cause;
+    /// <summary>What the run was lost to: CONTAINMENT LOST: and the interference, or ContainmentInterference.OutOfHand.</summary>
+    protected string cause;
 
     // ---------------------------------------------------------------- starting
 
@@ -191,6 +203,9 @@ public abstract class Ending : MonoBehaviour
         caption = FacilityUi.Text(canvas, "Caption", 260, 880, 1400, 110, 40, TextAlignmentOptions.Center);
         caption.color = new Color(0.86f, 0.9f, 0.86f, 0.95f);
         caption.textWrappingMode = TextWrappingModes.Normal;
+        // To be read on something pale as well.
+        caption.outlineWidth = 0.22f;
+        caption.outlineColor = new Color32(0, 0, 0, 230);
         hint = FacilityUi.Text(canvas, "Hint", 1156, 1004, 700, 36, 26, TextAlignmentOptions.TopRight);
         hint.color = FacilityUi.Dim;
         heldBar = FacilityUi.Panel(canvas, "Held", 1156, 1042, 700, 4, new Color(0.42f, 0.66f, 0.48f, 0.25f), false);
@@ -272,9 +287,15 @@ public abstract class Ending : MonoBehaviour
     /// <summary>The same for somebody who walks straight from one place to another.</summary>
     protected void MakeWay(Vector3 from, Vector3 to)
     {
+        MakeWay(at => Mathf.Min(Off(at, seat, seat) - 0.35f, Off(at, from, to)));
+    }
+
+    /// <summary>How far a place on the floor is from a straight line between two others.</summary>
+    protected static float Off(Vector3 at, Vector3 from, Vector3 to)
+    {
         var way = Vector3.ProjectOnPlane(to - from, Vector3.up);
-        MakeWay(at => Mathf.Min(Vector3.ProjectOnPlane(at - seat, Vector3.up).magnitude - 0.35f,
-            Vector3.ProjectOnPlane(at - from - way * Mathf.Clamp01(Vector3.Dot(at - from, way) / Mathf.Max(0.01f, way.sqrMagnitude)), Vector3.up).magnitude));
+        var off = Vector3.ProjectOnPlane(at - from, Vector3.up);
+        return (off - way * Mathf.Clamp01(Vector3.Dot(off, way) / Mathf.Max(0.01f, way.sqrMagnitude))).magnitude;
     }
 
     /// <summary>How high the room is: the highest that is met from below, since a duct or a lamp may hang over any one place.</summary>
@@ -385,6 +406,7 @@ public abstract class Ending : MonoBehaviour
         fovSpeed = rollSpeed = 0f;
         blink = -1f;
         if (camera00) { camera00 = false; label.text = ""; }
+        warmth = false;
         Hands(true);
     }
 
@@ -782,6 +804,7 @@ public abstract class Ending : MonoBehaviour
         sight.SetVector(RotAtId, rotAt);
         sight.SetFloat(VeilId, veil);
         sight.SetFloat(CctvId, camera00 ? 1f : 0f);
+        sight.SetFloat(HeatId, camera00 && warmth ? 1f : 0f);
         sight.SetFloat(BreakId, tear);
         if (camera00) tear = Mathf.MoveTowards(tear, 0.02f, dt * 1.6f);
     }
@@ -790,7 +813,7 @@ public abstract class Ending : MonoBehaviour
 
     static readonly int LevelId = Shader.PropertyToID("_Level"), LidsId = Shader.PropertyToID("_Lids"), DryId = Shader.PropertyToID("_Dry"), TunnelId = Shader.PropertyToID("_Tunnel"),
         FadeId = Shader.PropertyToID("_Fade"), BlurId = Shader.PropertyToID("_Blur"), DoubleId = Shader.PropertyToID("_Double"), RiseId = Shader.PropertyToID("_Rise"),
-        RotId = Shader.PropertyToID("_Rot"), RotAtId = Shader.PropertyToID("_RotAt"), VeilId = Shader.PropertyToID("_Veil"), CctvId = Shader.PropertyToID("_Cctv"), BreakId = Shader.PropertyToID("_Break");
+        RotId = Shader.PropertyToID("_Rot"), RotAtId = Shader.PropertyToID("_RotAt"), VeilId = Shader.PropertyToID("_Veil"), CctvId = Shader.PropertyToID("_Cctv"), HeatId = Shader.PropertyToID("_Heat"), BreakId = Shader.PropertyToID("_Break");
 
     /// <summary>Whether the operator's own arms are drawn.</summary>
     protected void Hands(bool shown)

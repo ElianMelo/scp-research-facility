@@ -70,6 +70,19 @@ public class CuredVisit : MonoBehaviour
 
     void Awake() => Current = this;
 
+    /// <summary>Another of them, for an ending (Ending049), on a layer and lit by whom it is told; null without the store packs. who: 0 is the doctor in his white coat. walks: which way of standing and walking, or his own.</summary>
+    public CuredBody Another(int who, Transform parent, uint lights, int layer = 0, int walks = -1)
+    {
+        if (body == null) return null;
+        var one = Instantiate(body, parent);
+        one.name = "SCP_049_2_of_the_ending" + who;
+        one.Become(who, walks);
+        foreach (var t in one.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+        foreach (var r in one.GetComponentsInChildren<Renderer>(true)) r.renderingLayerMask = lights;
+        one.Visible = false;
+        return one;
+    }
+
     void Start()
     {
         director = experiment != null ? experiment.Interference : null;

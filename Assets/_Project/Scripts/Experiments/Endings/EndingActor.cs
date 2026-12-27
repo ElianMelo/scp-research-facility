@@ -228,7 +228,7 @@ public sealed class EndingActor
         if (frozen && figure.Animator != null) figure.Animator.Update(0f);
     }
 
-    Transform Bone(string name) => bones.TryGetValue(name, out var t) ? t : null;
+    public Transform Bone(string name) => bones.TryGetValue(name, out var t) ? t : null;
 
     public Vector3 Hand(bool right) => Bone(right ? "Hand.R" : "Hand.L") is Transform t ? t.position : Head;
 

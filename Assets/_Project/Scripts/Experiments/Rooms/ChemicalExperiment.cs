@@ -107,6 +107,17 @@ public class ChemicalExperiment : ExperimentController
     public float Dispersion => dispersionSlider.Normalized;
     public Color AgentColor => Current.Color;
     public string AgentName => Current.Name;
+
+    float? given;
+
+    /// <summary>Containment is lost, and somebody else is at the desk (Ending049): an agent, how it is let in, and how thick it is to get. 0 lets it settle; purge draws it off.</summary>
+    public void Administer(int agent, int mode, float thick, bool purge = false)
+    {
+        agentSelector.Select(agent, false);
+        modeDial.SetIndex(mode, false);
+        given = thick;
+        if (purge) { purgeLeft = 4f; PurgeStarted?.Invoke(); }
+    }
     public float AgentToxicity => Current.Toxicity;
     /// <summary>Injection switched on (true) or off.</summary>
     public event System.Action<bool> InjectionChanged;
@@ -276,8 +287,15 @@ public class ChemicalExperiment : ExperimentController
 
     protected override void Idle(float dt)
     {
-        injecting = false;
         closeness = onTarget = 0f;
+        if (given is float thick && purgeLeft <= 0f)
+        {
+            injecting = thick > density + 0.02f;
+            density = Mathf.MoveTowards(density, thick, dt * 0.16f);
+            UpdateChamber();
+            return;
+        }
+        injecting = false;
         if (purgeLeft > 0f) PurgeStep(dt);
         density = Mathf.MoveTowards(density, 0f, dt * (ventilating ? 0.12f : 0.03f));
         toxicity = Mathf.MoveTowards(toxicity, 0f, dt * (ventilating ? 3f : 0.8f));
