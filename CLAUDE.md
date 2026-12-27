@@ -464,6 +464,8 @@ Asked for in place of the hijack (a full-screen jumpscare of faces staring into 
 | 650 | Observation | No sound at all; one observer where three are required. It stands in the door while it is stared at, until the eyes have to close. Then the monitor goes out, and it is in the dark glass, behind the operator. It is never seen to move: it changes in the blinks, nearer each time, and the heart gives out. The camera has it in the operator's chair; the picture skips, and it is crouched in a corner as if it were afraid |
 | 106 | The Old Man | A drip on the desk, and it is hanging from the ceiling over it, smiling. It comes up through the floor, breaks an ankle and takes them down. A hall with a lit door at each end, itself in front of every one of them, and nearer at each turn. Then the operator is back in the chair, the terminal says all clear, and it is over, until another drip falls |
 
+**Next: the same for 939, 650 and 106** (four wholly different scenes each, as SCP-049 has). `Docs/ENDINGS_HANDOFF.md` has the brief, proposals that the user hasn't decided on, what there is to build with, and the checks.
+
 *Game additions* are marked in each class: 939's voice lock, that 049's dead still see a little and that it shows an empty hand first, that anybody dies of 650, and what 106's hall looks like.
 
 - **The game over screen** is the incident's file on black: CONTAINMENT LOST, what became of the operator (DECEASED, REDESIGNATED SCP-049-2, RETURNED. DECEASED), and a few dry lines that make it worse. A key goes on to the run report.
