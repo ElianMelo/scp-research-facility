@@ -34,7 +34,7 @@ public sealed partial class Ending049
         var into = Vector3.ProjectOnPlane(spot - hatch, Vector3.up).normalized;
         // Its own face looks out of the wall that it is in.
         var out_ = Mathf.Abs(into.x) > Mathf.Abs(into.z) || GameObject.Find("GasHatch") != null ? new Vector3(Mathf.Sign(into.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(into.z));
-        var before = new Vector3(hatch.x, spot.y, hatch.z) + out_ * 0.92f;
+        var before = new Vector3(hatch.x, spot.y, hatch.z) + out_ * 0.60f;
         // It turns on the edge that is further from them, and behind it there is only dark.
         var across = Vector3.Cross(Vector3.up, out_);
         if (Vector3.Dot(across, spot - hatch) > 0f) across = -across;
@@ -119,6 +119,7 @@ public sealed partial class Ending049
         // ---- the first one. The hatch doesn't open from this side.
         var save = Spoken("BreathRadio", "You'd better save your breath, doctor.");
         const float reaches = 3.6f;
+        const float Plate = -0.045f;
         float speaks = 8.4f, second = speaks + save.Length + 0.7f, next = 0.8f, drifts = 0f;
         int beaten = 0, coughs = 0;
         yield return Shot(second + 1.2f, (t, u) =>
@@ -139,20 +140,31 @@ public sealed partial class Ending049
             if (t > next) { next = t + Random.Range(1.7f, 2.5f); Sound(SoundBank.Take("Choke", coughs++ % 6) ?? EndingAudio.Breath(true, coughs % 3), 0.5f, 1f); pitch += 5f; }
             var feet = Vector3.Lerp(spot, before, Smooth(1.0f, reaches, t));
             eye = feet + Vector3.up * (1.56f - 0.05f * Mathf.Abs(Mathf.Sin(t * 4.2f)) * Smooth(1f, 1.4f, t) * (1f - Smooth(reaches - 0.4f, reaches, t)) - 0.10f * u);
-            bool beats = t > reaches + 0.2f && t < speaks - 0.2f;
-            Look(t < 1.0f ? Vector3.Lerp(lens, spot - side * 2.4f + Vector3.up * 0.9f, t) : t < speaks - 0.1f ? hatch + Vector3.up * 0.28f : lens, t < speaks ? 1.0f : 1.2f);
+            bool beats = t > reaches + 0.2f && t < speaks - 1.7f;
+            Look(t < 1.0f ? Vector3.Lerp(lens, spot - side * 2.4f + Vector3.up * 0.9f, t) : t < speaks - 0.1f ? hatch + Vector3.up * 0.35f : lens, t < speaks ? 1.0f : 1.2f);
             Roll(3f * Mathf.Sin(t * 1.1f), 1f);
-            // With the flat of both hands.
+            // With the sides of both fists; and when it speaks to them there is no strength left in them, and they slip down it with their palms.
             float blow = beats ? Mathf.Pow(Mathf.Max(0f, Mathf.Sin((t - reaches) * 6.6f)), 3f) : 0f;
             if (hands != null)
             {
                 hands.Shown = t > reaches - 0.4f && t < speaks;
+                hands.AtWrist = true;
+                hands.Lag = 0.045f;
                 var aside = Vector3.Cross(Vector3.up, -out_);
-                var plate = new Vector3(hatch.x, 0f, hatch.z) + out_ * 0.44f;
-                Vector3 On(float way_, float pull) => new Vector3(plate.x, eye.y - 0.14f, plate.z) + aside * way_ * 0.135f + out_ * (0.05f + 0.14f * pull);
+                var plate = new Vector3(hatch.x, eye.y, hatch.z) + out_ * Plate;
+                float weak = Smooth(speaks - 1.7f, speaks - 1.35f, t), slips = Smooth(speaks - 1.3f, speaks + 0.1f, t);
+                hands.Lies = hands.LiesLeft = t > speaks - 1.65f ? Presses_ : Shut;
+                (Vector3, Vector3, Vector3) On(float way_, float back)
+                {
+                    var struck = plate + aside * way_ * (0.150f + 0.02f * back) + Vector3.up * (-0.235f + 0.06f * back) + out_ * (0.062f + 0.17f * back);
+                    var laid_ = plate + aside * way_ * (0.160f + 0.02f * slips) + Vector3.up * (-0.255f - (0.06f + 0.02f * way_) * slips) + out_ * 0.038f;
+                    var up__ = (Vector3.up * 0.88f + out_ * Mathf.Lerp(-0.34f, 0.30f, back) - aside * way_ * 0.14f).normalized;
+                    var flat = (Vector3.up * 0.97f - aside * way_ * (0.10f + 0.10f * slips)).normalized;
+                    return (Vector3.Lerp(struck, laid_, weak), Vector3.Slerp(up__, flat, weak), Vector3.Slerp((aside * way_ * 0.93f + out_ * 0.30f).normalized, (out_ + aside * way_ * 0.08f).normalized, weak));
+                }
                 bool left_ = Mathf.FloorToInt((t - reaches) * 6.6f / (2f * Mathf.PI)) % 2 == 0;
-                hands.Given = (On(1f, left_ ? 0.2f : 1f - blow), (Vector3.up * 0.9f - out_ * 0.25f - aside * 0.15f).normalized, out_);
-                hands.GivenLeft = (On(-1f, left_ ? 1f - blow : 0.2f), (Vector3.up * 0.9f - out_ * 0.25f + aside * 0.15f).normalized, out_);
+                hands.Given = On(1f, left_ ? 0.55f : 1f - blow);
+                hands.GivenLeft = On(-1f, left_ ? 1f - blow : 0.55f);
             }
             if (beats && blow > 0.9f && Mathf.FloorToInt((t - reaches) * 6.6f / (2f * Mathf.PI)) >= beaten) { beaten = Mathf.FloorToInt((t - reaches) * 6.6f / (2f * Mathf.PI)) + 1; Sound(hatch, AnomalyAudio.Bang(beaten % 3), 0.16f, 1.5f, 8f); }
             if (At(speaks - 0.4f)) Sound(speaker, OfficeAudio.Switch(), 0.5f, 0.9f, 12f);
@@ -160,7 +172,7 @@ public sealed partial class Ending049
             // It has seen what there was to see. The next.
             if (At(second)) { desk?.Administer(Pesticide, Fogged, 0.90f); Sound(speaker, OfficeAudio.Latch(), 0.4f, 0.9f, 12f); }
         });
-        if (hands != null) { hands.Shown = false; hands.Given = hands.GivenLeft = null; }
+        hands?.Release();
 
         // ---- the second one. Their legs go first.
         var smell = Spoken("Smell", "What do I smell?");
@@ -168,6 +180,7 @@ public sealed partial class Ending049
         var stops_ = sinks + (new Vector3(hatch.x, spot.y, hatch.z) - sinks).normalized * 0.80f;
         const float opened = 5.4f, enters = 7.7f, low = 1.16f, fours = 0.66f;
         var towards = (new Vector3(hatch.x, 0f, hatch.z) - new Vector3(sinks.x, 0f, sinks.z)).normalized;
+        float Ground_ = spot.y;
         float comes = enters + Vector3.Distance(new Vector3(hatch.x, 0f, hatch.z) + out_ * 0.45f, new Vector3(stops_.x, 0f, stops_.z)) / 0.55f + 1.0f, smells = comes + 0.2f, says = smells + smell.Length + 1.5f;
         glow = Lamp("Desk", sinks + Vector3.up * 1.5f, new Color(0.80f, 0.95f, 0.70f), 3.0f, 0f, OnlyThem);
         edge = Lamp("Edge", hatch, new Color(0.85f, 0.95f, 0.75f), 3.0f, 0f, OnlyThem);
@@ -197,9 +210,12 @@ public sealed partial class Ending049
                 var aside = Vector3.Cross(Vector3.up, towards);
                 float weak = 0.012f * Mathf.Sin(t * 2.3f);
                 hands.Shown = t > 2.6f && up_ < 0.55f;
-                Vector3 On(float way_, float further) => new Vector3(sinks.x, spot.y - 0.075f, sinks.z) + towards * (0.27f + further) + aside * way_ * 0.17f + Vector3.up * (0.045f + 0.35f * (1f - hands_) + 0.30f * up_);
-                hands.Given = (On(1f, 0.05f + weak), (towards - aside * 0.16f).normalized, Vector3.up);
-                hands.GivenLeft = (On(-1f, -0.03f - weak), (towards + aside * 0.24f).normalized, Vector3.up);
+                hands.AtWrist = true;
+                hands.Lag = 0.09f;
+                hands.Lies = hands.LiesLeft = Bears;
+                Vector3 On(float way_, float further) => new Vector3(sinks.x, Ground_, sinks.z) + towards * (0.20f + further) + aside * way_ * 0.185f + Vector3.up * (0.040f + 0.35f * (1f - hands_) + 0.30f * up_);
+                hands.Given = (On(1f, 0.05f + weak), (towards + aside * 0.10f).normalized, Vector3.up);
+                hands.GivenLeft = (On(-1f, -0.03f - weak), (towards - aside * 0.22f).normalized, Vector3.up);
             }
             if (At(1.85f) || At(3.45f)) { Sound(sinks, AnomalyAudio.Thud(1), 0.22f, 1.4f, 6f); pitch += 4f; }
             Roll(8f * sick * Mathf.Sin(t * 0.55f + 1f), 1.4f);
@@ -233,7 +249,7 @@ public sealed partial class Ending049
             if (At(says)) Says(pestilence, null, 0.8f);
         });
 
-        if (hands != null) { hands.Shown = false; hands.Given = hands.GivenLeft = null; }
+        hands?.Release();
 
         // ---- its hand on their chest, and its head aside. In, and out, and in.
         var spare = Spoken("Spare", "You haven't got any to spare now.");
@@ -252,14 +268,14 @@ public sealed partial class Ending049
             doctor.Stoop(14f + 18f * Smooth(0.4f, 2.2f, t) * (1f - 0.35f * Smooth(last - 0.6f, last + 0.8f, t)));
             Lit(1f);
             float air = Smooth(listens, listens + 1.1f, t) - Smooth(listens + 1.5f, listens + 2.7f, t) + 0.6f * Smooth(last - 0.4f, last + 0.6f, t);
-            var chest = eye + ahead_ * (0.23f + 0.012f * air) - aside * 0.03f + Vector3.down * (0.25f - 0.010f * air);
+            var chest = eye + ahead_ * (0.23f + 0.012f * air) - aside * 0.045f + Vector3.down * (0.205f - 0.010f * air);
             // Down at the hand, and up again to its face: it has turned that aside, to hear.
             Look(Vector3.Lerp(doctor.Head + Vector3.down * 0.06f, chest, 0.86f * Smooth(0.7f, 1.7f, t) * (1f - Smooth(listens + 0.5f, listens + 1.9f, t))), 0.6f);
             pitch -= 0.35f * air * Time.deltaTime;
             doctor.Watch(t < 1.4f ? eye : t < last ? eye + Vector3.down * 0.35f + aside * 0.5f : eye, 1f, 0.9f, t < last ? 26f : 12f, 80f);
             var hand = Curve(eye + ahead_ * 0.44f - aside * 0.18f + Vector3.down * 0.10f, eye + ahead_ * 0.33f - aside * 0.12f + Vector3.down * 0.16f, chest, go, t);
-            Puts(true, hand, Vector3.Slerp((-ahead_ * 0.6f + aside * 0.4f - Vector3.up * 0.2f).normalized, (aside * 0.85f - Vector3.up * 0.15f - ahead_ * 0.2f).normalized, go), Vector3.Slerp((-ahead_ * 0.5f + Vector3.down * 0.8f).normalized, (-ahead_ * 0.98f + Vector3.up * 0.1f).normalized, go),
-                HandPose.Lerp(HandPose.Loose, HandPose.Flat, Goes(0.8f, 1.8f, t)), Goes(0.1f, 1.3f, t), 0.4f);
+            Puts(true, hand, Vector3.Slerp((-ahead_ * 0.6f + aside * 0.4f - Vector3.up * 0.2f).normalized, (aside * 0.52f - Vector3.up * 0.80f - ahead_ * 0.26f).normalized, go), Vector3.Slerp((-ahead_ * 0.5f + Vector3.down * 0.8f).normalized, (-ahead_ * 0.95f + Vector3.up * 0.30f).normalized, go),
+                HandPose.Lerp(HandPose.Loose, Cups, Goes(0.8f, 1.8f, t)), Goes(0.1f, 1.3f, t), 0.4f);
             if (At(listens - 0.3f)) { breathRate = 0f; Under(null, 0f); }
             if (At(listens)) Sound(EndingAudio.Breath(true, 0), 0.6f, 0.8f);
             if (At(listens + 1.5f)) Sound(EndingAudio.Breath(false, 0), 0.6f, 0.75f);
@@ -320,7 +336,7 @@ public sealed partial class Ending049
         var journal = new GameObject("Journal").transform;
         journal.SetParent(stage, false);
         EndingProps.Journal(journal);
-        var (hung, shine) = Overhead(stands + Vector3.up * 1.3f, Monitor);
+        var (hung, shine) = DeskCamera(stands + Vector3.up * 1.3f, Monitor);
         Camera00(hung, stands + Vector3.up * 1.35f, Monitor, "CAM 00   CONTROL ROOM\n+03:04:11\nAT THE DESK:  SCP-049");
         float dials = stands.y + 1.02f;
         yield return Shot(5.4f, (t, u) =>
@@ -334,7 +350,7 @@ public sealed partial class Ending049
             var page = Vector3.Cross(top, right).normalized;
             if (page.y < 0f) page = -page;
             journal.SetPositionAndRotation(book, Quaternion.LookRotation(top, page));
-            Puts(false, book - page * 0.040f, (right * 0.9f + ahead * 0.35f).normalized, page, Rests, 1f, 0.3f);
+            Puts(false, book - page * 0.040f, (right * 0.9f + ahead * 0.35f).normalized, page, Cups, 1f, 0.3f);
             Puts(true, stands + ahead * 0.52f + right * (0.20f + 0.05f * Goes(1.9f, 2.7f, t)) + Vector3.up * (dials - stands.y), ahead * 0.8f + Vector3.down * 0.5f - right * 0.2f, Vector3.down, HandPose.Holds, 1f, 0.5f);
             doctor.Watch(t < 1.7f ? book : t < 4.0f ? Monitor : hung, 1f, 1.0f, 9f);
             if (At(2.2f)) Sound(Monitor + Vector3.down * 0.3f, OfficeAudio.Switch(), 0.35f, 0.9f);

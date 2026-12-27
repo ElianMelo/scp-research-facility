@@ -186,6 +186,8 @@ public sealed class BeastMouth
     public void Move(float dt)
     {
         clock += dt;
+        // After a frame that long a spring would only fly off.
+        if (dt > 0.25f) fresh = true;
         var (word, sharp) = Words();
         float open = Open + (1f - Open) * 0.62f * word;
         // Never quite still: its breath goes through it, and it tastes what is in the air.

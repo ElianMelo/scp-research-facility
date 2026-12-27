@@ -100,6 +100,11 @@ MonoBehaviour:
     loops: 1
     stride: 1.4463472
     free: 0
+  - name: Sit
+    clip: {fileID: 1970460594263377210, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
+    stride: 0
+    free: 1
   - name: Loom
     clip: {fileID: 8809381870753394791, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 0
@@ -113,6 +118,31 @@ MonoBehaviour:
   - name: Ambush
     clip: {fileID: 1699586253065958067, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
     loops: 0
+    stride: 0
+    free: 1
+  - name: Rampant
+    clip: {fileID: 2157441146273451918, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 1
+  - name: Maul
+    clip: {fileID: 7120884595931145341, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 1
+  - name: Pounce
+    clip: {fileID: -4785443346200941656, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 0
+    stride: 0
+    free: 1
+  - name: Pin
+    clip: {fileID: -853938417084066094, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
+    stride: 0
+    free: 1
+  - name: Feed
+    clip: {fileID: 5993308063426513253, guid: 82882c5647383414ea438b6df20fd98b, type: 3}
+    loops: 1
     stride: 0
     free: 1
   - name: Running
@@ -198,8 +228,11 @@ MonoBehaviour:
   spit: {fileID: 2100000, guid: 698cc7ea753b53947836b15a659a6f91, type: 2}
   Pace: 0
   Haste: 0.9
+  Loosens: 0.6
   Bristle: 1
   Breath: 1.6
+  Shiver: 0
   Rear: 0
+  Tilt: 0
   Heed: {x: 0, y: 0, z: 0}
   Heeding: 0

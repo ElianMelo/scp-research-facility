@@ -13,7 +13,26 @@ public static class EndingBuilder
     public static void Build()
     {
         Make("EndingSight", "SCP/Ending/Sight");
+        Make("EndingLinger", "SCP/Ending/Linger");
         Make("EndingStain", "SCP/Ending/Stain");
+        // Blood on a floor (Ending.Wounds): a wet sheet over whatever it lies on.
+        Make("EndingBlood", "Universal Render Pipeline/Lit", m =>
+        {
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Smoothness", 0.55f);
+            // Its shine fades out with it, or the whole sheet shines, where there is no blood as well.
+            m.SetFloat("_BlendModePreserveSpecular", 0f);
+            m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Cull", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        });
         Make("EndingHall", "SCP/Ending/Hall");
         // Round a lamp that shines into one's eye (EndingProps): only a halo, quite still.
         Make("EndingHalo", "SCP/VFX/Glow", m =>

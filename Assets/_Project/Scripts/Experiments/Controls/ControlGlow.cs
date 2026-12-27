@@ -90,6 +90,8 @@ public class ControlGlow : MonoBehaviour
     public Func<GlowSignal> Source { get; set; }
     /// <summary>How bright a scene that has the room (Ending) wants it, whatever its control is doing. Null: as usual.</summary>
     public float? Held { get; set; }
+    /// <summary>It goes on working after containment is lost, for a scene that has a use for it.</summary>
+    public bool Spared { get; set; }
     public Color Colour => colour;
     /// <summary>How bright it is right now, flicker and all.</summary>
     public float Shown => shownLevel;
@@ -153,7 +155,7 @@ public class ControlGlow : MonoBehaviour
         drift = Mathf.MoveTowards(drift, signal.Drift * drift < 0f ? 0f : signal.Drift, dt * 2.5f);
         hue = Color.Lerp(hue, signal.Colour ?? colour, 1f - Mathf.Exp(-dt * 16f));
 
-        bool lost = experiment != null && experiment.ContainmentLost;
+        bool lost = !Spared && experiment != null && experiment.ContainmentLost;
         float broken = lost ? 1f : control != null && control.Faulty ? 1f - control.Contact * 0.8f : 0f;
         fail = Mathf.MoveTowards(fail, broken, dt * (broken > fail ? 5f : 2.5f));
 

@@ -287,7 +287,7 @@ public sealed partial class Ending049
             var top = (fore * 0.80f + Vector3.up * 0.42f).normalized;
             var page = Vector3.Cross(top, right_).normalized;
             if (page.y < 0f) page = -page;
-            Puts(false, book - page * 0.040f, (right_ * 0.9f + fore * 0.35f).normalized, page, Rests, 1f, 0.3f);
+            Puts(false, book - page * 0.040f, (right_ * 0.9f + fore * 0.35f).normalized, page, Cups, 1f, 0.3f);
             // Line after line: across, and back.
             float line = Mathf.Repeat(t * 0.55f, 1f), lift = 1f - Smooth(opened - 0.9f, opened - 0.5f, t);
             var nib = book + right_ * (0.02f + 0.105f * Mathf.Min(line * 1.15f, 1f)) + top * (0.045f - 0.0135f * Mathf.Floor(t * 0.55f)) + page * (0.018f + 0.03f * (1f - lift) + 0.012f * Smooth(0.88f, 0.95f, line));
@@ -332,7 +332,7 @@ public sealed partial class Ending049
         var self = Patient(0, bed - toDoor * 0.3f, -toDoor);
         if (self != null) self.body.Lie();
         if (legs != null) legs.LeaveChair(true, Vector3.ProjectOnPlane(seat - ahead * 0.1f + Vector3.Cross(Vector3.up, ahead) * 0.85f, Vector3.up), 40f);
-        var (hung, night) = Overhead(bed + Vector3.up * 0.5f, bed + toDoor * 0.8f + Vector3.up);
+        var (hung, night) = DeskCamera(bed + Vector3.up * 0.5f, bed + toDoor * 0.8f + Vector3.up);
         night.intensity = 0.35f;
         RoomLight = 0.05f;
         ScreenLight = 0.12f;

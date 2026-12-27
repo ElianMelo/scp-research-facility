@@ -44,6 +44,7 @@ Shader "SCP/Operator/Arm"
 
         // How far it has got, 0 to 1; y: the heartbeat, which can be seen in them.
         float4 _ArmBlight;
+        float _ArmStain, _ArmTorn;
         TEXTURE2D(_BlightVeins); SAMPLER(sampler_BlightVeins); // VFX_Crystal
         TEXTURE2D(_BlightNoise); SAMPLER(sampler_BlightNoise); // VFX_Noise
 
@@ -152,16 +153,47 @@ Shader "SCP/Operator/Arm"
                     surface.albedo *= 1.0 - 0.75 * smoothstep(0.5, 1.0, _ArmBlight.x) * smoothstep(0.16, 0.0, i.uv.z) * (1.0 - _White) * patch;
                     surface.smoothness = saturate(surface.smoothness + got * vein * 0.3);
                 }
+                // How far from the hand it is, in lengths of the sleeve: the cloth is laid out from the shoulder to the hem.
+                half upArm = _White > 0.1 ? 0.10 + saturate(0.90 - i.uv.y) : 0.0, soaked = 0.0;
+                // Something wet that isn't theirs, or is: from the hand up, in runs, darker where it has soaked in.
+                if (_ArmStain > 0.001)
+                {
+                    half n = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 1.3 + 0.17).r, fine = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 5.1).g;
+                    half runs = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * half2(4.0, 0.6) + 0.41).r;
+                    half reach = _ArmStain * 0.62 - upArm * 1.25 - (n - 0.5) * (_White > 0.1 ? 1.5 : 0.55) - (runs - 0.5) * 1.3 * saturate(upArm * 5.0) + (fine - 0.5) * 0.16 - (_White > 0.1 ? 0.10 : 0.0);
+                    soaked = smoothstep(0.0, 0.08, reach);
+                    half rim = soaked * (1.0 - smoothstep(0.05, 0.24, reach));
+                    // Thin enough in places for the skin to be seen in it.
+                    half thin = smoothstep(0.52, 0.72, fine) * (1.0 - _White);
+                    half3 wet = lerp(half3(0.150, 0.008, 0.006), half3(0.055, 0.004, 0.003), saturate(n * 1.5 - 0.25)) * (1.0 - 0.30 * rim) * (_White > 0.1 ? half3(0.42, 0.55, 0.50) : 1.0);
+                    surface.albedo = lerp(surface.albedo, wet + surface.albedo * half3(0.30, 0.05, 0.04) * thin, soaked * 0.96);
+                    surface.smoothness = lerp(surface.smoothness, lerp(0.70, 0.34, saturate(_White * 2.0)), soaked * 0.85);
+                }
+                // Claws have been through the sleeve: three slits across it, dark inside, and what is under them wet.
+                if (_ArmTorn > 0.001 && _White > 0.1)
+                {
+                    half rough = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 6.3).g - 0.5, slow = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 1.1).r - 0.5;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        half ends = saturate(1.35 - abs(frac(i.uv.x * 2.0 + k * 0.07) - 0.5) * 3.0);
+                        half gap = abs(upArm - 0.24 - k * 0.075 - 0.10 * (frac(i.uv.x * 2.0) - 0.5) - slow * 0.05 - rough * 0.016) - 0.017 * _ArmTorn * ends;
+                        half open = smoothstep(0.003, -0.003, gap) * step(0.02, ends), wetter = smoothstep(0.060, 0.0, gap + rough * 0.05) * saturate(ends * 2.0);
+                        surface.albedo = lerp(surface.albedo, half3(0.050, 0.003, 0.002), wetter * 0.90 * _ArmTorn);
+                        surface.albedo = lerp(surface.albedo, lerp(half3(0.012, 0.001, 0.001), half3(0.11, 0.006, 0.005), smoothstep(-0.006, -0.016, gap) * saturate(rough * 3.0 + 0.5)), open);
+                        surface.smoothness = lerp(surface.smoothness, 0.25, max(open, wetter));
+                        soaked = max(soaked, max(open, wetter));
+                    }
+                }
                 half3 lit = UniversalFragmentPBR(input, surface).rgb;
 
                 // What falls on it, spread to where it turns away from the eye.
                 half edge = pow(1.0 - saturate(dot(normal, view)), _EdgePower);
                 half3 white = max(surface.albedo, 0.04);
-                lit += edge * _Edge.rgb * lit / white;
+                lit += edge * _Edge.rgb * lit / white * (1.0 - 0.92 * soaked);
                 // White cloth a hand's breadth from the desk's lamps would burn out: the brighter, the more it is held back.
                 // Part of it in the cloth's own colours, as if the light on it had none.
                 const half3 bright = half3(0.3, 0.55, 0.15);
-                lit = lerp(lit, surface.albedo * (dot(lit, bright) / max(dot(surface.albedo, bright), 0.01)), _White);
+                lit = lerp(lit, surface.albedo * (dot(lit, bright) / max(dot(surface.albedo, bright), 0.01)), _White * (1.0 - soaked));
                 lit /= 1.0 + _Soft * max(lit.r, max(lit.g, lit.b));
                 return half4(lit, 1.0);
             }

@@ -48,7 +48,9 @@ public static class BeastBuilder
             var walk = clips.FirstOrDefault(c => c.name == "Walking");
             Add("Walking", walk, true, walk != null ? Stride(walk) : 0f);
             // Up on its hind legs, on a ceiling, lying down or at a gallop, its feet are where the clip has them.
-            foreach (var name in new[] { "Loom", "Strike", "Ambush" }) Add(name, clips.FirstOrDefault(c => c.name == name), false, 0f, true);
+            Add("Sit", clips.FirstOrDefault(c => c.name == "Sit"), true, 0f, true);
+            foreach (var name in new[] { "Loom", "Strike", "Ambush", "Rampant", "Maul", "Pounce" }) Add(name, clips.FirstOrDefault(c => c.name == name), false, 0f, true);
+            foreach (var name in new[] { "Pin", "Feed" }) Add(name, clips.FirstOrDefault(c => c.name == name), true, 0f, true);
             var run = clips.FirstOrDefault(c => c.name == "Running");
             Add("Running", run, true, run != null ? Stride(run) : 0f, true);
             Add("Sleeping", clips.FirstOrDefault(c => c.name == "Sleeping"), true, 0f, true);

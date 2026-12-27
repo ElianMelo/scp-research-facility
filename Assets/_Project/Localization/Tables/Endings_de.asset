@@ -295,33 +295,6 @@ MonoBehaviour:
       des Bedieners, dass er Durst habe. Zwei aus dem Einsatzteam brachten Wasser."
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: "Vierzig Minuten sp\xE4ter fragte die Stimme des Bedieners das Einsatzteam
-      nach einem Namen. Einer von ihnen nannte ihn. Seitdem ruft sie diesen Namen,
-      an jeder T\xFCr dieses Fl\xFCgels."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: Ein Biss, in den Hinterkopf. Das Dosimeter am Kittel des Bedieners
-      zeigt die Dosis eines Jahres. Nichts davon kam aus der Quelle.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: "Vierzig Minuten sp\xE4ter war die Stimme des Bedieners zu h\xF6ren,
-      die nach einem Licht fragte. Dort drin brannte keines. Zwei aus dem Einsatzteam
-      gingen mit ihren hinein."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: Ein Biss, in den Hinterkopf. Der Bediener hatte den Atem angehalten.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: "Vierzig Minuten sp\xE4ter fragte die Stimme des Bedieners nach
-      einem Blumenduft. Nichts, was hier benutzt wird, riecht nach Blumen. Zwei aus
-      dem Einsatzteam nahmen die Masken ab, um es herauszufinden."
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: Geben Sie mir Ihre Hand.
     m_Metadata:
@@ -638,6 +611,126 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: "Die \xDCberschrift lautet VERSUCH 1 von drei\xDFig. SCP-049 bittet
       um neunundzwanzig weitere, m\xF6glichst gesund."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: "Beide T\xFCren des Kontrollraums waren unten und hielten. Eine
+      davon wurde von innen ge\xF6ffnet, von Hand, f\xFCr eine Stimme, die um Hilfe
+      bat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: "Der Bediener wurde weiter hinten im Gang gefunden. Die T\xFCr war
+      hinter ihm wieder geschlossen worden. Ein Biss, in den Hinterkopf. Die Abdr\xFCcke
+      auf dem Knopf sind seine eigenen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: "Vierzig Minuten sp\xE4ter fragte die Stimme des Bedieners die Abl\xF6sung
+      nach ihrem Namen. Die Abl\xF6sung nannte ihn. Seitdem ruft sie diesen Namen,
+      an jeder T\xFCr dieses Trakts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: NICHT GEFUNDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   GANG
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: 'CAM 02   GANG
+
+      +00:40:12
+
+      STIMME ERKANNT:  BEDIENER
+      IM DIENST'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: 'CAM 01   TESTKAMMER
+
+      INFRAROT   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: 'CAM 01   TESTKAMMER
+
+      INFRAROT   +00:40:12
+
+      STIMME ERKANNT: 
+      BEDIENER IM DIENST'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      +00:59:48
+
+      BEDIENER IM DIENST: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      +01:00:00
+
+      BEDIENER IM DIENST: 
+      1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: 'Bediener im Dienst: angemeldet.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: 'Atemmaske: am Haken.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: "{0}: von innen ge\xF6ffnet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0}: wird offen gehalten.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: "Zwei Impulse, von Hand am Pult ausgel\xF6st. Beim ersten schrie
+      SCP-939 auf und kam weiter. Nach einem solchen Blitz braucht ein Auge zwei
+      Minuten. Der Bediener hatte nicht einmal eine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: "Das Letzte, was der Bediener sah, war noch auf beiden Netzh\xE4uten.
+      Es ist recht gut zu erkennen, bis hin zur Zahl der Z\xE4hne. Es sind einundvierzig
+      Schnitte. Keiner war tief genug, um zu t\xF6ten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: "SCP-939 nahm die Leiche mit in seine Kammer, unter die Infrarotlampe.
+      Wenn man sie l\xF6scht, fragt es nach dem Licht, mit der Stimme des Bedieners."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: "Laut Terminal hat sich der Bediener binnen einer Stunde viermal
+      zum Dienst angemeldet. Jedes Mal begann er dieselbe Schicht, und jedes Mal
+      war weniger von ihm \xFCbrig."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: "Was SCP-939 ausatmet, AMN-C227, nimmt den Menschen die letzte Stunde.
+      Sie wehren sich nicht gegen das, woran sie sich nicht mehr erinnern. Am Haken
+      neben dem Pult h\xE4ngt eine Atemmaske. Sie funktioniert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: Beim letzten Mal meldete sich nur die Stimme an. Das Blut zieht
+      sich in einer Linie vom Stuhl zum Laufsteg und endet dort.
     m_Metadata:
       m_Items: []
   references:

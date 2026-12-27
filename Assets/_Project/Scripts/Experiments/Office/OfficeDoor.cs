@@ -24,7 +24,7 @@ public class OfficeDoor : MonoBehaviour
     float drop;          // 0 open, 1 down
     float speed;
     bool down;
-    bool rising;
+    bool rising, driven;
     float shake, shakePhase, dent;
     Vector3 rest;
     AudioSource motor;
@@ -104,6 +104,17 @@ public class OfficeDoor : MonoBehaviour
         OfficeAmbience.At(threshold + Vector3.up * 2f, OfficeAudio.Latch(), 0.5f);
     }
 
+    /// <summary>From now on a scene has it (Ending): where its shutter is, 0 up to 1 down, and what is left of its charge, whatever its button and its hydraulics say. It is heard by what the scene plays.</summary>
+    public void Drive(float dropped, float charged)
+    {
+        driven = true;
+        rising = false;
+        (drop, charge, down) = (Mathf.Clamp01(dropped), Mathf.Clamp01(charged), dropped > 0.5f);
+    }
+
+    /// <summary>It rattles in its frame.</summary>
+    public void Shake(float much) => shake = Mathf.Max(shake, much);
+
     /// <summary>Something strikes the shutter (or, with it up, the frame) from the hall.</summary>
     public void Strike(float force)
     {
@@ -117,6 +128,7 @@ public class OfficeDoor : MonoBehaviour
     void Update()
     {
         float dt = Time.deltaTime;
+        if (driven) { motor.volume = 0f; shake = Mathf.MoveTowards(shake * Mathf.Exp(-5f * dt), 0f, dt * 0.05f); Pose(); return; }
         if (down)
         {
             // It falls under its own weight, and bounces once.

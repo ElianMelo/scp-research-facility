@@ -594,7 +594,7 @@ public abstract class ExperimentController : MonoBehaviour
 
         string objective = (interference != null ? interference.Objective() : null) ?? AtTheBrink() ?? (phase == Phase.Lost ? null : faults.Objective()) ?? phase switch
         {
-            Phase.Lost => $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>",
+            Phase.Lost when !Ending.Forgotten => $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>",
             Phase.Running => $"<color={TerminalScreen.Green}>> {Loc.T(RunningHint)}</color>",
             _ => $"<color={TerminalScreen.Amber}>> {Loc.T(StandbyHint)}</color>",
         };
@@ -622,6 +622,7 @@ public abstract class ExperimentController : MonoBehaviour
     protected string BehaviourWord()
     {
         if (Ending.Relief) return $"<color={TerminalScreen.Green}>{Loc.T("DOCILE")}</color>";
+        if (Ending.Forgotten) return Loc.T("DORMANT");
         if (phase == Phase.Lost) return $"<color={TerminalScreen.Red}>{Loc.T("HOSTILE")}</color>";
         if (interference != null && interference.Active != Anomaly.None) return $"<color={TerminalScreen.Red}>{Loc.T("WATCHING")}</color>";
         if (agitation > RedFrom) return $"<color={TerminalScreen.Red}>{Loc.T("AGGRESSIVE")}</color>";

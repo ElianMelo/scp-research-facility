@@ -358,7 +358,7 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>The operator's next step while an interference lasts, for the terminal; null with none.</summary>
     public string Objective()
     {
-        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>> {Loc.T("Stay in your seat. Relief is on its way.")}</color>" : $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>";
+        if (lost) return Ending.Forgotten ? null : Ending.Relief ? $"<color={TerminalScreen.Green}>> {Loc.T("Stay in your seat. Relief is on its way.")}</color>" : $"<color={TerminalScreen.Red}>{Loc.T("CONTAINMENT LOST")}.</color>";
         if (active == Anomaly.None) return null;
         string what = Loc.T(Identified ? AnomalyInfo.Of(active).Title : "INTERFERENCE");
         if (experiment.IsRunning) return $"<color={TerminalScreen.Red}>> {what}. {Loc.T("STOP THE EXPERIMENT.")}</color>";
@@ -370,7 +370,7 @@ public class ContainmentInterference : MonoBehaviour
     /// <summary>The status panel's word for the interference, or null with none.</summary>
     public string StatusWord()
     {
-        if (lost) return Ending.Relief ? $"<color={TerminalScreen.Green}>{Loc.T("CONTAINED")}</color>" : $"<color={TerminalScreen.Red}>{Loc.Desk("CONTAINMENT LOST")}</color>";
+        if (lost) return Ending.Relief || Ending.Forgotten ? $"<color={TerminalScreen.Green}>{Loc.T("CONTAINED")}</color>" : $"<color={TerminalScreen.Red}>{Loc.Desk("CONTAINMENT LOST")}</color>";
         if (active == Anomaly.None) return null;
         return $"<color={(stage >= 3 ? TerminalScreen.Red : TerminalScreen.Amber)}>{Loc.T("INTERFERENCE")} {new string('!', stage)}</color>";
     }

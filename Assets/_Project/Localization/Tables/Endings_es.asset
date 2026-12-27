@@ -296,35 +296,6 @@ MonoBehaviour:
       sed, con la voz del operador. Dos del equipo de respuesta llevaron agua."
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: "Cuarenta minutos despu\xE9s la voz del operador le pregunt\xF3
-      un nombre al equipo de respuesta. Alguien se lo dio. Desde entonces llama por
-      ese nombre, en cada puerta de esta ala."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: "Un mordisco, en la parte de atr\xE1s del cr\xE1neo. El dos\xEDmetro
-      de la bata del operador marca la dosis de un a\xF1o. Nada de ella vino de la
-      fuente."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: "Cuarenta minutos despu\xE9s se oy\xF3 al operador preguntar por
-      una luz. All\xED dentro no hab\xEDa ninguna encendida. Dos del equipo de respuesta
-      entraron con las suyas."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: "Un mordisco, en la parte de atr\xE1s del cr\xE1neo. El operador
-      conten\xEDa la respiraci\xF3n."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: "Cuarenta minutos despu\xE9s la voz del operador pregunt\xF3 por
-      un olor a flores. Nada de lo que se usa aqu\xED huele a flores. Dos del equipo
-      de respuesta se quitaron las m\xE1scaras para comprobarlo."
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: Deme la mano.
     m_Metadata:
@@ -677,6 +648,119 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: "Lleva por t\xEDtulo ENSAYO 1, de treinta. SCP-049 ha pedido otros
       veintinueve, con buena salud si es posible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: "Las dos puertas de la sala de control estaban bajadas, y aguantaban.
+      Una de ellas se abri\xF3 desde dentro, a mano, a una voz que ped\xEDa ayuda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: "El operador fue hallado m\xE1s adelante en el pasillo. Esa puerta
+      se volvi\xF3 a cerrar tras su salida. Una mordedura, en la parte posterior
+      del cr\xE1neo. Las huellas del bot\xF3n son las suyas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: "Cuarenta minutos despu\xE9s la voz del operador le pregunt\xF3
+      el nombre al relevo. El relevo se lo dio. Desde entonces llama por ese nombre,
+      en cada puerta de esta ala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: SIN LOCALIZAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   PASILLO
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: 'CAM 02   PASILLO
+
+      +00:40:12
+
+      VOZ IDENTIFICADA:  OPERADOR
+      DE GUARDIA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: "CAM 01   C\xC1MARA DE PRUEBAS\nINFRARROJO   +00:40:12"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: "CAM 01   C\xC1MARA DE PRUEBAS\nINFRARROJO   +00:40:12\nVOZ IDENTIFICADA: 
+      OPERADOR DE GUARDIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      +00:59:48
+
+      OPERADORES DE
+      GUARDIA:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: 'CAM 00   SALA DE CONTROL
+
+      +01:00:00
+
+      OPERADORES DE
+      GUARDIA:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: 'Operador de guardia: en servicio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: 'Respirador: en su gancho.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: '{0}: apertura desde dentro.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0}: se mantiene abierta.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: "Dos descargas, disparadas a mano desde la mesa. SCP-939 grit\xF3
+      con la primera, y sigui\xF3 avanzando. Tras un destello as\xED, un ojo necesita
+      dos minutos. El operador tuvo menos de uno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: "Lo \xFAltimo que vio el operador segu\xEDa en ambas retinas. Se
+      distingue bastante bien, hasta el n\xFAmero de dientes. Hay cuarenta y un cortes.
+      Ninguno era lo bastante profundo para matar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: "SCP-939 se llev\xF3 el cuerpo a su c\xE1mara, bajo la l\xE1mpara
+      infrarroja. Cuando se apaga, pregunta por la luz, con la voz del operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: "En el terminal consta que el operador entr\xF3 de servicio cuatro
+      veces en una hora. Cada vez empezaba el mismo turno, y cada vez quedaba menos
+      de su cuerpo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: "Lo que exhala SCP-939, AMN-C227, les quita a las personas la \xFAltima
+      hora. No se defienden de lo que ya no recuerdan. Hay un respirador en su gancho,
+      junto a la mesa. Funciona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: "La \xFAltima vez solo entr\xF3 de servicio la voz. La sangre va
+      en una sola l\xEDnea de la silla a la pasarela, y termina ah\xED."
     m_Metadata:
       m_Items: []
   references:

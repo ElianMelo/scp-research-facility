@@ -107,7 +107,7 @@ public sealed partial class Ending049 : Ending
             StolenVoices.Gas => Trial(),
             _ => Cure(),
         };
-        if (hands != null) { hands.Shown = false; hands.Given = hands.GivenLeft = null; }
+        hands?.Release();
         Veins = Shaking = 0f;
         Under(null, 0f);
     }
@@ -136,25 +136,6 @@ public sealed partial class Ending049 : Ending
 
     const float EdgeLight = 1.6f;
 
-    /// <summary>The chamber: where it was kept, the camera that looks at it, and the way from the one to the other over the floor.</summary>
-    (Vector3 spot, Vector3 lens, Vector3 to, Transform watches) Chamber()
-    {
-        var watches = experiment.FeedCamera != null ? experiment.FeedCamera.transform : null;
-        var spot = experiment.Subject.position;
-        // The floor itself, not the height that it is kept at.
-        if (Cast(spot + Vector3.up * 0.7f, Vector3.down, 2f, out var floor)) spot.y = floor.point.y;
-        else if (motion != null) spot.y = motion.GroundY;
-        var lens = watches != null ? watches.position : spot + ahead * 3f + Vector3.up * 2f;
-        return (spot, lens, Vector3.ProjectOnPlane(lens - spot, Vector3.up).normalized, watches);
-    }
-
-    /// <summary>The desk's camera, up in the corner, with a lamp of its own.</summary>
-    (Vector3 at, Light lamp) Overhead(Vector3 a, Vector3 b)
-    {
-        var hung = Corner(a, b);
-        return (hung, Lamp("Camera", hung, Color.white, 9f, 3f, Everything, a, 100f, true));
-    }
-
     // ---------------------------------------------------------------- what its hands and its body do
 
     /// <summary>It stands and breathes, and from t = 0 on it bows, a hand on its heart: down in a second, held, and up again.</summary>
@@ -177,27 +158,37 @@ public sealed partial class Ending049 : Ending
             HandPose.Flat, hand, 0.75f);
     }
 
-    /// <summary>The way a hand goes from one place to another (0 to 1): off quickly and to rest slowly, fastest a little before the middle (Flash and Hogan's smoothest way, leaning forward as a reach does).</summary>
-    static float Goes(float from, float to, float t)
-    {
-        float u = 1f - Mathf.Pow(1f - Mathf.Clamp01((t - from) / (to - from)), 1.25f);
-        return u * u * u * (u * (6f * u - 15f) + 10f);
-    }
-
     /// <summary>Laid on them without a thought.</summary>
     static readonly HandPose Rests = new HandPose(new float4(16, 22, 13, -9), new float4(18, 26, 15, 0), new float4(21, 30, 18, 16), new float4(22, 32, 19, 26), new float4(-12, 34, 40, 14), 10, 0.7f);
 
+    /// <summary>The first fingers bent across a wrist with their pads on it, the thumb under it.</summary>
+    static readonly HandPose Counts = new HandPose(new float4(30, 34, 20, -4), new float4(27, 34, 20, 0), new float4(31, 38, 22, 14), new float4(40, 46, 28, 24), new float4(-30, 29, 26, 9), 16, 0.9f);
+
+    /// <summary>Laid to somebody's face: a little hollow, the fingers side by side.</summary>
+    static readonly HandPose Cups = new HandPose(new float4(10, 12, 7, -17), new float4(10, 13, 7, 0), new float4(12, 15, 9, 21), new float4(14, 18, 10, 37), new float4(-14, 40, 34, 12), 9, 0.9f);
+
     /// <summary>One finger upright before the mouth, the others shut.</summary>
     static readonly HandPose Hush = new HandPose(new float4(5, 7, 4, -3), new float4(77, 92, 57, 0), new float4(80, 97, 62, 12), new float4(78, 95, 59, 20), new float4(-21, 42, 52, 23), 36, 1f);
+
+    // The operator's own hands (thumb, index, middle, ring, little: three joints each; then the thumb's swing, and each finger towards the little one: HandSkeleton).
+
+    /// <summary>Held out, palm up, with nothing asked of the fingers: each lies a little more shut than the one before.</summary>
+    static readonly float[] Slack = { -4, 18, 14, /**/ 18, 27, 15, /**/ 25, 34, 18, /**/ 31, 39, 20, /**/ 34, 41, 22, /**/ 22, /**/ 4, 1, -3, -7 };
+    /// <summary>The same, drawn in as if by a string.</summary>
+    static readonly float[] Shuts_ = { -22, 34, 28, /**/ 46, 62, 30, /**/ 56, 70, 34, /**/ 60, 72, 36, /**/ 58, 70, 36, /**/ 48, /**/ 3, 1, -2, -5 };
+    /// <summary>Lying there like something that somebody has put down.</summary>
+    static readonly float[] Limp = { -12, 22, 15, /**/ 22, 30, 16, /**/ 27, 37, 19, /**/ 30, 40, 21, /**/ 31, 40, 22, /**/ 30, /**/ 3, 1, -2, -5 };
+    /// <summary>Flat on something, with weight on it.</summary>
+    static readonly float[] Presses_ = { 2, 6, 4, /**/ 5, 9, 4, /**/ 6, 10, 5, /**/ 7, 11, 5, /**/ 9, 13, 6, /**/ 6, /**/ 1, 0, -2, -4 };
+    /// <summary>Their weight on them: the fingers a little apart, their ends pressed down.</summary>
+    static readonly float[] Bears = { -4, 8, 6, /**/ 0, 9, 3, /**/ 1, 10, 3, /**/ 2, 11, 4, /**/ 4, 13, 5, /**/ -4, /**/ -1, 0, 0, 0 };
+    /// <summary>Shut, to strike with.</summary>
+    static readonly float[] Shut = { -35, 50, 45, /**/ 88, 96, 40, /**/ 92, 98, 42, /**/ 92, 98, 42, /**/ 90, 94, 40, /**/ 70, /**/ 4, 1, -2, -5 };
 
     /// <summary>The way from them to it, and their right (which is its left).</summary>
     Vector3 Ahead => Vector3.ProjectOnPlane(doctor.Head - eye, Vector3.up).normalized;
 
     Vector3 Aside => Vector3.Cross(Vector3.up, Ahead);
-
-    /// <summary>A hand that is on its way: through a, b and c in one curve, and never quite steady, because somebody holds it up.</summary>
-    static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, float u, float t) =>
-        Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(b, c, u), u) + new Vector3(Mathf.Sin(t * 1.3f + 1f), Mathf.Sin(t * 1.9f), 0f) * 0.003f * (1f - u);
 
     void Puts(bool right, Vector3 point, Vector3 along, Vector3 palm, in HandPose shape, float weight, float elbow = 0.45f)
     {

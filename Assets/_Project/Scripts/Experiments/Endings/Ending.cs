@@ -21,7 +21,7 @@ using UnityEngine.UI;
 /// of shots; the picture of each moment is worked out in LateUpdate, after the animation.
 /// </summary>
 [DefaultExecutionOrder(-40)]
-public abstract class Ending : MonoBehaviour
+public abstract partial class Ending : MonoBehaviour
 {
     /// <summary>The ending on the screen now, or null.</summary>
     public static Ending Current { get; private set; }
@@ -52,6 +52,9 @@ public abstract class Ending : MonoBehaviour
     /// <summary>The terminal says that all is well again (Ending106, which knows better).</summary>
     public static bool Relief => Current != null && Current.relieved;
     protected bool relieved;
+    /// <summary>The terminal knows nothing of it, or not any more: a shift like any other is about to begin (Ending939.LastHour).</summary>
+    public static bool Forgotten => Current != null && Current.forgotten;
+    protected bool forgotten;
     /// <summary>The layer of whoever stands for the operator in the monitor's glass, or -1: then there is only their own dark shape in it.</summary>
     public int Stood { get; protected set; } = -1;
     /// <summary>Black veins on the operator's own hands.</summary>
@@ -66,9 +69,17 @@ public abstract class Ending : MonoBehaviour
     /// <summary>Levels of what is wrong with the eyes: see the Sight shader.</summary>
     protected float level = 1f, lids, dry, tunnel, fade, blur, twice, rise = -0.3f, rot, veil, tear;
     protected Vector2 rotAt = new Vector2(0.5f, 0.5f);
+    /// <summary>A flash: how white it is, how blind it has left them, and how strong and how old (0 to 1) what it printed on their eyes is (Print).</summary>
+    protected float white, blind, after, age;
+    /// <summary>Blind: how much of what moves out there they are aware of all the same, black against whatever light there is.</summary>
+    protected float through;
+    /// <summary>What runs into their eyes from their own head (see Ending.Wounds for the claws).</summary>
+    protected float blood;
     protected bool camera00;
     /// <summary>The security camera shows heat instead of light: what is as cold as the room is hardly there.</summary>
     protected bool warmth;
+    /// <summary>What is on their sleeves that isn't theirs: 0 clean, 1 up to the elbow.</summary>
+    protected float stain;
     /// <summary>How much a living head moves: 1 sitting still, more when they are frightened, 0 dead or a camera.</summary>
     protected float unsteady = 1f;
     float yawSpeed, pitchSpeed, rollSpeed, fovSpeed;
@@ -90,7 +101,7 @@ public abstract class Ending : MonoBehaviour
     RunController run;
     Camera own, operatorCam;
     int operatorMask;
-    RenderTexture picture;
+    RenderTexture picture, printed;
     Material sight;
     RectTransform canvas;
     RawImage image;
@@ -328,9 +339,13 @@ public abstract class Ending : MonoBehaviour
         if (Current == this) Current = null;
         if (sight != null) Surroundings(1f);
         GameSettings.Hush = 1f;
+        Shader.SetGlobalFloat(StainId, 0f);
+        Shader.SetGlobalFloat(TornId, 0f);
         if (muffler != null) Destroy(muffler);
         if (operatorCam != null && operatorCam.cullingMask == 0) operatorCam.cullingMask = operatorMask;
         if (picture != null) picture.Release();
+        if (printed != null) printed.Release();
+        NoLinger();
         if (sight != null) Destroy(sight);
         Cursor.visible = true;
     }
@@ -398,7 +413,8 @@ public abstract class Ending : MonoBehaviour
     /// <summary>The eyes as good as new, and the head level.</summary>
     protected void Clear()
     {
-        lids = dry = tunnel = fade = blur = twice = rot = veil = tear = roll = 0f;
+        lids = dry = tunnel = fade = blur = twice = rot = veil = tear = roll = white = blind = after = through = blood = 0f;
+        Heal();
         rise = -0.3f;
         level = 1f;
         unsteady = 1f;
@@ -408,6 +424,14 @@ public abstract class Ending : MonoBehaviour
         if (camera00) { camera00 = false; label.text = ""; }
         warmth = false;
         Hands(true);
+    }
+
+    /// <summary>What they have just seen stays on their eyes: from now on it goes wherever they look (after, age).</summary>
+    protected void Print()
+    {
+        if (printed == null) printed = new RenderTexture(picture.width / 2, picture.height / 2, 0, RenderTextureFormat.ARGB32) { name = "Printed", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        Graphics.Blit(picture, printed);
+        sight.SetTexture(AfterTexId, printed);
     }
 
     protected float BaseFov => operatorCam != null ? Mathf.Clamp(operatorCam.fieldOfView, 50f, 70f) : 60f;
@@ -647,9 +671,18 @@ public abstract class Ending : MonoBehaviour
         return Fire(v, clip, volume, speed, bus);
     }
 
+    /// <summary>Heard from the other side of a steel door: nothing above that many Hz comes through it.</summary>
+    protected static AudioSource Through(AudioSource v, float below)
+    {
+        if (!v.TryGetComponent<AudioLowPassFilter>(out var filter)) filter = v.gameObject.AddComponent<AudioLowPassFilter>();
+        (filter.enabled, filter.cutoffFrequency) = (true, below);
+        return v;
+    }
+
     static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed, AudioBus bus)
     {
         v.Stop();
+        if (v.TryGetComponent<AudioLowPassFilter>(out var filter)) filter.enabled = false;
         v.clip = clip;
         v.volume = volume * AudioBuses.Level(bus);
         v.pitch = speed;
@@ -786,12 +819,13 @@ public abstract class Ending : MonoBehaviour
         float t = Time.time, much = camera00 ? 0f : unsteady;
         var sway = new Vector3(Wander(t * 0.45f, 1f) * 0.9f + Wander(t * 7f, 4f) * 0.10f * much, Wander(t * 0.38f, 2f) * 0.9f + Wander(t * 6f, 5f) * 0.10f * much, Wander(t * 0.31f, 3f) * 0.6f) * much;
         var shift = new Vector3(Wander(t * 0.6f, 6f) * 0.004f, Mathf.Sin(t * 1.5f) * 0.004f, 0f) * much;
-        var turn = Quaternion.Euler(pitch, yaw, roll) * Quaternion.Euler(sway);
+        var turn = Quaternion.Euler(pitch, yaw, roll) * Knocked(dt) * Quaternion.Euler(sway);
         var at = eye + turn * shift;
         own.transform.SetPositionAndRotation(at, turn);
         own.fieldOfView = fov - beat * 0.35f * much;
         body.See(at, turn);
 
+        Shader.SetGlobalFloat(StainId, stain);
         sight.SetFloat(LevelId, onFile ? 0f : level);
         sight.SetFloat(LidsId, Mathf.Max(lids, Blinking(dt)));
         sight.SetFloat(DryId, dry);
@@ -806,6 +840,11 @@ public abstract class Ending : MonoBehaviour
         sight.SetFloat(CctvId, camera00 ? 1f : 0f);
         sight.SetFloat(HeatId, camera00 && warmth ? 1f : 0f);
         sight.SetFloat(BreakId, tear);
+        sight.SetFloat(WhiteId, white);
+        sight.SetFloat(BlindId, blind);
+        sight.SetFloat(AfterId, after);
+        sight.SetFloat(AgeId, age);
+        Wounds(dt);
         if (camera00) tear = Mathf.MoveTowards(tear, 0.02f, dt * 1.6f);
     }
 
@@ -813,7 +852,8 @@ public abstract class Ending : MonoBehaviour
 
     static readonly int LevelId = Shader.PropertyToID("_Level"), LidsId = Shader.PropertyToID("_Lids"), DryId = Shader.PropertyToID("_Dry"), TunnelId = Shader.PropertyToID("_Tunnel"),
         FadeId = Shader.PropertyToID("_Fade"), BlurId = Shader.PropertyToID("_Blur"), DoubleId = Shader.PropertyToID("_Double"), RiseId = Shader.PropertyToID("_Rise"),
-        RotId = Shader.PropertyToID("_Rot"), RotAtId = Shader.PropertyToID("_RotAt"), VeilId = Shader.PropertyToID("_Veil"), CctvId = Shader.PropertyToID("_Cctv"), HeatId = Shader.PropertyToID("_Heat"), BreakId = Shader.PropertyToID("_Break");
+        RotId = Shader.PropertyToID("_Rot"), RotAtId = Shader.PropertyToID("_RotAt"), VeilId = Shader.PropertyToID("_Veil"), CctvId = Shader.PropertyToID("_Cctv"), HeatId = Shader.PropertyToID("_Heat"), BreakId = Shader.PropertyToID("_Break"),
+        WhiteId = Shader.PropertyToID("_White"), BlindId = Shader.PropertyToID("_Blind"), AfterId = Shader.PropertyToID("_After"), AfterTexId = Shader.PropertyToID("_AfterTex"), AgeId = Shader.PropertyToID("_Age"), StainId = Shader.PropertyToID("_ArmStain");
 
     /// <summary>Whether the operator's own arms are drawn.</summary>
     protected void Hands(bool shown)

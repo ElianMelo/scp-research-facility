@@ -281,36 +281,6 @@ MonoBehaviour:
       ont apport\xE9 de l'eau."
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: "Quarante minutes plus tard, la voix de l'op\xE9rateur a demand\xE9
-      un nom \xE0 l'\xE9quipe d'intervention. L'un d'eux l'a donn\xE9. Depuis, elle
-      appelle ce nom \xE0 chaque porte de cette aile."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: "Une morsure, \xE0 l'arri\xE8re du cr\xE2ne. Le dosim\xE8tre sur
-      la blouse de l'op\xE9rateur indique la dose d'une ann\xE9e. Rien n'en vient
-      de la source."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: "Quarante minutes plus tard, on a entendu la voix de l'op\xE9rateur
-      demander ce qu'\xE9tait cette lumi\xE8re. Aucune n'\xE9tait allum\xE9e l\xE0-dedans.
-      Deux membres de l'\xE9quipe d'intervention sont entr\xE9s avec les leurs."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: "Une morsure, \xE0 l'arri\xE8re du cr\xE2ne. L'op\xE9rateur retenait
-      son souffle."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: "Quarante minutes plus tard, la voix de l'op\xE9rateur a demand\xE9
-      d'o\xF9 venait une odeur de fleurs. Rien de ce qu'on emploie ici ne sent les
-      fleurs. Deux membres de l'\xE9quipe d'intervention ont \xF4t\xE9 leur masque
-      pour v\xE9rifier."
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: Donnez-moi votre main.
     m_Metadata:
@@ -628,6 +598,111 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: "Il est intitul\xE9 ESSAI 1, sur trente. SCP-049 en demande vingt-neuf
       de plus, en bonne sant\xE9 si possible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: "Les deux portes de la salle de contr\xF4le \xE9taient baiss\xE9es,
+      et tenaient. L'une d'elles a \xE9t\xE9 ouverte de l'int\xE9rieur, \xE0 la main,
+      \xE0 une voix qui demandait de l'aide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: "L'op\xE9rateur a \xE9t\xE9 retrouv\xE9 plus loin dans le couloir.
+      Cette porte avait \xE9t\xE9 referm\xE9e apr\xE8s son passage. Une morsure,
+      \xE0 l'arri\xE8re du cr\xE2ne. Les empreintes sur le bouton sont les siennes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: "Quarante minutes plus tard, la voix de l'op\xE9rateur a demand\xE9
+      son nom \xE0 la rel\xE8ve. La rel\xE8ve l'a donn\xE9. Depuis, elle appelle
+      ce nom \xE0 chaque porte de cette aile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: INTROUVABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   COULOIR
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: "CAM 02   COULOIR\n+00:40:12\nVOIX RECONNUE :  OP\xC9RATEUR DE GARDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: 'CAM 01   CHAMBRE D''ESSAI
+
+      INFRAROUGE   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: "CAM 01   CHAMBRE D'ESSAI\nINFRAROUGE   +00:40:12\nVOIX RECONNUE
+      :  OP\xC9RATEUR DE GARDE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+00:59:48\nOP\xC9RATEURS DE GARDE
+      :  0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+01:00:00\nOP\xC9RATEURS DE GARDE
+      :  1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: "Op\xE9rateur de garde : en service."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: "Respirateur : \xE0 son crochet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: "{0} : ouverture de l'int\xE9rieur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0} : maintenue ouverte.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: "Deux d\xE9charges, d\xE9clench\xE9es \xE0 la main depuis le pupitre.
+      SCP-939 a cri\xE9 \xE0 la premi\xE8re, et a continu\xE9 d'avancer. Apr\xE8s
+      un tel \xE9clair, il faut deux minutes \xE0 un \u0153il. L'op\xE9rateur en
+      a eu moins d'une."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: "La derni\xE8re chose que l'op\xE9rateur a vue \xE9tait encore sur
+      ses deux r\xE9tines. On la distingue assez bien, jusqu'au nombre de dents.
+      Il y a quarante et une entailles. Aucune n'\xE9tait assez profonde pour tuer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: "SCP-939 a ramen\xE9 le corps dans sa chambre, sous la lampe infrarouge.
+      Quand on l'\xE9teint, il demande ce qu'est cette lumi\xE8re, avec la voix de
+      l'op\xE9rateur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: "D'apr\xE8s le terminal, l'op\xE9rateur a pris son service quatre
+      fois en une heure. Chaque fois il commen\xE7ait la m\xEAme garde, et chaque
+      fois il restait moins de son corps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: "Ce que SCP-939 expire, l'AMN-C227, prend aux gens leur derni\xE8re
+      heure. Ils ne luttent pas contre ce dont ils ne se souviennent plus. Il y a
+      un respirateur \xE0 son crochet, pr\xE8s du pupitre. Il fonctionne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: "La derni\xE8re fois, seule la voix a pris son service. Le sang
+      va d'un seul trait de la chaise \xE0 la passerelle, et s'arr\xEAte l\xE0."
     m_Metadata:
       m_Items: []
   references:

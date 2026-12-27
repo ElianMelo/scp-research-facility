@@ -194,7 +194,9 @@ public sealed partial class Ending049
         float speaks = 3.5f, silent = speaks + (name != null ? name.length : 1.3f) + 2.3f, shuts = silent + matters.Length + 0.3f;
         Reflect = 0f;
         experiment.Screen.SetGlitch(0f);
-        doctor.Stand(new Vector3(seat.x, floorY, seat.z) + ahead * 0.50f + right * 0.40f, ahead * 0.95f - right * 0.35f);
+        var by = new Vector3(seat.x, floorY, seat.z) + ahead * 0.65f + right * 0.34f;
+        var nigh = new Vector3(seat.x, floorY, seat.z) + ahead * 0.56f + right * 0.24f;
+        doctor.Stand(by, ahead * 0.95f - right * 0.35f);
         doctor.Act("StandStiff", 0.2f, 0.7f, 0f);
         glow.transform.position = laid + Vector3.up * 0.75f - ahead * 0.35f + right * 0.1f;
         eye = laid;
@@ -208,17 +210,20 @@ public sealed partial class Ending049
             RoomLight = 0.45f;
             glow.intensity = 1.1f; edge.transform.position = doctor.At + Vector3.up * 2.0f - doctor.Forward * 0.5f; edge.intensity = 1.2f;
             doctor.Live(0.5f);
-            doctor.Stoop(30f - 8f * Smooth(speaks + 0.6f, speaks + 1.6f, t), 0f);
+            // From the button it comes to their head.
+            float nears = Goes(speaks + 1.3f, shuts - 0.3f, t);
+            doctor.Stand(Vector3.Lerp(by, nigh, nears), Vector3.Slerp((ahead * 0.95f - right * 0.35f).normalized, (ahead * 0.62f - right * 0.78f).normalized, nears));
+            doctor.Stoop(35f - 9f * Smooth(speaks + 0.6f, speaks + 1.6f, t) + 12f * Smooth(shuts - 0.8f, shuts + 0.4f, t), 0f);
             doctor.Watch(t < speaks + 0.4f ? button : t < silent - 0.9f ? eye : t < shuts ? Monitor : eye, 1f, 0.8f, 10f);
             // The finger is on the button for as long as it takes, and then it is taken away.
             float press = Goes(1.6f, speaks - 0.15f, t), off = Goes(speaks + 0.5f, speaks + 1.5f, t), shut = Goes(shuts - 0.4f, shuts + 0.9f, t);
             var down = (ahead * 0.45f - right * 0.35f + Vector3.down * 0.82f).normalized;
-            var on = button - down * 0.10f + right * 0.012f;
-            var hand = Vector3.Lerp(Curve(on + right * 0.22f - ahead * 0.16f + Vector3.up * 0.16f, on + Vector3.up * 0.09f, on, press, t), on + right * 0.10f - ahead * 0.10f + Vector3.up * 0.07f, off);
-            var lids_ = eye + (right * 0.12f + ahead * 0.02f + Vector3.up * 0.03f);
-            var over_ = (-right * 0.75f + Vector3.down * 0.25f - ahead * 0.35f).normalized;
-            Puts(true, Vector3.Lerp(hand, lids_, shut), Vector3.Slerp(down, over_, shut), Vector3.Slerp((-ahead * 0.5f - right * 0.3f + Vector3.down * 0.6f).normalized, (-right * 0.6f + Vector3.down * 0.6f).normalized, shut),
-                HandPose.Lerp(Presses, HandPose.Flat, shut), Goes(0.9f, 1.9f, t), 0.45f);
+            var on = button - down * 0.10f + right * 0.034f + ahead * 0.047f + Vector3.down * 0.020f;
+            var hand = Vector3.Lerp(Curve(on + right * 0.22f - ahead * 0.16f + Vector3.up * 0.16f, on + Vector3.up * 0.09f, on, press, t), on + right * 0.16f - ahead * 0.20f + Vector3.up * 0.10f, off);
+            var lids_ = eye + right * 0.075f + ahead * 0.005f + Vector3.up * (0.085f - 0.035f * Smooth(shuts + 0.5f, shuts + 1.3f, t));
+            var over_ = (Vector3.down * 0.93f + ahead * 0.30f - right * 0.18f).normalized;
+            Puts(true, Vector3.Lerp(hand, lids_, shut), Vector3.Slerp(down, over_, shut), Vector3.Slerp((-ahead * 0.5f - right * 0.3f + Vector3.down * 0.6f).normalized, (-right * 0.97f + Vector3.up * 0.18f).normalized, shut),
+                HandPose.Lerp(Presses, Cups, shut), Goes(0.9f, 1.9f, t) * Mathf.Max(1f - Goes(speaks + 0.8f, speaks + 2.0f, t), Goes(shuts - 0.9f, shuts + 0.2f, t)), 0.45f);
             if (At(speaks - 0.1f)) Sound(button, OfficeAudio.Switch(), 0.6f, 0.9f);
             if (name != null && At(speaks + 0.25f)) Say(name, "What is your name?", 0.6f, Monitor, 1f, 0.3f);
             if (At(silent)) Says(matters, doctor.Head, 0.8f);
@@ -245,7 +250,7 @@ public sealed partial class Ending049
         var stands_ = manner == Manner.Rounds ? Patient(2, Floor(seat - ahead * 0.7f - right * 0.75f, 0.5f), ahead + right) : null;
         if (legs != null) legs.LeaveChair(true, new Vector3(cheek.x, 0f, seat.z + 0.02f), self != null ? 0f : 24f);
         RoomLight = 0.55f;
-        var (hung, shine) = Overhead(cheek, Monitor);
+        var (hung, shine) = DeskCamera(cheek, Monitor);
         Camera00(hung, cheek + Vector3.up * 0.1f, Monitor, "CAM 00   CONTROL ROOM\n+02:59:58\nINTERVIEW IN PROGRESS");
         var again = manner == Manner.Patience ? Spoken("OverRadio", "But that is all over now.") : Spoken("FeelRadio", "How do you feel today?");
         yield return Shot(3.4f + again.Length + 2.2f, (t, u) =>

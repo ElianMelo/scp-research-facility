@@ -57,8 +57,10 @@ public sealed partial class EndingBeast : MonoBehaviour
     public Rail Rail { get; private set; }
     public float Along { get; private set; }
     public float Speed { get; private set; }
-    /// <summary>The speed it is getting to, and how quickly it does (metres a second, each second).</summary>
+    /// <summary>The speed it is getting to, and how quickly it does (metres a second, each second). Below 0 it goes backwards, hauling at something.</summary>
     public float Pace, Haste = 0.9f;
+    /// <summary>In how many seconds its hands and feet let go of the floor when an act begins that has them somewhere else.</summary>
+    public float Loosens = 0.6f;
     /// <summary>Its spines: 0 flat along its back, 1 standing.</summary>
     public float Bristle = 1f;
     public BeastMouth Mouth { get; private set; }
@@ -68,6 +70,8 @@ public sealed partial class EndingBeast : MonoBehaviour
     public float Shiver;
     /// <summary>How far its neck is up from the clip's, in degrees: it walks with its head low, and lifts it to listen.</summary>
     public float Rear;
+    /// <summary>Its head on one side, in degrees, as a dog's is that doesn't understand (to its right).</summary>
+    public float Tilt;
     /// <summary>What its head is turned to, and how much.</summary>
     public Vector3 Heed;
     public float Heeding;
@@ -101,7 +105,7 @@ public sealed partial class EndingBeast : MonoBehaviour
     AnimationClipPlayable[] clips;
     float[] weights, times;
     int now = -1;
-    float fade = 0.3f, tempo = 1f, round, bristled = 1f, reared, wind;
+    float fade = 0.3f, tempo = 1f, round, bristled = 1f, reared, wind, tilted, tilts;
 
     /// <summary>One of them, on the scene's stage and lit by those lamps only. Null if it hasn't been built (BeastBuilder).</summary>
     public static EndingBeast Make(Transform stage, uint layers)
@@ -258,7 +262,7 @@ public sealed partial class EndingBeast : MonoBehaviour
         float dt = Time.deltaTime;
         Speed = Mathf.MoveTowards(Speed, Pace, Haste * dt);
         float step = Speed * dt;
-        if (Rail != null && step > 0f)
+        if (Rail != null && step != 0f)
         {
             Along += step;
             round = Mathf.Repeat(round + step / Stride, 1f);
@@ -279,6 +283,13 @@ public sealed partial class EndingBeast : MonoBehaviour
         reared = Mathf.Lerp(reared, Rear, 1f - Mathf.Exp(-2.6f * dt));
         // Up out of the shoulders, and the head level again on top of it.
         for (int i = 4; i < 7; i++) chain[i].rotation = Quaternion.AngleAxis(-reared * (i == 4 ? 0.7f : i == 5 ? 0.3f : -0.75f), transform.right) * chain[i].rotation;
+        tilted = Mathf.SmoothDamp(tilted, Tilt, ref tilts, 0.22f, 200f, Mathf.Max(1e-4f, dt));
+        if (Mathf.Abs(tilted) > 0.05f)
+        {
+            var nose = (chain[6].position - chain[5].position).normalized;
+            chain[5].rotation = Quaternion.AngleAxis(-tilted * 0.3f, nose) * chain[5].rotation;
+            chain[6].rotation = Quaternion.AngleAxis(-tilted * 0.7f, nose) * chain[6].rotation;
+        }
         if (rig == null) return;
         wind += dt;
         rig.Breathe(Breath * Mathf.Sin(wind * 2.3f));
@@ -391,7 +402,8 @@ public sealed partial class EndingBeast : MonoBehaviour
 
     void Finish(float dt)
     {
-        bool walks = Rail != null && now >= 0 && takes[now].stride > 0f;
+        // Backwards its feet are the clip's, played the other way round: that has them on the floor as well.
+        bool walks = Rail != null && now >= 0 && takes[now].stride > 0f && Speed >= 0f && (Roams || !takes[now].free);
         if (Roams)
         {
             // At a gallop, lying down or up on its hind legs its feet are the clip's.
@@ -400,7 +412,7 @@ public sealed partial class EndingBeast : MonoBehaviour
             else for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks && !free, dt, 0.3f);
         }
         // Hung from a ceiling, all its limbs are where the clip has them.
-        else if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks, dt);
+        else if (Rail != null) for (int i = 0; i < 4; i++) limbs[i].Move(round, headings[i < 2 ? 3 : 0], transform.position.y, walks, dt, Loosens);
         bristled = Mathf.MoveTowards(bristled, Bristle, dt * 1.1f);
         foreach (var q in quills) q.Move(bristled, Bristle > 0.5f, wind, dt);
         foreach (var j in joints) j.Hold();
@@ -452,7 +464,9 @@ public sealed partial class EndingBeast : MonoBehaviour
             bone.rotation = Quaternion.AngleAxis(-(1f - up) * 40f + stir, bone.parent.rotation * across) * bone.rotation;
             var way = bone.rotation * points;
             var goal = bone.position + way * 0.3f;
-            if (fresh || dt <= 0f || (goal - tip).sqrMagnitude > 0.09f) { tip = goal; speed = Vector3.zero; fresh = false; return; }
+            // After a long frame it has come to rest: the spring would fly off, in steps that large.
+            // (Asked so that a place that is none doesn't stay with it.)
+            if (fresh || dt <= 0f || dt > 0.25f || !((goal - tip).sqrMagnitude <= 0.09f)) { tip = goal; speed = Vector3.zero; fresh = false; return; }
             int steps = Mathf.Clamp(Mathf.CeilToInt(dt * 120f), 1, 8);
             for (int i = 0; i < steps; i++)
             {

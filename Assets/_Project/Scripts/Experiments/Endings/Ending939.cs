@@ -2,14 +2,22 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// SCP-939, "With Many Voices". It has no eyes, it hunts in a pack, and it calls people to it in the voices of those it
-/// has already taken. So: the power goes, and somebody at the dark door asks to be let in. Something walks up the hall,
+/// SCP-939, "With Many Voices". It has no eyes, it hunts in a pack, it calls people to it in the voices of those it has already
+/// taken, and whoever breathes what it breathes out loses the last hour. Which of these the operator dies of goes with the
+/// experiment that it broke out of, and no two of the scenes begin alike, go alike or end alike:
+///   Thermal       many voices (here). The power goes, and it comes in to them in the dark. There were two of them.
+///   Phonetic      the door (Ending939.Door). They are safe, until they open to a voice themselves.
+///   Radiological  the after-image (Ending939.AfterImage). The light that was to drive it off leaves them blind, and it takes its time.
+///   Chemical      the last hour (Ending939.LastHour). They begin the same shift three times, and each time there is less of them.
+/// What it says in each, and what is still on it of what was done to it, is in Ending939.Rooms.
+///
+/// This one: the power goes, and somebody at the dark door asks to be let in. Something walks up the hall,
 /// on more than two feet, and it is not a person that comes in with the words: they come out of its mouth. It comes low,
 /// its spines flat to go through the door, then raised to feel the air; it stops with a hand off the floor, tastes the
 /// air, and goes round behind the chair, where nobody can turn to look. It is blind; the operator holds their breath and
 /// it goes by. It was never alone. The other one takes one bite, from the side nobody was watching. Afterwards it clings
 /// to the ceiling by the door, on the limbs that its file says it climbs with, and calls down the hall in the operator's
-/// own voice. What it says, and what is still on it of what was done to it, goes with the experiment (Ending939.Rooms.cs).
+/// own voice.
 /// (Game additions: the red emergency lamp, that a held breath is enough to be passed over, how it walks and how its mouth
 /// goes with the voices, of which its file says nothing, that it waits on the ceiling, and the door's voice lock.)
 /// </summary>
@@ -20,20 +28,33 @@ public sealed partial class Ending939 : Ending
     const string Please = "P L IY1 Z . DH EY T UH K DH AX AH1 DH ER Z . L EH1 T M IY IH1 N .";
     const string There = "DH EH1 R Y UW AA1 R .";
 
-    protected override (string, string, string[]) File { get { Recall(); return ("939-41", "DECEASED", told.filed); } }
+    protected override (string, string, string[]) File { get { Recall(); return (told.number, about == StolenVoices.Gas ? "NOT FOUND" : "DECEASED", told.filed); } }
 
     protected override IEnumerator Story()
     {
         Recall();
         // It isn't in there any more.
         experiment.Subject.gameObject.SetActive(false);
+        yield return about switch
+        {
+            StolenVoices.Phonetic => Opened(),
+            StolenVoices.Rays => AfterImage(),
+            StolenVoices.Gas => LastHour(),
+            _ => ManyVoices(),
+        };
+        if (hands != null) { hands.Shown = false; hands.Given = hands.GivenLeft = null; hands.Points = hands.Tremble = 0f; }
+        NoAir();
+        Under(null, 0f);
+        stain = 0f;
+    }
+
+    /// <summary>Out of the thermal chamber.</summary>
+    IEnumerator ManyVoices()
+    {
         int which = Random.Range(0, told.there.Length);
         var hello = Line("LineHello", EndingVoice.Who.Stolen, Hello, 0.4f);
         var please = Line("LinePlease", EndingVoice.Who.Stolen, Please, 0.35f);
         var there = Line("LineThere", EndingVoice.Who.Stolen, There, 0.05f, false, which);
-        // What it says again behind the chair: the same. Or else the last thing that it was told itself.
-        var (again, saying, slow) = (please, told.please, 0.80f);
-        if (experiment is PhoneticExperiment desk && about == StolenVoices.Phonetic && desk.LastSaid(out string sent) is AudioClip last) (again, saying, slow) = (last, sent, 0.88f);
         var way = AnyWay();
         var door = way.frame + Vector3.up * 1.05f;
         var toDoor = Vector3.ProjectOnPlane(way.frame - seat, Vector3.up).normalized;
@@ -108,7 +129,7 @@ public sealed partial class Ending939 : Ending
         // A hall that lies open to its end can't hide it. There it waits beside the door until they have turned away from it.
         if (open) enters = doorway - 1.0f;
         // Where the first one goes by behind the chair, and where it stops.
-        float behind = route.Nearest(Lane), furthest = Halts(route, one.Nose, route.Length - 0.85f), end = Mathf.Min(route.Length - 1.25f, furthest - 0.1f);
+        float behind = route.Nearest(Behindhand), furthest = Halts(route, one.Nose, route.Length - 0.85f), end = Mathf.Min(route.Length - 1.25f, furthest - 0.1f);
         float hurried = 0.84f, quietly = open ? 0.92f : 0.80f;
         bool walking = false;
         // How long it still has to go, in seconds.
@@ -157,7 +178,6 @@ public sealed partial class Ending939 : Ending
             one.Heeding = 0.25f + 0.5f * Smooth(0.7f, 1f, inside);
             if (since >= 0f && since - Time.deltaTime < 0f) { breathRate = 0f; Sound(EndingAudio.Breath(true, 1), 0.4f, 1.15f); heartRate = 92f; heartVolume = 0.4f; }
             if (since >= 0.6f && since - Time.deltaTime < 0.6f) Sound(one.Head, OfficeAudio.Breathing(), 0.5f, 0.85f, 6f);
-            if (about == StolenVoices.Rays) PutOut(since, way);
             Air(one, other, way, 1f);
             if (since > 2.2f) Cut();
         });
@@ -170,7 +190,6 @@ public sealed partial class Ending939 : Ending
         // A breath is held for a little longer where the other one has further to come.
         float late = Left() + (open ? 1.5f : 0f) - (reaches + 1.5f + (end - feels) / 0.62f) - 0.3f;
         bool bars = feels < route.Nearest(way.frame) + 1.9f;
-        var round = door;
         float leaves = reaches + 1.5f + (bars ? 0f : Mathf.Clamp(late, 0f, 1.4f)), goes = leaves + (end - feels) / 0.62f;
 
         yield return Shot(goes, (t, u) =>
@@ -182,7 +201,7 @@ public sealed partial class Ending939 : Ending
             Zoom(BaseFov + 2f, 1.2f);
             one.Haste = 0.9f;
             one.Pace = t < leaves ? Slowing(one, feels, 0.62f) : 0.64f;
-            if (At(0.45f)) one.Mouth.Speak(Say(again, saying, 0.85f, one.Head, slow));
+            if (At(0.45f)) one.Mouth.Speak(Say(please, told.please, 0.85f, one.Head, 0.80f));
             float held = Smooth(reaches - 0.5f, reaches, t) * (1f - Smooth(leaves - 0.1f, leaves + 0.6f, t));
             one.Heed = Vector3.Lerp(Before(one, one.Forward, Mathf.Sin(t * 1.6f) * 0.9f, 0.7f), eye - Vector3.up * 0.1f, held);
             one.Heeding = 0.5f + 0.4f * held;
@@ -199,13 +218,6 @@ public sealed partial class Ending939 : Ending
             heartVolume = 0.4f + 0.35f * fear;
             tunnel = 0.22f * fear;
             unsteady = 1.3f + 0.6f * fear;
-            // They talk to each other in what they have heard: the one at the door asks, and this one turns its head to it.
-            if (about == StolenVoices.Phonetic)
-            {
-                if (At(reaches + 0.1f)) other.Mouth.Speak(Say(hello, told.hello, 0.42f, other.Shown && walking ? other.Head : door, 0.86f));
-                if (At(reaches + 0.35f)) round = Round(one, one.Heed, door);
-                one.Heed = Vector3.Lerp(one.Heed, round, Smooth(reaches + 0.4f, reaches + 0.8f, t));
-            }
             Air(one, other, way, 1f);
         });
 
@@ -314,12 +326,10 @@ public sealed partial class Ending939 : Ending
             one.Mouth.Open = 0.10f + 0.55f * Smooth(7.8f, 9f, t);
             one.Mouth.Snarl = Smooth(5.6f, 8.6f, t);
             foreach (float at in new[] { 6.0f, 6.55f, 7.1f, 7.62f, 8.1f, 8.6f }) if (At(at)) Sound(OfficeAudio.Step(0, Mathf.RoundToInt(at * 9f)), 0.1f + (at - 6f) * 0.12f, 0.95f);
-            if (about == StolenVoices.Cold || about == StolenVoices.Rays) Air(one, other, way, 0.5f);
+            if (about == StolenVoices.Cold) Air(one, other, way, 0.5f);
             if (t > 8.95f) level = 0f;
         });
-        NoAir();
         infrared.enabled = warmth.enabled = floorlight.enabled = false;
-        Under(null, 0f);
     }
 
     /// <summary>When each of its hands and feet takes hold of the ceiling again (bake_939_motion.py: CREEPS).</summary>
@@ -401,7 +411,7 @@ public sealed partial class Ending939 : Ending
     const float Glow = 6.2f;
 
     /// <summary>The middle of the floor behind the chair, as wide as it is between its elbows.</summary>
-    Vector3 Lane => new Vector3(seat.x, floorY, seat.z) - ahead * 0.80f;
+    Vector3 Behindhand => new Vector3(seat.x, floorY, seat.z) - ahead * 0.80f;
 
     /// <summary>
     /// The way in, up to a step inside the room: along the hall to the door, round the jamb and straight through the
@@ -454,9 +464,9 @@ public sealed partial class Ending939 : Ending
         if (Mathf.Abs(where) > 0.5f)
         {
             side = Mathf.Sign(where);
-            knots.Add(Lane + right * (side * 0.95f) + ahead * 0.10f);
-            knots.Add(Lane + right * (side * 0.05f));
-            knots.Add(Lane - right * (side * 0.95f) + ahead * 0.05f);
+            knots.Add(Behindhand + right * (side * 0.95f) + ahead * 0.10f);
+            knots.Add(Behindhand + right * (side * 0.05f));
+            knots.Add(Behindhand - right * (side * 0.95f) + ahead * 0.05f);
             knots.Add(home - right * (side * 1.75f) - ahead * 0.35f);
         }
         else
@@ -672,24 +682,6 @@ public sealed partial class Ending939 : Ending
                 if (before < 0.03f && before + by.magnitude >= 0.03f) Sound(middle, OfficeAudio.Scrape(1), 0.4f, 0.9f, 7f);
             }
         }
-    }
-
-    /// <summary>Where it looks when it wants to look from one place to another: as far round to it as its head can go before something stands there.</summary>
-    static Vector3 Round(EndingBeast who, Vector3 from, Vector3 to)
-    {
-        var neck = who.Bone("Neck1").position;
-        neck.y = who.Head.y;
-        Vector3 before = Vector3.ProjectOnPlane(from - neck, Vector3.up).normalized, after = Vector3.ProjectOnPlane(to - neck, Vector3.up);
-        float all = Vector3.SignedAngle(before, after, Vector3.up), turned = 0f;
-        for (float a = 0f; a < Mathf.Abs(all); a += 6f)
-        {
-            var way = Quaternion.AngleAxis(Mathf.Sign(all) * a, Vector3.up) * before;
-            if (Physics.CheckCapsule(neck + way * 0.4f, neck + way * 1.2f, 0.22f, ~0, QueryTriggerInteraction.Ignore)) return Aim(turned - 16f);
-            turned = a;
-        }
-        return to;
-
-        Vector3 Aim(float a) => neck + Quaternion.AngleAxis(Mathf.Sign(all) * Mathf.Max(0f, a), Vector3.up) * before * after.magnitude;
     }
 
     /// <summary>The pace to come to a stand right there.</summary>

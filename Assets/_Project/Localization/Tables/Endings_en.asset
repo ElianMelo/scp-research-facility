@@ -293,33 +293,6 @@ MonoBehaviour:
       in the operator's voice. Two of the response team brought water.
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: Forty minutes later the operator's voice asked the response team
-      for a name. One of them gave it. It has been calling that name since, at every
-      door of this wing.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: One bite, to the back of the skull. The badge on the operator's
-      coat shows a year's dose. None of it came from the source.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: Forty minutes later the operator was heard asking about a light.
-      There was none on in there. Two of the response team went in with theirs.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: One bite, to the back of the skull. The operator had been holding
-      their breath.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: Forty minutes later the operator's voice asked about a smell of
-      flowers. Nothing that is used here smells of any. Two of the response team
-      took off their masks to find out.
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: Give me your hand.
     m_Metadata:
@@ -673,6 +646,125 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: It is headed TRIAL 1, of thirty. SCP-049 has asked for twenty-nine
       more, in good health if possible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: Both doors of the control room were down, and holding. One of them
+      was opened from inside, by hand, to a voice that asked for help.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: The operator was found further down the hall. That door was shut
+      again behind them. One bite, to the back of the skull. The prints on the button
+      are their own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: Forty minutes later the operator's voice asked the relief for a
+      name. They gave it. It has been calling that name since, at every door of this
+      wing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: NOT FOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   CORRIDOR
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: 'CAM 02   CORRIDOR
+
+      +00:40:12
+
+      VOICE MATCH:  OPERATOR
+      ON DUTY'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: 'CAM 01   TEST CHAMBER
+
+      INFRARED   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: 'CAM 01   TEST CHAMBER
+
+      INFRARED   +00:40:12
+
+      VOICE
+      MATCH:  OPERATOR ON DUTY'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      +00:59:48
+
+      OPERATORS ON DUTY: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: 'CAM 00   CONTROL ROOM
+
+      +01:00:00
+
+      OPERATORS ON DUTY: 
+      1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: 'Operator on duty: signed in.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: 'Respirator: on its hook.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: '{0}: opened from inside.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0}: held open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: Two bursts, set off by hand from the desk. SCP-939 cried out at
+      the first one, and came on. After such a flash an eye needs two minutes. The
+      operator had less than one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: The last thing that the operator saw was still on both retinas.
+      It can be made out quite well, down to the number of the teeth. There are forty-one
+      cuts. None of them was deep enough to kill.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: SCP-939 took the body back to its chamber, under the infrared lamp.
+      When that is put out, it asks about the light, in the operator's voice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: The terminal has the operator signing in four times within the hour.
+      Each time they had begun the same shift, and each time there was less left
+      of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: What SCP-939 breathes out, AMN-C227, takes the last hour from people.
+      They don't struggle against what they no longer remember. There is a respirator
+      on its hook by the desk. It works.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: The last time, only the voice signed in. The blood runs in one line
+      from the chair to the catwalk, and ends there.
     m_Metadata:
       m_Items: []
   references:

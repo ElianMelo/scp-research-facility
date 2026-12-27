@@ -290,34 +290,6 @@ MonoBehaviour:
       com sede, na voz do operador. Dois da equipe de resposta levaram \xE1gua."
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: "Quarenta minutos depois a voz do operador perguntou um nome \xE0
-      equipe de resposta. Algu\xE9m respondeu. Desde ent\xE3o ela chama por esse
-      nome, em cada porta desta ala."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio. O dos\xEDmetro no
-      jaleco do operador marca a dose de um ano. Nada dela veio da fonte."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: "Quarenta minutos depois ouviu-se o operador perguntar sobre uma
-      luz. N\xE3o havia nenhuma acesa l\xE1 dentro. Dois da equipe de resposta entraram
-      com as suas."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: "Uma mordida, na parte de tr\xE1s do cr\xE2nio. O operador estava
-      prendendo a respira\xE7\xE3o."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: "Quarenta minutos depois a voz do operador perguntou sobre um cheiro
-      de flores. Nada do que se usa aqui cheira a flores. Dois da equipe de resposta
-      tiraram as m\xE1scaras para conferir."
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: "D\xEA-me a sua m\xE3o."
     m_Metadata:
@@ -662,6 +634,106 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: "O t\xEDtulo \xE9 ENSAIO 1, de trinta. SCP-049 pediu mais vinte
       e nove, com boa sa\xFAde, se poss\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: "As duas portas da sala de controle estavam fechadas, e aguentando.
+      Uma delas foi aberta por dentro, \xE0 m\xE3o, para uma voz que pedia ajuda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: "O operador foi encontrado mais adiante no corredor. Aquela porta
+      foi fechada de novo depois da sua sa\xEDda. Uma mordida, na parte de tr\xE1s
+      do cr\xE2nio. As digitais no bot\xE3o s\xE3o do pr\xF3prio operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: "Quarenta minutos depois a voz do operador perguntou o nome de quem
+      vinha para a rendi\xE7\xE3o. A pessoa respondeu. Desde ent\xE3o ela chama por
+      esse nome, em cada porta desta ala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: "N\xC3O ENCONTRADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   CORREDOR
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: "CAM 02   CORREDOR\n+00:40:12\nVOZ IDENTIFICADA:  OPERADOR DE PLANT\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: "CAM 01   C\xC2MARA DE TESTES\nINFRAVERMELHO   +00:40:12"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: "CAM 01   C\xC2MARA DE TESTES\nINFRAVERMELHO   +00:40:12\nVOZ IDENTIFICADA: 
+      OPERADOR DE PLANT\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: "CAM 00   SALA DE CONTROLE\n+00:59:48\nOPERADORES DE PLANT\xC3O: 
+      0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: "CAM 00   SALA DE CONTROLE\n+01:00:00\nOPERADORES DE PLANT\xC3O: 
+      1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: "Operador de plant\xE3o: em servi\xE7o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: 'Respirador: no gancho.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: '{0}: abertura por dentro.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0}: mantida aberta.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: "Dois pulsos, disparados \xE0 m\xE3o da mesa. O SCP-939 gritou no
+      primeiro, e continuou avan\xE7ando. Depois de um clar\xE3o desses, um olho
+      precisa de dois minutos. O operador teve menos de um."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: "A \xFAltima coisa que o operador viu ainda estava nas duas retinas.
+      D\xE1 para distinguir muito bem, at\xE9 o n\xFAmero de dentes. H\xE1 quarenta
+      e um cortes. Nenhum era fundo o bastante para matar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: "O SCP-939 levou o corpo para a sua c\xE2mara, para baixo da l\xE2mpada
+      infravermelha. Quando ela \xE9 apagada, ele pergunta pela luz, na voz do operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: "No terminal consta que o operador entrou em servi\xE7o quatro vezes
+      em uma hora. A cada vez come\xE7ava o mesmo turno, e a cada vez restava menos
+      do seu corpo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: "O que o SCP-939 exala, AMN-C227, tira das pessoas a \xFAltima hora.
+      Elas n\xE3o lutam contra aquilo de que n\xE3o se lembram mais. H\xE1 um respirador
+      no gancho ao lado da mesa. Ele funciona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: "Na \xFAltima vez, s\xF3 a voz entrou em servi\xE7o. O sangue segue
+      em uma \xFAnica linha da cadeira at\xE9 a passarela, e acaba ali."
     m_Metadata:
       m_Items: []
   references:

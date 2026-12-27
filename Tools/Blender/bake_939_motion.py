@@ -1,4 +1,4 @@
-"""Makes SCP-939's motion: a stalk retargeted from a dog's walk, three acts of its ending and five for the chamber and the halls, posed here.
+"""Makes SCP-939's motion: a stalk retargeted from a dog's walk, four acts of its endings and five for the chamber and the halls, posed here.
 
     blender -b --factory-startup "<SCP_939.blend>" --python Tools/Blender/bake_939_motion.py -- <SCP_939_Rigged.fbx> [<dog walk .fbx> <SCP_939_Stalk.fbx>]
 
@@ -7,6 +7,7 @@ The first file has the rig and skin of bake_subjects.py ("939") with the subject
     Loom     from low behind a chair up on to its hind legs, its hands on the back of it, its head coming over
     Strike   the neck draws back and goes in, jaws open, then shut
     Ambush   flat against the ceiling, belly to it, its limbs spread; then it creeps on, one limb at a time, and lets its head down
+    Sit      on its haunches before a door, its arms straight down, as a dog waits to be let in: one breath after another
     Scent    its nose to the floor, from side to side, in short breaths
     Listen   up, a hand off the floor, its head to one side and then to the other
     Call     a voice that isn't its own pressed out of its neck
@@ -413,6 +414,21 @@ def strike(beast, from_state):
     return played([(0.0, from_state), (0.16, back), (0.33, into), (0.42, shut), (0.7, {"Head.pitch": from_state["Head.pitch"] - 4})], 0.7)
 
 
+def sit(beast):
+    """On its haunches, its hocks on the floor and its arms straight under its shoulders. It has all the time in the world."""
+    s = beast.stand()
+    s.update({"y": 0.10, "z": -0.515, "Hips.pitch": 50.0, "Spine1.pitch": 50.0, "Spine2.pitch": 46.0, "Spine3.pitch": 40.0, "Neck1.pitch": 66.0, "Neck2.pitch": 40.0, "Head.pitch": 10.0,
+              "jaw": -30.0, "elbow.out": 0.16, "elbow.y": -1.0, "elbow.z": 0.05, "knee.out": 0.62, "knee.y": 0.72, "knee.z": 0.62})
+    for side, out in SIDES.items():
+        s.update({f"pad.{side}.x": out * 0.30, f"pad.{side}.y": -0.13 if side == "L" else -0.08, f"pad.{side}.yaw": -out * 14.0, f"hock.{side}.pitch": 45.0,
+                  f"hand.{side}.x": out * 0.17, f"hand.{side}.y": 0.09 if side == "L" else 0.15, f"hand.{side}.yaw": -out * 5.0})
+    # It shifts a little from one hand to the other, and looks at the middle of the door again.
+    lean = {"x": 0.018, "Hips.roll": 1.5, "Spine2.roll": 1.5, "Neck1.yaw": -3.0, "Neck2.yaw": -4.0, "Head.yaw": -3.0, "Neck1.pitch": 63.0}
+    back = {"x": -0.010, "Hips.roll": -0.8, "Spine2.roll": -0.6, "Neck1.yaw": 2.0, "Neck2.yaw": 3.0, "Head.yaw": 2.0, "Neck1.pitch": 67.0}
+    states = played([(0.0, s), (2.2, lean), (4.4, back), (6.6, {k: s[k] for k in lean})], 6.6)
+    return breathing(states, 3.3, 0.8, loop=True)
+
+
 # ---------------------------------------------------------------- what it does in the chamber and in the halls
 
 def poised(beast):
@@ -570,13 +586,135 @@ CREEPS = (("hand", "R", 5.95), ("pad", "L", 6.45), ("hand", "L", 7.00), ("pad", 
 CREEP = 0.42
 
 
+# ---------------------------------------------------------------- how it kills: up on its hind legs over somebody, or down on them
+
+def rampant_state(beast):
+    """Up at its full height with its arms thrown wide, every claw out and its jaws as far open as they go."""
+    s = beast.stalking()
+    s.update({"y": 0.02, "z": 0.03, "Hips.pitch": 60.0, "Spine1.pitch": 62.0, "Spine2.pitch": 56.0, "Spine3.pitch": 38.0, "Neck1.pitch": 16.0, "Neck2.pitch": -14.0, "Head.pitch": 2.0,
+              "jaw": 58.0, "Head.roll": -13.0, "Neck2.yaw": 5.0, "Spine3.yaw": -7.0, "Spine2.yaw": -4.0, "elbow.out": 0.95, "elbow.y": -0.45, "elbow.z": -0.35, "blade.L.z": 0.05, "blade.R.z": 0.07,
+              "pad.L.x": -0.29, "pad.R.x": 0.27, "pad.L.y": s["pad.L.y"] + 0.30, "pad.R.y": s["pad.R.y"] + 0.02, "hock.L.pitch": -6.0, "hock.R.pitch": 4.0})
+    # One higher than the other: it is a blow that has begun.
+    for side, x, y, z, pitch, roll in (("L", 0.80, 0.50, 1.62, 62.0, 16.0), ("R", 0.72, 0.42, 2.02, 84.0, 10.0)):
+        out = SIDES[side]
+        s.update({f"hand.{side}.x": out * x, f"hand.{side}.y": y, f"hand.{side}.z": z, f"hand.{side}.pitch": pitch, f"hand.{side}.yaw": out * 16.0, f"hand.{side}.roll": out * roll,
+                  f"curl.{side}": 34.0, f"splay.{side}": 24.0})
+    return s
+
+
+def heaving(states, start, every=0.62, amount=1.0):
+    """It is in a rage: its ribs go, its neck works and its claws open and shut."""
+    for f, now in enumerate(states):
+        t = f / FPS
+        much = amount * smooth((t - start) / 0.3)
+        b = 2 * math.pi * t / every
+        now["Spine2.pitch"] += 1.8 * much * math.sin(b)
+        now["Spine3.pitch"] += 1.4 * much * math.sin(b - 0.4)
+        now["Neck1.pitch"] -= 2.6 * much * math.sin(b - 0.7)
+        now["Head.pitch"] += 2.2 * much * math.sin(b - 1.1)
+        now["jaw"] += 3.0 * much * math.sin(b - 1.0)
+        for side, late in (("L", 0.0), ("R", 1.7)):
+            now[f"curl.{side}"] += 9.0 * much * math.sin(b * 0.5 + late)
+            now[f"hand.{side}.z"] += 0.02 * much * math.sin(b * 0.5 + late)
+    return states
+
+
+def rampant(beast):
+    """From low between its shoulders up to all of that in half a second, and then over whoever it is, slowly."""
+    up = rampant_state(beast)
+    low = beast.stalking()
+    low.update({"y": -0.10, "z": -0.30, "Hips.pitch": 10.0, "Spine1.pitch": 4.0, "Spine3.pitch": -8.0, "Neck1.pitch": -8.0, "Head.pitch": 16.0, "blade.L.z": 0.05, "blade.R.z": 0.05, "jaw": 4.0,
+                "pad.L.y": up["pad.L.y"], "pad.R.y": up["pad.R.y"], "pad.L.x": up["pad.L.x"], "pad.R.x": up["pad.R.x"]})
+    risen = dict(up)
+    risen.update({"Spine3.pitch": 48.0, "Neck1.pitch": 34.0, "Neck2.pitch": 12.0, "Head.pitch": 14.0, "jaw": 36.0})
+    over = {"y": 0.14, "Hips.pitch": 54.0, "Spine1.pitch": 52.0, "Spine2.pitch": 44.0, "Spine3.pitch": 22.0, "Neck1.pitch": 0.0, "Neck2.pitch": -26.0, "Head.pitch": -10.0, "Head.roll": 9.0,
+            "hand.L.y": 0.66, "hand.L.x": -0.62, "hand.R.y": 0.60, "hand.R.x": 0.60, "hand.R.z": 1.84}
+    order = {"Hips": 0.0, "Spine1": 0.02, "Spine2": 0.04, "Spine3": 0.06, "Neck1": 0.09, "Neck2": 0.12, "Head": 0.15, "jaw": 0.10, "hand": 0.03}
+    states = played([(0.0, low), (0.16, {}), (0.62, risen), (0.92, up), (1.5, {}), (3.6, over)], 4.2, lambda k: order.get(k.split(".")[0], 0.0))
+    return heaving(states, 0.9)
+
+
+def maul(beast):
+    """Blow after blow, one arm and then the other, its whole trunk behind each: it cuts, it doesn't bite."""
+    up = rampant_state(beast)
+    up.update({"y": 0.10, "Hips.pitch": 52.0, "Spine1.pitch": 50.0, "Spine2.pitch": 42.0, "Spine3.pitch": 26.0, "Neck1.pitch": 4.0, "Neck2.pitch": -22.0, "Head.pitch": -8.0, "jaw": 40.0})
+
+    def raised(side):
+        out = SIDES[side]
+        return {f"hand.{side}.x": out * 0.80, f"hand.{side}.y": 0.22, f"hand.{side}.z": 1.96, f"hand.{side}.pitch": 88.0, f"hand.{side}.yaw": out * 20.0, f"hand.{side}.roll": out * 12.0, f"curl.{side}": 24.0,
+                "Spine2.yaw": -out * 9.0, "Spine3.yaw": -out * 16.0, "Spine3.roll": -out * 8.0, "Neck2.yaw": out * 12.0, "Head.roll": out * 10.0}
+
+    def struck(side):
+        # Down across whoever stands there and out on the other side.
+        out = SIDES[side]
+        return {f"hand.{side}.x": -out * 0.26, f"hand.{side}.y": 0.86, f"hand.{side}.z": 0.98, f"hand.{side}.pitch": -12.0, f"hand.{side}.yaw": out * 52.0, f"hand.{side}.roll": out * 40.0, f"curl.{side}": 46.0,
+                "Spine2.yaw": out * 10.0, "Spine3.yaw": out * 20.0, "Spine3.roll": out * 10.0, "Neck2.yaw": -out * 14.0, "Head.roll": -out * 12.0, "Spine3.pitch": 14.0}
+
+    def passing(side):
+        out = SIDES[side]
+        return {f"hand.{side}.x": out * 0.34, f"hand.{side}.y": 0.98, f"hand.{side}.z": 1.52, f"hand.{side}.pitch": 40.0, f"hand.{side}.yaw": out * 34.0, f"hand.{side}.roll": out * 30.0, f"curl.{side}": 30.0}
+
+    back = {"Spine3.pitch": 26.0}
+    poses = [(0.0, {**up, **raised("R")}), (0.20, passing("R")), (0.34, struck("R")), (0.80, {**raised("L"), **back}), (0.98, passing("L")), (1.12, {**struck("L"), **{k: v for k, v in raised("R").items() if k.startswith(("hand", "curl"))}}),
+             (1.55, {**raised("R"), **back}), (1.72, passing("R")), (1.86, struck("R")), (2.4, up)]
+    return heaving(played(poses, 2.7), 0.0, 0.62, 0.7)
+
+
+def pounce(beast):
+    """Off its hind legs and at whoever it is: its arms go ahead of it, its jaws after them. What carries it forward is its line."""
+    s = beast.stalking()
+    s.update({"z": -0.26, "y": -0.12, "Hips.pitch": -4.0, "Spine3.pitch": -6.0, "blade.L.z": 0.06, "blade.R.z": 0.06, "jaw": 8.0})
+    off = {"y": 0.10, "z": 0.10, "Hips.pitch": 34.0, "Spine1.pitch": 34.0, "Spine2.pitch": 30.0, "Spine3.pitch": 24.0, "Neck1.pitch": 10.0, "Neck2.pitch": -4.0, "Head.pitch": 4.0, "jaw": 44.0,
+           "elbow.out": 0.8, "elbow.z": -0.2}
+    on = {"y": 0.26, "z": 0.16, "Hips.pitch": 28.0, "Spine1.pitch": 28.0, "Spine2.pitch": 22.0, "Spine3.pitch": 12.0, "Neck1.pitch": -4.0, "Neck2.pitch": -8.0, "Head.pitch": 6.0, "jaw": 58.0, "Head.roll": 16.0}
+    for side, x, y, z in (("L", 0.40, 1.05, 1.30), ("R", 0.44, 0.92, 1.56)):
+        out = SIDES[side]
+        off.update({f"hand.{side}.x": out * 0.52, f"hand.{side}.y": 0.72, f"hand.{side}.z": 1.10, f"hand.{side}.pitch": 58.0, f"splay.{side}": 24.0, f"curl.{side}": 16.0})
+        on.update({f"hand.{side}.x": out * x, f"hand.{side}.y": y, f"hand.{side}.z": z, f"hand.{side}.pitch": 52.0, f"hand.{side}.yaw": out * 18.0, f"curl.{side}": 30.0})
+    order = {"jaw": 0.03, "Neck1": 0.03, "Neck2": 0.05, "Head": 0.07}
+    return played([(0.0, s), (0.10, {}), (0.36, off), (0.60, on)], 0.9, lambda k: order.get(k.split(".")[0], 0.0))
+
+
+def pin(beast):
+    """Over somebody who lies between its hands: its weight on them, its head hanging down to their face."""
+    s = beast.stalking()
+    s.update({"z": -0.08, "y": 0.06, "Hips.pitch": 6.0, "Spine1.pitch": 4.0, "Spine2.pitch": 0.0, "Spine3.pitch": -8.0, "Neck1.pitch": -20.0, "Neck2.pitch": -52.0, "Head.pitch": -46.0, "jaw": 20.0,
+              "blade.L.z": 0.09, "blade.R.z": 0.06, "elbow.out": 1.0})
+    for side, x, y in (("L", 0.46, 0.66), ("R", 0.42, 0.86)):
+        s.update({f"hand.{side}.x": SIDES[side] * x, f"hand.{side}.y": y, f"hand.{side}.yaw": SIDES[side] * 14.0, f"curl.{side}": 18.0, f"splay.{side}": 18.0})
+    near = {"Neck1.pitch": -30.0, "Neck2.pitch": -62.0, "Head.pitch": -52.0, "Head.roll": 16.0, "Head.yaw": 6.0, "jaw": 34.0, "z": -0.14}
+    other = {"Head.roll": -14.0, "Head.yaw": -8.0, "jaw": 24.0, "Neck2.yaw": -6.0}
+    states = played([(0.0, s), (1.4, near), (2.8, other), (4.2, {k: s[k] for k in {**near, **other}})], 4.2)
+    return heaving(states, 0.0, 0.70, 0.55)
+
+
+def feed(beast):
+    """Its head down in something on the floor. It braces its hands, pulls, and what it has hold of gives."""
+    s = beast.stalking()
+    s.update({"z": -0.24, "y": -0.04, "Hips.pitch": 2.0, "Spine1.pitch": -2.0, "Spine2.pitch": -8.0, "Spine3.pitch": -18.0, "Neck1.pitch": -44.0, "Neck2.pitch": -48.0, "Head.pitch": -26.0, "jaw": -6.0,
+              "blade.L.z": 0.08, "blade.R.z": 0.08, "elbow.out": 0.9})
+    for side, x, y in (("L", 0.34, 0.62), ("R", 0.30, 0.78)):
+        s.update({f"hand.{side}.x": SIDES[side] * x, f"hand.{side}.y": y, f"curl.{side}": 20.0, f"splay.{side}": 14.0})
+    pull = {"y": -0.12, "z": -0.20, "Hips.pitch": 6.0, "Spine3.pitch": -8.0, "Neck1.pitch": -26.0, "Neck2.pitch": -30.0, "Head.pitch": -34.0, "Head.roll": 14.0, "Neck1.yaw": 5.0, "jaw": -14.0}
+    gives = {"y": -0.15, "Neck1.pitch": -10.0, "Neck2.pitch": -14.0, "Head.pitch": -12.0, "Head.roll": 22.0, "jaw": -16.0}
+    chews = {"jaw": 6.0, "Head.roll": 8.0, "Neck1.pitch": -14.0}
+    again = {"jaw": -12.0}
+    down = {k: s[k] for k in {**pull, **gives}}
+    return played([(0.0, s), (0.35, {"jaw": 10.0}), (0.55, {"jaw": -14.0}), (1.05, pull), (1.25, {}), (1.42, gives), (1.75, chews), (1.95, again), (2.15, chews), (2.35, again), (3.0, down)], 3.2)
+
+
+def acts(beast):
+    """All of the acts, by their names."""
+    seat = loom(beast)
+    return {"Loom": seat, "Strike": strike(beast, seat[-1]), "Ambush": ambush(beast), "Sit": sit(beast), "Scent": scent(beast), "Listen": listen(beast), "Call": call(beast), "Huddle": huddle(beast), "Pant": pant(beast),
+            "Rampant": rampant(beast), "Maul": maul(beast), "Pounce": pounce(beast), "Pin": pin(beast), "Feed": feed(beast)}
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     rig, skin, baked, ordered, parents, rest = bake.build("939")
     beast = Beast(ordered, parents, rest)
-    seat = loom(beast)
-    for name, states in (("Loom", seat), ("Strike", strike(beast, seat[-1])), ("Ambush", ambush(beast)),
-                         ("Scent", scent(beast)), ("Listen", listen(beast)), ("Call", call(beast)), ("Huddle", huddle(beast)), ("Pant", pant(beast))):
+    for name, states in acts(beast).items():
         baked.append((name, bake.write_take(rig, name, ordered, beast.keys(states), len(states)), len(states)))
         print(f"BAKE act {name}: {len(states)} frames")
     if len(args) > 2:
@@ -589,4 +727,5 @@ def main():
     bake.export(rig, skin, baked, args[0])
 
 
-main()
+if __name__ == "__main__":
+    main()

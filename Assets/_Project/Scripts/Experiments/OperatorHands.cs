@@ -128,12 +128,39 @@ public class OperatorHands : MonoBehaviour
     /// <summary>They are held up for as long as this is set, whatever else is going on (Ending).</summary>
     public bool Shown { get; set; }
     /// <summary>
-    /// With Shown: only the right one is held out, palm up, to somebody who has asked for it (Ending049): where its wrist is in the room,
-    /// and which way its fingers go. Null: both, before the face.
+    /// With Shown: only the right one is out, somewhere in the room: where the tip of its first finger is (AtWrist: its wrist),
+    /// which way its fingers go and which way its back looks. Null: both, before the face.
     /// </summary>
     public (Vector3 wrist, Vector3 fingers, Vector3 back)? Given { get; set; }
     /// <summary>And the left one, if that is out as well.</summary>
     public (Vector3 wrist, Vector3 fingers, Vector3 back)? GivenLeft { get; set; }
+
+    /// <summary>Whether Given and GivenLeft say where the wrists are, as they have to for a hand that somebody takes hold of or that lies on something.</summary>
+    public bool AtWrist { get; set; }
+
+    /// <summary>How the fingers of a hand that is out lie, the right one's and the left one's: the angles of a pose (HandSkeleton). Null: at rest.</summary>
+    public float[] Lies { get; set; }
+    public float[] LiesLeft { get; set; }
+
+    /// <summary>How far such a hand is behind where it is told to be (seconds): little for one that strikes.</summary>
+    public float Lag { get; set; } = Lags;
+    const float Lags = 0.16f;
+
+    /// <summary>They are let go of again: down, and as they were before anybody told them anything.</summary>
+    public void Release()
+    {
+        Shown = AtWrist = false;
+        Given = GivenLeft = null;
+        Lies = LiesLeft = null;
+        Points = Tremble = 0f;
+        Lag = Lags;
+    }
+
+    /// <summary>And that one points: its first finger is out, as it is for a button (0 to 1).</summary>
+    public float Points { get; set; }
+
+    /// <summary>Given's own position, for a finger that points to touch a place with its tip: just off its surface, in the way that place faces.</summary>
+    public Vector3 ToTouch(Vector3 spot, Vector3 outward) => spot + outward * HandSkeleton.Fingertip;
 
     /// <summary>The operator holds up both hands and looks at them, unless there is something for them to do.</summary>
     public void LookAtThem(float seconds) => lookUntil = Mathf.Max(lookUntil, Time.time + seconds);
@@ -509,7 +536,8 @@ public class OperatorHands : MonoBehaviour
         if (!grips)
         {
             // A pointing finger is out before it arrives.
-            for (int i = 0; i < HandSkeleton.Angles; i++) arm.wanted[i] = reaching ? Mathf.Lerp(RestPose[i], PressPose[i], holding ? 1f : 0.9f) : RestPose[i];
+            var rests = !reaching && lookedAt > 0f ? (arm == right ? Lies : LiesLeft) ?? RestPose : RestPose;
+            for (int i = 0; i < HandSkeleton.Angles; i++) arm.wanted[i] = Mathf.Lerp(rests[i], PressPose[i], reaching ? holding ? 1f : 0.9f : lookedAt > 0f ? Points : 0f);
             if (!reaching || !holding) Fingers(arm, 12f, dt);
             arm.grasp.Drop();
         }
@@ -595,7 +623,7 @@ public class OperatorHands : MonoBehaviour
         // The hand travels in the body's space, up and over what is in its way.
         var local = toBody * (goal - head);
         if (!arm.started) { arm.at = local; arm.velocity = Vector3.zero; arm.started = arm.fresh = true; arm.turn = toBody * Quaternion.LookRotation(fingers, back); }
-        arm.at = Vector3.SmoothDamp(arm.at, local, ref arm.velocity, reaching ? reachTime : 0.16f, 12f, dt);
+        arm.at = Vector3.SmoothDamp(arm.at, local, ref arm.velocity, reaching ? reachTime : Lag, 12f, dt);
         arm.hold = Mathf.MoveTowards(arm.hold, holding ? 1f : 0f, dt / (holding ? 0.07f : 0.12f));
         var at = head + body * arm.at;
         if (reaching)
@@ -659,6 +687,7 @@ public class OperatorHands : MonoBehaviour
                 turn = Quaternion.AngleAxis(9f, turn * Vector3.right) * turn;
             }
 
+        if (!reaching && AtWrist && (arm == right ? Given : GivenLeft) != null) contact = Vector3.zero;
         // Where on the hand that is changes with what it is at: not all at once, unless it has hold of it.
         arm.contact = arm.fresh ? contact : Vector3.Lerp(arm.contact, contact, 1f - Mathf.Exp(-14f * dt));
         arm.fresh = false;

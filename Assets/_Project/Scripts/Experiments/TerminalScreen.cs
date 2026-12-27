@@ -127,6 +127,11 @@ public class TerminalScreen : MonoBehaviour
         readoutTitle = readoutTitleText; readout = readoutText; objective = objectiveText; alert = alertText; crtScreen = screen;
     }
 
+    /// <summary>Time that goes by unseen: the clock is that much further on, and the log stands empty or as it was.</summary>
+    public void Pass(double seconds) => clockOffset += seconds;
+
+    public void ClearLog() { lines.Clear(); RefreshLog(); }
+
     /// <summary>A line of the log. One that is always the same is given in English, one with something in it comes out of Loc.F. It stays in the language it was logged in.</summary>
     public void Log(string message, string color = null)
     {

@@ -1,10 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// What SCP-939's ending takes over from the experiment that it broke out of. It talks in the voice of somebody who was
+/// What SCP-939's endings take over from the experiment that it broke out of. It talks in the voice of somebody who was
 /// in there: who froze, who burned, who lay in the beam or in the gas; out of the phonetic chamber it plays back that
 /// desk's own cartridges, and the last thing that the operator sent it, in the tone it was sent in. What was done to it is
 /// still on it as well: it comes in shivering, or smoking, or giving off a light of its own, or with the gas along the floor.
+/// The user has approved every one of these lines.
 /// (Game additions, all of it. That it keeps voices and gives them back is in its file.)
 /// </summary>
 public sealed partial class Ending939
@@ -13,6 +14,7 @@ public sealed partial class Ending939
     {
         // What stands under the picture is exactly what is said.
         public string hello, please, own;
+        public string number;
         public string[] there;
         public string[] filed;
     }
@@ -23,7 +25,7 @@ public sealed partial class Ending939
     {
         StolenVoices.Cold => new Telling
         {
-            hello = "Are you there?   I can't see you.", please = "It's so cold here.   I'm so cold.", there = new[] { "Are you cold?" }, own = "It is cold.   It is very cold.",
+            number = "939-41", hello = "Are you there?   I can't see you.", please = "It's so cold here.   I'm so cold.", there = new[] { "Are you cold?" }, own = "It is cold.   It is very cold.",
             filed = new[]
             {
                 Bitten, "",
@@ -32,7 +34,7 @@ public sealed partial class Ending939
         },
         StolenVoices.Hot => new Telling
         {
-            hello = "My eyes are hot, and inside I am on fire.", please = "It is so hot.   Let me in.", there = new[] { "You are warm.", "You're a trifle warm, don't you think you are?" }, own = "I'm thirsty.   I'm thirsty.",
+            number = "939-41", hello = "My eyes are hot, and inside I am on fire.", please = "It is so hot.   Let me in.", there = new[] { "You are warm.", "You're a trifle warm, don't you think you are?" }, own = "I'm thirsty.   I'm thirsty.",
             filed = new[]
             {
                 "One bite, to the back of the skull. The prints it left are burnt into the floor.", "",
@@ -41,34 +43,37 @@ public sealed partial class Ending939
         },
         StolenVoices.Phonetic => new Telling
         {
-            hello = "Hello?   What is your name?", please = "How old are you?   Please help!", there = new[] { "What do you want?" }, own = "Hello?   What is your name?",
+            number = "939-42", hello = "Hello?   What is your name?", please = "How old are you?   Please help!", there = new[] { "What do you want?" }, own = "Hello?   What is your name?",
             filed = new[]
             {
-                Bitten, "",
-                "Forty minutes later the operator's voice asked the response team for a name. One of them gave it. It has been calling that name since, at every door of this wing.", "", Locks,
+                "Both doors of the control room were down, and holding. One of them was opened from inside, by hand, to a voice that asked for help.", "",
+                "The operator was found further down the hall. That door was shut again behind them. One bite, to the back of the skull. The prints on the button are their own.", "",
+                "Forty minutes later the operator's voice asked the relief for a name. They gave it. It has been calling that name since, at every door of this wing.",
             },
         },
         StolenVoices.Rays => new Telling
         {
-            hello = "It is so dark.", please = "Please.   How it hurts.   Put out the light.", there = new[] { "I can see you.", "I can see you." }, own = "What is that light?",
+            number = "939-43", hello = "It is so dark.", please = "Please.   How it hurts.   Put out the light.", there = new[] { "I can see you.", "I can see you." }, own = "What is that light?",
             filed = new[]
             {
-                "One bite, to the back of the skull. The badge on the operator's coat shows a year's dose. None of it came from the source.", "",
-                "Forty minutes later the operator was heard asking about a light. There was none on in there. Two of the response team went in with theirs.", "", Locks,
+                "Two bursts, set off by hand from the desk. SCP-939 cried out at the first one, and came on. After such a flash an eye needs two minutes. The operator had less than one.", "",
+                "The last thing that the operator saw was still on both retinas. It can be made out quite well, down to the number of the teeth. There are forty-one cuts. None of them was deep enough to kill.", "",
+                "SCP-939 took the body back to its chamber, under the infrared lamp. When that is put out, it asks about the light, in the operator's voice.",
             },
         },
         StolenVoices.Gas => new Telling
         {
-            hello = "I am so sick now, so dizzy and blind.", please = "Will somebody lead me out where I can breathe?   I am choking here.", there = new[] { "Don't breathe too loud." }, own = "What's the smell of flowers?",
+            number = "939-44", hello = "I am so sick now, so dizzy and blind.", please = "Will somebody lead me out where I can breathe?   I am choking here.", there = new[] { "Don't breathe too loud." }, own = "What's the smell of flowers?",
             filed = new[]
             {
-                "One bite, to the back of the skull. The operator had been holding their breath.", "",
-                "Forty minutes later the operator's voice asked about a smell of flowers. Nothing that is used here smells of any. Two of the response team took off their masks to find out.", "", Locks,
+                "The terminal has the operator signing in four times within the hour. Each time they had begun the same shift, and each time there was less left of them.", "",
+                "What SCP-939 breathes out, AMN-C227, takes the last hour from people. They don't struggle against what they no longer remember. There is a respirator on its hook by the desk. It works.", "",
+                "The last time, only the voice signed in. The blood runs in one line from the chair to the catwalk, and ends there.",
             },
         },
         _ => new Telling
         {
-            hello = "Hello?   Who is there?", please = "Please.   They took the others.   Let me in.", there = new[] { "There you are." }, own = "Hello?   Is there anybody there?",
+            number = "939-41", hello = "Hello?   Who is there?", please = "Please.   They took the others.   Let me in.", there = new[] { "There you are." }, own = "Hello?   Is there anybody there?",
             filed = new[]
             {
                 Bitten, "",
@@ -211,17 +216,6 @@ public sealed partial class Ending939
         var l = glows[which] != null ? glows[which] : glows[which] = Lamp("Glow", it.Chest, colour, range, 0f, Everything);
         l.transform.position = it.Chest + Vector3.down * 0.22f;
         l.intensity = strength;
-    }
-
-    /// <summary>It has asked for it: the lamp in the hall stutters, and dies. From there on it is lit by what comes out of itself. since: how long it has stood in the door.</summary>
-    void PutOut(float since, Way way)
-    {
-        if (since < 0f) return;
-        bool Now(float when) => since >= when && since - Time.deltaTime < when;
-        if (Now(0.35f)) Sound(emergency.transform.position, OfficeAudio.LampPop(), 0.4f, 1.1f);
-        float left = since < 0.35f ? 1f : since < 0.45f ? 0.25f : since < 0.62f ? 0.75f : since < 0.74f ? 0.12f : since < 0.86f ? 0.4f : 0f;
-        emergency.intensity = Glow * left;
-        rim.intensity *= Mathf.Lerp(0.25f, 1f, left);
     }
 
     /// <summary>Everything of it at once, for the bite and what comes after.</summary>

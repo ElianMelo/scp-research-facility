@@ -294,34 +294,6 @@ MonoBehaviour:
       con la voce dell'operatore. Due della squadra d'intervento hanno portato dell'acqua."
     m_Metadata:
       m_Items: []
-  - m_Id: 498592775507980
-    m_Localized: Quaranta minuti dopo la voce dell'operatore ha chiesto un nome alla
-      squadra d'intervento. Uno di loro l'ha detto. Da allora chiama quel nome, a
-      ogni porta di quest'ala.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507981
-    m_Localized: Un morso, alla base del cranio. Il dosimetro sul camice dell'operatore
-      segna la dose di un anno. Niente di questo viene dalla sorgente.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507982
-    m_Localized: "Quaranta minuti dopo si \xE8 sentita la voce dell'operatore chiedere
-      di una luce. L\xE0 dentro non ce n'era nessuna accesa. Due della squadra d'intervento
-      sono entrati con le loro."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507983
-    m_Localized: Un morso, alla base del cranio. L'operatore stava trattenendo il
-      respiro.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 498592775507984
-    m_Localized: "Quaranta minuti dopo la voce dell'operatore ha chiesto di un odore
-      di fiori. Niente di ci\xF2 che si usa qui ne ha. Due della squadra d'intervento
-      si sono tolti la maschera per scoprirlo."
-    m_Metadata:
-      m_Items: []
   - m_Id: 727565426069504
     m_Localized: Mi dia la mano.
     m_Metadata:
@@ -684,6 +656,125 @@ MonoBehaviour:
   - m_Id: 851122890051586
     m_Localized: Si intitola PROVA 1, di trenta. SCP-049 ne ha chiesti altri ventinove,
       in buona salute se possibile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991374225018880
+    m_Localized: "Entrambe le porte della sala di controllo erano abbassate, e tenevano.
+      Una \xE8 stata aperta dall'interno, a mano, a una voce che chiedeva aiuto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386094899200
+    m_Localized: "L'operatore \xE8 stato ritrovato pi\xF9 avanti nel corridoio. Quella
+      porta era stata richiusa dopo la sua uscita. Un morso, alla base del cranio.
+      Le impronte sul pulsante sono le sue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093504
+    m_Localized: Quaranta minuti dopo la voce dell'operatore ha chiesto il nome a
+      chi veniva a dare il cambio. L'ha ottenuto. Da allora chiama quel nome, a ogni
+      porta di quest'ala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093511
+    m_Localized: NON TROVATO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093512
+    m_Localized: 'CAM 02   CORRIDOIO
+
+      +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093513
+    m_Localized: 'CAM 02   CORRIDOIO
+
+      +00:40:12
+
+      VOCE RICONOSCIUTA: 
+      OPERATORE DI TURNO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093514
+    m_Localized: 'CAM 01   CAMERA DI PROVA
+
+      INFRAROSSO   +00:40:12'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093515
+    m_Localized: 'CAM 01   CAMERA DI PROVA
+
+      INFRAROSSO   +00:40:12
+
+      VOCE
+      RICONOSCIUTA:  OPERATORE DI TURNO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093516
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      +00:59:48
+
+      OPERATORI DI
+      TURNO:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386099093517
+    m_Localized: 'CAM 00   SALA DI CONTROLLO
+
+      +01:00:00
+
+      OPERATORI DI
+      TURNO:  1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287808
+    m_Localized: 'Operatore di turno: in servizio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287809
+    m_Localized: 'Respiratore: al gancio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287810
+    m_Localized: '{0}: apertura dall''interno.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 991386103287811
+    m_Localized: '{0}: tenuta aperta.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081198333952
+    m_Localized: Due scariche, azionate a mano dalla postazione. Alla prima SCP-939
+      ha gridato, e ha continuato ad avanzare. Dopo un lampo simile a un occhio servono
+      due minuti. L'operatore ne ha avuto meno di uno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111168
+    m_Localized: L'ultima cosa che l'operatore ha visto era ancora su entrambe le
+      retine. Si distingue piuttosto bene, fino al numero dei denti. I tagli sono
+      quarantuno. Nessuno era abbastanza profondo da uccidere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111169
+    m_Localized: SCP-939 ha portato il corpo nella sua camera, sotto la lampada a
+      infrarossi. Quando la si spegne, chiede della luce, con la voce dell'operatore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111170
+    m_Localized: "Secondo il terminale l'operatore \xE8 entrato in servizio quattro
+      volte in un'ora. Ogni volta cominciava lo stesso turno, e ogni volta restava
+      meno del suo corpo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111171
+    m_Localized: "Ci\xF2 che SCP-939 espira, l'AMN-C227, toglie alle persone l'ultima
+      ora. Non lottano contro ci\xF2 che non ricordano pi\xF9. C'\xE8 un respiratore
+      appeso al gancio accanto alla postazione. Funziona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1029081215111172
+    m_Localized: "L'ultima volta \xE8 entrata in servizio solo la voce. Il sangue
+      va in un'unica linea dalla sedia alla passerella, e finisce l\xEC."
     m_Metadata:
       m_Items: []
   references:

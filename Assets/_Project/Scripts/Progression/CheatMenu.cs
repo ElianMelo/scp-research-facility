@@ -216,8 +216,8 @@ public class CheatMenu : MonoBehaviour
         TrainingRun.End();
         var partner = SubjectCatalog.Of(who).Partner;
         string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
-        // SCP-049's is another in every chamber, and is played where it belongs.
-        if (who == SubjectId.Scp049 && Ending.OutOf is string told)
+        // Theirs is another in every chamber, and is played where it belongs.
+        if (who is SubjectId.Scp049 or SubjectId.Scp939 && Ending.OutOf is string told)
             scene = SubjectCatalog.Of(told == StolenVoices.Phonetic ? Protocol.Phonetic : told == StolenVoices.Rays ? Protocol.Radiological : told == StolenVoices.Gas ? Protocol.Chemical : Protocol.Thermal).Scene;
         Loadout.Chosen = who;
         Time.timeScale = 1f;
