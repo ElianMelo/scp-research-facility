@@ -100,6 +100,12 @@ public class RunController : MonoBehaviour
         if (mode == Mode.Ending) endingAt = Time.unscaledTime;
     }
 
+    /// <summary>The ending is being slowed down or wound back: the report waits that much longer.</summary>
+    public void Prolong(float seconds)
+    {
+        if (mode == Mode.Ending) endingAt += seconds;
+    }
+
     void OnSessionStarted() => sessions++;
 
     /// <summary>The research phase ends when the battery is flat: that is the end of the run.</summary>

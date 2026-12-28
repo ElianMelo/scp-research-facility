@@ -181,6 +181,7 @@ public sealed partial class Ending939
                     skin.Play();
                 }
                 skin.transform.position = one.Chest;
+                skin.pitch = Rate;
                 skin.volume = Mathf.MoveTowards(skin.volume, one.Shown ? 0.26f * here * AudioBuses.Level(AudioBus.Effects) : 0f, Time.deltaTime);
                 break;
             case StolenVoices.Rays:

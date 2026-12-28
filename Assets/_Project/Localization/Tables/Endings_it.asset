@@ -920,6 +920,18 @@ MonoBehaviour:
     m_Localized: "Da nove giorni SCP-650 \xE8 a trentasette gradi. Non si raffredda."
     m_Metadata:
       m_Items: []
+  - m_Id: 1363129070358528
+    m_Localized: "VELOCIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698752
+    m_Localized: INDIETRO, AVANTI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698753
+    m_Localized: RIVEDI
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

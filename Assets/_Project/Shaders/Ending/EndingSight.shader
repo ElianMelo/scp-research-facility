@@ -11,6 +11,7 @@
 //             _Through: how much of what moves out there gets through that all the same (_LingerTex: the last moments of it, one over the other).
 //   _Cut      claws that have gone across the face (Ending.Claw), up to six blows of four: open, wet, and running.  _Blood  what runs into the eyes.
 //   _After    what stood there as it went off (_AfterTex), printed on the eye: it goes wherever that looks. _Age: 0 fresh, 1 old.
+//   _Grain    the noise over all of it: left out of what is kept on the tape, where it would take more room than the picture (EndingTape puts it back).
 //   _Heat     that camera shows how warm things are, not how bright: black and blue is cold, white is a living body.
 Shader "SCP/Ending/Sight"
 {
@@ -39,6 +40,7 @@ Shader "SCP/Ending/Sight"
         [NoScaleOffset] _AfterTex ("After-image", 2D) = "black" {}
         _After ("After-image Strength", Range(0, 1)) = 0
         _Age ("After-image Age", Range(0, 1)) = 0
+        _Grain ("Grain", Range(0, 1)) = 1
     }
 
     SubShader
@@ -61,7 +63,7 @@ Shader "SCP/Ending/Sight"
             TEXTURE2D(_LingerTex); SAMPLER(sampler_LingerTex);
             float4 _MainTex_TexelSize;
             float4 _RotAt;
-            float _Level, _Lids, _Dry, _Tunnel, _Fade, _Blur, _Double, _Rise, _Rot, _Veil, _Cctv, _Break, _Heat, _White, _Blind, _After, _Age, _Through, _Blood;
+            float _Level, _Lids, _Dry, _Tunnel, _Fade, _Blur, _Double, _Rise, _Rot, _Veil, _Cctv, _Break, _Heat, _White, _Blind, _After, _Age, _Through, _Blood, _Grain;
             #define CUTS 6
             // Where the middle of a blow is (in heights of the picture, from its middle), its way in radians and how long it is; then how long ago it was, its seed and how deep.
             float4 _Cut[CUTS], _CutAge[CUTS];
@@ -234,7 +236,7 @@ Shader "SCP/Ending/Sight"
                         for (int k = 0; k < 12; k++) { half3 q = Look(at + Disc[k] * 0.006 * float2(1.0 / aspect, 1.0)); h += dot(q, half3(0.3, 0.4, 0.3)); }
                         col = Warm(saturate(pow(saturate(h / 12.0 * _Level * 1.5), 0.62) + 0.03 * (Fbm(uv * 14.0) - 0.5)));
                     }
-                    col += (Hash(floor(uv * grid) + tick * 7.0) - 0.5) * ((0.012 + 0.07 * l) + 0.4 * _Break) * saturate(_Level * 4.0);
+                    col += (Hash(floor(uv * grid) + tick * 7.0) - 0.5) * ((0.012 + 0.07 * l) * _Grain + 0.4 * _Break) * saturate(_Level * 4.0);
                     col *= 0.93 + 0.07 * sin(i.uv.y * grid.y * 3.14159);
                     col *= 0.93 + 0.07 * smoothstep(0.0, 0.06, abs(frac(i.uv.y - t * 0.07) - 0.5));
                     col *= saturate(1.15 - 0.55 * dot(c, c));
@@ -364,7 +366,7 @@ Shader "SCP/Ending/Sight"
                 col = lerp(col, half3(1.0, 0.985, 0.94), _White);
 
                 float grain = Hash(floor(i.positionCS.xy / 1.5) * 0.731 + frac(floor(t * 24.0) * 0.137) * 91.0) - 0.5;
-                col += grain * 0.006 * (0.1 + sqrt(saturate(luma))) * _Level;
+                col += _Grain * grain * 0.006 * (0.1 + sqrt(saturate(luma))) * _Level;
                 col *= saturate(1.12 - 0.22 * r2);
                 return half4(max(col, 0.0), 1.0);
             }

@@ -14,6 +14,7 @@ public static class EndingBuilder
     {
         Make("EndingSight", "SCP/Ending/Sight");
         Make("EndingLinger", "SCP/Ending/Linger");
+        Make("EndingTape", "SCP/Ending/Tape");
         Make("EndingStain", "SCP/Ending/Stain");
         // Blood on a floor (Ending.Wounds): a wet sheet over whatever it lies on.
         Make("EndingBlood", "Universal Render Pipeline/Lit", m =>

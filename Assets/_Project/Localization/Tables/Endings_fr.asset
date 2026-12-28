@@ -843,6 +843,18 @@ MonoBehaviour:
       ne refroidit pas."
     m_Metadata:
       m_Items: []
+  - m_Id: 1363129070358528
+    m_Localized: VITESSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698752
+    m_Localized: RECULER, AVANCER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698753
+    m_Localized: REVOIR
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

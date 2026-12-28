@@ -209,6 +209,15 @@ public abstract partial class Ending : MonoBehaviour
         image.texture = picture;
         image.material = sight = new Material(look);
         image.raycastTarget = false;
+        var ears = FindFirstObjectByType<AudioListener>();
+        if (ears != null)
+        {
+            muffler = ears.gameObject.GetComponent<AudioLowPassFilter>();
+            if (muffler == null) muffler = ears.gameObject.AddComponent<AudioLowPassFilter>();
+            muffler.cutoffFrequency = 22000f;
+        }
+        // After the filter, so that it hears what the operator does.
+        PrepareWinding(ears);
         label = FacilityUi.Text(canvas, "Label", 64, 48, 1200, 120, 34, TextAlignmentOptions.TopLeft);
         label.color = new Color(0.78f, 0.9f, 0.82f, 0.85f);
         caption = FacilityUi.Text(canvas, "Caption", 260, 880, 1400, 110, 40, TextAlignmentOptions.Center);
@@ -219,9 +228,11 @@ public abstract partial class Ending : MonoBehaviour
         caption.outlineColor = new Color32(0, 0, 0, 230);
         hint = FacilityUi.Text(canvas, "Hint", 1156, 1004, 700, 36, 26, TextAlignmentOptions.TopRight);
         hint.color = FacilityUi.Dim;
+        Outlined(hint);
         heldBar = FacilityUi.Panel(canvas, "Held", 1156, 1042, 700, 4, new Color(0.42f, 0.66f, 0.48f, 0.25f), false);
         heldFill = FacilityUi.Panel(heldBar, "Fill", 0, 0, 0, 4, FacilityUi.Green, false);
         heldBar.gameObject.SetActive(false);
+        PrepareCounter();
 
         for (int i = 0; i < 12; i++)
         {
@@ -239,13 +250,6 @@ public abstract partial class Ending : MonoBehaviour
         bed.loop = true;
         bed.playOnAwake = false;
         bed.volume = 0f;
-        var ears = FindFirstObjectByType<AudioListener>();
-        if (ears != null)
-        {
-            muffler = ears.gameObject.GetComponent<AudioLowPassFilter>();
-            if (muffler == null) muffler = ears.gameObject.AddComponent<AudioLowPassFilter>();
-            muffler.cutoffFrequency = 22000f;
-        }
         skyLight = RenderSettings.ambientSkyColor;
         equatorLight = RenderSettings.ambientEquatorColor;
         groundLight = RenderSettings.ambientGroundColor;
@@ -337,6 +341,7 @@ public abstract partial class Ending : MonoBehaviour
     void OnDestroy()
     {
         if (Current == this) Current = null;
+        NoTape();
         if (sight != null) Surroundings(1f);
         GameSettings.Hush = 1f;
         Shader.SetGlobalFloat(StainId, 0f);
@@ -372,6 +377,7 @@ public abstract partial class Ending : MonoBehaviour
         telling = false;
         yield return Filing();
         over = true;
+        NoTape();
         Cursor.visible = true;
         World(1f, 1f);
         image.enabled = false;
@@ -397,6 +403,7 @@ public abstract partial class Ending : MonoBehaviour
     protected IEnumerator Shot(float seconds, Action<float, float> picture)
     {
         frame = picture;
+        shots++;
         shotTime = 0f;
         shotBefore = -1f;
         shotLength = seconds;
@@ -681,13 +688,17 @@ public abstract partial class Ending : MonoBehaviour
         return v;
     }
 
-    static AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed, AudioBus bus)
+    /// <summary>What each of them was given for a pitch: how fast the scene runs comes on top of it (Ending.Wind).</summary>
+    readonly Dictionary<AudioSource, float> pitches = new Dictionary<AudioSource, float>();
+
+    AudioSource Fire(AudioSource v, AudioClip clip, float volume, float speed, AudioBus bus)
     {
         v.Stop();
         if (v.TryGetComponent<AudioLowPassFilter>(out var filter)) filter.enabled = false;
         v.clip = clip;
         v.volume = volume * AudioBuses.Level(bus);
-        v.pitch = speed;
+        pitches[v] = speed;
+        v.pitch = speed * Rate;
         if (clip != null) v.Play();
         return v;
     }
@@ -766,7 +777,9 @@ public abstract partial class Ending : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         if (over || keyboard == null) return;
-        if (telling) Skipping(keyboard);
+        if (telling || replaying) Skipping(keyboard);
+        Wind(keyboard);
+        Counter();
     }
 
     /// <summary>
@@ -781,7 +794,11 @@ public abstract partial class Ending : MonoBehaviour
         if (!keyboard.spaceKey.isPressed) holding = false;
         held = Mathf.Clamp01(held + Time.unscaledDeltaTime / (holding ? HoldToSkip : -0.35f));
         if (held > 0f) hintUntil = Mathf.Max(hintUntil, Time.unscaledTime + 1f);
-        if (held >= 1f) skipped = true;
+        if (held >= 1f)
+        {
+            if (telling) skipped = true;
+            Resume();
+        }
         bool shown = Time.unscaledTime < hintUntil;
         if (shown && hint.text.Length == 0)
         {
@@ -807,6 +824,8 @@ public abstract partial class Ending : MonoBehaviour
             GameSettings.Hush = world;
             return;
         }
+        if (replaying) { Replay(); return; }
+        if (telling) Film(dt);
         if (!onFile)
         {
             frame?.Invoke(shotTime, Mathf.Clamp01(shotTime / Mathf.Max(0.01f, shotLength)));
@@ -922,6 +941,7 @@ public abstract partial class Ending : MonoBehaviour
         heldBar.gameObject.SetActive(false);
         Hands(false);
         foreach (Transform t in stage) t.gameObject.SetActive(false);
+        tape.Deaf();
         yield return new WaitForSeconds(0.9f);
 
         var (number, verdict, lines) = File;
@@ -941,6 +961,12 @@ public abstract partial class Ending : MonoBehaviour
         text.lineSpacing = 6f;
         var foot = Line(900, 30, FacilityUi.Dim);
         var scan = FacilityUi.ScanlineOverlay(canvas, 0.4f);
+        filed = new[] { root.gameObject, scan.gameObject };
+        // The scene can be gone back to from here as well.
+        var again = FacilityUi.Panel(root, "Again", 0, 900, 1200, 36, Color.clear, false);
+        float wide = Words(again, Key(again, Words(again, 0f, "[", 30f), Vector2.left, 30f), $"]  {Loc.T("SEE IT AGAIN")}", 30f);
+        again.anchoredPosition = new Vector2(1200f - wide, again.anchoredPosition.y);
+        again.gameObject.SetActive(false);
 
         head.text = $"{Loc.T("<b>SCP</b> FOUNDATION")}  //  {Loc.F("INCIDENT {0}", number)}  //  {Loc.T(experiment.ChamberName)}";
         Fit(head, 1200f);
@@ -962,6 +988,7 @@ public abstract partial class Ending : MonoBehaviour
         float shown = 0f, since = 0f, tick = 0f;
         while (true)
         {
+            if (replaying) { yield return null; continue; }
             FacilityUi.ScrollScanlines(scan);
             float dt = Time.unscaledDeltaTime;
             bool done = shown >= all.Length;
@@ -974,6 +1001,7 @@ public abstract partial class Ending : MonoBehaviour
             }
             else since += dt;
             foot.text = since > 0.6f ? $"[{Loc.T("SPACE")}]  {Loc.T("RUN REPORT")}{FacilityUi.Caret}" : "";
+            if (since > 0.6f && tape.Count > 0) again.gameObject.SetActive(true);
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             bool go = keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
@@ -982,7 +1010,7 @@ public abstract partial class Ending : MonoBehaviour
             else if (go || since > 60f) break;
             yield return null;
         }
-        Destroy(root.gameObject);
-        Destroy(scan.gameObject);
+        foreach (var part in filed) Destroy(part);
+        filed = null;
     }
 }

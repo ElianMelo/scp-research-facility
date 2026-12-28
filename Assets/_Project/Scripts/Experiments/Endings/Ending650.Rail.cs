@@ -151,6 +151,8 @@ public sealed partial class Ending650
             heartRate = t < Pushes ? 108f + 26f * Smooth(3f, Pushes, t) : 140f;
             heartVolume = 0.42f + 0.2f * Smooth(3f, Pushes, t);
             var toppled = Mathf.Max(0f, t - Pushes - 0.05f);
+            float angle = Mathf.Min(150f, 7f * (Mathf.Exp(3.4f * toppled) - 1f));
+            var tip = Quaternion.AngleAxis(angle, Vector3.Cross(Vector3.up, off));
             Look(t < Pushes + 0.62f ? push + Vector3.up * 0.10f : edge + off * 0.9f + Vector3.down * 0.7f, t < Pushes ? 0.9f : 0.5f);
             if (hands != null)
             {
@@ -160,8 +162,8 @@ public sealed partial class Ending650
                 hands.Tremble = 1f - 0.7f * Smooth(Touches - 0.3f, Touches + 0.3f, t);
                 hands.Lies = hands.LiesLeft = Presses_;
                 float lays = Goes(Reaches, Touches, t), drops = Smooth(Pushes + 0.30f, Pushes + 0.85f, t);
-                // With all their weight; and then there is nothing there any more.
-                float shove = 0.20f * Smooth(Pushes, Pushes + 0.16f, t);
+                // With all their weight, as far as its back gives way to them; and then there is nothing there any more.
+                float shove = Mathf.Clamp(Vector3.Dot(toes + tip * (push - toes) - push, off), 0f, 0.20f);
                 (Vector3, Vector3, Vector3) Lays(float side)
                 {
                     var ready = eye + off * 0.24f + acrossIt * (0.15f * side) + Vector3.down * 0.36f;
@@ -176,14 +178,16 @@ public sealed partial class Ending650
             if (At(Pushes))
             {
                 prints = Marks(Palms_, Left.Oil, push, off, Vector3.up, new Vector3(0.5f, 0.5f, 0.26f), new Color(1f, 0.98f, 0.86f), Color.black, statue.Bone("Spine2"));
+                if (prints != null) prints.Strength = 0f;
                 Sound(EndingAudio.Breath(false, 0), 0.6f, 1.2f);
                 Sound(edge, OfficeAudio.Scrape(0), 0.55f, 0.8f, 12f);
             }
+            // They are seen once the hands have come off it: a mark lies on whatever is in its place, the hands themselves too.
+            if (prints != null) prints.Strength = Smooth(0.34f, 0.46f, toppled);
             // As a statue goes: over its toes, all of a piece. Then it isn't on anything.
             if (toppled > 0f && !fell)
             {
-                float angle = Mathf.Min(150f, 7f * (Mathf.Exp(3.4f * toppled) - 1f)), drop = toppled > 0.62f ? 4.9f * (toppled - 0.62f) * (toppled - 0.62f) : 0f;
-                var tip = Quaternion.AngleAxis(angle, Vector3.Cross(Vector3.up, off));
+                float drop = toppled > 0.62f ? 4.9f * (toppled - 0.62f) * (toppled - 0.62f) : 0f;
                 var at = toes + tip * (base_.at - toes) + Vector3.down * drop + off * (0.9f * Mathf.Max(0f, toppled - 0.62f));
                 statue.Root.SetPositionAndRotation(at, tip * base_.turn);
                 if (drop > deep - 0.4f) { fell = true; statue.Shown = false; }

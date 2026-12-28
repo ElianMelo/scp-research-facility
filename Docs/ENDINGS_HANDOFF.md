@@ -28,7 +28,7 @@ Two tests before anything is built: tell each scene in one sentence without nami
 |---|---|---|
 | 049 | Four scenes: cure, interview, ward, trial. The model for the rest | Nothing |
 | 939 | Four scenes: many voices (the one it had), the door, the after-image, the last hour (`Ending939.cs`, `.Door.cs`, `.AfterImage.cs`, `.LastHour.cs`) | The user turned the last two down at first (too gentle, a print that didn't frighten, hands held wrongly, a walk with it that made no sense). They were made again on 2026-12-27, and wait for the user's review; about the first two nothing was said |
-| 650 | Four scenes: observation (the one it had, with a microphone in it now), the warm place, an hour before the test, the rail (`Ending650.cs`, `.Warmth.cs`, `.HourBefore.cs`, `.Rail.cs`) | They wait for the user's review |
+| 650 | Four scenes: observation (the one it had, with a microphone in it now), the warm place, an hour before the test, the rail (`Ending650.cs`, `.Warmth.cs`, `.HourBefore.cs`, `.Rail.cs`) | Nothing: the user said "awesome" to them on 2026-12-28 (`e843513`) |
 | 106 | One scene, "The Old Man", the same in every room (`Ending106.cs`) | Three scenes |
 
 The user has worked on 939's first scene in several rounds; about 106's nothing has been said since it was made. My advice is to keep it as one of its four, in the room that suits it best, and to build three new ones round it.
@@ -105,6 +105,7 @@ What was proposed. What was built differs from it, because of what the user said
 | The room | `RoomLight`, `ScreenLight`, `ScreenOut`, `Reflect` (the mirror in the monitor's glass), `Controls`, `PowerCut`, `Write` (a caption that nobody speaks, only shown while captions are on) |
 | Lamps | `Lamp(name, at, colour, range, intensity, layers…)` with `OnlyThem`, `Room`, `Halls` or `Everything` |
 | Sound | `Sound` (in the head, or at a place), `Say` (with its caption), `Under` (a bed), `World` (the game's own sound), `Muffle`, `Quiet` |
+| Whoever watches slows it down or winds it back | Nothing to do for it, as long as the scene goes by `Time.deltaTime` and `Time.time`, sounds with `Sound`, `Say` and `Under` (a source of its own needs `pitch = Rate`), and writes with `Write`, `Say` and `Label` (`Ending.Wind.cs`, `EndingTape.cs`) |
 | Loose furniture | `MakeWay(from, to)`, or `MakeWay(clear)` with your own measure |
 | 049, 106, 650 | `Actor()`: `Act`, `Hold`, `Stand`, `Hang`, `Walk`, `Watch`, `Reach`, `HeadOver`, `Jaw`, `Lean` |
 | 939 | `EndingBeast.Make(stage, layers)` and `Rail`: `Follow` a line, or `Go`, `Turn` and `Halt` freely (`EndingBeast.Roams.cs`); `Mouth`, `Shiver`, `Breath`, `Rear`, `Tilt`, `Heed`. More than two metres long: no line may turn by more than about 50° in half its length |
@@ -187,6 +188,7 @@ film 0 0 60 1.5 door 8 420 true Experiment_049_Phonetic   # subject (0 939, 1 04
 | How does a changed scene look, without a recompile? | `h650`, `hcheck650` (`hot650.py`: it puts `Ending650*.cs` into the running game; the same can be done for 106 by changing the names in it). `BARE=bare` plays it as without the store packs | A round takes half a minute instead of five |
 | Do the texts fit, in every language? | `EndingFit.cs`, Check Translations | Nothing too large, "nothing wrong" |
 | Do F1 and holding Space still work? | `Buttons.cs`, `HoldSkip.cs` | The right room, the right scene |
+| Do the arrows (slower, faster, back, on)? | `Winds.cs`: `Pace`, `Back`, `Seam`, `File` | No errors, the pace that was asked for, "difference" near 0 between live and tape, clock and sounds as they were at the end |
 
 `v049`, `clip049`, `probe`, `gestc` and `Lines049.cs` set SCP-049 themselves, `v939` and `check939` SCP-939, `v650` and `check650` SCP-650 (a last argument of `v650` is the subject). Give them the subject as an argument before the first new scene: they are the checks that found the most.
 

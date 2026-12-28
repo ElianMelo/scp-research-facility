@@ -888,6 +888,18 @@ MonoBehaviour:
       nicht ab."
     m_Metadata:
       m_Items: []
+  - m_Id: 1363129070358528
+    m_Localized: TEMPO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698752
+    m_Localized: "ZUR\xDCCK, VOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1363136330698753
+    m_Localized: NOCH EINMAL SEHEN
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
