@@ -64,7 +64,7 @@ public sealed partial class Ending049 : Ending
         Rounds,
     }
 
-    /// <summary>For the O5 Override and for trying it: what the next one is lost to, whatever it was. Null: as it was.</summary>
+    /// <summary>For trying it: what the next one is lost to, whatever it was. Null: as it was.</summary>
     public static Manner? LostTo;
 
     Manner manner;

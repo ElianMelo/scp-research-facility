@@ -88,7 +88,7 @@ What was proposed. What was built differs from it, because of what the user said
 3. A scene is a coroutine of `Shot(seconds, (t, u) => …)` and `Black(seconds)`. In it, `At(when)` is true once, and `Look`, `Zoom`, `Roll` and `Move` are eased.
 4. Every place is asked of the room, never typed in: `Ways()`, `AnyWay()`, `Floor()`, `Corner()`, `Cast()`. A door is drawn at random, so both have to work.
 5. Give each scene its own `File`: number, what became of the operator, and a few dry lines that make it worse.
-6. **F1:** in `CheatMenu.GameOver` only 049, 939 and 650 load the room that their scene belongs to. Do the same for the subject you are on, and change the row's name (`ToldLabel`, "939, 049, 650 COME OUT OF").
+6. **F1:** nothing to do. TRIGGER CONTAINMENT CUTSCENE plays the ending of the subject and experiment in the room.
 7. Captions, labels and `File` texts go into the **Endings** table in six languages (see below).
 8. Update `CLAUDE.md`: the row of the subject, a table like 049's, the *game additions*. Credit any new source.
 

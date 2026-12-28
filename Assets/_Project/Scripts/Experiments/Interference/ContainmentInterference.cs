@@ -343,7 +343,7 @@ public class ContainmentInterference : MonoBehaviour
         if (run != null) run.BeginEnding(cause, shown ? 600f : 1.5f);
     }
 
-    /// <summary>Containment is lost now, to this interference or to one of the subject's own (the O5 override's game over rows).</summary>
+    /// <summary>Containment is lost now, to this interference or to one of the subject's own (the O5 override's cutscene button).</summary>
     public bool LoseNow(Anomaly anomaly = Anomaly.None)
     {
         if (options.Length == 0 || lost || RunOver) return false;

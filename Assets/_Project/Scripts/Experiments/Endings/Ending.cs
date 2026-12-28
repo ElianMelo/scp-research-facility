@@ -27,7 +27,7 @@ public abstract partial class Ending : MonoBehaviour
     public static Ending Current { get; private set; }
 
     /// <summary>
-    /// For the O5 Override: the experiment that whoever comes next comes out of (StolenVoices.Cold and the others, or Plain for
+    /// For trying it: the experiment that whoever comes next comes out of (StolenVoices.Cold and the others, or Plain for
     /// none of them), whatever the room. Null: as the room has it. For those whose ending goes with it (939, 049 and 650).
     /// </summary>
     public static string OutOf;

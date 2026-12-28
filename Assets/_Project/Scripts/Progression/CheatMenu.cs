@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// F1 opens the O5 override, a debug panel in every scene: credit knowledge in steps, refill the
 /// desk's power, authorize the whole research grid, bring the subject to an emotion, declassify pieces of
-/// its file, play any subject's game over (its ending, the incident's
+/// its file, lose containment in the room that is open (the ending of its subject and experiment, the incident's
 /// file and the report), or wipe the facility's progress (click twice).
 /// It lives across scene loads and takes the mouse while the pointer is over it.
 /// </summary>
@@ -21,8 +21,8 @@ public class CheatMenu : MonoBehaviour
     RectTransform canvas, panel;
     TextMeshProUGUI status, log;
     RawImage scanlines;
-    FacilityUi.Row[] rows, endingRows, emotionRows;
-    FacilityUi.Row refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, lostRow, authorizeRow, wipeRow, closeRow;
+    FacilityUi.Row[] rows, emotionRows;
+    FacilityUi.Row refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, cutsceneRow, authorizeRow, wipeRow, closeRow;
     float wipeArmedUntil;
     float logAge = 99f;
 
@@ -51,7 +51,7 @@ public class CheatMenu : MonoBehaviour
         bool armed = Time.unscaledTime < wipeArmedUntil;
         wipeRow.Text = armed ? $"<color={FacilityUi.RedHex}>CLICK AGAIN TO WIPE ALL PROGRESS</color>" : "WIPE PROGRESS";
         refillRow.Enabled = GlobalValuesManager.Instance != null;
-        interferenceRow.Enabled = faultRow.Enabled = FindFirstObjectByType<ContainmentInterference>() != null;
+        interferenceRow.Enabled = faultRow.Enabled = cutsceneRow.Enabled = FindFirstObjectByType<ContainmentInterference>() != null;
         foreach (var r in emotionRows) r.Enabled = interferenceRow.Enabled;
 
         var mouse = Mouse.current;
@@ -154,24 +154,13 @@ public class CheatMenu : MonoBehaviour
             Say($"THE WHOLE FILE ON {SubjectCatalog.Of(who).Designation} IS OPEN.", FacilityUi.GreenHex);
             UiSounds.Chime();
         }
-        else if (System.Array.IndexOf(endingRows, row) is int ending and >= 0)
+        else if (row == cutsceneRow)
         {
+            var room = FindFirstObjectByType<ExperimentController>();
+            if (room == null) { Say("NO EXPERIMENT IN THIS ROOM.", FacilityUi.AmberHex); UiSounds.Clunk(); return; }
             Toggle();
             StopAllCoroutines();
-            StartCoroutine(GameOver((SubjectId)ending));
-        }
-        else if (row == toldRow)
-        {
-            // Which experiment SCP-939's ending goes with, whatever the room.
-            int at = System.Array.IndexOf(Tellings, Ending.OutOf);
-            Ending.OutOf = Tellings[(at + 1) % Tellings.Length];
-            toldRow.Text = ToldLabel;
-        }
-        else if (row == lostRow)
-        {
-            Ending049.LostTo = Ending049.LostTo == null ? Ending049.Manner.Called : Ending049.LostTo == Ending049.Manner.Rounds ? (Ending049.Manner?)null : Ending049.LostTo + 1;
-            lostRow.Text = LostLabel;
-            UiSounds.Tick();
+            StartCoroutine(Cutscene(room));
         }
         else if (row == authorizeRow)
         {
@@ -205,24 +194,21 @@ public class CheatMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Loses containment to a subject and plays all that follows: its ending, the incident's file, the run report. In
-    /// this room, or from the menu in the subject's own. The room is loaded anew, so it can be done again and again, at
-    /// any moment; what a run in progress had gathered is filed first.
+    /// Loses containment to the subject of this room, there and then, so that the ending is the one of its experiment as it
+    /// stands; then the incident's file and the run report. What the run had gathered is filed first. After a run that is
+    /// already over, or in the training, the same room is loaded anew for it, so it can be done again and again.
     /// </summary>
-    System.Collections.IEnumerator GameOver(SubjectId who)
+    System.Collections.IEnumerator Cutscene(ExperimentController room)
     {
-        var room = FindFirstObjectByType<ExperimentController>();
-        if (room != null && !room.ContainmentLost) room.Bank();
+        var who = room.Profile.Id;
+        if (!room.ContainmentLost) room.Bank();
+        if (!TrainingRun.On && room.Interference != null && room.Interference.LoseNow()) yield break;
+
         TrainingRun.End();
-        var partner = SubjectCatalog.Of(who).Partner;
-        string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
-        // Theirs is another in every chamber, and is played where it belongs.
-        if (who is SubjectId.Scp049 or SubjectId.Scp939 or SubjectId.Scp650 && Ending.OutOf is string told)
-            scene = SubjectCatalog.Of(told == StolenVoices.Phonetic ? Protocol.Phonetic : told == StolenVoices.Rays ? Protocol.Radiological : told == StolenVoices.Gas ? Protocol.Chemical : Protocol.Thermal).Scene;
         Loadout.Chosen = who;
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        SceneManager.LoadScene(scene);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         yield return null;
         ContainmentInterference director = null;
         for (float until = Time.unscaledTime + 8f; Time.unscaledTime < until; )
@@ -240,13 +226,6 @@ public class CheatMenu : MonoBehaviour
         Affliction.Stitch => "STITCHED WALLS", Affliction.Breath => "BREATHING WALLS", Affliction.Record => "A RECORDING", Affliction.Flood => "FLOODED FLOOR", Affliction.Rise => "FALLING UPWARD", _ => "RANDOM",
     } + "</color>";
 
-    static readonly string[] Tellings = { null, StolenVoices.Cold, StolenVoices.Hot, StolenVoices.Phonetic, StolenVoices.Rays, StolenVoices.Gas, Ending.Plain };
-    static string LostLabel => $"049 LOST TO: <color={FacilityUi.AmberHex}>" + (Ending049.LostTo switch
-    {
-        Ending049.Manner.Called => "THE DIAGNOSIS", Ending049.Manner.Patience => "AGITATION", Ending049.Manner.Examined => "THE EXAMINATION", Ending049.Manner.Rounds => "THE CURED", _ => "ANY OF IT",
-    }) + "</color>";
-    static string ToldLabel => $"939, 049, 650 COME OUT OF: <color={FacilityUi.AmberHex}>" + (Ending.OutOf == null ? "THIS ROOM" : Ending.OutOf == Ending.Plain ? "ANY ROOM" : Ending.OutOf.ToUpperInvariant()) + "</color>";
-
     static string OddLabel => $"BESIDE YOU: <color={FacilityUi.AmberHex}>" + ControlRoomAnomalyFx.ForcedOdd switch
     {
         ControlRoomAnomalyFx.Odd.None => "RANDOM", ControlRoomAnomalyFx.Odd.Walls => "THE WALLS STIR", ControlRoomAnomalyFx.Odd.Lean => "SOMETHING LEANS", ControlRoomAnomalyFx.Odd.Sag => "LAMPS SINK",
@@ -263,7 +242,7 @@ public class CheatMenu : MonoBehaviour
     {
         canvas = FacilityUi.Canvas("O5OverrideCanvas", 1000, transform);
         const float w = 560f, rowH = 41f, gap = 6f;
-        float h = 150f + 15 * (rowH + gap) + 3 * 34f + 50f;
+        float h = 150f + 13 * (rowH + gap) + 2 * 34f + 50f;
         panel = FacilityUi.Panel(canvas, "Panel", 40, 40, w, h, new Color(0.012f, 0.028f, 0.02f, 0.97f), true);
         var title = FacilityUi.Text(panel, "Title", 24, 16, w - 48, 44, 40, TextAlignmentOptions.TopLeft);
         title.text = $"<color={FacilityUi.AmberHex}>O5 OVERRIDE</color>  <size=70%><color={FacilityUi.DimHex}>// DEBUG</color></size>";
@@ -297,20 +276,11 @@ public class CheatMenu : MonoBehaviour
         pieceRow = FacilityUi.MakeRow(panel, "Row_Pieces", 24, y, half, rowH, 26, "OPEN 5 FRAGMENTS");
         wholeRow = FacilityUi.MakeRow(panel, "Row_Whole", 24 + half + gap, y, half, rowH, 26, "OPEN WHOLE FILE");
         y += rowH + gap;
-        Caption("GAME OVER: PLAY THE ENDING OF SCP-");
-        endingRows = new FacilityUi.Row[4];
-        for (int i = 0; i < 4; i++)
-        {
-            endingRows[i] = FacilityUi.MakeRow(panel, "Row_Ending" + i, 24f + i * (quarter + gap), y, quarter, rowH, 30, SubjectCatalog.Of((SubjectId)i).Code);
-        }
-        list.AddRange(endingRows);
-        y += rowH + gap;
-        toldRow = FacilityUi.MakeRow(panel, "Row_Told", 24, y, w - 48, rowH, 30, ToldLabel); y += rowH + gap;
-        lostRow = FacilityUi.MakeRow(panel, "Row_Lost", 24, y, w - 48, rowH, 30, LostLabel); y += rowH + gap;
+        cutsceneRow = FacilityUi.MakeRow(panel, "Row_Cutscene", 24, y, w - 48, rowH, 30, "TRIGGER CONTAINMENT CUTSCENE"); y += rowH + gap;
         authorizeRow = FacilityUi.MakeRow(panel, "Row_Authorize", 24, y, w - 48, rowH, 30, "AUTHORIZE ALL NODES"); y += rowH + gap;
         wipeRow = FacilityUi.MakeRow(panel, "Row_Wipe", 24, y, w - 48, rowH, 30, "WIPE PROGRESS"); y += rowH + gap;
         closeRow = FacilityUi.MakeRow(panel, "Row_Close", 24, y, w - 48, rowH, 30, "[F1]  CLOSE"); y += rowH + gap;
-        list.AddRange(new[] { refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, toldRow, lostRow, authorizeRow, wipeRow, closeRow });
+        list.AddRange(new[] { refillRow, interferenceRow, roomRow, oddRow, faultRow, pieceRow, wholeRow, cutsceneRow, authorizeRow, wipeRow, closeRow });
         rows = list.ToArray();
         log = FacilityUi.Text(panel, "Log", 24, y + 4, w - 48, 34, 26, TextAlignmentOptions.TopLeft);
         scanlines = FacilityUi.ScanlineOverlay(panel, 0.35f);
