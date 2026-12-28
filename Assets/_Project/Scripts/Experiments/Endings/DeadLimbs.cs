@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// What the clips of SCP-049-2 don't have (Ending049): hands that arrive where they are sent, and the operator's own body as it
-/// was found, sitting at the desk with its head on it. Put on last of all, on top of whatever clip is playing.
+/// was found, sitting at the desk with its head on it or on its knees (Ending650). Put on last of all, on top of whatever clip is playing.
 /// </summary>
 [DefaultExecutionOrder(55)]
 public sealed class DeadLimbs : MonoBehaviour
@@ -16,7 +16,7 @@ public sealed class DeadLimbs : MonoBehaviour
 
     Animator animator;
     Arm left, right;
-    bool sits;
+    bool sits, kneels;
     Vector3 hips, ahead, head;
     float turned;
 
@@ -52,6 +52,13 @@ public sealed class DeadLimbs : MonoBehaviour
         if (GetComponent<SubjectLegs>() is SubjectLegs legs) legs.enabled = false;
     }
 
+    /// <summary>On its knees, upright, with one cheek laid against something before it. on: where its hips are; the rest as in Sits.</summary>
+    public void Kneels(Vector3 on, Vector3 towards, Vector3 rests, float cheek)
+    {
+        Sits(on, towards, rests, cheek);
+        (sits, kneels) = (false, true);
+    }
+
     static void Aim(Transform bone, Transform child, Vector3 way)
     {
         if (bone == null || child == null) return;
@@ -62,6 +69,7 @@ public sealed class DeadLimbs : MonoBehaviour
     {
         if (animator == null) return;
         if (sits) Sit();
+        if (kneels) Kneel();
         Put(left);
         Put(right);
     }
@@ -90,6 +98,31 @@ public sealed class DeadLimbs : MonoBehaviour
             Aim(thigh, shin, ahead + aside * side * 0.22f + Vector3.down * 0.06f);
             Aim(shin, foot, Vector3.down - ahead * (r ? 0.05f : 0.22f));
             if (toes != null) Aim(foot, toes, ahead + aside * side * 0.25f + Vector3.down * 0.35f);
+        }
+    }
+
+    void Kneel()
+    {
+        Transform Bone(HumanBodyBones b) => animator.GetBoneTransform(b);
+        var hip = Bone(HumanBodyBones.Hips);
+        var aside = Vector3.Cross(Vector3.up, ahead);
+        hip.position = hips;
+        var back = (head - hips).normalized;
+        Transform spine = Bone(HumanBodyBones.Spine), chest = Bone(HumanBodyBones.Chest), neck = Bone(HumanBodyBones.Neck), skull = Bone(HumanBodyBones.Head);
+        Aim(hip, spine, Vector3.Slerp(Vector3.up, back, 0.7f));
+        Aim(spine, chest != null ? chest : neck, back);
+        if (chest != null) Aim(chest, neck, Vector3.Slerp(back, ahead, 0.08f));
+        Aim(neck, skull, (Vector3.up * 0.85f + ahead * 0.45f).normalized);
+        // Against whatever is there, on the height that its knees leave it.
+        hip.position += Vector3.ProjectOnPlane(head - skull.position, Vector3.up);
+        skull.rotation = Quaternion.AngleAxis(76f * turned, Vector3.up) * Quaternion.AngleAxis(10f, aside) * skull.rotation;
+        foreach (float side in new[] { -1f, 1f })
+        {
+            bool r = side > 0f;
+            Transform thigh = Bone(r ? HumanBodyBones.RightUpperLeg : HumanBodyBones.LeftUpperLeg), shin = Bone(r ? HumanBodyBones.RightLowerLeg : HumanBodyBones.LeftLowerLeg), foot = Bone(r ? HumanBodyBones.RightFoot : HumanBodyBones.LeftFoot), toes = Bone(r ? HumanBodyBones.RightToes : HumanBodyBones.LeftToes);
+            Aim(thigh, shin, Vector3.down + aside * side * 0.13f + ahead * 0.06f);
+            Aim(shin, foot, -ahead + Vector3.down * 0.05f + aside * side * 0.05f);
+            if (toes != null) Aim(foot, toes, -ahead + Vector3.down * 0.45f);
         }
     }
 

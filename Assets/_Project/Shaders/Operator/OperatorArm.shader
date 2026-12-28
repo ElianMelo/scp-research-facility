@@ -6,6 +6,8 @@
 // The operator's body (OperatorBody) has it too, with all of the pull, so that sleeves and coat stay together.
 // The same gradient carries the Pestilence up them (_ArmBlight, set for all by ControlRoomAnomalyFx):
 // black veins from the fingertips, the skin going grey and sallow round them, then a stain in the cuff.
+// And what an ending does to them (Ending): _ArmFrost, x how much rime there is on them and y how far up it has thawed again;
+// _ArmBurn, red, then blistered, then dark and peeling; _ArmLit, a light so strong that it comes through the flesh.
 Shader "SCP/Operator/Arm"
 {
     Properties
@@ -44,7 +46,8 @@ Shader "SCP/Operator/Arm"
 
         // How far it has got, 0 to 1; y: the heartbeat, which can be seen in them.
         float4 _ArmBlight;
-        float _ArmStain, _ArmTorn;
+        float _ArmStain, _ArmTorn, _ArmBurn, _ArmLit;
+        float4 _ArmFrost;
         TEXTURE2D(_BlightVeins); SAMPLER(sampler_BlightVeins); // VFX_Crystal
         TEXTURE2D(_BlightNoise); SAMPLER(sampler_BlightNoise); // VFX_Noise
 
@@ -184,6 +187,51 @@ Shader "SCP/Operator/Arm"
                         soaked = max(soaked, max(open, wetter));
                     }
                 }
+                half cloth = step(0.1, _White);
+                // Radiation: a sunburn that goes on by itself. Red in patches, then blisters that stand up, then it is dead and comes off.
+                if (_ArmBurn > 0.001)
+                {
+                    half wide = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 1.1 + 0.23).r, fine = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 4.7).g;
+                    float2 e = float2(0.0035, 0);
+                    #define BLISTER(q) max(SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, (q) * 5.2 + 0.11).b * 0.85, SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, (q).yx * 9.4 + 0.37).b * 0.6)
+                    half high = BLISTER(i.uv.xy);
+                    half2 slope = half2(BLISTER(i.uv.xy + e.xy) - high, BLISTER(i.uv.xy + e.yx) - high);
+                    // The fingers first: they were nearest to it.
+                    half got = saturate(_ArmBurn * 1.7 - i.uv.z * 0.55 - (wide - 0.5) * 0.9);
+                    half red = smoothstep(0.02, 0.45, got) * (1.0 - cloth);
+                    surface.albedo = lerp(surface.albedo, surface.albedo * half3(1.05, 0.40, 0.34) + half3(0.030, 0.0, 0.0), red * 0.85);
+                    // Here and there, as they come: never all over it.
+                    half stands = smoothstep(0.45, 0.95, got) * smoothstep(0.25, 0.60, high) * smoothstep(0.44, 0.60, fine * 0.6 + wide * 0.5) * (1.0 - cloth);
+                    surface.albedo = lerp(surface.albedo, half3(0.40, 0.15, 0.09), stands * 0.62);
+                    surface.smoothness = lerp(surface.smoothness, 0.72, stands);
+                    float3 side = cross(input.normalWS, i.tangentWS.xyz);
+                    input.normalWS = normal = normalize(input.normalWS - (i.tangentWS.xyz * slope.x + side * slope.y) * 1.7 * stands);
+                    // What was skin there: black at the edges, raw and wet under it.
+                    half dead = smoothstep(1.02, 1.45, got + (fine - 0.5) * 0.35) * (1.0 - cloth), crack = smoothstep(0.30, 0.62, SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, i.uv.xy * 2.1).g);
+                    half open = dead * smoothstep(0.42, 0.62, wide + (fine - 0.5) * 0.5);
+                    surface.albedo = lerp(surface.albedo, half3(0.050, 0.020, 0.014), dead * 0.86);
+                    surface.albedo = lerp(surface.albedo, half3(0.200, 0.014, 0.010), saturate(open + crack * dead));
+                    surface.smoothness = lerp(surface.smoothness, 0.62, saturate(open + crack * dead));
+                    // The cuff has browned like paper in an oven.
+                    half brown = saturate(_ArmBurn * 1.3 - 0.25 - upArm * 2.4 - (wide - 0.5) * 0.8) * cloth;
+                    surface.albedo = lerp(surface.albedo, surface.albedo * half3(0.62, 0.42, 0.24), brown);
+                }
+                // Cold: the blood leaves the skin, blue at the tips; then rime, first on whatever stands up.
+                if (_ArmFrost.x > 0.001)
+                {
+                    half fern = SAMPLE_TEXTURE2D(_BlightVeins, sampler_BlightVeins, i.uv.xy * lerp(2.7, 1.8, cloth)).r, fine = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 6.1).g, wide = SAMPLE_TEXTURE2D(_BlightNoise, sampler_BlightNoise, i.uv.xy * 1.2 + 0.6).r;
+                    // From the fingertips up it has melted again.
+                    half thawed = smoothstep(0.10, -0.06, i.uv.z + cloth * upArm - _ArmFrost.y * 0.9 + (wide - 0.5) * 0.12) * step(0.001, _ArmFrost.y);
+                    half cold = saturate(_ArmFrost.x * 1.5 - i.uv.z * 0.35) * (1.0 - cloth);
+                    half3 bloodless = Luma3(surface.albedo) * lerp(half3(0.92, 1.00, 1.12), half3(0.62, 0.62, 0.96), smoothstep(0.22, 0.02, i.uv.z) * 0.8);
+                    // Where it has thawed the blood comes back into it, and that is red.
+                    surface.albedo = lerp(surface.albedo, lerp(bloodless, surface.albedo * half3(1.10, 0.62, 0.56), thawed), cold * 0.82);
+                    half rime = _ArmFrost.x * 1.25 - 0.62 + fern * 0.55 + (fine - 0.5) * 0.5 + (wide - 0.5) * 0.5 + 0.22 * normal.y;
+                    rime = smoothstep(0.10, 0.62, rime) * smoothstep(0.0, 0.35, _ArmFrost.x) * (1.0 - thawed);
+                    surface.albedo = lerp(surface.albedo, half3(0.78, 0.87, 0.95) * lerp(1.0, 0.62, cloth), rime * 0.90);
+                    surface.smoothness = lerp(surface.smoothness, 0.30 + 0.4 * step(0.72, fine), rime);
+                    surface.smoothness = lerp(surface.smoothness, 0.86, thawed * (1.0 - cloth) * 0.7);
+                }
                 half3 lit = UniversalFragmentPBR(input, surface).rgb;
 
                 // What falls on it, spread to where it turns away from the eye.
@@ -195,6 +243,13 @@ Shader "SCP/Operator/Arm"
                 const half3 bright = half3(0.3, 0.55, 0.15);
                 lit = lerp(lit, surface.albedo * (dot(lit, bright) / max(dot(surface.albedo, bright), 0.01)), _White * (1.0 - soaked));
                 lit /= 1.0 + _Soft * max(lit.r, max(lit.g, lit.b));
+                // More light behind it than flesh can stop: red, brightest where there is least of it. The bones are drawn over that (Ending.Marks).
+                if (_ArmLit > 0.001)
+                {
+                    half thin = pow(1.0 - saturate(dot(normalize(i.normalWS), view)), 1.4);
+                    half3 flesh = lerp(half3(0.62, 0.060, 0.022), half3(1.00, 0.36, 0.13), thin);
+                    lit = lerp(lit, lerp(flesh, half3(1.0, 0.72, 0.42), _White * 0.8), _ArmLit);
+                }
                 return half4(lit, 1.0);
             }
             ENDHLSL

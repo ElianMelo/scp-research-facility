@@ -705,6 +705,144 @@ MonoBehaviour:
       va d'un seul trait de la chaise \xE0 la passerelle, et s'arr\xEAte l\xE0."
     m_Metadata:
       m_Items: []
+  - m_Id: 1152323959492608
+    m_Localized: "SALLE DE CONTR\xD4LE\_:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409856
+    m_Localized: "CAM 00   CHALEUR\nSALLE DE CONTR\xD4LE\_:  21 \xB0C\nOP\xC9RATEUR\_: 
+      36 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409857
+    m_Localized: "CAM 00   CHALEUR\nSALLE DE CONTR\xD4LE\_:  21 \xB0C\nOP\xC9RATEUR\_: 
+      34 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409858
+    m_Localized: "CAM 00   CHALEUR\nSALLE DE CONTR\xD4LE\_:  21 \xB0C\nOP\xC9RATEUR\_: 
+      29 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409859
+    m_Localized: "CAM 00   CHALEUR\nSALLE DE CONTR\xD4LE\_:  21 \xB0C\nOP\xC9RATEUR\_: 
+      27 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409860
+    m_Localized: "CAM 00   CHALEUR\nSALLE DE CONTR\xD4LE\_:  21 \xB0C\nOP\xC9RATEUR\_: 
+      21 \xB0C\nSCP-650\_:  37 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409861
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+06:00:00\nSALLE DE CONTR\xD4LE\_: 
+      21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409862
+    m_Localized: "HEURE DE L'EXPOSITION\_:  DANS {0} SECONDES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409863
+    m_Localized: "HEURE DE L'EXPOSITION\_:  PAS ENCORE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798464
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n+00:04:00\nHEURE DE L'EXPOSITION\_: 
+      00:00:00"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798465
+    m_Localized: "CAM 00   SALLE DE CONTR\xD4LE\n-01:00:00\nHEURE DE L'EXPOSITION\_: 
+      PAS ENCORE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798466
+    m_Localized: "DOSE ENREGISTR\xC9E\_:  9,4 SIEVERTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798467
+    m_Localized: "MICRO DE CONTACT SUR SCP-650\_:  OUVERT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798468
+    m_Localized: "GAZ DANS LA SALLE DE CONTR\xD4LE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992768
+    m_Localized: "OBSERVATEURS PR\xC9SENTS\_:  1\nVISIBILIT\xC9\_:  1 M\xC8TRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992769
+    m_Localized: "CAM 04   PASSERELLE\n+00:09:00\nVISIBILIT\xC9\_:  1 M\xC8TRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992770
+    m_Localized: "CAM 04   PASSERELLE\n+00:09:20\nVISIBILIT\xC9\_:  10 M\xC8TRES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992771
+    m_Localized: "CAM 04   PASSERELLE\n+00:09:40\nOBSERVATEURS PR\xC9SENTS\_:  0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992772
+    m_Localized: "Le micro de contact pos\xE9 sur elle est rest\xE9 ouvert. Depuis,
+      il capte un battement de c\u0153ur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992773
+    m_Localized: "Syndrome d'irradiation aigu\xEB. Les br\xFBlures, les vomissements
+      et les saignements sont tous survenus avant l'exposition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992774
+    m_Localized: "La marque sur le mur de la salle de contr\xF4le avait \xE9t\xE9
+      signal\xE9e une heure avant l'essai, par l'op\xE9rateur lui-m\xEAme. Il avait
+      \xE9crit qu'elle ressemblait \xE0 quelqu'un qu'il connaissait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992775
+    m_Localized: "SCP-650 rend ce qu'on lui donne. Elle n'a jamais \xE9t\xE9 regardante
+      sur l'ordre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992776
+    m_Localized: "Chute de quatre m\xE8tres depuis une passerelle. Dans le dos, deux
+      ecchymoses rondes, c\xF4te \xE0 c\xF4te, qu'aucune main ne laisserait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992777
+    m_Localized: "Il y a deux empreintes de mains, dans l'huile, sur le dos de SCP-650.
+      Elles ont \xE9t\xE9 compar\xE9es \xE0 celles de tout le personnel. Ce sont
+      celles de l'op\xE9rateur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992778
+    m_Localized: "SCP-650 n'avait jamais touch\xE9 personne. Personne ne l'avait
+      jamais pouss\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992779
+    m_Localized: "Hypothermie. Il faisait vingt et un degr\xE9s dans la salle de
+      contr\xF4le, de la premi\xE8re \xE0 la derni\xE8re minute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992780
+    m_Localized: "L'op\xE9rateur a \xE9t\xE9 retrouv\xE9 \xE0 genoux, les deux bras
+      autour de SCP-650. Ses paumes sont br\xFBl\xE9es jusqu'\xE0 l'os. Le reste
+      du corps a d\xFB \xEAtre d\xE9congel\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992781
+    m_Localized: "L'op\xE9rateur a \xE9t\xE9 retrouv\xE9 \xE0 genoux, les deux bras
+      autour de SCP-650. Il a fallu le d\xE9congeler pour pouvoir l'en d\xE9tacher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992782
+    m_Localized: "Depuis neuf jours, SCP-650 est \xE0 trente-sept degr\xE9s. Elle
+      ne refroidit pas."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

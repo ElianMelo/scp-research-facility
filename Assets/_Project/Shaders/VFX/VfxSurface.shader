@@ -19,6 +19,7 @@ Shader "SCP/VFX/Surface"
         [NoScaleOffset] _NoiseTex ("Noise", 2D) = "gray" {}
         [NoScaleOffset] _DecayTex ("Rust, sinew, flakes", 2D) = "gray" {}
         [NoScaleOffset] _CrystalTex ("Ferns, cracks, blisters, specks", 2D) = "black" {}
+        _PatternScale ("How fine that is", Float) = 1
         _PatternChannel ("Pattern (x fbm, y ferns, z veins, w rust)", Vector) = (0, 0, 1, 0)
         _Gloss ("Wet shine", Range(0, 2)) = 0
         _Runs ("Runs down it", Range(0, 1)) = 0
@@ -65,6 +66,7 @@ Shader "SCP/VFX/Surface"
                 half4 _PatternChannel;
                 float4 _NoiseA, _NoiseB;
                 half _CurvatureScale, _CurvatureWeight, _FresnelPower, _FresnelWeight;
+                float _PatternScale;
                 half _Softness, _EdgeWidth, _Inflate, _Displace, _LightInfluence, _Gloss, _Runs;
             CBUFFER_END
 
@@ -109,6 +111,8 @@ Shader "SCP/VFX/Surface"
             half Pattern(float2 p, float lod)
             {
                 half h = 0;
+                p *= _PatternScale;
+                lod += log2(max(_PatternScale, 0.01));
                 if (_PatternChannel.x > 0.01) h += _PatternChannel.x * SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, p * _NoiseA.x * 0.4, lod).r;
                 if (_PatternChannel.y > 0.01) h += _PatternChannel.y * SAMPLE_TEXTURE2D_LOD(_CrystalTex, sampler_CrystalTex, p * 1.7, lod).r;
                 if (_PatternChannel.z > 0.01) h += _PatternChannel.z * SAMPLE_TEXTURE2D_LOD(_CrystalTex, sampler_CrystalTex, p * 1.15, lod).g;

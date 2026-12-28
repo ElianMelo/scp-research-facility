@@ -736,6 +736,152 @@ MonoBehaviour:
       em uma \xFAnica linha da cadeira at\xE9 a passarela, e acaba ali."
     m_Metadata:
       m_Items: []
+  - m_Id: 1152323959492608
+    m_Localized: "SALA DE CONTROLE:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409856
+    m_Localized: "CAM 00   CALOR\nSALA DE CONTROLE:  21 \xB0C\nOPERADOR:  36 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409857
+    m_Localized: "CAM 00   CALOR\nSALA DE CONTROLE:  21 \xB0C\nOPERADOR:  34 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409858
+    m_Localized: "CAM 00   CALOR\nSALA DE CONTROLE:  21 \xB0C\nOPERADOR:  29 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409859
+    m_Localized: "CAM 00   CALOR\nSALA DE CONTROLE:  21 \xB0C\nOPERADOR:  27 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409860
+    m_Localized: "CAM 00   CALOR\nSALA DE CONTROLE:  21 \xB0C\nOPERADOR:  21 \xB0C\nSCP-650: 
+      37 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409861
+    m_Localized: "CAM 00   SALA DE CONTROLE\n+06:00:00\nSALA DE CONTROLE:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409862
+    m_Localized: "HORA DA EXPOSI\xC7\xC3O:  EM {0} SEGUNDOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409863
+    m_Localized: "HORA DA EXPOSI\xC7\xC3O:  AINDA N\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798464
+    m_Localized: "CAM 00   SALA DE CONTROLE\n+00:04:00\nHORA DA EXPOSI\xC7\xC3O: 
+      00:00:00"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798465
+    m_Localized: "CAM 00   SALA DE CONTROLE\n-01:00:00\nHORA DA EXPOSI\xC7\xC3O: 
+      AINDA N\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798466
+    m_Localized: 'DOSE REGISTRADA:  9,4 SIEVERT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798467
+    m_Localized: 'MICROFONE DE CONTATO EM SCP-650:  ABERTO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798468
+    m_Localized: "G\xC1S NA SALA DE CONTROLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992768
+    m_Localized: 'OBSERVADORES PRESENTES:  1
+
+      VISIBILIDADE:  1 METRO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992769
+    m_Localized: 'CAM 04   PASSARELA
+
+      +00:09:00
+
+      VISIBILIDADE:  1 METRO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992770
+    m_Localized: 'CAM 04   PASSARELA
+
+      +00:09:20
+
+      VISIBILIDADE:  10 METROS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992771
+    m_Localized: 'CAM 04   PASSARELA
+
+      +00:09:40
+
+      OBSERVADORES PRESENTES: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992772
+    m_Localized: "O microfone de contato preso a ela ficou aberto. Desde ent\xE3o,
+      capta um batimento card\xEDaco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992773
+    m_Localized: "S\xEDndrome aguda da radia\xE7\xE3o. As queimaduras, os v\xF4mitos
+      e o sangramento vieram todos antes da exposi\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992774
+    m_Localized: "A marca na parede da sala de controle tinha sido relatada uma hora
+      antes do teste, pelo pr\xF3prio operador. Ele escreveu que parecia algu\xE9m
+      que ele conhecia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992775
+    m_Localized: "SCP-650 devolve o que recebe. Nunca fez quest\xE3o da ordem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992776
+    m_Localized: "Queda de quatro metros de uma passarela. Dois hematomas redondos
+      nas costas, lado a lado, que m\xE3o nenhuma deixaria."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992777
+    m_Localized: "H\xE1 duas marcas de m\xE3os em \xF3leo nas costas de SCP-650.
+      Foram comparadas com as de toda a equipe. S\xE3o do operador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992778
+    m_Localized: "Ningu\xE9m jamais tinha sido tocado por SCP-650. Ningu\xE9m jamais
+      a tinha empurrado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992779
+    m_Localized: "Hipotermia. Fazia vinte e um graus na sala de controle, do primeiro
+      ao \xFAltimo minuto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992780
+    m_Localized: "O operador foi encontrado de joelhos, com os dois bra\xE7os em
+      volta de SCP-650. As palmas est\xE3o queimadas at\xE9 o osso. O resto do corpo
+      teve de ser descongelado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992781
+    m_Localized: "O operador foi encontrado de joelhos, com os dois bra\xE7os em
+      volta de SCP-650. Foi preciso descongel\xE1-lo para conseguir solt\xE1-lo dela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992782
+    m_Localized: "H\xE1 nove dias SCP-650 est\xE1 a trinta e sete graus. N\xE3o est\xE1
+      esfriando."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

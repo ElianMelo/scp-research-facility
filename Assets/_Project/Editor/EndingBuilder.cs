@@ -45,6 +45,31 @@ public static class EndingBuilder
             m.SetFloat("_SoftDistance", 0.01f);
             m.SetFloat("_NearFade", 0.02f);
         });
+        // What is left on walls, floors and backs (Ending.Marks), and the bones of a hand with a light behind it.
+        var (noise, _, decay, crystal) = VfxTextureBuilder.Generate();
+        Make("EndingMark", "SCP/Ending/Mark", m => { m.SetTexture("_NoiseTex", noise); m.SetTexture("_CrystalTex", crystal); });
+        Make("EndingBone", "SCP/Ending/Bone");
+        Make("EndingMist", "SCP/Ending/Mist", m => m.SetTexture("_NoiseTex", noise));
+        // On whoever is in the scene: rime all over them, and light that comes out along the cracks of a statue (Ending650).
+        void Surface(Material m, Color itself, Color edge, Color rim, Vector4 pattern, float swells, float curves, float fine = 1f, float band = 0.08f)
+        {
+            m.SetTexture("_NoiseTex", noise);
+            m.SetTexture("_DecayTex", decay);
+            m.SetTexture("_CrystalTex", crystal);
+            m.SetFloat("_Amount", 0f);
+            m.SetColor("_Color", itself);
+            m.SetColor("_EdgeColor", edge);
+            m.SetColor("_RimColor", rim);
+            m.SetVector("_PatternChannel", pattern);
+            m.SetVector("_NoiseA", new Vector4(2.5f, 0f, 0f, 0f));
+            m.SetVector("_NoiseB", new Vector4(5f, 0f, 0.02f, 0.05f));
+            m.SetFloat("_PatternScale", fine);
+            m.SetFloat("_EdgeWidth", band);
+            m.SetFloat("_Displace", swells);
+            m.SetFloat("_CurvatureWeight", curves);
+        }
+        Make("EndingRime", "SCP/VFX/Surface", m => Surface(m, new Color(0.40f, 0.46f, 0.52f, 0.88f), Color.clear, Color.clear, new Vector4(0.45f, 0.8f, 0f, 0f), 0.004f, 1f));
+        Make("EndingVeins", "SCP/VFX/Surface", m => Surface(m, Color.clear, new Color(2.2f, 1.9f, 1.4f, 0f), new Color(0.8f, 0.7f, 0.5f, 0f), new Vector4(0.10f, 0f, 1.35f, 0f), 0f, 0.25f, 2.6f, 0.05f));
     }
 
     static void Make(string name, string shaderName, System.Action<Material> setup = null)

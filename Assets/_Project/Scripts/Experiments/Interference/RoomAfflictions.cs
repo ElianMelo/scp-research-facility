@@ -377,7 +377,10 @@ public class RoomAfflictions : MonoBehaviour
         surge = Mathf.MoveTowards(surge, 0f, dt * 1.1f);
         foreach (var s in spreads)
         {
-            s.target = Want(s.kind);
+            // An ending has the room's cold to itself, and says from one moment to the next how far it has got (Ending.Frost).
+            bool staged = s.kind == Affliction.Cold && Ending.Current != null;
+            s.target = staged ? Ending.Current.Frost : Want(s.kind);
+            if (staged) s.amount = s.target;
             if (s.target > 0f || s.amount > 0f)
             {
                 // In fits, as the melt goes.

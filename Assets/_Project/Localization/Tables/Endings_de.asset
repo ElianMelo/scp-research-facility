@@ -733,6 +733,161 @@ MonoBehaviour:
       sich in einer Linie vom Stuhl zum Laufsteg und endet dort.
     m_Metadata:
       m_Items: []
+  - m_Id: 1152323959492608
+    m_Localized: "KONTROLLRAUM:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409856
+    m_Localized: "CAM 00   W\xC4RME\nKONTROLLRAUM:  21 \xB0C\nBEDIENER:  36 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409857
+    m_Localized: "CAM 00   W\xC4RME\nKONTROLLRAUM:  21 \xB0C\nBEDIENER:  34 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409858
+    m_Localized: "CAM 00   W\xC4RME\nKONTROLLRAUM:  21 \xB0C\nBEDIENER:  29 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409859
+    m_Localized: "CAM 00   W\xC4RME\nKONTROLLRAUM:  21 \xB0C\nBEDIENER:  27 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409860
+    m_Localized: "CAM 00   W\xC4RME\nKONTROLLRAUM:  21 \xB0C\nBEDIENER:  21 \xB0C\nSCP-650: 
+      37 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409861
+    m_Localized: "CAM 00   KONTROLLRAUM\n+06:00:00\nKONTROLLRAUM:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409862
+    m_Localized: 'ZEITPUNKT DER BESTRAHLUNG:  IN {0} SEKUNDEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409863
+    m_Localized: 'ZEITPUNKT DER BESTRAHLUNG:  NOCH NICHT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798464
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      +00:04:00
+
+      ZEITPUNKT DER BESTRAHLUNG: 
+      00:00:00'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798465
+    m_Localized: 'CAM 00   KONTROLLRAUM
+
+      -01:00:00
+
+      ZEITPUNKT DER BESTRAHLUNG: 
+      NOCH NICHT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798466
+    m_Localized: 'AUFGEZEICHNETE DOSIS:  9,4 SIEVERT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798467
+    m_Localized: 'KONTAKTMIKROFON AN SCP-650:  OFFEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798468
+    m_Localized: GAS IM KONTROLLRAUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992768
+    m_Localized: 'BEOBACHTER ANWESEND:  1
+
+      SICHTWEITE:  1 METER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992769
+    m_Localized: 'CAM 04   LAUFSTEG
+
+      +00:09:00
+
+      SICHTWEITE:  1 METER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992770
+    m_Localized: 'CAM 04   LAUFSTEG
+
+      +00:09:20
+
+      SICHTWEITE:  10 METER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992771
+    m_Localized: 'CAM 04   LAUFSTEG
+
+      +00:09:40
+
+      BEOBACHTER ANWESEND: 
+      0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992772
+    m_Localized: Das Kontaktmikrofon an ihr blieb offen. Seitdem nimmt es einen Herzschlag
+      auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992773
+    m_Localized: Akute Strahlenkrankheit. Verbrennungen, Erbrechen und Blutungen
+      kamen alle vor der Bestrahlung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992774
+    m_Localized: Der Abdruck an der Wand des Kontrollraums war eine Stunde vor dem
+      Versuch gemeldet worden, vom Bediener selbst. Er schrieb, er sehe aus wie jemand,
+      den er kenne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992775
+    m_Localized: "SCP-650 gibt zur\xFCck, was man ihr gibt. Mit der Reihenfolge hat
+      sie es nie genau genommen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992776
+    m_Localized: "Sturz aus vier Metern H\xF6he von einem Laufsteg. Auf dem R\xFCcken
+      zwei runde Bluterg\xFCsse nebeneinander, wie keine Hand sie hinterl\xE4sst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992777
+    m_Localized: "Auf dem R\xFCcken von SCP-650 sind zwei Handabdr\xFCcke in \xD6l.
+      Man hat sie mit denen des gesamten Personals verglichen. Es sind die des Bedieners."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992778
+    m_Localized: "SCP-650 hatte noch nie jemanden ber\xFChrt. Es hatte sie auch noch
+      nie jemand gesto\xDFen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992779
+    m_Localized: "Unterk\xFChlung. Im Kontrollraum waren es einundzwanzig Grad, von
+      der ersten bis zur letzten Minute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992780
+    m_Localized: "Der Bediener wurde auf den Knien gefunden, beide Arme um SCP-650.
+      Seine Handfl\xE4chen sind bis auf den Knochen verbrannt. Der Rest musste aufgetaut
+      werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992781
+    m_Localized: "Der Bediener wurde auf den Knien gefunden, beide Arme um SCP-650.
+      Er musste erst aufgetaut werden, bevor man ihn von ihr l\xF6sen konnte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992782
+    m_Localized: "SCP-650 hat seit neun Tagen siebenunddrei\xDFig Grad. Sie k\xFChlt
+      nicht ab."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

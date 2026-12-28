@@ -910,7 +910,7 @@ public class ControlRoomAnomalyFx : MonoBehaviour
         c.flicker = ending.Flicker;
         c.blight = ending.Veins;
         c.reflect = ending.Reflect;
-        c.hideSubject = 1f;
+        c.hideSubject = ending.InChamber ? 0f : 1f;
         return c;
     }
 

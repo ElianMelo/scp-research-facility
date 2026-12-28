@@ -172,14 +172,10 @@ public sealed partial class Ending049 : Ending
 
     // The operator's own hands (thumb, index, middle, ring, little: three joints each; then the thumb's swing, and each finger towards the little one: HandSkeleton).
 
-    /// <summary>Held out, palm up, with nothing asked of the fingers: each lies a little more shut than the one before.</summary>
-    static readonly float[] Slack = { -4, 18, 14, /**/ 18, 27, 15, /**/ 25, 34, 18, /**/ 31, 39, 20, /**/ 34, 41, 22, /**/ 22, /**/ 4, 1, -3, -7 };
     /// <summary>The same, drawn in as if by a string.</summary>
     static readonly float[] Shuts_ = { -22, 34, 28, /**/ 46, 62, 30, /**/ 56, 70, 34, /**/ 60, 72, 36, /**/ 58, 70, 36, /**/ 48, /**/ 3, 1, -2, -5 };
     /// <summary>Lying there like something that somebody has put down.</summary>
     static readonly float[] Limp = { -12, 22, 15, /**/ 22, 30, 16, /**/ 27, 37, 19, /**/ 30, 40, 21, /**/ 31, 40, 22, /**/ 30, /**/ 3, 1, -2, -5 };
-    /// <summary>Flat on something, with weight on it.</summary>
-    static readonly float[] Presses_ = { 2, 6, 4, /**/ 5, 9, 4, /**/ 6, 10, 5, /**/ 7, 11, 5, /**/ 9, 13, 6, /**/ 6, /**/ 1, 0, -2, -4 };
     /// <summary>Their weight on them: the fingers a little apart, their ends pressed down.</summary>
     static readonly float[] Bears = { -4, 8, 6, /**/ 0, 9, 3, /**/ 1, 10, 3, /**/ 2, 11, 4, /**/ 4, 13, 5, /**/ -4, /**/ -1, 0, 0, 0 };
     /// <summary>Shut, to strike with.</summary>

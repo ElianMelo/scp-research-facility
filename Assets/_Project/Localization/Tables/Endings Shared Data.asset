@@ -750,6 +750,156 @@ MonoBehaviour:
       the chair to the catwalk, and ends there.
     m_Metadata:
       m_Items: []
+  - m_Id: 1152323959492608
+    m_Key: "CONTROL ROOM:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409856
+    m_Key: "CAM 00   HEAT\nCONTROL ROOM:  21 \xB0C\nOPERATOR:  36 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409857
+    m_Key: "CAM 00   HEAT\nCONTROL ROOM:  21 \xB0C\nOPERATOR:  34 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409858
+    m_Key: "CAM 00   HEAT\nCONTROL ROOM:  21 \xB0C\nOPERATOR:  29 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409859
+    m_Key: "CAM 00   HEAT\nCONTROL ROOM:  21 \xB0C\nOPERATOR:  27 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409860
+    m_Key: "CAM 00   HEAT\nCONTROL ROOM:  21 \xB0C\nOPERATOR:  21 \xB0C\nSCP-650: 
+      37 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409861
+    m_Key: "CAM 00   CONTROL ROOM\n+06:00:00\nCONTROL ROOM:  21 \xB0C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409862
+    m_Key: 'TIME OF EXPOSURE:  IN {0} SECONDS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327260409863
+    m_Key: 'TIME OF EXPOSURE:  NOT YET'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798464
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      +00:04:00
+
+      TIME OF EXPOSURE:  00:00:00'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798465
+    m_Key: 'CAM 00   CONTROL ROOM
+
+      -01:00:00
+
+      TIME OF EXPOSURE:  NOT
+      YET'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798466
+    m_Key: 'DOSE RECORDED:  9.4 SIEVERT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798467
+    m_Key: 'CONTACT MICROPHONE ON SCP-650:  OPEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327268798468
+    m_Key: GAS IN THE CONTROL ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992768
+    m_Key: 'OBSERVERS PRESENT:  1
+
+      VISIBILITY:  1 METRE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992769
+    m_Key: 'CAM 04   CATWALK
+
+      +00:09:00
+
+      VISIBILITY:  1 METRE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992770
+    m_Key: 'CAM 04   CATWALK
+
+      +00:09:20
+
+      VISIBILITY:  10 METRES'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992771
+    m_Key: 'CAM 04   CATWALK
+
+      +00:09:40
+
+      OBSERVERS PRESENT:  0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992772
+    m_Key: The contact microphone on it was left open. It has been picking up a heartbeat
+      ever since.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992773
+    m_Key: Acute radiation syndrome. The burns, the vomiting and the bleeding all
+      came before the exposure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992774
+    m_Key: The mark on the wall of the control room had been reported an hour before
+      the test, by the operator. They wrote that it looked like somebody they knew.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992775
+    m_Key: SCP-650 gives back what it is given. It has never been particular about
+      the order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992776
+    m_Key: Fell four metres from a catwalk. Two round bruises on the back, side by
+      side, that no hand would leave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992777
+    m_Key: There are two handprints in oil on the back of SCP-650. They have been
+      compared with those of the whole staff. They are the operator's.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992778
+    m_Key: Nobody had ever been touched by SCP-650. Nobody had ever pushed it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992779
+    m_Key: Hypothermia. It was twenty-one degrees in the control room, from the first
+      minute to the last.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992780
+    m_Key: The operator was found on their knees with both arms round SCP-650. Their
+      palms are burnt to the bone. The rest of them had to be thawed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992781
+    m_Key: The operator was found on their knees with both arms round SCP-650. They
+      had to be thawed before anybody could take them off it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1152327272992782
+    m_Key: SCP-650 has been at thirty-seven degrees for nine days now. It is not
+      cooling.
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items:
     - rid: 5280131350621586403

@@ -2,28 +2,99 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// SCP-650, "Startling Statue". It is never seen to move, it makes no sound, and it touches nobody: it is only ever
-/// suddenly right behind whoever is watching it. Its file wants three observers. There is one. So nothing here plays a
-/// sting, and nothing moves while the eyes are open: all of it happens in the blinks, and the operator does the rest to
-/// themselves.
-/// (Game addition: the file has it hurting no one. Here somebody dies of it, alone, of fright.)
+/// SCP-650, "Startling Statue". It is never seen to move and it makes no sound: it is only ever suddenly right behind whoever is
+/// watching it. So nothing here plays a sting, and nothing of it moves while eyes are on it, a camera's included: all of it happens in
+/// blinks, in the fog, in the dark, and the operator does the rest to themselves. There are four, one for each experiment, and they
+/// share nothing but that it keeps what it is given and gives it back:
+///   phonetic      Observation     one pair of eyes for what needs three, and a heart that stops of what stands behind it.
+///   thermal       Warmth          it drinks the warmth out of whoever is nearest, until it is the only warm thing there is to hold.
+///   radiological  HourBefore      what it gives back comes before it has got it: the burns first, the light last.
+///   chemical      Rail            they push it off a catwalk, from behind. It has never been touched before, and it learns.
+/// (Game additions, all of it: the file has it hurting no one. Each stands on its test log of that experiment.)
 /// </summary>
-public sealed class Ending650 : Ending
+public sealed partial class Ending650 : Ending
 {
-    protected override (string, string, string[]) File => ("650-08", "DECEASED", new[]
+    /// <summary>The experiment that it comes out of: StolenVoices.Cold and the others, or Plain.</summary>
+    string about;
+
+    void Recall()
     {
-        "Heart failure. No injuries. Found under the desk with their eyes open.",
-        "",
-        "SCP-650 is to be watched by three people at all times. One was on duty.",
-        "",
-        "It has not moved since. It is crouched in the corner of the control room with its face to the wall, and everyone who has seen it says the same thing: it looks frightened.",
-    });
+        if (about != null) return;
+        about = OutOf ?? StolenVoices.About(experiment);
+        // A chamber that was neither cold nor hot has been both.
+        if (OutOf == null && about == "" && experiment is ThermalExperiment) about = Random.value < 0.4f ? StolenVoices.Cold : Random.value < 0.67f ? StolenVoices.Hot : Plain;
+    }
+
+    protected override (string, string, string[]) File { get { Recall(); return Filed(); } }
+
+    (string, string, string[]) Filed() => about switch
+    {
+        StolenVoices.Phonetic => ("650-08", "DECEASED", new[]
+        {
+            "Heart failure. No injuries. Found under the desk with their eyes open.",
+            "",
+            "SCP-650 is to be watched by three people at all times. One was on duty.",
+            "",
+            "The contact microphone on it was left open. It has been picking up a heartbeat ever since.",
+            "",
+            "It has not moved since. It is crouched in the corner of the control room with its face to the wall, and everyone who has seen it says the same thing: it looks frightened.",
+        }),
+        StolenVoices.Rays => ("650-13", "DECEASED", new[]
+        {
+            "Acute radiation syndrome. The burns, the vomiting and the bleeding all came before the exposure.",
+            "",
+            "The mark on the wall of the control room had been reported an hour before the test, by the operator. They wrote that it looked like somebody they knew.",
+            "",
+            "SCP-650 gives back what it is given. It has never been particular about the order.",
+        }),
+        StolenVoices.Gas => ("650-16", "DECEASED", new[]
+        {
+            "Fell four metres from a catwalk. Two round bruises on the back, side by side, that no hand would leave.",
+            "",
+            "There are two handprints in oil on the back of SCP-650. They have been compared with those of the whole staff. They are the operator's.",
+            "",
+            "Nobody had ever been touched by SCP-650. Nobody had ever pushed it.",
+        }),
+        _ => ("650-11", "DECEASED", new[]
+        {
+            "Hypothermia. It was twenty-one degrees in the control room, from the first minute to the last.",
+            "",
+            about == StolenVoices.Hot
+                ? "The operator was found on their knees with both arms round SCP-650. Their palms are burnt to the bone. The rest of them had to be thawed."
+                : "The operator was found on their knees with both arms round SCP-650. They had to be thawed before anybody could take them off it.",
+            "",
+            "SCP-650 has been at thirty-seven degrees for nine days now. It is not cooling.",
+        }),
+    };
+
+    /// <summary>A layer that only it is on, for a lamp that is to light nothing else.</summary>
+    const uint OnlyIt = 1u << 6;
 
     EndingActor statue;
     Light behind;
     float open;
 
     protected override IEnumerator Story()
+    {
+        Recall();
+        yield return about switch
+        {
+            StolenVoices.Phonetic => Observation(),
+            StolenVoices.Rays => HourBefore(),
+            StolenVoices.Gas => Rail(),
+            _ => Warmth(),
+        };
+        if (hands != null) hands.Release();
+        Frost = mist = opens = rime = thawed = burnt = shone = 0f;
+        InChamber = false;
+        Under(null, 0f);
+    }
+
+    /// <summary>
+    /// Out of the phonetic chamber. A microphone was fixed to it there, because it answers nobody, and it is still on: the desk's
+    /// loudspeaker has a heart in it, and somebody's breath. When the operator holds theirs, there is none on the loudspeaker either.
+    /// </summary>
+    IEnumerator Observation()
     {
         var way = AnyWay();
         var ways = Ways();
@@ -89,10 +160,47 @@ public sealed class Ending650 : Ending
             if (At(3.6f)) Blink();
         });
 
-        // ---- back at the desk. The monitor goes out, and then there is only its glass, and the room behind them in it.
+        // ---- the loudspeaker on the desk is on. There is a microphone on it, and somebody is breathing into that.
+        var speaker = Monitor + Vector3.down * 0.42f;
+        float hearts = 0f, breaths = 0f;
+        // Their own, and a moment later the same again, small and hard, out of the desk: louder the nearer it is.
+        void Overheard(float t, float rate, float near)
+        {
+            heartRate = 0f;
+            if (t < hearts) return;
+            hearts = t + 60f / rate;
+            Beat(heartVolume);
+            StartCoroutine(After(0.19f, () => Through(Sound(speaker, OfficeAudio.Heartbeat(), 0.5f + 0.5f * near, 1.22f, 9f), 2600f)));
+        }
+        void Breathed(float t, bool inward, float volume)
+        {
+            int which = Random.Range(0, 3);
+            Sound(EndingAudio.Breath(inward, which), volume, 1.15f);
+            StartCoroutine(After(0.19f, () => Through(Sound(speaker, EndingAudio.Breath(inward, which), volume * 1.9f, 1.15f, 9f), 3200f)));
+        }
+        if (experiment.Screen != null) experiment.Screen.Log("CONTACT MICROPHONE ON SCP-650:  OPEN", TerminalScreen.Amber);
+        yield return Shot(8.2f, (t, u) =>
+        {
+            Clearing();
+            unsteady = 1.2f;
+            RoomLight = 0.55f;
+            heartVolume = 0.36f;
+            breathRate = 0f;
+            Look(t < 0.9f ? seat + ahead : t < 3.4f ? speaker : Monitor, 0.9f);
+            if (At(0.35f)) { Sound(speaker, OfficeAudio.Switch(), 0.5f, 0.9f, 9f); Through(Sound(speaker, AnomalyAudio.Static(), 0.20f, 1f, 9f), 2400f); }
+            if (At(0.6f)) Write("CONTACT MICROPHONE ON SCP-650:  OPEN", 3.2f);
+            if (t > 0.8f) Overheard(t, 96f, 0f);
+            // In and out, for as long as they breathe.
+            if (t > 1.0f && t < 4.7f && t > breaths) { breaths = t + 0.86f; Breathed(t, Mathf.FloorToInt((t - 1.0f) / 0.86f) % 2 == 0, 0.30f); }
+            // They hold it. So does whoever that is.
+            if (At(5.15f)) Breathed(t, true, 0.42f);
+        });
+
+        // ---- the monitor goes out, and then there is only its glass, and the room behind them in it.
         var beside = Vector3.Cross(Vector3.up, ahead) * (Vector3.Dot(Vector3.Cross(Vector3.up, ahead), toDoor) >= 0f ? 0.36f : -0.36f);
         var back = seat - ahead * 0.62f;
         behind = Lamp("Behind", seat + Vector3.up * 0.75f - beside * 1.6f + ahead * 0.25f, new Color(0.88f, 0.95f, 1f), 4.5f, 0f, OnlyThem, seat - ahead * 1.2f + beside, 95f);
+        const float shotOne = 8.2f;
         yield return Shot(9.4f, (t, u) =>
         {
             // Their own arms would hang in the glass, where their own dark shape already is.
@@ -106,11 +214,13 @@ public sealed class Ending650 : Ending
             Look(Monitor + Vector3.up * 0.02f, 1.0f);
             Zoom(BaseFov - 12f * Smooth(1.5f, 7f, t), 2f);
             unsteady = 1.1f;
-            heartRate = 96f + 14f * u;
+            // The loudspeaker says how near it is.
+            Overheard(shotOne + t, 98f + 16f * u, t < 4.2f ? 0.15f : t < 6.7f ? 0.55f : 1f);
             // It is by the wall. It is nearer. It is at their shoulder. (Raised a little: a statue is shorter than the
             // glass is high, and its feet are not in it.)
             if (At(4.1f)) Blink(() => Behind(seat - ahead * 0.85f + beside * 1.35f, "Pose14", 0.2f), 0.1f);
-            if (At(4.6f)) { breathRate = 0f; Sound(EndingAudio.Breath(true, 2), 0.36f, 1.1f); }
+            if (At(4.6f)) Breathed(t, false, 0.34f);
+            if (At(5.1f)) Breathed(t, true, 0.40f);
             if (At(6.6f)) Blink(() => Behind(seat - ahead * 0.32f + beside * 1.05f, "Pose11", 0.34f), 0.1f);
         });
 
@@ -185,6 +295,8 @@ public sealed class Ending650 : Ending
         yield return Shot(6.6f, (t, u) =>
         {
             if (At(0f)) Under(AnomalyAudio.Hum(), 0.1f);
+            // The loudspeaker is still on. So is a heart.
+            foreach (float beat in new[] { 0.9f, 2.0f, 3.1f, 4.2f, 5.3f }) if (At(beat)) Through(Sound(speaker, OfficeAudio.Heartbeat(), 0.8f, 1.1f, 12f), 2600f);
             // It has taken their chair. The picture skips, and it is in the corner, with its face to the wall.
             if (At(3.5f))
             {
@@ -198,6 +310,12 @@ public sealed class Ending650 : Ending
         });
         hung.enabled = pale.enabled = false;
         Under(null, 0f);
+    }
+
+    static IEnumerator After(float seconds, System.Action what)
+    {
+        yield return new WaitForSeconds(seconds);
+        what();
     }
 
     /// <summary>Lids that are fought: down, and forced up again.</summary>

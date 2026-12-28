@@ -42,10 +42,10 @@ public static class EndingProps
     }
 
     /// <summary>The bloom that a bright light has in an eye: a card that looks at whoever sees it (EndingHalo, made by EndingBuilder).</summary>
-    static void Halo(Transform on, Vector3 at, float size, Color colour)
+    public static Renderer Halo(Transform on, Vector3 at, float size, Color colour)
     {
         var made = Resources.Load<Material>("EndingHalo");
-        if (made == null) return;
+        if (made == null) return null;
         var card = new Mesh();
         card.SetVertices(new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f) });
         card.SetUVs(0, new[] { new Vector4(0f, 0f, 0f, 0.4f), new Vector4(1f, 0f, 0f, 0.4f), new Vector4(0f, 1f, 0f, 0.4f), new Vector4(1f, 1f, 0f, 0.4f) });
@@ -58,6 +58,7 @@ public static class EndingProps
         halo.transform.localPosition = at;
         halo.transform.localScale = Vector3.one * size;
         halo.gameObject.AddComponent<FacesEye>();
+        return halo;
     }
 
     /// <summary>The security camera in the chamber as whoever is in there sees it, looking along its own forward. Gives back the red light on it.</summary>
@@ -179,6 +180,10 @@ public static class EndingProps
         if (held == null) held = thing.gameObject.AddComponent<HeldThing>();
         (held.finger, held.thumb, held.along, held.turned, held.hangs) = (finger, thumb, along, turned, hangs);
     }
+
+    static Mesh bone;
+    /// <summary>A bone of a finger: 1 long and 1 thick (its radius), from where it stands along its own forward.</summary>
+    public static Mesh Bone => bone != null ? bone : bone = Turned(10, (0f, 0f), (0.015f, 0.72f), (0.06f, 1.02f), (0.13f, 0.90f), (0.26f, 0.60f), (0.50f, 0.50f), (0.74f, 0.58f), (0.87f, 0.84f), (0.95f, 0.92f), (0.99f, 0.62f), (1f, 0f));
 
     /// <summary>A shape turned on a lathe round its own forward: places along it and how wide it is there.</summary>
     static Mesh Turned(int sides, params (float at, float wide)[] line)

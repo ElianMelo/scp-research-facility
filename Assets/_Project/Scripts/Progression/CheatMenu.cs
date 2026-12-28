@@ -217,7 +217,7 @@ public class CheatMenu : MonoBehaviour
         var partner = SubjectCatalog.Of(who).Partner;
         string scene = room != null ? SceneManager.GetActiveScene().name : SubjectCatalog.Of(partner).Scene;
         // Theirs is another in every chamber, and is played where it belongs.
-        if (who is SubjectId.Scp049 or SubjectId.Scp939 && Ending.OutOf is string told)
+        if (who is SubjectId.Scp049 or SubjectId.Scp939 or SubjectId.Scp650 && Ending.OutOf is string told)
             scene = SubjectCatalog.Of(told == StolenVoices.Phonetic ? Protocol.Phonetic : told == StolenVoices.Rays ? Protocol.Radiological : told == StolenVoices.Gas ? Protocol.Chemical : Protocol.Thermal).Scene;
         Loadout.Chosen = who;
         Time.timeScale = 1f;
@@ -245,7 +245,7 @@ public class CheatMenu : MonoBehaviour
     {
         Ending049.Manner.Called => "THE DIAGNOSIS", Ending049.Manner.Patience => "AGITATION", Ending049.Manner.Examined => "THE EXAMINATION", Ending049.Manner.Rounds => "THE CURED", _ => "ANY OF IT",
     }) + "</color>";
-    static string ToldLabel => $"939, 049 COME OUT OF: <color={FacilityUi.AmberHex}>" + (Ending.OutOf == null ? "THIS ROOM" : Ending.OutOf == Ending.Plain ? "ANY ROOM" : Ending.OutOf.ToUpperInvariant()) + "</color>";
+    static string ToldLabel => $"939, 049, 650 COME OUT OF: <color={FacilityUi.AmberHex}>" + (Ending.OutOf == null ? "THIS ROOM" : Ending.OutOf == Ending.Plain ? "ANY ROOM" : Ending.OutOf.ToUpperInvariant()) + "</color>";
 
     static string OddLabel => $"BESIDE YOU: <color={FacilityUi.AmberHex}>" + ControlRoomAnomalyFx.ForcedOdd switch
     {

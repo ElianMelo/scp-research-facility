@@ -1,6 +1,6 @@
-# Handoff: an ending for each experiment, for SCP-650 and SCP-106 (SCP-939's are built)
+# Handoff: an ending for each experiment, for SCP-106 (SCP-939's and SCP-650's are built)
 
-Written on 2026-12-27, after SCP-049's four endings were finished and accepted (`81bf47a`). It is for whoever does the same for the other subjects. **SCP-939's four were built on the same day, from the proposals below** (the user asked for all of them at once, to be reviewed afterwards); nothing has been started for 650 and 106.
+Written on 2026-12-27, after SCP-049's four endings were finished and accepted (`81bf47a`). It is for whoever does the same for the other subjects. **SCP-939's four were built on the same day, from the proposals below** (the user asked for all of them at once, to be reviewed afterwards), and SCP-650's after them, at the user's word "following the principes of scp 939 and 049 create endings for each experiment for scp 650"; nothing has been started for 106.
 
 Read first: `CLAUDE.md`, sections "Endings", "No jumpscare while the run is on", "SCP lore" and "Any subject in any chamber". This file doesn't repeat them. Where the two disagree, `CLAUDE.md` wins.
 
@@ -28,16 +28,16 @@ Two tests before anything is built: tell each scene in one sentence without nami
 |---|---|---|
 | 049 | Four scenes: cure, interview, ward, trial. The model for the rest | Nothing |
 | 939 | Four scenes: many voices (the one it had), the door, the after-image, the last hour (`Ending939.cs`, `.Door.cs`, `.AfterImage.cs`, `.LastHour.cs`) | The user turned the last two down at first (too gentle, a print that didn't frighten, hands held wrongly, a walk with it that made no sense). They were made again on 2026-12-27, and wait for the user's review; about the first two nothing was said |
-| 650 | One scene, "Observation", the same in every room (`Ending650.cs`) | Three scenes |
+| 650 | Four scenes: observation (the one it had, with a microphone in it now), the warm place, an hour before the test, the rail (`Ending650.cs`, `.Warmth.cs`, `.HourBefore.cs`, `.Rail.cs`) | They wait for the user's review |
 | 106 | One scene, "The Old Man", the same in every room (`Ending106.cs`) | Three scenes |
 
-The user has worked on 939's first scene in several rounds; about 650's and 106's nothing has been said since they were made. My advice is to keep each one as one of its subject's four, in the room that suits it best, and to build three new ones round it.
+The user has worked on 939's first scene in several rounds; about 106's nothing has been said since it was made. My advice is to keep it as one of its four, in the room that suits it best, and to build three new ones round it.
 
 **SCP-939's lines are approved ("Keep them all")**: none is changed or dropped without asking. There is a set for each experiment, already recorded: its three new scenes needed no new line and no download.
 
 ## Proposals
 
-**These are proposals. The user has seen none of them; 939's were built all the same, at their word, and what became of them is in `CLAUDE.md`.** Each stands on that subject's own test log for that experiment (SCP Files table, `939/log.phonetic` and so on), which is the best place to look for others. What the logs don't say is a *game addition* and has to be marked as one.
+**These are proposals. The user has seen none of them; 939's and 650's were built all the same, at their word, and what became of them is in `CLAUDE.md`.** Each stands on that subject's own test log for that experiment (SCP Files table, `939/log.phonetic` and so on), which is the best place to look for others. What the logs don't say is a *game addition* and has to be marked as one.
 
 What 049's scenes have used up, and shouldn't come again as the main idea: a table and an operation, getting up as one of the dead, the subject answering over the monitor, a crowd closing in on a flashlight, waking up in the chamber with the subject at the desk.
 
@@ -52,7 +52,9 @@ The last two rows are what was proposed. **They were built so, and turned down**
 | Radiological: **the after-image** | Light on its back drives it off; a burst silences every voice for eleven seconds | The burst goes off in the operator's eyes, and **now they are the blind one**. All they see is the print of what stood at the glass, and it slides along wherever they look. The rest is heard: eleven seconds of nothing, then claws, on more than one side. "It is so dark." "Put out the light." "I can see you." | Sight comes back in patches, always too late for where the sound was. Last: the chamber's infrared camera, and it leans into the beam as if that were breath |
 | Chemical: **the last hour** | AMN-C227 takes the last hour, and sometimes the reason one came | **The same minute, three times.** They sit down, the log says that the session has begun, a voice asks to be led out. Each time something is further along: a door is open, a sleeve is wet, the log has their name twice. The third time they are already in the hall, leading somebody by the arm | They went out to it to help. Last: an empty desk where the log signs them in for the fourth time, and from the hall "What's the smell of flowers?" |
 
-### SCP-650: silent, never seen to move, touches nobody
+### SCP-650: silent, never seen to move (built)
+
+What was proposed. What was built differs from it, because of what the user said about 939 (the subject has to do something, worse with every step): in the thermal one the operator puts their own arms round it; the radiological one isn't told backwards, but the burns come before the exposure; and in the chemical one they push it off the catwalk, and then it is behind them. See `CLAUDE.md`.
 
 | Out of | Stands on | Step by step | The end, and the last picture |
 |---|---|---|---|
@@ -74,7 +76,7 @@ The last two rows are what was proposed. **They were built so, and turned down**
 
 1. The four one-sentence scenes of the subject that comes first. For 049 the sentences would have saved a whole version.
 2. Whether **how containment was lost** should matter for these three. For 049 it does (`Manner`: the interference, or 100 % agitation), because "this SCP its sentient and can talk". My advice: not at first. If it is wanted, let it change one thing in the opening and one line of the file, and only after the scenes are accepted.
-3. Which subject comes next. My advice: **106**, then 650.
+3. Nothing else is left to choose from: **106** is the last one.
 4. Any new spoken line, with the book it is from, and any download, with its size and source. As sketched above, none is needed.
 
 ## How a scene is built
@@ -86,7 +88,7 @@ The last two rows are what was proposed. **They were built so, and turned down**
 3. A scene is a coroutine of `Shot(seconds, (t, u) => …)` and `Black(seconds)`. In it, `At(when)` is true once, and `Look`, `Zoom`, `Roll` and `Move` are eased.
 4. Every place is asked of the room, never typed in: `Ways()`, `AnyWay()`, `Floor()`, `Corner()`, `Cast()`. A door is drawn at random, so both have to work.
 5. Give each scene its own `File`: number, what became of the operator, and a few dry lines that make it worse.
-6. **F1:** in `CheatMenu.GameOver` only 049 and 939 load the room that their scene belongs to (`who is SubjectId.Scp049 or SubjectId.Scp939`). Do the same for the subject you are on, and change the row's name (`ToldLabel`, "939, 049 COME OUT OF").
+6. **F1:** in `CheatMenu.GameOver` only 049, 939 and 650 load the room that their scene belongs to. Do the same for the subject you are on, and change the row's name (`ToldLabel`, "939, 049, 650 COME OUT OF").
 7. Captions, labels and `File` texts go into the **Endings** table in six languages (see below).
 8. Update `CLAUDE.md`: the row of the subject, a table like 049's, the *game additions*. Credit any new source.
 
@@ -98,7 +100,7 @@ The last two rows are what was proposed. **They were built so, and turned down**
 | Their body in the sound | `heartRate`, `breathRate` with their volumes, `Beat` |
 | A security camera | `Camera00(from, at, text)`, `Label`, `tear`; `warmth` turns it into a camera that sees heat |
 | What a flash leaves in the eyes | `Print()` keeps the picture of that moment; `after`, `age`, `blind`, `white` |
-| The operator's hands | `hands.Given` and `GivenLeft` (where the tip of the index finger goes, the way of the fingers, the way of the back). With `AtWrist` they say where the **wrist** is, and `Lies`, `LiesLeft` how the fingers lie (`Slack`, `Limp`, `Presses_`, `Bears`, `Shut` in `Ending049.cs`); `Lag` is how far they trail behind; `Release()` puts all of it back. `ToTouch` with `Points` for a finger on a button; `stain` makes them wet |
+| The operator's hands | `hands.Given` and `GivenLeft` (where the tip of the index finger goes, the way of the fingers, the way of the back). With `AtWrist` they say where the **wrist** is, and `Lies`, `LiesLeft` how the fingers lie (`Slack`, `Presses_` in `Ending.Marks.cs`, `Limp`, `Bears`, `Shut` in `Ending049.cs`); `Lag` is how far they trail behind; `Release()` puts all of it back. `ToTouch` with `Points` for a finger on a button; `stain` makes them wet |
 | The doors, the terminal | `door.Drive(dropped, charged)` and `Shake`; `forgotten` (it says that nothing has happened), `Screen.Pass`, `ClearLog` |
 | The room | `RoomLight`, `ScreenLight`, `ScreenOut`, `Reflect` (the mirror in the monitor's glass), `Controls`, `PowerCut`, `Write` (a caption that nobody speaks, only shown while captions are on) |
 | Lamps | `Lamp(name, at, colour, range, intensity, layers…)` with `OnlyThem`, `Room`, `Halls` or `Everything` |
@@ -113,6 +115,12 @@ The last two rows are what was proposed. **They were built so, and turned down**
 | The desks | `PhoneticExperiment.LastSaid` and `TransmitAt`, `ChemicalExperiment.Administer`, `RadiologicalExperiment.BeamColor` |
 | The operator from outside | `CuredBody` with `DeadLimbs` (only with the store packs), and `Stood` to show it in the monitor's glass |
 | Things to hold | `EndingProps` |
+| Marks on what is there | `Marks` with `Left.Burnt`, `Warm`, `Oil`, `Rime` (on a wall, a floor or a figure), `BareWall` for a wall with nothing on it |
+| Cold, burns, rays | `Frost`, `Thaw`, `rime`, `thawed`, `burnt`, `shone` (the bones in their own hands), `Covers` for whoever stands there |
+| Fog | `mist` (how thick), `opens`, `fogged` (its colour): it takes up the light of the lamps, and can stand for a blink |
+| The operator from outside, whichever way | `Themselves(at, forward)`, `DeadLimbs.Kneels`; null without the store packs |
+| The subject left on the monitor | `InChamber`, a `Lamp` on it in there (it is black on dark clutter), and `motion.enabled = false`, or it goes on living |
+| Two-bone arms for a figure without hands | `StatueArms` |
 
 **Still private to one subject.** Move these up into `Ending` when a second one needs them, and don't copy them:
 
@@ -130,7 +138,7 @@ The English text in the code is the key. `AgentScripts/loc/Put.cs` writes many a
 rs AgentScripts/loc/Put.cs '["in","C:/…/texts.txt"]'
 ```
 
-Then Tools → Localization → Check Translations, and `AgentScripts/loc/EndingFit.cs` in Play mode. `EndingFit` goes through the files of 939 and 049 for every experiment: add the subject you are on in the line that names them.
+Then Tools → Localization → Check Translations, and `AgentScripts/loc/EndingFit.cs` in Play mode. `EndingFit` goes through the files of 939, 049 and 650 for every experiment: add the subject you are on in the line that names them.
 
 ### Voices
 
@@ -175,10 +183,12 @@ film 0 0 60 1.5 door 8 420 true Experiment_049_Phonetic   # subject (0 939, 1 04
 | Is every line whole, and none on top of another? | `Lines049.cs` | No line cut off, none overlapping |
 | Is it loud enough? | `heard`; `check939` measures each voice at its source, also while the Editor is muted (then `heard` says -120 dB for everything) | Each line well over what lies under it |
 | Do 939's bones and feet behave? | `joints`, `seen` | See `CLAUDE.md`, "SCP-939 has a body of its own" |
+| Is SCP-650 ever seen to move, and what is it in? | `check650`, or `hcheck650` with the scene as it is on disk | "moved in 0 frames" (in the chemical one only the operator's push) |
+| How does a changed scene look, without a recompile? | `h650`, `hcheck650` (`hot650.py`: it puts `Ending650*.cs` into the running game; the same can be done for 106 by changing the names in it). `BARE=bare` plays it as without the store packs | A round takes half a minute instead of five |
 | Do the texts fit, in every language? | `EndingFit.cs`, Check Translations | Nothing too large, "nothing wrong" |
 | Do F1 and holding Space still work? | `Buttons.cs`, `HoldSkip.cs` | The right room, the right scene |
 
-`v049`, `clip049`, `probe`, `gestc` and `Lines049.cs` set SCP-049 themselves, `v939` and `check939` SCP-939. Give them the subject as an argument before the first new scene: they are the checks that found the most.
+`v049`, `clip049`, `probe`, `gestc` and `Lines049.cs` set SCP-049 themselves, `v939` and `check939` SCP-939, `v650` and `check650` SCP-650 (a last argument of `v650` is the subject). Give them the subject as an argument before the first new scene: they are the checks that found the most.
 
 For each new scene: both doors, and all three thermal values where it is the thermal one. If it uses something from the store packs, play it once without: let `CuredVisit.Another` return null, or put `#undef FIMPOSSIBLE` in the first line of the file, for that one run.
 

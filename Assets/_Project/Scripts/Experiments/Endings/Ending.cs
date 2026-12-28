@@ -28,7 +28,7 @@ public abstract partial class Ending : MonoBehaviour
 
     /// <summary>
     /// For the O5 Override: the experiment that whoever comes next comes out of (StolenVoices.Cold and the others, or Plain for
-    /// none of them), whatever the room. Null: as the room has it. For those whose ending goes with it (939 and 049).
+    /// none of them), whatever the room. Null: as the room has it. For those whose ending goes with it (939, 049 and 650).
     /// </summary>
     public static string OutOf;
     public const string Plain = "";
@@ -341,6 +341,7 @@ public abstract partial class Ending : MonoBehaviour
         GameSettings.Hush = 1f;
         Shader.SetGlobalFloat(StainId, 0f);
         Shader.SetGlobalFloat(TornId, 0f);
+        Unmark();
         if (muffler != null) Destroy(muffler);
         if (operatorCam != null && operatorCam.cullingMask == 0) operatorCam.cullingMask = operatorMask;
         if (picture != null) picture.Release();
@@ -413,7 +414,7 @@ public abstract partial class Ending : MonoBehaviour
     /// <summary>The eyes as good as new, and the head level.</summary>
     protected void Clear()
     {
-        lids = dry = tunnel = fade = blur = twice = rot = veil = tear = roll = white = blind = after = through = blood = 0f;
+        lids = dry = tunnel = fade = blur = twice = rot = veil = tear = roll = white = blind = after = through = blood = shone = 0f;
         Heal();
         rise = -0.3f;
         level = 1f;
@@ -492,7 +493,8 @@ public abstract partial class Ending : MonoBehaviour
         const float close = 0.075f, open = 0.13f;
         blink += dt;
         if (blink < close) return blink / close;
-        if (whileShut != null) { var now = whileShut; whileShut = null; now(); }
+        // However long the frame was: whatever is done is done behind shut eyes.
+        if (whileShut != null) { var now = whileShut; whileShut = null; blink = close; now(); return 1f; }
         if (blink < close + blinkShut) return 1f;
         float k = 1f - (blink - close - blinkShut) / open;
         if (k <= 0f) { blink = -1f; return 0f; }
@@ -826,6 +828,7 @@ public abstract partial class Ending : MonoBehaviour
         body.See(at, turn);
 
         Shader.SetGlobalFloat(StainId, stain);
+        Suffer();
         sight.SetFloat(LevelId, onFile ? 0f : level);
         sight.SetFloat(LidsId, Mathf.Max(lids, Blinking(dt)));
         sight.SetFloat(DryId, dry);
